@@ -79,14 +79,14 @@ class Rules(unittest.TestCase):
         self.assertIn("Moti never talks", issues)
         self.assertIn("pinky speaks but is not in the cast", issues)
 
-    def test_three_slots_a_day(self):
+    def test_one_cartoon_a_day(self):
         self.assertEqual([history.slot_for(at(25, hour)) for hour in (12, 16, 20)], ["noon", "afternoon", "evening"])
         entries = []
-        for hour in (12, 16, 20):
-            self.assertTrue(history.can_upload(entries, at(25, hour))[0])
-            entries.append({"date": "2026-11-25", "slot": history.slot_for(at(25, hour)), "format": "dadi_wins"})
-            self.assertFalse(history.can_upload(entries, at(25, hour))[0])  # no double post in a slot
-        self.assertTrue(history.can_upload(entries, at(26, 12))[0])
+        self.assertTrue(history.can_upload(entries, at(25, 20))[0])
+        entries.append({"date": "2026-11-25", "slot": "evening", "format": "dadi_wins"})
+        self.assertFalse(history.can_upload(entries, at(25, 20))[0])  # no double post in a slot
+        self.assertFalse(history.can_upload(entries, at(25, 12))[0])  # and never a second cartoon that day
+        self.assertTrue(history.can_upload(entries, at(26, 20))[0])
 
     def test_repeated_story_is_rejected(self):
         entries = [{"topic": SAMPLE["premise"], "title": SAMPLE["title"], "sources": []}]
