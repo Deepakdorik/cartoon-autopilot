@@ -1,0 +1,52 @@
+name: Preview cartoon
+
+# Run by hand to check the animation. Renders the sample story silently and never uploads anything.
+# Still frames and the video are saved to the "preview-frames" branch.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-liberation
+          pip install -r requirements.txt
+
+      - name: Run tests
+        run: python -m unittest discover -s tests -t .
+
+      - name: Render the sample cartoon (silent, not uploaded)
+        env:
+          TTS_PROVIDER: dry
+        run: time python -m autopilot.run --fixture fixtures/sample.json
+
+      - name: Save preview frames
+        run: |
+          mkdir -p preview
+          video=$(ls output/cartoon-*.mp4 | head -n 1)
+          cp "$video" preview/sample.mp4
+          ffmpeg -y -loglevel error -i "$video" -vf "fps=1/2,scale=270:-1,tile=6x3" -frames:v 1 preview/sheet.png
+          for t in 0.3 1.5 4 8 13 18 24 30; do
+            ffmpeg -y -loglevel error -ss "$t" -i "$video" -frames:v 1 -vf "scale=540:-1" "preview/frame-$t.png" || true
+          done
+          git config user.name "cartoon-autopilot"
+          git config user.email "cartoon-autopilot@users.noreply.github.com"
+          git checkout --orphan preview-frames
+          git rm -rf --cached . > /dev/null
+          git add -f preview
+          git commit -m "Preview frames"
+          git push -f origin HEAD:preview-frames
