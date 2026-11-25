@@ -2,7 +2,7 @@
 
 **Last updated:** 25 Nov 2026
 
-**What it is:** original funny cartoon mini-stories in Hinglish, posted to the same channel as the science Shorts, **@SachMeinScience**, at about **12:00 PM, 4:00 PM and 8:00 PM India time**. Everything is free (₹0). It runs on GitHub, even when your PC is off.
+**What it is:** original funny cartoon mini-stories in Hinglish, posted to the same channel as the science Shorts, **@SachMeinScience**, **once a day at about 8:00 PM India time** (one good cartoon a day is safer for monetization than many similar ones). Everything is free (₹0). It runs on GitHub, even when your PC is off.
 
 **Current status: live on GitHub ([Deepakdorik/cartoon-autopilot](https://github.com/Deepakdorik/cartoon-autopilot)) and posting publicly by itself. The first cartoon went up on 25 Nov 2026.**
 
@@ -53,7 +53,7 @@ Get-Content "D:\cartoon-autopilot\cartoon-autopilot\secrets\token.json" -Raw | S
 2. A real run takes 10 to 20 minutes. Success ends with `Uploaded: https://www.youtube.com/shorts/...`.
 3. Watch it on the channel. If you want the first ones private, first add a variable `PRIVACY_STATUS` = `private` in [Actions variables](https://github.com/Deepakdorik/cartoon-autopilot/settings/variables/actions), and delete it when happy.
 
-A manual run only posts if that time slot is still free: before 2 PM it uses the **noon** slot, 2 to 6 PM the **afternoon** slot, after 6 PM the **evening** slot. If the slot is used, the run ends in about 1 minute with "Nothing to do". That is normal.
+Only one cartoon is posted per day. A manual run posts only if no cartoon has gone up that day yet; otherwise it ends in about 1 minute with "Nothing to do". That is normal.
 
 ## How each cartoon is made
 
@@ -70,9 +70,9 @@ Every 7 days the weekly review reads views, likes and comments, writes [`state/w
 
 ## Things to know
 
-- **5 Shorts a day in total** on one channel (2 science + 3 cartoons). YouTube's free upload limit is about 6 uploads a day for the whole Google project, so there is almost no room for retries. If uploads fail with `quotaExceeded`, the limit was reached; it resets at about 1:30 PM India time.
+- **3 Shorts a day in total** on one channel (2 science + 1 cartoon). YouTube's free upload limit is about 6 uploads a day for the whole Google project. If uploads fail with `quotaExceeded`, the limit was reached; it resets at about 1:30 PM India time.
 - **Two niches on one channel** can confuse YouTube's recommendations. Watch the weekly reports; if both kinds of Shorts lose views, move the cartoons to their own channel.
-- Gemini's free models are sometimes busy (503). The run waits and retries; if it still fails, the next slot usually works.
+- Gemini's free models are sometimes busy (503). The run waits and retries; if it still fails, the next day's run usually works.
 - **Keep it ₹0.** Never click Upgrade or Enable billing in Google.
 - **Never share secrets.** The `secrets/` folder is never uploaded.
 
@@ -88,10 +88,10 @@ Every 7 days the weekly review reads views, likes and comments, writes [`state/w
 | `autopilot/drawing.py` | Fonts, shapes and karaoke captions |
 | `autopilot/voice.py` | Hindi storyteller voice |
 | `autopilot/youtube.py` | Channel lock and upload |
-| `autopilot/history.py` | No repeats, 3 slots a day |
+| `autopilot/history.py` | No repeats, 1 cartoon a day |
 | `autopilot/strategy.py` | Weekly review |
 | `autopilot/tracker.py` | 7-day views tracking, writes `state/performance.md` |
-| `.github/workflows/cartoon-shorts.yml` | 12 PM, 4 PM, 8 PM schedule |
+| `.github/workflows/cartoon-shorts.yml` | 8 PM daily schedule |
 | `.github/workflows/preview.yml` | Test render without uploading |
 
 ## Useful commands
