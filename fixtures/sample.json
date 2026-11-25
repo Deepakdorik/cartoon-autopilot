@@ -1,0 +1,19 @@
+{
+  "premise": "Bunty sets ten alarms to wake up at 5 AM for the gym, the whole neighbourhood wakes up except him",
+  "format": "plan_backfires",
+  "title": "Bunty ne 5 baje uthne ke liye 10 alarm lagaye",
+  "description": "Bunty ka plan: kal se subah 5 baje gym.\nDas alarm lag gaye... par uthega kaun?",
+  "tags": ["hindi cartoon comedy", "bunty ki duniya", "dadi jokes cartoon", "alarm comedy", "desi cartoon shorts", "funny hindi story"],
+  "hashtags": ["#BuntyKiDuniya", "#DadiKeJokes"],
+  "cast": ["bunty", "dadi", "moti"],
+  "scenes": [
+    {"speaker": "bunty", "voice_text": "कल से मैं सुबह पाँच बजे उठूँगा, जिम जाऊँगा। दस अलार्म लगा दिए हैं!", "caption": "Kal se main subah paanch baje uthunga, gym jaunga. Das alarm laga diye hain!", "emotion": "smug", "action": "wave", "setting": "home"},
+    {"speaker": "dadi", "voice_text": "दस अलार्म? बेटा, तू तो एक अलार्म से भी नहीं उठता।", "caption": "Das alarm? Beta, tu toh ek alarm se bhi nahi uthta.", "emotion": "confused", "action": "idle", "setting": "home"},
+    {"speaker": "bunty", "voice_text": "इसीलिए तो दस, दादी! एक फेल हुआ, तो बाकी नौ हैं ना।", "caption": "Isiliye toh das, Dadi! Ek fail hua, toh baaki nau hain na.", "emotion": "happy", "action": "jump", "setting": "home"},
+    {"speaker": "narrator", "voice_text": "अगली सुबह, ठीक पाँच बजे। अलार्म नंबर एक, दो, तीन, चार...", "caption": "Agli subah, theek paanch baje. Alarm number ek, do, teen, chaar...", "emotion": "shocked", "action": "shake", "setting": "home"},
+    {"speaker": "narrator", "voice_text": "मोती ने दोनों कान दबा लिए। और बंटी? बंटी चैन से सो रहा था।", "caption": "Moti ne dono kaan daba liye. Aur Bunty? Bunty chain se so raha tha.", "emotion": "sad", "action": "squash", "setting": "home"},
+    {"speaker": "dadi", "voice_text": "उठ जा! मैं तो वॉक करके वापस भी आ गई।", "caption": "Uth ja! Main toh walk karke wapas bhi aa gayi.", "emotion": "angry", "action": "walk_in", "setting": "home"},
+    {"speaker": "bunty", "voice_text": "क्या? दादी, मेरे अलार्म बजे ही नहीं क्या?", "caption": "Kya? Dadi, mere alarm baje hi nahi kya?", "emotion": "shocked", "action": "shake", "setting": "home"},
+    {"speaker": "dadi", "voice_text": "बजे ना बेटा। तेरे दस अलार्म से पूरा मोहल्ला उठ गया। बस तू नहीं उठा।", "caption": "Baje na beta. Tere das alarm se poora mohalla uth gaya. Bas tu nahi utha.", "emotion": "smug", "action": "facepalm", "setting": "home"}
+  ]
+}

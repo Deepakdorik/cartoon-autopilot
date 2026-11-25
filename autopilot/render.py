@@ -1,0 +1,547 @@
+"""Draws an original cartoon for each story, with lip-synced characters, and encodes it with ffmpeg."""
+import hashlib
+import math
+import random
+import subprocess
+import wave
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+from . import config
+from .drawing import (CAPTION_Y, SAFE_LEFT, SAFE_RIGHT, WHITE, bold, circle, draw_caption, ease, heavy,
+                      label, rrect, wrap)
+
+W, H = config.WIDTH, config.HEIGHT
+GROUND = 1180
+GAP_SECONDS = 0.12
+INK = (28, 22, 30)
+SERIES_NAME = "Bunty Ki Duniya"
+
+# Original character designs: shape, colours and props
+LOOKS = {
+    "bunty": {"name": "Bunty", "skin": (226, 170, 112), "top": (255, 128, 36), "legs": (46, 74, 140),
+              "hair": "spiky", "hair_color": (34, 26, 24), "height": 1.0, "width": 1.0},
+    "pinky": {"name": "Pinky", "skin": (236, 186, 140), "top": (232, 64, 140), "legs": (250, 220, 120),
+              "hair": "ponytail", "hair_color": (40, 26, 30), "height": .94, "width": .92},
+    "dadi": {"name": "Dadi", "skin": (214, 164, 116), "top": (120, 64, 200), "legs": (120, 64, 200),
+             "hair": "bun", "hair_color": (236, 236, 240), "height": .84, "width": 1.02, "glasses": True,
+             "sari": True},
+    "uncle": {"name": "Verma Uncle", "skin": (206, 150, 100), "top": (40, 160, 96), "legs": (90, 80, 70),
+              "hair": "bald", "hair_color": (150, 150, 150), "height": 1.0, "width": 1.28, "moustache": True},
+    "moti": {"name": "Moti", "dog": True, "fur": (186, 124, 62), "ear": (120, 72, 34)},
+}
+SPEAKER_COLORS = {"bunty": (255, 128, 36), "pinky": (232, 64, 140), "dadi": (150, 96, 230),
+                  "uncle": (40, 170, 100), "narrator": (60, 60, 70)}
+
+
+# ---------- backgrounds ----------
+
+def _sky(draw, top, bottom, a, b, scale):
+    for y in range(0, bottom * scale, 4):
+        t = y / (bottom * scale)
+        color = tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+        draw.rectangle((0, y, W * scale, y + 4), fill=color)
+
+
+def _window(draw, x, y, w, h, s, sky=(140, 210, 255)):
+    draw.rounded_rectangle((x * s, y * s, (x + w) * s, (y + h) * s), 14 * s, fill=(250, 244, 230))
+    draw.rectangle(((x + 18) * s, (y + 18) * s, (x + w - 18) * s, (y + h - 18) * s), fill=sky)
+    draw.rectangle(((x + w / 2 - 6) * s, (y + 18) * s, (x + w / 2 + 6) * s, (y + h - 18) * s), fill=(250, 244, 230))
+
+
+def _tree(draw, x, y, s, size=1.0):
+    draw.rectangle(((x - 22 * size) * s, (y - 160 * size) * s, (x + 22 * size) * s, y * s), fill=(120, 80, 50))
+    for dx, dy, r in ((0, -260, 120), (-90, -200, 90), (90, -200, 90)):
+        draw.ellipse(((x + (dx - r) * size) * s, (y + (dy - r) * size) * s,
+                      (x + (dx + r) * size) * s, (y + (dy + r) * size) * s), fill=(60, 170, 90))
+
+
+@lru_cache(maxsize=16)
+def background(setting: str) -> Image.Image:
+    """Static scenery, drawn at 2x and scaled down for smooth edges."""
+    s = 2
+    img = Image.new("RGB", (W * s, H * s), (255, 255, 255))
+    d = ImageDraw.Draw(img)
+    floor = GROUND + 20
+    if setting in ("home", "kitchen", "office"):
+        wall = {"home": (255, 226, 180), "kitchen": (200, 236, 226), "office": (214, 226, 246)}[setting]
+        d.rectangle((0, 0, W * s, floor * s), fill=wall)
+        d.rectangle((0, floor * s, W * s, H * s), fill={"home": (170, 110, 70), "kitchen": (150, 150, 160),
+                                                        "office": (110, 120, 140)}[setting])
+        if setting == "home":
+            _window(d, 120, 330, 330, 300, s)
+            d.rounded_rectangle((600 * s, 380 * s, 880 * s, 560 * s), 10 * s, fill=(250, 200, 90))
+            d.rounded_rectangle((620 * s, 400 * s, 860 * s, 540 * s), 6 * s, fill=(110, 180, 230))
+            d.rounded_rectangle((560 * s, 930 * s, 1040 * s, 1100 * s), 40 * s, fill=(200, 70, 70))
+            d.rounded_rectangle((540 * s, 860 * s, 1060 * s, 960 * s), 40 * s, fill=(220, 90, 90))
+        elif setting == "kitchen":
+            for x in range(0, W, 90):
+                for y in range(260, 760, 90):
+                    d.rectangle((x * s + 4, y * s + 4, (x + 88) * s, (y + 88) * s), fill=(220, 246, 238))
+            d.rectangle((0, 900 * s, W * s, 960 * s), fill=(120, 90, 70))
+            d.rectangle((0, 960 * s, W * s, floor * s), fill=(170, 130, 100))
+            d.rounded_rectangle((700 * s, 760 * s, 860 * s, 900 * s), 30 * s, fill=(170, 170, 180))
+            d.rectangle((770 * s, 720 * s, 790 * s, 760 * s), fill=(60, 60, 60))
+        else:
+            d.rounded_rectangle((80 * s, 860 * s, 1000 * s, 920 * s), 10 * s, fill=(150, 100, 60))
+            d.rounded_rectangle((640 * s, 640 * s, 900 * s, 840 * s), 12 * s, fill=(40, 44, 56))
+            d.rectangle((660 * s, 660 * s, 880 * s, 820 * s), fill=(90, 200, 250))
+            d.ellipse((150 * s, 330 * s, 330 * s, 510 * s), fill=WHITE, outline=INK, width=8 * s)
+            d.line((240 * s, 420 * s, 240 * s, 360 * s), fill=INK, width=8 * s)
+            d.line((240 * s, 420 * s, 290 * s, 420 * s), fill=INK, width=8 * s)
+    else:
+        night = setting == "night_terrace"
+        _sky(d, 0, floor, (20, 24, 70) if night else (120, 200, 255), (70, 60, 140) if night else (220, 244, 255), s)
+        rng = random.Random(setting)
+        if night:
+            for _ in range(70):
+                x, y = rng.uniform(0, W), rng.uniform(150, 800)
+                d.ellipse(((x - 3) * s, (y - 3) * s, (x + 3) * s, (y + 3) * s), fill=(255, 250, 220))
+            d.ellipse((760 * s, 260 * s, 920 * s, 420 * s), fill=(255, 246, 200))
+            d.rectangle((0, 980 * s, W * s, floor * s), fill=(150, 140, 160))
+            d.rectangle((120 * s, 760 * s, 330 * s, 980 * s), fill=(60, 60, 70))
+        else:
+            d.ellipse((800 * s, 200 * s, 960 * s, 360 * s), fill=(255, 222, 90))
+        if setting in ("street", "market"):
+            for i, x in enumerate(range(-40, W, 230)):
+                h = 380 + rng.randint(0, 260)
+                color = rng.choice([(255, 180, 120), (180, 140, 220), (120, 200, 190), (250, 210, 110)])
+                d.rectangle((x * s, (floor - h) * s, (x + 210) * s, floor * s), fill=color)
+                for wy in range(floor - h + 40, floor - 120, 110):
+                    for wx in (x + 30, x + 120):
+                        d.rectangle((wx * s, wy * s, (wx + 60) * s, (wy + 70) * s), fill=(255, 246, 210))
+        if setting == "market":
+            for i, x in enumerate((60, 400, 740)):
+                for k in range(6):
+                    color = (230, 60, 60) if k % 2 == 0 else WHITE
+                    d.rectangle(((x + k * 47) * s, 760 * s, (x + (k + 1) * 47) * s, 840 * s), fill=color)
+                d.rectangle((x * s, 840 * s, (x + 280) * s, floor * s), fill=(150, 100, 60))
+                for k in range(5):
+                    fruit = [(250, 150, 30), (240, 60, 60), (120, 200, 60)][(i + k) % 3]
+                    d.ellipse(((x + 20 + k * 52) * s, 860 * s, (x + 66 + k * 52) * s, 906 * s), fill=fruit)
+        if setting == "park":
+            _tree(d, 150, floor, s, 1.1)
+            _tree(d, 930, floor, s, .9)
+            d.rounded_rectangle((420 * s, 1000 * s, 760 * s, 1040 * s), 8 * s, fill=(150, 100, 60))
+        if setting == "railway":
+            d.rounded_rectangle((-40 * s, 520 * s, (W + 40) * s, 1000 * s), 40 * s, fill=(40, 90, 170))
+            for x in range(40, W, 200):
+                d.rounded_rectangle((x * s, 600 * s, (x + 140) * s, 740 * s), 16 * s, fill=(210, 236, 255))
+            d.rectangle((0, 880 * s, W * s, 920 * s), fill=(250, 200, 40))
+        ground = {"street": (110, 110, 120), "market": (190, 160, 120), "park": (110, 200, 100),
+                  "night_terrace": (120, 110, 130), "railway": (170, 170, 170)}[setting]
+        d.rectangle((0, floor * s, W * s, H * s), fill=ground)
+        if setting == "street":
+            for x in range(0, W, 200):
+                d.rectangle((x * s, (floor + 150) * s, (x + 110) * s, (floor + 170) * s), fill=WHITE)
+    # Darker band behind the captions so they stay readable on any scenery
+    img = img.resize((W, H), Image.LANCZOS)
+    shade = Image.new("RGB", (W, H - GROUND - 60), (16, 14, 24))
+    img.paste(shade, (0, GROUND + 60), Image.new("L", shade.size, 200))
+    return img
+
+
+# ---------- characters ----------
+
+def _brows(draw, cx, ey, r, emotion, s):
+    w = 34 * s
+    for side in (-1, 1):
+        x = cx + side * 38 * s
+        if emotion == "angry":
+            inner, outer = ey - 30 * s, ey - 52 * s
+        elif emotion == "sad":
+            inner, outer = ey - 54 * s, ey - 34 * s
+        elif emotion == "shocked":
+            inner = outer = ey - 62 * s
+        elif emotion == "confused" and side == 1:
+            inner, outer = ey - 62 * s, ey - 52 * s
+        elif emotion == "smug":
+            inner, outer = ey - 44 * s, ey - 50 * s
+        else:
+            inner, outer = ey - 46 * s, ey - 46 * s
+        draw.line((x - side * w / 2, inner, x + side * w / 2, outer), fill=INK, width=max(4, int(9 * s)))
+
+
+def _mouth(img, draw, cx, my, emotion, open_amount, s):
+    if open_amount > .08:
+        h = (14 + 46 * open_amount) * s
+        w = (30 + 16 * open_amount) * s
+        draw.ellipse((cx - w, my - h / 2, cx + w, my + h / 2), fill=(120, 30, 40))
+        draw.ellipse((cx - w * .6, my + h * .05, cx + w * .6, my + h / 2), fill=(230, 100, 110))
+        return
+    width = max(4, int(7 * s))
+    if emotion in ("happy", "laughing"):
+        draw.chord((cx - 40 * s, my - 34 * s, cx + 40 * s, my + 26 * s), 0, 180, fill=(120, 30, 40))
+    elif emotion == "sad":
+        draw.arc((cx - 32 * s, my, cx + 32 * s, my + 40 * s), 200, 340, fill=INK, width=width)
+    elif emotion == "shocked":
+        draw.ellipse((cx - 16 * s, my - 18 * s, cx + 16 * s, my + 22 * s), fill=(120, 30, 40))
+    elif emotion == "smug":
+        draw.arc((cx - 10 * s, my - 30 * s, cx + 46 * s, my + 12 * s), 20, 140, fill=INK, width=width)
+    elif emotion == "angry":
+        draw.rectangle((cx - 30 * s, my - 6 * s, cx + 30 * s, my + 10 * s), fill=WHITE, outline=INK, width=width)
+    else:
+        draw.arc((cx - 28 * s, my - 26 * s, cx + 28 * s, my + 10 * s), 30, 150, fill=INK, width=width)
+
+
+def _eyes(img, draw, cx, ey, s, look, blink, emotion, glasses):
+    for side in (-1, 1):
+        x = cx + side * 38 * s
+        if blink:
+            draw.line((x - 20 * s, ey, x + 20 * s, ey), fill=INK, width=max(4, int(7 * s)))
+        else:
+            size = 26 if emotion == "shocked" else 22
+            draw.ellipse((x - size * s, ey - (size + 4) * s, x + size * s, ey + (size + 4) * s), fill=WHITE,
+                         outline=INK, width=max(2, int(4 * s)))
+            pupil = 11 * s if emotion != "shocked" else 8 * s
+            px = x + look * 8 * s
+            draw.ellipse((px - pupil, ey - pupil + 2 * s, px + pupil, ey + pupil + 2 * s), fill=INK)
+        if glasses:
+            draw.ellipse((x - 32 * s, ey - 32 * s, x + 32 * s, ey + 32 * s), outline=INK, width=max(3, int(6 * s)))
+    if glasses:
+        draw.line((cx - 6 * s, ey, cx + 6 * s, ey), fill=INK, width=max(3, int(6 * s)))
+
+
+def _hair(img, draw, look, hx, hy, r, s):
+    color, style = look["hair_color"], look["hair"]
+    if style == "spiky":
+        for i in range(-3, 4):
+            x = hx + i * 30 * s
+            draw.polygon([(x - 28 * s, hy - r * .55), (x + i * 4 * s, hy - r - 42 * s), (x + 28 * s, hy - r * .55)],
+                         fill=color)
+        draw.chord((hx - r, hy - r, hx + r, hy + r * .6), 180, 360, fill=color)
+    elif style == "ponytail":
+        draw.chord((hx - r * 1.04, hy - r * 1.06, hx + r * 1.04, hy + r * .7), 175, 365, fill=color)
+        draw.ellipse((hx + r * .7, hy - r * .9, hx + r * 1.35, hy + r * .2), fill=color)
+        circle(img, hx + r * .82, hy - r * .55, 14 * s, (255, 210, 60))
+    elif style == "bun":
+        circle(img, hx, hy - r * 1.05, r * .42, color)
+        draw.chord((hx - r * 1.03, hy - r * 1.04, hx + r * 1.03, hy + r * .5), 180, 360, fill=color)
+    elif style == "bald":
+        for side in (-1, 1):
+            draw.chord((hx + side * r * .78 - r * .32, hy - r * .4, hx + side * r * .78 + r * .32, hy + r * .25),
+                       90 if side < 0 else 270, 270 if side < 0 else 450, fill=color)
+        circle(img, hx - r * .35, hy - r * .6, r * .16, (236, 186, 136), 160)
+
+
+def draw_person(img, key, x, ground, scale, emotion, talk, look, blink, action, t):
+    look_def = LOOKS[key]
+    s = scale * look_def["height"]
+    draw = ImageDraw.Draw(img)
+    bw = 190 * scale * look_def["width"]
+    # Body
+    hip = ground - 160 * s
+    shoulder = hip - 240 * s
+    for side in (-1, 1):
+        lx = x + side * bw * .22
+        if not look_def.get("sari"):
+            rrect(img, lx - 26 * s, hip - 10 * s, 52 * s, ground - hip, 20 * s, look_def["legs"])
+        rrect(img, lx - 40 * s, ground - 26 * s, 80 * s, 34 * s, 16 * s, INK)
+    if look_def.get("sari"):
+        draw.polygon([(x - bw * .42, shoulder + 40 * s), (x + bw * .42, shoulder + 40 * s),
+                      (x + bw * .62, ground - 20 * s), (x - bw * .62, ground - 20 * s)], fill=look_def["top"])
+        draw.line((x - bw * .62, ground - 34 * s, x + bw * .62, ground - 34 * s), fill=(255, 200, 60),
+                  width=max(4, int(16 * s)))
+        draw.line((x - bw * .3, shoulder + 30 * s, x + bw * .5, hip + 40 * s), fill=(255, 200, 60),
+                  width=max(4, int(18 * s)))
+    rrect(img, x - bw / 2, shoulder, bw, hip - shoulder + 30 * s, 70 * s, look_def["top"])
+    # Arms
+    arm_w = max(6, int(30 * s))
+    hand = 26 * s
+    for side in (-1, 1):
+        sx, sy = x + side * bw * .46, shoulder + 40 * s
+        if action == "facepalm" and side == 1:
+            hx, hy = x + 30 * s, shoulder - 120 * s
+        elif action == "wave" and side == 1:
+            hx, hy = sx + 70 * s + math.sin(t * 14) * 26 * s, sy - 150 * s
+        elif emotion in ("angry", "shocked") and talk > .1:
+            hx, hy = sx + side * 90 * s, sy - 60 * s + math.sin(t * 9 + side) * 20 * s
+        else:
+            swing = math.sin(t * 6 + side) * 12 * s if talk > .1 else 0
+            hx, hy = sx + side * 34 * s + swing, hip + 20 * s
+        draw.line((sx, sy, hx, hy), fill=look_def["top"], width=arm_w)
+        circle(img, hx, hy, hand, look_def["skin"])
+    # Head
+    r = 104 * s
+    hx, hy = x, shoulder - r * .82
+    circle(img, hx, hy + r * .9, 30 * s, look_def["skin"])  # neck
+    circle(img, hx, hy, r, look_def["skin"])
+    _hair(img, draw, look_def, hx, hy, r, s)
+    face = look_def["skin"]
+    if emotion == "angry":
+        circle(img, hx, hy + r * .1, r * .9, (230, 60, 50), 70)
+    if emotion in ("happy", "laughing", "smug"):
+        for side in (-1, 1):
+            circle(img, hx + side * 62 * s, hy + 26 * s, 18 * s, (255, 120, 120), 110)
+    ey = hy - 6 * s
+    _eyes(img, draw, hx, ey, s, look, blink, emotion, look_def.get("glasses"))
+    _brows(draw, hx, ey, r, emotion, s)
+    circle(img, hx, hy + 22 * s, 12 * s, tuple(max(0, c - 30) for c in face))  # nose
+    if look_def.get("moustache"):
+        for side in (-1, 1):
+            draw.ellipse((hx + (side * 30 - 32) * s, hy + 32 * s, hx + (side * 30 + 32) * s, hy + 58 * s),
+                         fill=(70, 60, 60))
+    _mouth(img, draw, hx, hy + 62 * s, emotion, talk, s)
+    if action == "facepalm":
+        circle(img, hx + 30 * s, hy + 10 * s, hand * 1.5, look_def["skin"])
+    return hx, hy - r
+
+
+def draw_dog(img, x, ground, scale, emotion, look, blink, t):
+    d = LOOKS["moti"]
+    draw = ImageDraw.Draw(img)
+    s = scale * .8
+    x += 150 * s  # x is where the head goes; the body extends to the right
+    wag = math.sin(t * (16 if emotion in ("happy", "laughing") else 5)) * 26 * s
+    draw.line((x + 120 * s, ground - 120 * s, x + 190 * s + wag, ground - 210 * s), fill=d["fur"],
+              width=max(6, int(26 * s)))
+    rrect(img, x - 150 * s, ground - 190 * s, 290 * s, 150 * s, 70 * s, d["fur"])
+    for lx in (-110, -40, 50, 110):
+        rrect(img, x + (lx - 20) * s, ground - 80 * s, 40 * s, 80 * s, 18 * s, d["fur"])
+    hx, hy = x - 150 * s, ground - 250 * s
+    r = 92 * s
+    circle(img, hx, hy, r, d["fur"])
+    droop = 20 * s if emotion == "sad" else 0
+    for side in (-1, 1):
+        draw.ellipse((hx + side * 70 * s - 30 * s, hy - 70 * s + droop, hx + side * 70 * s + 30 * s,
+                      hy + 60 * s + droop), fill=d["ear"])
+    circle(img, hx, hy + 38 * s, 50 * s, (230, 190, 140))
+    _eyes(img, draw, hx, hy - 16 * s, s * .9, look, blink, emotion, False)
+    _brows(draw, hx, hy - 16 * s, r, emotion, s * .9)
+    circle(img, hx, hy + 22 * s, 18 * s, INK)
+    if emotion in ("happy", "laughing"):
+        rrect(img, hx - 14 * s, hy + 50 * s, 28 * s, 44 * s, 14 * s, (240, 100, 120))
+    return hx, hy - r
+
+
+# ---------- effects ----------
+
+def draw_effect(img, draw, emotion, x, top, t, accent):
+    wobble = math.sin(t * 10) * 6
+    if emotion == "shocked":
+        for i, dx in enumerate((-60, 0, 60)):
+            label(draw, x + dx, top - 60 + wobble * (1 if i % 2 else -1), "!", heavy(110), (255, 220, 40))
+    elif emotion == "confused":
+        label(draw, x + 90, top - 40 + wobble, "?", heavy(110), (120, 220, 255))
+    elif emotion == "laughing":
+        label(draw, x, top - 50 + wobble, "HA HA", heavy(70), (255, 230, 80))
+    elif emotion == "angry":
+        for side in (-1, 1):
+            puff = 20 + (t * 60) % 40
+            circle(img, x + side * 90, top - 10 - puff, 22 + puff / 3, (240, 240, 240), 170)
+    elif emotion == "sad":
+        drop = (t * 160) % 120
+        circle(img, x - 40, top + 150 + drop, 12, (120, 200, 255))
+    elif emotion == "smug":
+        label(draw, x + 100, top - 10 + wobble, "*", heavy(80), (255, 240, 120))
+
+
+# ---------- scenes ----------
+
+class Stage:
+    def __init__(self, story: dict):
+        self.story = story
+        cast = list(dict.fromkeys(story["cast"]))[:3]
+        self.cast = [key for key in cast if key != "moti"] + [key for key in cast if key == "moti"]  # dog on the right
+        positions = {1: [500], 2: [290, 660], 3: [180, 460, 700]}[len(self.cast)]
+        self.home = dict(zip(self.cast, positions))
+        self.accent = (255, 214, 60)
+        self.scale = {1: 1.35, 2: 1.25, 3: 1.08}[len(self.cast)]
+
+
+def _offset(action, t):
+    """Where the acting character moves this frame: (dx, dy)."""
+    if action == "jump":
+        return 0, -abs(math.sin(min(t, 1.0) * math.pi * 2)) * 90 * (1 - min(t, 1.0) * .5)
+    if action == "shake":
+        return math.sin(t * 45) * 16 * max(0.0, 1 - t / 1.2), 0
+    if action == "walk_in":
+        progress = ease(t / .7)
+        return (1 - progress) * 700, -abs(math.sin(t * 14)) * 20 * (1 - progress)
+    if action == "squash":
+        return 0, 30 * math.sin(min(t, .6) / .6 * math.pi)
+    return 0, 0
+
+
+def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, talk: float, total_time: float,
+               total: float, first: bool) -> Image.Image:
+    image = background(scene["setting"]).copy()
+    draw = ImageDraw.Draw(image, "RGBA")
+    speaker = scene["speaker"]
+    for key in stage.cast:
+        x = stage.home[key]
+        acting = key == speaker or (speaker == "narrator" and key == "moti")
+        emotion = scene["emotion"] if acting or speaker == "narrator" else (
+            "confused" if scene["emotion"] == "confused" else "neutral")
+        dx, dy = _offset(scene["action"], scene_time) if acting else (0, 0)
+        if acting and scene["action"] == "walk_in" and x < W / 2:
+            dx = -dx  # characters on the left walk in from the left edge
+        breathe = math.sin(total_time * 2.4 + x) * 4
+        bounce = -abs(math.sin(total_time * 9)) * 10 * talk if acting else 0
+        target = stage.home.get(speaker, W / 2)
+        look = 0 if key == speaker else (1 if target > x else -1 if target < x else 0)
+        blink = (total_time + x / 300) % 3.4 < .12
+        mouth = talk if key == speaker else 0
+        ground = GROUND + dy + breathe + bounce
+        if LOOKS[key].get("dog"):
+            top = draw_dog(image, x + dx, ground, stage.scale, emotion, look, blink, total_time)
+        else:
+            top = draw_person(image, key, x + dx, ground, stage.scale, emotion, mouth, look, blink,
+                              scene["action"] if acting else "idle", total_time)
+        if acting and emotion != "neutral":
+            draw_effect(image, draw, emotion, top[0], top[1], scene_time, stage.accent)
+    # Speaker name chip and karaoke caption
+    name = "Narrator" if speaker == "narrator" else LOOKS[speaker]["name"]
+    font = bold(44)
+    width = font.getlength(name) + 56
+    rrect(image, SAFE_LEFT, CAPTION_Y - 120, width, 70, 35, SPEAKER_COLORS.get(speaker, (60, 60, 70)))
+    label(draw, SAFE_LEFT + width / 2, CAPTION_Y - 85, name, font)
+    draw_caption(image, draw, stage, scene["caption"], min(1, scene_time / max(.1, duration)))
+    # Series chip, and the title as a hook for the first 2.5 seconds
+    chip = bold(38)
+    rrect(image, SAFE_LEFT, 150, chip.getlength(SERIES_NAME) + 48, 62, 31, (20, 18, 30), 200)
+    label(draw, SAFE_LEFT + 24, 181, SERIES_NAME, chip, stage.accent, "lm")
+    if first and total_time < 2.5:
+        font = heavy(68)
+        lines = wrap(stage.story["title"], font, SAFE_RIGHT - SAFE_LEFT - 40)[:3]
+        alpha = int(255 * min(1, (2.5 - total_time) / .4))
+        height = len(lines) * font.size * 1.18 + 44
+        rrect(image, SAFE_LEFT - 10, 250, SAFE_RIGHT - SAFE_LEFT + 20, height, 28, (20, 18, 30), min(225, alpha))
+        for number, line in enumerate(lines):
+            label(draw, (SAFE_LEFT + SAFE_RIGHT) / 2, 250 + 22 + font.size * (.6 + number * 1.18), line, font,
+                  stage.accent if number == 0 else WHITE)
+    rrect(image, 0, 0, max(2, W * total_time / total), 8, 0, stage.accent)
+    return image
+
+
+# ---------- audio ----------
+
+def make_music(seed: int, seconds: float, rate: int) -> np.ndarray:
+    """A bouncy original plucked loop, different for each video, so there is no Content ID risk."""
+    rng = random.Random(seed)
+    root = rng.choice([196.0, 220.0, 246.94, 261.63])
+    scale = [0, 2, 4, 7, 9, 12]
+    beat = 60 / rng.choice([108, 116, 124])
+    samples = int(seconds * rate)
+    out = np.zeros(samples + rate, dtype=np.float32)
+    pattern = [rng.choice(scale) for _ in range(8)]
+    note_len = int(beat / 2 * rate)
+    t = np.arange(note_len) / rate
+    pluck_env = np.exp(-t * 9).astype(np.float32)
+    bass_env = np.exp(-t * 5).astype(np.float32)
+    step = 0
+    while step * note_len < samples:
+        start = step * note_len
+        freq = root * 2 ** (pattern[step % 8] / 12)
+        out[start:start + note_len] += np.sin(math.tau * freq * t) * pluck_env * .5
+        if step % 2 == 0:
+            bass = root / 2 * 2 ** (([0, 0, 5, 7][(step // 8) % 4]) / 12)
+            out[start:start + note_len] += np.sin(math.tau * bass * t) * bass_env * .6
+        step += 1
+    out = out[:samples]
+    return out / max(1e-6, float(np.abs(out).max()))
+
+
+def rimshot(rate: int) -> np.ndarray:
+    """A short original 'ba-dum-tss' made from tones and noise."""
+    rng = np.random.default_rng(7)
+    parts = []
+    for freq, length in ((150, .12), (110, .16)):
+        t = np.arange(int(length * rate)) / rate
+        parts.append(np.sin(math.tau * freq * t) * np.exp(-t * 20))
+    t = np.arange(int(.5 * rate)) / rate
+    parts.append(rng.uniform(-1, 1, len(t)) * np.exp(-t * 7) * .6)
+    return np.concatenate(parts).astype(np.float32)
+
+
+def boing(rate: int) -> np.ndarray:
+    t = np.arange(int(.35 * rate)) / rate
+    freq = 300 + 260 * np.sin(t * 40) * np.exp(-t * 6)
+    return (np.sin(math.tau * np.cumsum(freq) / rate) * np.exp(-t * 7) * .5).astype(np.float32)
+
+
+def mix_audio(clips: list[np.ndarray], story: dict, seed: int, rate: int):
+    gap = np.zeros(int(GAP_SECONDS * rate), dtype=np.float32)
+    parts, durations = [], []
+    for clip in clips:
+        parts.extend((clip, gap))
+        durations.append((len(clip) + len(gap)) / rate)
+    speech = np.concatenate(parts)
+    music = make_music(seed, len(speech) / rate, rate)
+    has_speech = np.max(np.abs(speech)) > 1e-4
+    mixed = speech * .92 + music * (.05 if has_speech else .1)
+    starts = np.cumsum([0] + durations[:-1])
+    effects = []
+    for scene, start in zip(story["scenes"], starts):
+        if scene["action"] in ("jump", "squash"):
+            effects.append((start, boing(rate)))
+    effects.append((starts[-1] + durations[-1] - .9, rimshot(rate)))
+    for start, sound in effects:
+        at = max(0, int(start * rate))
+        end = min(len(mixed), at + len(sound))
+        mixed[at:end] += sound[:end - at] * .28
+    mixed = np.clip(mixed, -1, 1)
+    fade = min(len(mixed), int(.2 * rate))
+    mixed[-fade:] *= np.linspace(1, 0, fade)
+    return (mixed * 32767).astype(np.int16), durations
+
+
+def mouth_track(clip: np.ndarray, rate: int, frames: int) -> np.ndarray:
+    """How open the mouth is on each frame, from the loudness of the speech."""
+    if len(clip) == 0 or float(np.abs(clip).max()) < 1e-4:
+        return np.clip(np.abs(np.sin(np.arange(frames) * 1.3)) * 1.2, 0, 1) * (np.arange(frames) % 9 < 7)
+    step = rate / config.FPS
+    levels = np.array([np.sqrt(np.mean(clip[int(i * step):int((i + 1) * step)] ** 2) or 0) if int(i * step) < len(clip)
+                       else 0 for i in range(frames)])
+    peak = max(1e-6, float(np.percentile(levels, 90)))
+    return np.clip(levels / peak, 0, 1)
+
+
+def render(story: dict, clips: list[np.ndarray], out_path: Path, rate: int = config.TTS_SAMPLE_RATE) -> float:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    seed = int(hashlib.sha256(story["premise"].encode("utf-8")).hexdigest(), 16) % 2**32
+    audio, durations = mix_audio(clips, story, seed, rate)
+    total = len(audio) / rate
+    if not config.MIN_SECONDS <= total <= config.MAX_SECONDS:
+        raise ValueError(f"Video is {total:.1f}s; must be {config.MIN_SECONDS} to {config.MAX_SECONDS}s")
+
+    wav_path = out_path.with_suffix(".wav")
+    with wave.open(str(wav_path), "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(rate)
+        wav.writeframes(audio.tobytes())
+
+    ffmpeg = subprocess.Popen([
+        "ffmpeg", "-y", "-loglevel", "error",
+        "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(config.FPS), "-i", "-",
+        "-i", str(wav_path),
+        "-map", "0:v:0", "-map", "1:a:0",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", str(out_path),
+    ], stdin=subprocess.PIPE)
+
+    stage = Stage(story)
+    starts = list(np.cumsum([0] + durations[:-1]))
+    tracks = [mouth_track(clip, rate, int(d * config.FPS) + 2) for clip, d in zip(clips, durations)]
+    frames = int(total * config.FPS)
+    index = 0
+    try:
+        for frame in range(frames):
+            now = frame / config.FPS
+            while index < len(durations) - 1 and now >= starts[index + 1]:
+                index += 1
+            local = now - starts[index]
+            track = tracks[index]
+            talk = float(track[min(len(track) - 1, int(local * config.FPS))])
+            image = draw_scene(stage, story["scenes"][index], local, durations[index], talk, now, total, index == 0)
+            ffmpeg.stdin.write(image.tobytes())
+    finally:
+        ffmpeg.stdin.close()
+    if ffmpeg.wait() != 0:
+        raise RuntimeError("ffmpeg failed to encode the video")
+    wav_path.unlink(missing_ok=True)
+    return total

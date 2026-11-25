@@ -1,0 +1,108 @@
+"""Makes and uploads one cartoon Short. Anything that fails a check is never published."""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import config, history, quality, render, voice
+
+USER_AGENT = "CartoonAutopilot/1.0"
+
+
+def create_story(session, youtube, entries: list[dict], strategy: dict | None = None) -> dict:
+    from . import brain, trends
+
+    strategy = strategy or {}
+    plan = strategy.get("plan", "")
+    format_name = history.next_format(entries, strategy)
+    trending = trends.popular_titles(youtube)
+    past = [f"{entry['topic']} ({entry.get('title', '')})" for entry in entries]
+    print(f"Style: {format_name}; {len(trending)} popular titles" + ("; following this week's strategy" if plan else ""))
+
+    feedback = ""
+    for attempt in range(1, config.MAX_ATTEMPTS + 1):
+        print(f"Attempt {attempt}: writing the story")
+        try:
+            story = brain.write_story(session, format_name, trending, past, feedback, plan)
+            issues = quality.problems(story)
+            for text in (story["premise"], story["title"]):
+                repeat = history.repeat_problem(entries, text)
+                if repeat:
+                    issues.append(f"story {repeat}; write a completely different situation")
+            if issues:
+                feedback = "; ".join(issues)
+                print(f"Rejected by quality check: {feedback}")
+                continue
+            verdict = brain.review(session, story)
+        except brain.BadAnswer as error:
+            feedback = f"The last answer was unusable: {error}"
+            print(f"Rejected: {feedback}")
+            continue
+
+        if verdict["approved"]:
+            story["topic"] = story["premise"]  # history and the weekly review key stories by topic
+            story["format"] = format_name
+            story["sources"] = []
+            print(f"Approved (funny score {verdict['funny_score']}): {story['title']}")
+            return story
+        feedback = "; ".join(verdict["problems"]) or "The editor rejected the story."
+        print(f"Rejected by the editor: {feedback}")
+    raise RuntimeError(f"No story passed the checks after {config.MAX_ATTEMPTS} attempts")
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="Make and upload one cartoon Short")
+    parser.add_argument("--fixture", type=Path, help="render this saved story instead of calling Gemini")
+    parser.add_argument("--no-upload", action="store_true", help="make the video but do not publish it")
+    args = parser.parse_args(argv)
+    if args.fixture:
+        args.no_upload = True  # A saved test story must never reach the channel
+
+    moment = history.now()
+    entries = history.load()
+    if not args.no_upload:
+        allowed, reason = history.can_upload(entries, moment)
+        if not allowed:
+            print(f"Nothing to do: {reason}")
+            return 0
+
+    youtube = None
+    if args.fixture:
+        story = json.loads(args.fixture.read_text(encoding="utf-8"))
+        issues = quality.problems(story)
+        if issues:
+            print("Fixture failed checks: " + "; ".join(issues))
+            return 1
+    else:
+        import requests
+
+        from . import strategy as weekly
+        from . import youtube as youtube_api
+
+        session = requests.Session()
+        session.headers["User-Agent"] = USER_AGENT
+        youtube = youtube_api.service()
+        youtube_api.check_channel(youtube)
+        story = create_story(session, youtube, entries, weekly.review_if_due(session, youtube, entries, moment))
+
+    stamp = moment.strftime("%Y%m%d-%H%M")
+    video_path = config.OUTPUT_DIR / f"cartoon-{stamp}.mp4"
+    clips = voice.synthesize(story)
+    seconds = render.render(story, clips, video_path)
+    video_path.with_suffix(".json").write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Rendered {video_path} ({seconds:.1f}s): {story['title']}")
+
+    if args.no_upload:
+        return 0
+
+    from . import youtube as youtube_api
+
+    youtube = youtube or youtube_api.service()
+    video_id = youtube_api.upload(youtube, story, video_path)
+    history.record(entries, moment, story, video_id)
+    print(f"Uploaded: https://www.youtube.com/shorts/{video_id}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
