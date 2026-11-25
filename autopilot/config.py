@@ -20,8 +20,8 @@ PRIVACY_STATUS = os.getenv("PRIVACY_STATUS", "public")
 YOUTUBE_CATEGORY_ID = "23"  # Comedy
 TREND_CATEGORY_IDS = ("23", "24")  # Comedy, Entertainment
 
-# Three cartoons a day: about 12 PM, 4 PM and 8 PM India time
-MAX_UPLOADS_PER_DAY = 3
+# One cartoon a day at about 8 PM India time: fewer, better videos are safer for monetization
+MAX_UPLOADS_PER_DAY = 1
 SLOTS = (("noon", 14), ("afternoon", 18), ("evening", 24))  # slot name, ends before this hour
 
 # Story hashtags come first (YouTube shows the first 3 above the title), then these. Keep the total under 10:
