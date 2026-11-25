@@ -45,7 +45,7 @@ def check_channel(youtube) -> None:
 def hashtags(short: dict) -> list[str]:
     """Topic hashtags first (YouTube shows the first 3 above the title), then the channel's own."""
     found, seen = [], set()
-    for raw in [*short.get("hashtags", [])[:3], *config.BASE_HASHTAGS]:
+    for raw in [*short.get("hashtags", [])[:4], *config.BASE_HASHTAGS]:
         tag = "#" + re.sub(r"[^0-9A-Za-z]", "", raw)
         if len(tag) > 2 and tag.lower() not in seen:
             seen.add(tag.lower())

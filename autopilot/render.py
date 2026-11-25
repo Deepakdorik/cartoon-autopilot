@@ -8,17 +8,31 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 from . import config
-from .drawing import (CAPTION_Y, SAFE_LEFT, SAFE_RIGHT, WHITE, bold, circle, draw_caption, ease, heavy,
-                      label, rrect, wrap)
+from .drawing import (CAPTION_Y, SAFE_LEFT, SAFE_RIGHT, WHITE, bold, circle, draw_caption, ease, fit, heavy,
+                      label, pop, rrect, wrap)
 
 W, H = config.WIDTH, config.HEIGHT
 GROUND = 1180
 GAP_SECONDS = 0.12
 INK = (28, 22, 30)
+OUTLINE = (22, 16, 26)
 SERIES_NAME = "Bunty Ki Duniya"
+SHADE_TOP = 1090
+# Comic pop-up words for strong reactions, in the style of modern animated Shorts
+BURSTS = {
+    "shocked": ("KYA?!", (255, 214, 40)),
+    "angry": ("GRRR!", (255, 96, 64)),
+    "laughing": ("HAHA!", (255, 214, 40)),
+    "confused": ("HUH?", (110, 214, 255)),
+    "smug": ("HEHE", (255, 160, 214)),
+    "happy": ("YAY!", (140, 236, 120)),
+    "sad": ("UFF...", (150, 196, 255)),
+}
+STRONG = ("shocked", "angry", "laughing")
+_RING = [min(255, v * 6) for v in range(256)]
 
 # Original character designs: shape, colours and props
 LOOKS = {
@@ -137,11 +151,26 @@ def background(setting: str) -> Image.Image:
         if setting == "street":
             for x in range(0, W, 200):
                 d.rectangle((x * s, (floor + 150) * s, (x + 110) * s, (floor + 170) * s), fill=WHITE)
-    # Darker band behind the captions so they stay readable on any scenery
+    # A darker line where the floor meets the wall or road gives the scene depth
+    d.rectangle((0, (floor - 4) * s, W * s, (floor + 6) * s), fill=(0, 0, 0))
     img = img.resize((W, H), Image.LANCZOS)
-    shade = Image.new("RGB", (W, H - GROUND - 60), (16, 14, 24))
-    img.paste(shade, (0, GROUND + 60), Image.new("L", shade.size, 200))
-    return img
+    img.paste((10, 8, 20), (0, 0, W, H), _vignette())
+    return img.convert("RGBA")
+
+
+@lru_cache(maxsize=1)
+def _vignette() -> Image.Image:
+    """Soft dark corners that pull the eye to the characters."""
+    y, x = np.ogrid[0:H, 0:W]
+    distance = np.sqrt(((x - W / 2) / (W * .78)) ** 2 + ((y - H * .42) / (H * .72)) ** 2)
+    return Image.fromarray(np.clip((distance - .55) * 300, 0, 110).astype(np.uint8), "L")
+
+
+@lru_cache(maxsize=1)
+def _bottom_shade() -> Image.Image:
+    """Gradient behind the captions so they stay readable on any scenery, even while the camera moves."""
+    rows = np.clip((np.arange(H - SHADE_TOP) / 220) * 215, 0, 215).astype(np.uint8)
+    return Image.fromarray(np.repeat(rows[:, None], W, axis=1), "L")
 
 
 # ---------- characters ----------
@@ -319,24 +348,84 @@ def draw_dog(img, x, ground, scale, emotion, look, blink, t):
 
 # ---------- effects ----------
 
-def draw_effect(img, draw, emotion, x, top, t, accent):
-    wobble = math.sin(t * 10) * 6
-    if emotion == "shocked":
-        for i, dx in enumerate((-60, 0, 60)):
-            label(draw, x + dx, top - 60 + wobble * (1 if i % 2 else -1), "!", heavy(110), (255, 220, 40))
-    elif emotion == "confused":
-        label(draw, x + 90, top - 40 + wobble, "?", heavy(110), (120, 220, 255))
-    elif emotion == "laughing":
-        label(draw, x, top - 50 + wobble, "HA HA", heavy(70), (255, 230, 80))
-    elif emotion == "angry":
+def draw_effect(img, draw, emotion, x, top, t, accent=None):
+    """Small effects that live in the scene itself (they move with the camera)."""
+    if emotion == "angry":
         for side in (-1, 1):
             puff = 20 + (t * 60) % 40
             circle(img, x + side * 90, top - 10 - puff, 22 + puff / 3, (240, 240, 240), 170)
     elif emotion == "sad":
         drop = (t * 160) % 120
         circle(img, x - 40, top + 150 + drop, 12, (120, 200, 255))
-    elif emotion == "smug":
-        label(draw, x + 100, top - 10 + wobble, "*", heavy(80), (255, 240, 120))
+
+
+def _burst(draw, x, y, emotion, t):
+    """A comic star with a reaction word that pops in, wobbles and pops out."""
+    text, color = BURSTS[emotion]
+    size = pop(t / .3)
+    if t > 1.6:
+        size *= 1 - ease((t - 1.6) / .25)
+    if size <= .06:
+        return
+    r = 120 * size
+    x = min(max(x + 170, SAFE_LEFT + 150), SAFE_RIGHT - 150)
+    y = min(max(y - 30, 320), 980)
+    spin = math.sin(t * 6) * .08
+    points = []
+    for i in range(24):
+        angle = spin + i / 24 * math.tau
+        reach = r if i % 2 == 0 else r * .74
+        points.append((x + math.cos(angle) * reach * 1.3, y + math.sin(angle) * reach))
+    draw.polygon(points, fill=color, outline=OUTLINE, width=max(2, int(8 * size)))
+    font = fit(text, int(r * 2.1), max(12, int(r * .62)), heavy, 10)
+    label(draw, x, y, text, font, WHITE)
+
+
+def _speed_lines(draw, cx, cy, strength, seed):
+    """Manga-style focus lines that rush toward the face on big moments."""
+    rng = random.Random(seed)
+    for i in range(40):
+        angle = i / 40 * math.tau + rng.uniform(-.05, .05)
+        inner = rng.uniform(430, 600)
+        width = rng.uniform(.006, .018)
+        points = [(cx + math.cos(angle) * 1700, cy + math.sin(angle) * 1700),
+                  (cx + math.cos(angle + width) * 1700, cy + math.sin(angle + width) * 1700),
+                  (cx + math.cos(angle + width / 2) * inner, cy + math.sin(angle + width / 2) * inner)]
+        draw.polygon(points, fill=(255, 255, 255, int(150 * strength)))
+
+
+# ---------- characters on stage ----------
+
+def _paste_clipped(dest, sprite, x, y):
+    """alpha_composite that also works when the sprite hangs off the frame edge."""
+    left, top = max(0, -x), max(0, -y)
+    right, bottom = min(sprite.width, W - x), min(sprite.height, H - y)
+    if right <= left or bottom <= top:
+        return
+    if (left, top, right, bottom) != (0, 0, sprite.width, sprite.height):
+        sprite = sprite.crop((left, top, right, bottom))
+    dest.alpha_composite(sprite, (x + left, y + top))
+
+
+def _place(world, layer, squash):
+    """Adds a bold cartoon outline around a character, squashes or stretches it, and puts it in the scene."""
+    box = layer.getbbox()
+    if not box:
+        return
+    pad = 12
+    left, top = max(0, box[0] - pad), max(0, box[1] - pad)
+    right, bottom = min(W, box[2] + pad), min(H, box[3] + pad)
+    sprite = layer.crop((left, top, right, bottom))
+    width, height = sprite.size
+    small = sprite.getchannel("A").resize((max(1, width // 2), max(1, height // 2)), Image.BILINEAR)
+    ring = small.filter(ImageFilter.MaxFilter(7)).resize((width, height), Image.BILINEAR).point(_RING)
+    outlined = Image.new("RGBA", (width, height), OUTLINE + (0,))
+    outlined.putalpha(ring)
+    outlined.alpha_composite(sprite)
+    if abs(squash - 1) > .004:
+        outlined = outlined.resize((max(1, round(width / squash)), max(1, round(height * squash))), Image.BILINEAR)
+    middle = (left + right) / 2
+    _paste_clipped(world, outlined, int(middle - outlined.width / 2), int(bottom - outlined.height))
 
 
 # ---------- scenes ----------
@@ -350,6 +439,14 @@ class Stage:
         self.home = dict(zip(self.cast, positions))
         self.accent = (255, 214, 60)
         self.scale = {1: 1.35, 2: 1.25, 3: 1.08}[len(self.cast)]
+
+    def face(self, key) -> tuple[float, float]:
+        """Roughly where a character's face is, so the camera can push in on it."""
+        if key not in self.home:
+            return W / 2, GROUND - 420 * self.scale
+        if LOOKS[key].get("dog"):
+            return self.home[key] + 30 * self.scale, GROUND - 210 * self.scale
+        return self.home[key], GROUND - 470 * self.scale * LOOKS[key]["height"]
 
 
 def _offset(action, t):
@@ -366,11 +463,49 @@ def _offset(action, t):
     return 0, 0
 
 
+def _focus_key(stage, speaker):
+    if speaker in stage.home:
+        return speaker
+    return "moti" if "moti" in stage.home else None
+
+
+def camera(stage: Stage, scene: dict, t: float, duration: float, first: bool, last: bool):
+    """Zoom and centre for this frame: a slow push-in on normal lines, a snappy punch-in on big reactions,
+    a pull-out reveal on the opening hook and a hard zoom on the punchline."""
+    fx, fy = stage.face(_focus_key(stage, scene["speaker"]))
+    mx, my = W / 2, GROUND - 380 * stage.scale
+    strong = scene["emotion"] in STRONG or scene["action"] in ("jump", "shake", "squash")
+    if first and t < 2.5:
+        zoom, blend = 1.24 - .17 * ease(t / 2.5), .25
+    elif last and t > duration - .9:
+        k = pop((t - (duration - .9)) / .3)
+        zoom, blend = 1.12 + .28 * k, .35 + .6 * min(1.0, k)
+    elif strong:
+        zoom, blend = 1.06 + .2 * pop(t / .28), .75
+    else:
+        zoom, blend = 1.06 + .07 * ease(t / max(.1, duration)), .4
+    cx, cy = mx + (fx - mx) * blend, my + (fy - my) * blend
+    if (scene["emotion"] in ("shocked", "angry") or scene["action"] == "shake") and t < .45:
+        fade = 1 - t / .45
+        cx += math.sin(t * 70) * 18 * fade
+        cy += math.cos(t * 55) * 12 * fade
+    return zoom, cx, cy
+
+
+def _apply_camera(world, zoom, cx, cy):
+    width, height = W / zoom, H / zoom
+    left = min(max(cx - width / 2, 0), W - width)
+    top = min(max(cy - height / 2, 0), H - height)
+    frame = world.resize((W, H), Image.BILINEAR, box=(left, top, left + width, top + height))
+    return frame, (left, top, zoom)
+
+
 def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, talk: float, total_time: float,
-               total: float, first: bool) -> Image.Image:
-    image = background(scene["setting"]).copy()
-    draw = ImageDraw.Draw(image, "RGBA")
+               total: float, first: bool, previous: dict | None = None, last: bool = False) -> Image.Image:
+    world = background(scene["setting"]).copy()
+    world_draw = ImageDraw.Draw(world, "RGBA")
     speaker = scene["speaker"]
+    heads = []
     for key in stage.cast:
         x = stage.home[key]
         acting = key == speaker or (speaker == "narrator" and key == "moti")
@@ -386,32 +521,80 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
         blink = (total_time + x / 300) % 3.4 < .12
         mouth = talk if key == speaker else 0
         ground = GROUND + dy + breathe + bounce
-        if LOOKS[key].get("dog"):
-            top = draw_dog(image, x + dx, ground, stage.scale, emotion, look, blink, total_time)
+        dog = LOOKS[key].get("dog")
+
+        # Squash and stretch: breathing, talking, and the bigger actions
+        squash = 1 + .012 * math.sin(total_time * 2.4 + x)
+        if acting:
+            squash += .035 * talk * math.sin(total_time * 18)
+            if scene["action"] == "squash":
+                squash -= .14 * math.sin(min(scene_time, .6) / .6 * math.pi)
+            elif scene["action"] == "jump" and dy < -15:
+                squash += .07
+
+        # A soft shadow that shrinks when the character jumps
+        lift = min(1.0, max(0.0, -dy) / 90)
+        centre = x + dx + (150 * stage.scale * .8 if dog else 0)
+        spread = (190 if dog else 150) * stage.scale * (1 - .35 * lift)
+        world_draw.ellipse((centre - spread, GROUND - 16, centre + spread, GROUND + 22),
+                           fill=(0, 0, 0, int(80 * (1 - .4 * lift))))
+
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        if dog:
+            top = draw_dog(layer, x + dx, ground, stage.scale, emotion, look, blink, total_time)
         else:
-            top = draw_person(image, key, x + dx, ground, stage.scale, emotion, mouth, look, blink,
+            top = draw_person(layer, key, x + dx, ground, stage.scale, emotion, mouth, look, blink,
                               scene["action"] if acting else "idle", total_time)
-        if acting and emotion != "neutral":
-            draw_effect(image, draw, emotion, top[0], top[1], scene_time, stage.accent)
-    # Speaker name chip and karaoke caption
+        _place(world, layer, squash)
+        if acting:
+            heads.append((top, emotion))
+            if emotion in ("angry", "sad"):
+                draw_effect(world, world_draw, emotion, top[0], top[1], scene_time)
+
+    zoom, cx, cy = camera(stage, scene, scene_time, duration, first, last)
+    frame, (left, top_edge, zoom) = _apply_camera(world, zoom, cx, cy)
+    image = frame.convert("RGB")
+    draw = ImageDraw.Draw(image, "RGBA")
+
+    def on_screen(point):
+        return (point[0] - left) * zoom, (point[1] - top_edge) * zoom
+
+    # Big-moment effects, drawn on top of the moving camera
+    face = on_screen(stage.face(_focus_key(stage, speaker)))
+    punchline = last and scene_time > duration - .9
+    if (scene["emotion"] in ("shocked", "angry") and scene_time < .5) or punchline:
+        strength = 1 - scene_time / .5 if not punchline else min(1.0, (scene_time - (duration - .9)) / .2)
+        _speed_lines(draw, face[0], face[1], max(0.0, strength), int(total_time * 15))
+    for head, emotion in heads:
+        if emotion in BURSTS:
+            sx, sy = on_screen(head)
+            _burst(draw, sx, sy, emotion, scene_time)
+    if previous is not None and previous["setting"] != scene["setting"] and scene_time < .16:
+        draw.rectangle((0, 0, W, H), fill=(255, 255, 255, int(255 * (1 - scene_time / .16))))
+
+    image.paste((12, 10, 20), (0, SHADE_TOP, W, H), _bottom_shade())
+    # Speaker name chip slides in, then the karaoke caption
     name = "Narrator" if speaker == "narrator" else LOOKS[speaker]["name"]
     font = bold(44)
     width = font.getlength(name) + 56
-    rrect(image, SAFE_LEFT, CAPTION_Y - 120, width, 70, 35, SPEAKER_COLORS.get(speaker, (60, 60, 70)))
-    label(draw, SAFE_LEFT + width / 2, CAPTION_Y - 85, name, font)
+    slide = -(1 - ease(scene_time / .22)) * 340
+    rrect(image, SAFE_LEFT + slide, CAPTION_Y - 120, width, 70, 35, SPEAKER_COLORS.get(speaker, (60, 60, 70)))
+    label(draw, SAFE_LEFT + slide + width / 2, CAPTION_Y - 85, name, font)
     draw_caption(image, draw, stage, scene["caption"], min(1, scene_time / max(.1, duration)))
     # Series chip, and the title as a hook for the first 2.5 seconds
     chip = bold(38)
     rrect(image, SAFE_LEFT, 150, chip.getlength(SERIES_NAME) + 48, 62, 31, (20, 18, 30), 200)
     label(draw, SAFE_LEFT + 24, 181, SERIES_NAME, chip, stage.accent, "lm")
     if first and total_time < 2.5:
-        font = heavy(68)
+        font = heavy(72)
         lines = wrap(stage.story["title"], font, SAFE_RIGHT - SAFE_LEFT - 40)[:3]
         alpha = int(255 * min(1, (2.5 - total_time) / .4))
+        drop = (1 - ease(total_time / .3)) * -120
         height = len(lines) * font.size * 1.18 + 44
-        rrect(image, SAFE_LEFT - 10, 250, SAFE_RIGHT - SAFE_LEFT + 20, height, 28, (20, 18, 30), min(225, alpha))
+        rrect(image, SAFE_LEFT - 10, 250 + drop, SAFE_RIGHT - SAFE_LEFT + 20, height, 28, (20, 18, 30),
+              min(225, alpha))
         for number, line in enumerate(lines):
-            label(draw, (SAFE_LEFT + SAFE_RIGHT) / 2, 250 + 22 + font.size * (.6 + number * 1.18), line, font,
+            label(draw, (SAFE_LEFT + SAFE_RIGHT) / 2, 250 + drop + 22 + font.size * (.6 + number * 1.18), line, font,
                   stage.accent if number == 0 else WHITE)
     rrect(image, 0, 0, max(2, W * total_time / total), 8, 0, stage.accent)
     return image
@@ -432,6 +615,11 @@ def make_music(seed: int, seconds: float, rate: int) -> np.ndarray:
     t = np.arange(note_len) / rate
     pluck_env = np.exp(-t * 9).astype(np.float32)
     bass_env = np.exp(-t * 5).astype(np.float32)
+    # A light kick and hi-hat give the loop a modern, punchy groove
+    kick_t = t[:min(note_len, int(.18 * rate))]
+    kick = np.sin(math.tau * np.cumsum(50 + 110 * np.exp(-kick_t * 30)) / rate) * np.exp(-kick_t * 16)
+    hat_t = t[:min(note_len, int(.05 * rate))]
+    hat = np.random.default_rng(seed).uniform(-1, 1, len(hat_t)) * np.exp(-hat_t * 70)
     step = 0
     while step * note_len < samples:
         start = step * note_len
@@ -440,6 +628,9 @@ def make_music(seed: int, seconds: float, rate: int) -> np.ndarray:
         if step % 2 == 0:
             bass = root / 2 * 2 ** (([0, 0, 5, 7][(step // 8) % 4]) / 12)
             out[start:start + note_len] += np.sin(math.tau * bass * t) * bass_env * .6
+            out[start:start + len(kick)] += kick * .7
+        else:
+            out[start:start + len(hat)] += hat * .18
         step += 1
     out = out[:samples]
     return out / max(1e-6, float(np.abs(out).max()))
@@ -463,6 +654,28 @@ def boing(rate: int) -> np.ndarray:
     return (np.sin(math.tau * np.cumsum(freq) / rate) * np.exp(-t * 7) * .5).astype(np.float32)
 
 
+@lru_cache(maxsize=4)
+def whoosh(rate: int) -> np.ndarray:
+    """An airy swoosh for scene changes: noise whose brightness sweeps up and back down."""
+    rng = np.random.default_rng(3)
+    n = int(.32 * rate)
+    noise = rng.uniform(-1, 1, n)
+    brightness = .02 + .33 * np.sin(np.linspace(0, math.pi, n))
+    out, level = np.empty(n), 0.0
+    for i in range(n):
+        level += brightness[i] * (noise[i] - level)
+        out[i] = level
+    out *= np.sin(np.linspace(0, math.pi, n)) ** 2
+    return (out / max(1e-6, float(np.abs(out).max())) * .7).astype(np.float32)
+
+
+def pop_sound(rate: int) -> np.ndarray:
+    """A cartoon 'pop' for the reaction bubbles."""
+    t = np.arange(int(.09 * rate)) / rate
+    freq = 950 - 4500 * t
+    return (np.sin(math.tau * np.cumsum(freq) / rate) * np.exp(-t * 30) * .7).astype(np.float32)
+
+
 def mix_audio(clips: list[np.ndarray], story: dict, seed: int, rate: int):
     gap = np.zeros(int(GAP_SECONDS * rate), dtype=np.float32)
     parts, durations = [], []
@@ -475,9 +688,15 @@ def mix_audio(clips: list[np.ndarray], story: dict, seed: int, rate: int):
     mixed = speech * .92 + music * (.05 if has_speech else .1)
     starts = np.cumsum([0] + durations[:-1])
     effects = []
+    previous = None
     for scene, start in zip(story["scenes"], starts):
         if scene["action"] in ("jump", "squash"):
             effects.append((start, boing(rate)))
+        if previous is not None and previous["setting"] != scene["setting"]:
+            effects.append((start - .12, whoosh(rate)))
+        if scene["emotion"] in (*STRONG, "confused"):
+            effects.append((start + .05, pop_sound(rate)))
+        previous = scene
     effects.append((starts[-1] + durations[-1] - .9, rimshot(rate)))
     for start, sound in effects:
         at = max(0, int(start * rate))
@@ -537,7 +756,9 @@ def render(story: dict, clips: list[np.ndarray], out_path: Path, rate: int = con
             local = now - starts[index]
             track = tracks[index]
             talk = float(track[min(len(track) - 1, int(local * config.FPS))])
-            image = draw_scene(stage, story["scenes"][index], local, durations[index], talk, now, total, index == 0)
+            scenes = story["scenes"]
+            image = draw_scene(stage, scenes[index], local, durations[index], talk, now, total, index == 0,
+                               scenes[index - 1] if index else None, index == len(scenes) - 1)
             ffmpeg.stdin.write(image.tobytes())
     finally:
         ffmpeg.stdin.close()

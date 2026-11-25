@@ -24,7 +24,10 @@ TREND_CATEGORY_IDS = ("23", "24")  # Comedy, Entertainment
 MAX_UPLOADS_PER_DAY = 3
 SLOTS = (("noon", 14), ("afternoon", 18), ("evening", 24))  # slot name, ends before this hour
 
-BASE_HASHTAGS = ("#Shorts", "#HindiCartoon", "#DesiComedy")
+# Story hashtags come first (YouTube shows the first 3 above the title), then these. Keep the total under 10:
+# YouTube ignores every hashtag on a video that has more than 15.
+BASE_HASHTAGS = ("#Shorts", "#HindiCartoon", "#DesiComedy", "#Funny", "#Comedy", "#Cartoon")
+TRACK_DAYS = 7  # Each Short's views, likes and comments are recorded every day for its first 7 days
 REPEAT_SIMILARITY = 0.6
 STRATEGY_DAYS = 7
 MIN_REVIEW_AGE_HOURS = 48

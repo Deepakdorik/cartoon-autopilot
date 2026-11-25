@@ -97,7 +97,9 @@ Rules:
 - premise: one English sentence describing the situation and the twist, specific enough to tell stories apart.
 - cast: the 2 or 3 characters on screen (Moti may be one of them).
 - 6 to 10 scenes. Scene 1 must hook within 2 seconds with a funny line or a weird situation, not an introduction.
-  Build up, then end on a clear punchline in the last scene. Do not ask for likes or subscribers.
+  Every scene must escalate: a new surprise, reaction or reversal, never a filler line. Use big reactions
+  (shocked, angry, laughing) on the turning points so the animation pops. End on a clear, quotable punchline in the
+  last scene that makes people want to rewatch it or send it to a friend. Do not ask for likes or subscribers.
 - speaker: who talks in this scene (one of the cast, or narrator). Moti never talks; for Moti's reaction use the narrator
   with Moti in the cast. Keep narrator lines short; most lines should be dialogue.
 - voice_text: the spoken line in Hinglish written in Devanagari script, 85 to 125 words across all scenes.
@@ -105,11 +107,20 @@ Rules:
 - caption: the same words in Roman-script Hinglish.
 - emotion: one of {emotions}. action: one of {actions}. Match both to the line.
 - setting: one of {settings}. Use one or two settings in total.
-- title: 30 to 60 characters in Roman Hinglish that makes people curious about the situation without giving away the twist.
-  No ALL CAPS words, no emoji, no hashtags, no "shocking" or "100%".
-- description: 2 short lines in Roman Hinglish that set up the situation. No links.
-- tags: 6 to 10 search phrases people would type (for example "hindi cartoon comedy", "dadi jokes cartoon").
-- hashtags: 2 or 3 specific CamelCase hashtags about this story (for example "#DadiKeJokes"). Do not use #Shorts.""",
+- title: 30 to 60 characters in Roman Hinglish built to be tapped in a Shorts feed: a relatable situation or an
+  open curiosity gap that the video pays off, without giving away the twist. Patterns that work well on Indian Shorts:
+  "Jab Dadi ne ...", "POV: ...", "Har ghar mein ek aisa ...", "Bunty ka ... plan", or a short question.
+  Look at the popular titles above for wording people respond to today, but never copy one.
+  You may end with exactly one fitting emoji (for example 😂, 🤣, 😅 or 🤯). No ALL CAPS words, no hashtags,
+  no "shocking", "100%" or promises the video does not keep: the title must honestly match the story.
+- description: 2 short lines in Roman Hinglish that set up the situation, then a third line with a fun, easy question
+  that viewers will want to answer in the comments (for example "Aapke ghar mein Dadi kaun hai?"). No links,
+  no asking for likes or subscribers.
+- tags: 8 to 12 search phrases people really type (for example "hindi cartoon comedy", "funny cartoon video",
+  "dadi jokes cartoon", "desi family comedy").
+- hashtags: 4 hashtags: 2 specific CamelCase ones about this story (for example "#DadiKeJokes") and 2 popular ones
+  that people follow for this kind of video (for example "#FunnyCartoon", "#HindiComedy", "#FamilyComedy").
+  Do not use #Shorts.""",
                STORY_SCHEMA)
 
 
@@ -126,10 +137,11 @@ def review(session, story: dict) -> dict:
 
 approved is true only if: the story is original (not a famous joke, meme script or film scene), it breaks no channel rule,
 nobody is mocked for who they are, the title honestly matches the story, the last scene lands a clear punchline,
-and it is genuinely funny for Indian teens and adults.
+and it is genuinely funny for Indian teens and adults. Also judge the hook (would someone stop scrolling in the
+first 2 seconds?) and the title (would they tap it, and does the video honestly deliver it?).
 funny_score: 1 to 10, where 7 means most viewers would smile and share it.
 problems: each concrete issue and how to fix it, or empty.""", REVIEW_SCHEMA)
-    if verdict["funny_score"] < 6:
+    if verdict["funny_score"] < 7:
         verdict["approved"] = False
         verdict["problems"].append(f"Not funny enough (score {verdict['funny_score']}): sharpen the twist and punchline.")
     return verdict

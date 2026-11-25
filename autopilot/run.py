@@ -50,6 +50,18 @@ def create_story(session, youtube, entries: list[dict], strategy: dict | None = 
     raise RuntimeError(f"No story passed the checks after {config.MAX_ATTEMPTS} attempts")
 
 
+def track(youtube, entries: list[dict], moment) -> None:
+    """Updates the 7-day performance numbers. A failure here never stops the day's Short."""
+    from . import tracker
+
+    try:
+        if tracker.update(youtube, entries, moment):
+            history.save(entries)
+        tracker.write_report(entries, moment)
+    except Exception as error:  # noqa: BLE001
+        print(f"7-day tracking skipped: {error}")
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Make and upload one cartoon Short")
     parser.add_argument("--fixture", type=Path, help="render this saved story instead of calling Gemini")
@@ -83,6 +95,7 @@ def main(argv=None) -> int:
         session.headers["User-Agent"] = USER_AGENT
         youtube = youtube_api.service()
         youtube_api.check_channel(youtube)
+        track(youtube, entries, moment)
         story = create_story(session, youtube, entries, weekly.review_if_due(session, youtube, entries, moment))
 
     stamp = moment.strftime("%Y%m%d-%H%M")

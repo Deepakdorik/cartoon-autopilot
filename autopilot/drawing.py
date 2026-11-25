@@ -67,6 +67,8 @@ def rrect(img, x, y, width, height, radius, color, alpha=255):
     if width < 2 or height < 2:
         return
     radius = min(int(radius), width // 2, height // 2)
+    if img.mode == "RGBA" and len(color) == 3:
+        color = (*color, 255)
     mask = _round_mask(width, height, radius)
     if alpha < 255:
         mask = mask.point(lambda v: v * alpha // 255)
@@ -99,8 +101,9 @@ def wrap(text: str, font, max_width: int) -> list[str]:
 
 
 def label(draw, x, y, text, font, fill=WHITE, anchor="mm"):
-    draw.text((x, y), text, font=font, fill=fill, anchor=anchor,
-              stroke_width=max(2, font.size // 16), stroke_fill=(0, 0, 0))
+    # Light words get a black outline; dark words (on the highlight box) look cleaner without one
+    outline = max(2, font.size // 16) if sum(fill[:3]) >= 200 else 0
+    draw.text((x, y), text, font=font, fill=fill, anchor=anchor, stroke_width=outline, stroke_fill=(0, 0, 0))
 
 
 def centered(draw, y, text, font, fill=WHITE, line_gap=1.16):
@@ -148,6 +151,11 @@ def draw_caption(img, draw, stage, caption: str, progress: float):
         x = (SAFE_LEFT + SAFE_RIGHT) / 2 - line_width / 2
         y = CAPTION_Y + line_index * font.size * 1.22
         for word_index, word in line:
-            color = stage.accent if word_index == highlight else WHITE
-            label(draw, x, y, word, font, color, "lm")
-            x += font.getlength(word) + space
+            word_width = font.getlength(word)
+            if word_index == highlight:
+                # The word being spoken sits in a bright box, the caption style viewers know from popular Shorts
+                rrect(img, x - 14, y - font.size * .66, word_width + 28, font.size * 1.3, 18, stage.accent)
+                label(draw, x, y, word, font, (24, 18, 28), "lm")
+            else:
+                label(draw, x, y, word, font, WHITE, "lm")
+            x += word_width + space

@@ -11,7 +11,7 @@ import numpy as np
 from googleapiclient.discovery import build
 from googleapiclient.http import HttpMockSequence
 
-from autopilot import brain, config, history, quality, render, run, youtube
+from autopilot import brain, config, history, quality, render, run, tracker, youtube
 
 SAMPLE = json.loads((config.ROOT / "fixtures" / "sample.json").read_text(encoding="utf-8"))
 CHART = json.dumps({"items": [{
@@ -140,6 +140,18 @@ class Video(unittest.TestCase):
                     image = render.draw_scene(stage, scene, .4, 2.0, .7, 1.0, 30.0, True)
                     self.assertEqual(image.size, (config.WIDTH, config.HEIGHT))
 
+    def test_transition_and_punchline_frames(self):
+        stage = render.Stage(story())
+        before = {"speaker": "bunty", "caption": "Pehle", "emotion": "happy", "action": "idle", "setting": "home"}
+        scene = {"speaker": "dadi", "caption": "Baje na beta", "emotion": "shocked", "action": "shake",
+                 "setting": "park"}
+        flash = render.draw_scene(stage, scene, .02, 2.0, .5, 10.0, 30.0, False, before, False)
+        self.assertGreater(sum(flash.getpixel((540, 700))), 600)  # white flash on a change of place
+        punch = render.draw_scene(stage, scene, 1.9, 2.0, .5, 29.9, 30.0, False, scene, True)
+        self.assertEqual(punch.size, (config.WIDTH, config.HEIGHT))
+        zoom, *_ = render.camera(stage, scene, 1.9, 2.0, False, True)
+        self.assertGreater(zoom, 1.3)  # hard zoom on the punchline
+
     def test_mouth_follows_speech_loudness(self):
         rate = config.TTS_SAMPLE_RATE
         clip = np.concatenate([np.zeros(rate // 2), np.sin(np.arange(rate // 2) / 5) * .5]).astype(np.float32)
@@ -153,6 +165,27 @@ class Video(unittest.TestCase):
         audio, durations = render.mix_audio(clips, SAMPLE, 1, rate)
         self.assertEqual(len(durations), len(SAMPLE["scenes"]))
         self.assertGreater(np.abs(audio).max(), 1000)
+
+
+class Tracking(unittest.TestCase):
+    def test_views_are_recorded_daily_for_seven_days(self):
+        stats = json.dumps({"items": [{"id": "abc", "statistics": {"viewCount": "1200", "likeCount": "90",
+                                                                     "commentCount": "7"}}]})
+        entries = [
+            {"date": "2026-11-25", "slot": "noon", "title": "Fresh one", "video_id": "abc"},
+            {"date": "2026-11-10", "slot": "noon", "title": "Too old", "video_id": "old"},
+        ]
+        self.assertTrue(tracker.update(fake_youtube([({"status": "200"}, stats)]), entries, at(27, 13)))
+        self.assertEqual(entries[0]["daily"]["3"]["views"], 1200)
+        self.assertNotIn("daily", entries[1])
+        text = tracker.report(entries, at(27, 13))
+        self.assertIn("Day 7", text)
+        self.assertIn("1,200", text)
+
+    def test_hashtags_stay_under_youtube_limit(self):
+        tags = youtube.hashtags({"hashtags": ["#One", "#Two", "#Three", "#Four", "#Five"]})
+        self.assertLessEqual(len(tags), 15)
+        self.assertEqual(tags[:4], ["#One", "#Two", "#Three", "#Four"])
 
 
 class Upload(unittest.TestCase):

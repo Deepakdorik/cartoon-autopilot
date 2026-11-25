@@ -4,7 +4,13 @@
 
 **What it is:** original funny cartoon mini-stories in Hinglish, posted to the same channel as the science Shorts, **@SachMeinScience**, at about **12:00 PM, 4:00 PM and 8:00 PM India time**. Everything is free (₹0). It runs on GitHub, even when your PC is off.
 
-**Current status: code is ready and tested on this PC (14 tests pass, a sample video renders). It is not on GitHub yet, so nothing has been posted.**
+**Current status: live on GitHub ([Deepakdorik/cartoon-autopilot](https://github.com/Deepakdorik/cartoon-autopilot)) and posting publicly by itself. The first cartoon went up on 25 Nov 2026.**
+
+**This PC has no Git.** GitHub is the real copy of the project; the D: folder is not kept in sync. Never upload the `state/` folder from this PC: it would overwrite the upload history.
+
+**How a video is doing:** open [`state/performance.md`](https://github.com/Deepakdorik/cartoon-autopilot/blob/main/state/performance.md). It shows every Short's views on each of its first 7 days and is updated with every run.
+
+**To check the animation without posting:** run [Preview cartoon](https://github.com/Deepakdorik/cartoon-autopilot/actions/workflows/preview.yml). It renders the sample story silently and saves frames to the [preview-frames](https://github.com/Deepakdorik/cartoon-autopilot/tree/preview-frames/preview) branch.
 
 ## How to restart with Claude
 
@@ -54,10 +60,11 @@ A manual run only posts if that time slot is still free: before 2 PM it uses the
 1. Reads popular comedy titles on YouTube India, only to sense what people find funny today. Nothing is copied.
 2. Gemini writes a new story in one of 7 rotating styles, with the recurring cast: **Bunty**, **Pinky**, **Dadi**, **Verma Uncle** and **Moti** the dog.
 3. Code checks it: length, cast, blocked words (religion, caste, politics, brands, alcohol, body shaming and more), and that it does not repeat an earlier story.
-4. A separate Gemini "comedy editor" reviews it. It must be original, respectful, honest in its title, and score at least 6/10 for funny.
-5. If it fails 3 times, **nothing is posted**.
-6. The Hindi voice is one storyteller performing every character. Mouths move with the voice; there are expressions, actions, original music, a "boing" on jumps and a rimshot on the punchline.
-7. It uploads as category Comedy, **not** "made for kids", with topic hashtags first.
+4. A separate Gemini "comedy editor" reviews it. It must be original, respectful, honest in its title, have a scroll-stopping hook, and score at least 7/10 for funny.
+5. If it fails 3 times, **nothing is posted**. If the code's tests fail, nothing is posted either.
+6. The Hindi voice is one storyteller performing every character. The animation has outlined characters with squash and stretch, a moving camera (push-ins, punch-ins on big reactions, a hard zoom on the punchline), comic reaction bubbles ("KYA?!", "HAHA!"), speed lines, white-flash scene changes and highlighted karaoke captions. Sound: original music with a beat, whooshes, pops, a "boing" on jumps and a rimshot on the punchline.
+7. It uploads publicly as category Comedy, **not** "made for kids". The title follows patterns that do well on Indian Shorts (with at most one emoji). Up to 10 hashtags: 4 from the story first, then #Shorts #HindiCartoon #DesiComedy #Funny #Comedy #Cartoon. The description ends with a question to get comments.
+8. Every run records each Short's views, likes and comments for its first 7 days in `state/performance.md`.
 
 Every 7 days the weekly review reads views, likes and comments, writes [`state/weekly-report.md`](https://github.com/Deepakdorik/cartoon-autopilot/blob/main/state/weekly-report.md), and steers the next week's stories. It can never switch off the checks.
 
@@ -83,7 +90,9 @@ Every 7 days the weekly review reads views, likes and comments, writes [`state/w
 | `autopilot/youtube.py` | Channel lock and upload |
 | `autopilot/history.py` | No repeats, 3 slots a day |
 | `autopilot/strategy.py` | Weekly review |
+| `autopilot/tracker.py` | 7-day views tracking, writes `state/performance.md` |
 | `.github/workflows/cartoon-shorts.yml` | 12 PM, 4 PM, 8 PM schedule |
+| `.github/workflows/preview.yml` | Test render without uploading |
 
 ## Useful commands
 
