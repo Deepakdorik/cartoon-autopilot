@@ -2,9 +2,7 @@ name: Cartoon Shorts
 
 on:
   schedule:
-    # GitHub uses UTC. These are 12:00 PM, 4:00 PM and 8:00 PM India time.
-    - cron: "30 6 * * *"
-    - cron: "30 10 * * *"
+    # GitHub uses UTC. This is 8:00 PM India time, once a day.
     - cron: "30 14 * * *"
   workflow_dispatch:
 
