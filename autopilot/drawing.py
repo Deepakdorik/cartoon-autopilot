@@ -9,7 +9,7 @@ from . import config
 W, H = config.WIDTH, config.HEIGHT
 # Stay clear of the Shorts title, channel name and right-side buttons
 SAFE_LEFT, SAFE_RIGHT = 70, W - 150
-CAPTION_Y = 1330
+CAPTION_Y = 1490  # just below the characters' feet, above the Shorts title and buttons
 
 WHITE = (255, 255, 255)
 BOLD_FONTS = (

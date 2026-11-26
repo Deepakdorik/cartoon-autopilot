@@ -15,12 +15,14 @@ from .drawing import (CAPTION_Y, SAFE_LEFT, SAFE_RIGHT, WHITE, bold, circle, dra
                       label, pop, rrect, wrap)
 
 W, H = config.WIDTH, config.HEIGHT
-GROUND = 1180
+BASE_GROUND = 1180  # where the floor is drawn in the scenery
+SCENE_SHIFT = 170  # the whole scene sits this much lower, so it fills the frame instead of leaving an empty bottom
+GROUND = BASE_GROUND + SCENE_SHIFT
 GAP_SECONDS = 0.12
 INK = (28, 22, 30)
 OUTLINE = (22, 16, 26)
 SERIES_NAME = "Toon Dhamaka"
-SHADE_TOP = 1090
+SHADE_TOP = 1390
 # Comic pop-up words for strong reactions, in the style of modern animated Shorts
 BURSTS = {
     "shocked": ("KYA?!", (255, 214, 40)),
@@ -79,7 +81,7 @@ def background(setting: str) -> Image.Image:
     s = 2
     img = Image.new("RGB", (W * s, H * s), (255, 255, 255))
     d = ImageDraw.Draw(img)
-    floor = GROUND + 20
+    floor = BASE_GROUND + 20
     if setting in ("home", "kitchen", "office"):
         wall = {"home": (255, 226, 180), "kitchen": (200, 236, 226), "office": (214, 226, 246)}[setting]
         d.rectangle((0, 0, W * s, floor * s), fill=wall)
@@ -154,8 +156,12 @@ def background(setting: str) -> Image.Image:
     # A darker line where the floor meets the wall or road gives the scene depth
     d.rectangle((0, (floor - 4) * s, W * s, (floor + 6) * s), fill=(0, 0, 0))
     img = img.resize((W, H), Image.LANCZOS)
-    img.paste((10, 8, 20), (0, 0, W, H), _vignette())
-    return img.convert("RGBA")
+    # Move the whole scene down so the characters fill the frame; the top strip of wall or sky is stretched to fill
+    shifted = Image.new("RGB", (W, H))
+    shifted.paste(img.crop((0, 0, W, 40)).resize((W, SCENE_SHIFT), Image.BILINEAR), (0, 0))
+    shifted.paste(img.crop((0, 0, W, H - SCENE_SHIFT)), (0, SCENE_SHIFT))
+    shifted.paste((10, 8, 20), (0, 0, W, H), _vignette())
+    return shifted.convert("RGBA")
 
 
 @lru_cache(maxsize=1)
@@ -169,7 +175,7 @@ def _vignette() -> Image.Image:
 @lru_cache(maxsize=1)
 def _bottom_shade() -> Image.Image:
     """Gradient behind the captions so they stay readable on any scenery, even while the camera moves."""
-    rows = np.clip((np.arange(H - SHADE_TOP) / 220) * 215, 0, 215).astype(np.uint8)
+    rows = np.clip((np.arange(H - SHADE_TOP) / 180) * 150, 0, 150).astype(np.uint8)
     return Image.fromarray(np.repeat(rows[:, None], W, axis=1), "L")
 
 
@@ -438,7 +444,7 @@ class Stage:
         positions = {1: [500], 2: [290, 660], 3: [180, 460, 700]}[len(self.cast)]
         self.home = dict(zip(self.cast, positions))
         self.accent = (255, 214, 60)
-        self.scale = {1: 1.35, 2: 1.25, 3: 1.08}[len(self.cast)]
+        self.scale = {1: 1.45, 2: 1.35, 3: 1.16}[len(self.cast)]
 
     def face(self, key) -> tuple[float, float]:
         """Roughly where a character's face is, so the camera can push in on it."""
