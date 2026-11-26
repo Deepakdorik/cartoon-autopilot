@@ -19,7 +19,7 @@ GROUND = 1180
 GAP_SECONDS = 0.12
 INK = (28, 22, 30)
 OUTLINE = (22, 16, 26)
-SERIES_NAME = "Bunty Ki Duniya"
+SERIES_NAME = "Toon Dhamaka"
 SHADE_TOP = 1090
 # Comic pop-up words for strong reactions, in the style of modern animated Shorts
 BURSTS = {

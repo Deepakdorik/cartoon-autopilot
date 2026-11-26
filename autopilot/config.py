@@ -9,9 +9,9 @@ HISTORY_FILE = ROOT / "state" / "history.json"
 STRATEGY_FILE = ROOT / "state" / "strategy.json"
 REPORT_FILE = ROOT / "state" / "weekly-report.md"
 
-# Channel (the same channel as the science Shorts)
-CHANNEL_NAME = "Sach Mein Science"
-CHANNEL_HANDLE = "@sachmeinscience"  # Uploads are refused on any other channel
+# Channel: the cartoons have their own channel, separate from the science Shorts
+CHANNEL_NAME = "Toon Dhamaka"
+CHANNEL_HANDLE = "@toondhamakaofficial"  # Uploads are refused on any other channel
 NICHE = "original funny cartoon mini-stories about everyday Indian life"
 LANGUAGE = "Hinglish"
 REGION = "IN"
@@ -26,7 +26,7 @@ SLOTS = (("noon", 14), ("afternoon", 18), ("evening", 24))  # slot name, ends be
 
 # Story hashtags come first (YouTube shows the first 3 above the title), then these. Keep the total under 10:
 # YouTube ignores every hashtag on a video that has more than 15.
-BASE_HASHTAGS = ("#Shorts", "#HindiCartoon", "#DesiComedy", "#Funny", "#Comedy", "#Cartoon")
+BASE_HASHTAGS = ("#Shorts", "#ToonDhamaka", "#HindiCartoon", "#DesiComedy", "#Funny", "#Comedy")
 TRACK_DAYS = 7  # Each Short's views, likes and comments are recorded every day for its first 7 days
 REPEAT_SIMILARITY = 0.6
 STRATEGY_DAYS = 7
