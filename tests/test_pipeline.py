@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 import numpy as np
+import requests
 from googleapiclient.discovery import build
 from googleapiclient.http import HttpMockSequence
 
@@ -165,6 +166,30 @@ class Video(unittest.TestCase):
         audio, durations = render.mix_audio(clips, SAMPLE, 1, rate)
         self.assertEqual(len(durations), len(SAMPLE["scenes"]))
         self.assertGreater(np.abs(audio).max(), 1000)
+
+
+class ModelFallback(unittest.TestCase):
+    def test_slow_or_exhausted_model_moves_to_the_next(self):
+        from autopilot import errors
+
+        daily = FakeResponse({"error": {"code": 429, "status": "RESOURCE_EXHAUSTED",
+                                        "message": "Generate content requests per day limit exceeded"}}, 429)
+        calls = []
+
+        def post(model):
+            calls.append(model)
+            if model == "slow":
+                raise requests.exceptions.ReadTimeout("read timed out")
+            if model == "spent":
+                return daily
+            return FakeResponse({"ok": True})
+
+        with mock.patch.object(config, "RETRY_WAITS", (0, 0)):
+            self.assertEqual(errors.call_models(post, ("slow", "spent", "good"), "Test").status_code, 200)
+            calls.clear()
+            with self.assertRaises(RuntimeError):
+                errors.call_models(post, ("spent",), "Test")
+            self.assertEqual(calls, ["spent"])  # a used-up daily limit is not retried in the same run
 
 
 class Tracking(unittest.TestCase):
