@@ -13,13 +13,18 @@
         "views": 861,
         "likes": 0,
         "comments": 0
+      },
+      "3": {
+        "views": 1043,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 861,
+      "views": 1043,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-11-26T11:59+05:30"
+      "checked": "2026-11-27T04:38+05:30"
     }
   },
   {
@@ -29,6 +34,29 @@
     "format": "dadi_wins",
     "title": "Bunty ka smart home disaster 😂",
     "video_id": "c_W2EWOh0sY",
+    "sources": [],
+    "news_url": "",
+    "daily": {
+      "2": {
+        "views": 701,
+        "likes": 3,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 701,
+      "likes": 3,
+      "comments": 0,
+      "checked": "2026-11-27T04:38+05:30"
+    }
+  },
+  {
+    "date": "2026-11-27",
+    "slot": "noon",
+    "topic": "Bunty tries to trick the AC temperature sensor with a hot cup of tea to get maximum cooling, but Dadi turns off the main power meter and makes him manually fan her.",
+    "format": "relatable_desi",
+    "title": "Jab Bunty ne lagaya AC ka desi hack 😂",
+    "video_id": "CNlLtvaMh2I",
     "sources": [],
     "news_url": ""
   }
