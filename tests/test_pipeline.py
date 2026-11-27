@@ -134,6 +134,18 @@ class Rules(unittest.TestCase):
         self.assertTrue(history.repeat_problem(entries, "Saying 'I am agree' is wrong, say 'I agree' instead"))
         self.assertEqual(history.repeat_problem(entries, "How the 50-30-20 budgeting rule splits a salary"), "")
 
+    def test_speaker_names_are_not_read_out(self):
+        drawn = cast.generate(4)
+        name = drawn["looks"]["guide"]["name"]
+        episode = story()
+        episode["scenes"][1]["caption"] = f"{name}: Kyunki galat hai."
+        episode["scenes"][1]["voice_text"] = "नाम: क्योंकि गलत है।"
+        episode["scenes"][2]["caption"] = "Yaad rakho: ye sahi hai."
+        run.strip_speaker_names(episode, drawn)
+        self.assertEqual(episode["scenes"][1]["caption"], "Kyunki galat hai.")
+        self.assertEqual(episode["scenes"][1]["voice_text"], "क्योंकि गलत है।")
+        self.assertEqual(episode["scenes"][2]["caption"], "Yaad rakho: ye sahi hai.")  # not a name, kept
+
     def test_series_and_styles_rotate(self):
         entries = [{"pillar": "english", "format": "mistake_fix"}]
         self.assertNotEqual(history.next_pillar(entries), "english")
