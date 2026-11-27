@@ -1,7 +1,9 @@
-"""Draws an original cartoon for each story, with lip-synced characters, and encodes it with ffmpeg."""
+"""Draws an animated explainer for each episode: a new cast and colour theme, lip-synced characters,
+info cards and quick cuts. Then it encodes the video with ffmpeg."""
 import hashlib
 import math
 import random
+import re
 import subprocess
 import wave
 from functools import lru_cache
@@ -10,6 +12,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+from . import cast as casting
 from . import config
 from .drawing import (CAPTION_Y, SAFE_LEFT, SAFE_RIGHT, WHITE, bold, circle, draw_caption, ease, fit, heavy,
                       label, pop, rrect, wrap)
@@ -20,9 +23,14 @@ SCENE_SHIFT = 170  # the whole scene sits this much lower, so it fills the frame
 GROUND = BASE_GROUND + SCENE_SHIFT
 GAP_SECONDS = 0.12
 INK = (28, 22, 30)
+SOFT_INK = (60, 56, 72)
 OUTLINE = (22, 16, 26)
 SERIES_NAME = "Toon Dhamaka"
 SHADE_TOP = 1390
+CUT_EVERY = 1.7  # seconds between hard cuts from the wide shot to a close-up of the speaker
+CARD_TOP = 250
+CARD_SCALE = .8  # characters step back while an info card is on screen
+ORDER = ("learner", "friend", "guide")  # left to right on stage
 # Comic pop-up words for strong reactions, in the style of modern animated Shorts
 BURSTS = {
     "shocked": ("KYA?!", (255, 214, 40)),
@@ -35,22 +43,21 @@ BURSTS = {
 }
 STRONG = ("shocked", "angry", "laughing")
 _RING = [min(255, v * 6) for v in range(256)]
+_OFF_FONT = re.compile(r"[^\x20-\x7E -ɏ–—‘-‟•…]")
 
-# Original character designs: shape, colours and props
-LOOKS = {
-    "bunty": {"name": "Bunty", "skin": (226, 170, 112), "top": (255, 128, 36), "legs": (46, 74, 140),
-              "hair": "spiky", "hair_color": (34, 26, 24), "height": 1.0, "width": 1.0},
-    "pinky": {"name": "Pinky", "skin": (236, 186, 140), "top": (232, 64, 140), "legs": (250, 220, 120),
-              "hair": "ponytail", "hair_color": (40, 26, 30), "height": .94, "width": .92},
-    "dadi": {"name": "Dadi", "skin": (214, 164, 116), "top": (120, 64, 200), "legs": (120, 64, 200),
-             "hair": "bun", "hair_color": (236, 236, 240), "height": .84, "width": 1.02, "glasses": True,
-             "sari": True},
-    "uncle": {"name": "Verma Uncle", "skin": (206, 150, 100), "top": (40, 160, 96), "legs": (90, 80, 70),
-              "hair": "bald", "hair_color": (150, 150, 150), "height": 1.0, "width": 1.28, "moustache": True},
-    "moti": {"name": "Moti", "dog": True, "fur": (186, 124, 62), "ear": (120, 72, 34)},
-}
-SPEAKER_COLORS = {"bunty": (255, 128, 36), "pinky": (232, 64, 140), "dadi": (150, 96, 230),
-                  "uncle": (40, 170, 100), "narrator": (60, 60, 70)}
+
+def screen_text(text: str) -> str:
+    """Text the bundled fonts can draw: the rupee sign becomes Rs, and emoji are dropped."""
+    text = _OFF_FONT.sub("", (text or "").replace("₹", "Rs "))
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def has_card(scene: dict) -> bool:
+    return (scene.get("card") or {}).get("kind", "none") != "none"
+
+
+def _mix(a, b, t):
+    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
 
 
 # ---------- backgrounds ----------
@@ -75,14 +82,33 @@ def _tree(draw, x, y, s, size=1.0):
                       (x + (dx + r) * size) * s, (y + (dy + r) * size) * s), fill=(60, 170, 90))
 
 
-@lru_cache(maxsize=16)
-def background(setting: str) -> Image.Image:
+def _studio(d, theme, floor, s):
+    """A bright show-set backdrop in this episode's colours."""
+    top_color, bottom_color = theme["sky"]
+    _sky(d, 0, floor, top_color, bottom_color, s)
+    rng = random.Random(theme["name"])
+    for _ in range(9):
+        cx, cy, r = rng.uniform(0, W), rng.uniform(150, floor - 150), rng.uniform(60, 210)
+        d.ellipse(((cx - r) * s, (cy - r) * s, (cx + r) * s, (cy + r) * s), fill=_mix(bottom_color, WHITE, .18))
+    for x in range(50, W, 90):
+        for y in range(80, floor - 60, 90):
+            d.ellipse(((x - 5) * s, (y - 5) * s, (x + 5) * s, (y + 5) * s), fill=_mix(top_color, WHITE, .35))
+    for k, y in enumerate((floor - 330, floor - 260)):
+        d.rectangle((0, y * s, W * s, (y + 26) * s), fill=_mix(theme["accent"], bottom_color, .35 * k))
+    d.rectangle((0, floor * s, W * s, H * s), fill=_mix(top_color, (0, 0, 0), .35))
+    d.rectangle((0, floor * s, W * s, (floor + 16) * s), fill=theme["accent"])
+
+
+@lru_cache(maxsize=32)
+def background(setting: str, theme_name: str = "electric") -> Image.Image:
     """Static scenery, drawn at 2x and scaled down for smooth edges."""
     s = 2
     img = Image.new("RGB", (W * s, H * s), (255, 255, 255))
     d = ImageDraw.Draw(img)
     floor = BASE_GROUND + 20
-    if setting in ("home", "kitchen", "office"):
+    if setting == "studio":
+        _studio(d, next(t for t in casting.THEMES if t["name"] == theme_name), floor, s)
+    elif setting in ("home", "kitchen", "office"):
         wall = {"home": (255, 226, 180), "kitchen": (200, 236, 226), "office": (214, 226, 246)}[setting]
         d.rectangle((0, 0, W * s, floor * s), fill=wall)
         d.rectangle((0, floor * s, W * s, H * s), fill={"home": (170, 110, 70), "kitchen": (150, 150, 160),
@@ -240,8 +266,8 @@ def _eyes(img, draw, cx, ey, s, look, blink, emotion, glasses):
         draw.line((cx - 6 * s, ey, cx + 6 * s, ey), fill=INK, width=max(3, int(6 * s)))
 
 
-def _hair(img, draw, look, hx, hy, r, s):
-    color, style = look["hair_color"], look["hair"]
+def _hair(img, draw, who, hx, hy, r, s):
+    color, style = who["hair_color"], who["hair"]
     if style == "spiky":
         for i in range(-3, 4):
             x = hx + i * 30 * s
@@ -252,9 +278,25 @@ def _hair(img, draw, look, hx, hy, r, s):
         draw.chord((hx - r * 1.04, hy - r * 1.06, hx + r * 1.04, hy + r * .7), 175, 365, fill=color)
         draw.ellipse((hx + r * .7, hy - r * .9, hx + r * 1.35, hy + r * .2), fill=color)
         circle(img, hx + r * .82, hy - r * .55, 14 * s, (255, 210, 60))
+    elif style == "long":
+        draw.chord((hx - r * 1.04, hy - r * 1.06, hx + r * 1.04, hy + r * .7), 175, 365, fill=color)
     elif style == "bun":
         circle(img, hx, hy - r * 1.05, r * .42, color)
         draw.chord((hx - r * 1.03, hy - r * 1.04, hx + r * 1.03, hy + r * .5), 180, 360, fill=color)
+    elif style == "short":
+        draw.chord((hx - r * 1.02, hy - r * 1.04, hx + r * 1.02, hy + r * .55), 180, 360, fill=color)
+        draw.polygon([(hx - r * .2, hy - r * .95), (hx + r * .78, hy - r * .6), (hx + r * .1, hy - r * .4)],
+                     fill=color)
+    elif style == "curly":
+        for i in range(9):
+            angle = math.pi * (1.05 + .9 * i / 8)
+            circle(img, hx + math.cos(angle) * r * .86, hy + math.sin(angle) * r * .86, r * .3, color)
+        draw.chord((hx - r * .98, hy - r * 1.0, hx + r * .98, hy + r * .3), 180, 360, fill=color)
+    elif style == "cap":
+        cap = tuple(who["cap_color"])
+        draw.chord((hx - r * 1.02, hy - r * 1.06, hx + r * 1.02, hy + r * .5), 180, 360, fill=cap)
+        draw.rounded_rectangle((hx - r * .2, hy - r * .42, hx + r * 1.35, hy - r * .24), radius=max(1, int(r * .08)),
+                               fill=cap)
     elif style == "bald":
         for side in (-1, 1):
             draw.chord((hx + side * r * .78 - r * .32, hy - r * .4, hx + side * r * .78 + r * .32, hy + r * .25),
@@ -262,27 +304,29 @@ def _hair(img, draw, look, hx, hy, r, s):
         circle(img, hx - r * .35, hy - r * .6, r * .16, (236, 186, 136), 160)
 
 
-def draw_person(img, key, x, ground, scale, emotion, talk, look, blink, action, t):
-    look_def = LOOKS[key]
-    s = scale * look_def["height"]
+def draw_person(img, who, x, ground, scale, emotion, talk, look, blink, action, t):
+    """Draws one character from its generated look (see cast.py). Returns the top of the head."""
+    skin, top, legs = tuple(who["skin"]), tuple(who["top"]), tuple(who["legs"])
+    hair_color = tuple(who["hair_color"])
+    s = scale * who["height"]
     draw = ImageDraw.Draw(img)
-    bw = 190 * scale * look_def["width"]
+    bw = 190 * scale * who["width"]
     # Body
     hip = ground - 160 * s
     shoulder = hip - 240 * s
     for side in (-1, 1):
         lx = x + side * bw * .22
-        if not look_def.get("sari"):
-            rrect(img, lx - 26 * s, hip - 10 * s, 52 * s, ground - hip, 20 * s, look_def["legs"])
+        if not who.get("sari"):
+            rrect(img, lx - 26 * s, hip - 10 * s, 52 * s, ground - hip, 20 * s, legs)
         rrect(img, lx - 40 * s, ground - 26 * s, 80 * s, 34 * s, 16 * s, INK)
-    if look_def.get("sari"):
+    if who.get("sari"):
         draw.polygon([(x - bw * .42, shoulder + 40 * s), (x + bw * .42, shoulder + 40 * s),
-                      (x + bw * .62, ground - 20 * s), (x - bw * .62, ground - 20 * s)], fill=look_def["top"])
+                      (x + bw * .62, ground - 20 * s), (x - bw * .62, ground - 20 * s)], fill=top)
         draw.line((x - bw * .62, ground - 34 * s, x + bw * .62, ground - 34 * s), fill=(255, 200, 60),
                   width=max(4, int(16 * s)))
         draw.line((x - bw * .3, shoulder + 30 * s, x + bw * .5, hip + 40 * s), fill=(255, 200, 60),
                   width=max(4, int(18 * s)))
-    rrect(img, x - bw / 2, shoulder, bw, hip - shoulder + 30 * s, 70 * s, look_def["top"])
+    rrect(img, x - bw / 2, shoulder, bw, hip - shoulder + 30 * s, 70 * s, top)
     # Arms
     arm_w = max(6, int(30 * s))
     hand = 26 * s
@@ -297,58 +341,34 @@ def draw_person(img, key, x, ground, scale, emotion, talk, look, blink, action, 
         else:
             swing = math.sin(t * 6 + side) * 12 * s if talk > .1 else 0
             hx, hy = sx + side * 34 * s + swing, hip + 20 * s
-        draw.line((sx, sy, hx, hy), fill=look_def["top"], width=arm_w)
-        circle(img, hx, hy, hand, look_def["skin"])
+        draw.line((sx, sy, hx, hy), fill=top, width=arm_w)
+        circle(img, hx, hy, hand, skin)
     # Head
     r = 104 * s
     hx, hy = x, shoulder - r * .82
-    circle(img, hx, hy + r * .9, 30 * s, look_def["skin"])  # neck
-    circle(img, hx, hy, r, look_def["skin"])
-    _hair(img, draw, look_def, hx, hy, r, s)
-    face = look_def["skin"]
+    circle(img, hx, hy + r * .9, 30 * s, skin)  # neck
+    if who["hair"] == "long":
+        rrect(img, hx - r * 1.1, hy - r * .6, r * 2.2, r * 2.0, r * .6, hair_color)  # hair falling behind
+    circle(img, hx, hy, r, skin)
+    _hair(img, draw, {**who, "hair_color": hair_color}, hx, hy, r, s)
     if emotion == "angry":
         circle(img, hx, hy + r * .1, r * .9, (230, 60, 50), 70)
     if emotion in ("happy", "laughing", "smug"):
         for side in (-1, 1):
             circle(img, hx + side * 62 * s, hy + 26 * s, 18 * s, (255, 120, 120), 110)
     ey = hy - 6 * s
-    _eyes(img, draw, hx, ey, s, look, blink, emotion, look_def.get("glasses"))
+    _eyes(img, draw, hx, ey, s, look, blink, emotion, who.get("glasses"))
     _brows(draw, hx, ey, r, emotion, s)
-    circle(img, hx, hy + 22 * s, 12 * s, tuple(max(0, c - 30) for c in face))  # nose
-    if look_def.get("moustache"):
+    circle(img, hx, hy + 22 * s, 12 * s, tuple(max(0, c - 30) for c in skin))  # nose
+    if who.get("beard"):
+        draw.chord((hx - r * .9, hy - r * .2, hx + r * .9, hy + r * 1.02), 0, 180, fill=hair_color)
+    if who.get("moustache"):
         for side in (-1, 1):
             draw.ellipse((hx + (side * 30 - 32) * s, hy + 32 * s, hx + (side * 30 + 32) * s, hy + 58 * s),
                          fill=(70, 60, 60))
     _mouth(img, draw, hx, hy + 62 * s, emotion, talk, s)
     if action == "facepalm":
-        circle(img, hx + 30 * s, hy + 10 * s, hand * 1.5, look_def["skin"])
-    return hx, hy - r
-
-
-def draw_dog(img, x, ground, scale, emotion, look, blink, t):
-    d = LOOKS["moti"]
-    draw = ImageDraw.Draw(img)
-    s = scale * .8
-    x += 150 * s  # x is where the head goes; the body extends to the right
-    wag = math.sin(t * (16 if emotion in ("happy", "laughing") else 5)) * 26 * s
-    draw.line((x + 120 * s, ground - 120 * s, x + 190 * s + wag, ground - 210 * s), fill=d["fur"],
-              width=max(6, int(26 * s)))
-    rrect(img, x - 150 * s, ground - 190 * s, 290 * s, 150 * s, 70 * s, d["fur"])
-    for lx in (-110, -40, 50, 110):
-        rrect(img, x + (lx - 20) * s, ground - 80 * s, 40 * s, 80 * s, 18 * s, d["fur"])
-    hx, hy = x - 150 * s, ground - 250 * s
-    r = 92 * s
-    circle(img, hx, hy, r, d["fur"])
-    droop = 20 * s if emotion == "sad" else 0
-    for side in (-1, 1):
-        draw.ellipse((hx + side * 70 * s - 30 * s, hy - 70 * s + droop, hx + side * 70 * s + 30 * s,
-                      hy + 60 * s + droop), fill=d["ear"])
-    circle(img, hx, hy + 38 * s, 50 * s, (230, 190, 140))
-    _eyes(img, draw, hx, hy - 16 * s, s * .9, look, blink, emotion, False)
-    _brows(draw, hx, hy - 16 * s, r, emotion, s * .9)
-    circle(img, hx, hy + 22 * s, 18 * s, INK)
-    if emotion in ("happy", "laughing"):
-        rrect(img, hx - 14 * s, hy + 50 * s, 28 * s, 44 * s, 14 * s, (240, 100, 120))
+        circle(img, hx + 30 * s, hy + 10 * s, hand * 1.5, skin)
     return hx, hy - r
 
 
@@ -400,6 +420,103 @@ def _speed_lines(draw, cx, cy, strength, seed):
         draw.polygon(points, fill=(255, 255, 255, int(150 * strength)))
 
 
+# ---------- info cards ----------
+
+def _fit_lines(text, width, start, minimum, max_lines, font_fn=bold):
+    size = start
+    while True:
+        font = font_fn(size)
+        lines = wrap(text, font, width)
+        if len(lines) <= max_lines or size <= minimum:
+            return font, lines[:max_lines]
+        size -= 2
+
+
+def _mark(image, draw, cx, cy, good):
+    circle(image, cx, cy, 28, (40, 180, 90) if good else (230, 60, 60))
+    if good:
+        draw.line((cx - 13, cy + 1, cx - 3, cy + 12, cx + 15, cy - 11), fill=WHITE, width=7, joint="curve")
+    else:
+        draw.line((cx - 11, cy - 11, cx + 11, cy + 11), fill=WHITE, width=7)
+        draw.line((cx - 11, cy + 11, cx + 11, cy - 11), fill=WHITE, width=7)
+
+
+def card_rows(card: dict, duration: float) -> list[dict]:
+    """What the card shows, row by row, and when each row appears (seconds into the scene)."""
+    kind = card.get("kind", "none")
+    lines = [screen_text(line) for line in card.get("lines", []) if screen_text(line)]
+    if kind == "none" or not lines:
+        return []
+    inner = SAFE_RIGHT - SAFE_LEFT - 80
+    rows = []
+    if kind == "number":
+        rows.append({"text": [lines[0]], "font": fit(lines[0], inner, 130, heavy, 60), "fill": INK, "reveal": .15})
+        if len(lines) > 1:
+            font, wrapped = _fit_lines(lines[1], inner, 44, 32, 2)
+            rows.append({"text": wrapped, "font": font, "fill": SOFT_INK, "reveal": .4})
+    elif kind == "word":
+        font, wrapped = _fit_lines(lines[0], inner, 48, 34, 2)
+        rows.append({"text": wrapped, "font": font, "fill": INK, "reveal": .15})
+        if len(lines) > 1:
+            font, wrapped = _fit_lines(lines[1], inner, 42, 30, 2)
+            rows.append({"text": wrapped, "font": font, "fill": SOFT_INK, "reveal": max(.5, duration * .4)})
+    elif kind == "steps":
+        step = max(.45, duration * .55 / len(lines))
+        for index, line in enumerate(lines[:3]):
+            font, wrapped = _fit_lines(line, inner - 80, 44, 32, 2)
+            rows.append({"text": wrapped, "font": font, "fill": INK, "reveal": .25 + index * step,
+                         "badge": str(index + 1)})
+    elif kind == "wrong_right":
+        for index, line in enumerate(lines[:2]):
+            font, wrapped = _fit_lines(line, inner - 80, 44, 32, 2)
+            rows.append({"text": wrapped, "font": font, "fill": INK,
+                         "reveal": .15 if index == 0 else max(.6, duration * .4), "mark": index == 1})
+    else:  # tip
+        for index, line in enumerate(lines[:2]):
+            font, wrapped = _fit_lines(line, inner, 46, 32, 2)
+            rows.append({"text": wrapped, "font": font, "fill": INK,
+                         "reveal": .15 if index == 0 else max(.5, duration * .35)})
+    for row in rows:
+        row["height"] = len(row["text"]) * row["font"].size * 1.18 + 16
+    return rows
+
+
+def draw_card(image, draw, stage, card: dict, t: float, duration: float):
+    """An info card that slides down from the top: a heading pill, then rows that appear as they are said."""
+    rows = card_rows(card, duration)
+    if not rows:
+        return
+    x0, width = SAFE_LEFT, SAFE_RIGHT - SAFE_LEFT
+    height = 18 + 78 + 16 + sum(row["height"] for row in rows) + 22
+    y = CARD_TOP - (1 - ease(t / .25)) * (CARD_TOP + height + 40)
+    rrect(image, x0 - 6, y - 6, width + 12, height + 12, 40, INK)
+    rrect(image, x0, y, width, height, 34, WHITE)
+    rrect(image, x0 + 18, y + 18, width - 36, 78, 39, stage.accent)
+    heading = screen_text(card.get("heading", "")).upper() or stage.series_name.upper()
+    label(draw, x0 + width / 2, y + 57, heading, fit(heading, width - 90, 50, heavy, 28), INK)
+    top = y + 18 + 78 + 16
+    right_shown = any(row.get("mark") and t >= row["reveal"] for row in rows)
+    for row in rows:
+        if t >= row["reveal"]:
+            font = row["font"]
+            middle = top + row["height"] / 2
+            marked = "badge" in row or "mark" in row
+            if "badge" in row:
+                circle(image, x0 + 68, middle, 28, stage.accent)
+                label(draw, x0 + 68, middle, row["badge"], heavy(34), INK)
+            elif "mark" in row:
+                _mark(image, draw, x0 + 68, middle, row["mark"])
+            for k, line in enumerate(row["text"]):
+                ly = top + 8 + font.size * (.59 + k * 1.18)
+                if marked:
+                    label(draw, x0 + 118, ly, line, font, row["fill"], "lm")
+                    if row.get("mark") is False and right_shown:
+                        draw.line((x0 + 112, ly, x0 + 124 + font.getlength(line), ly), fill=(230, 60, 60), width=6)
+                else:
+                    label(draw, x0 + width / 2, ly, line, font, row["fill"])
+        top += row["height"]
+
+
 # ---------- characters on stage ----------
 
 def _paste_clipped(dest, sprite, x, y):
@@ -439,20 +556,24 @@ def _place(world, layer, squash):
 class Stage:
     def __init__(self, story: dict):
         self.story = story
-        cast = list(dict.fromkeys(story["cast"]))[:3]
-        self.cast = [key for key in cast if key != "moti"] + [key for key in cast if key == "moti"]  # dog on the right
-        positions = {1: [500], 2: [290, 660], 3: [180, 460, 700]}[len(self.cast)]
+        drawn = casting.generate(story["cast_seed"])
+        self.looks, self.theme = drawn["looks"], drawn["theme"]
+        self.accent = tuple(self.theme["accent"])
+        roles = [role for role in dict.fromkeys(story["cast"]) if role in self.looks][:3]
+        self.cast = sorted(roles, key=ORDER.index)
+        positions = {1: [500], 2: [300, 720], 3: [200, 530, 850]}[len(self.cast)]
         self.home = dict(zip(self.cast, positions))
-        self.accent = (255, 214, 60)
         self.scale = {1: 1.45, 2: 1.35, 3: 1.16}[len(self.cast)]
+        self.series_name = SERIES_NAME
+        series = config.PILLARS.get(story.get("pillar", ""), {}).get("label", "")
+        episode = story.get("episode")
+        self.series_label = f"{series.upper()} • EP {episode}" if series and episode else series.upper()
 
     def face(self, key) -> tuple[float, float]:
-        """Roughly where a character's face is, so the camera can push in on it."""
+        """Roughly where a character's face is, so the camera can cut to it."""
         if key not in self.home:
             return W / 2, GROUND - 420 * self.scale
-        if LOOKS[key].get("dog"):
-            return self.home[key] + 30 * self.scale, GROUND - 210 * self.scale
-        return self.home[key], GROUND - 470 * self.scale * LOOKS[key]["height"]
+        return self.home[key], GROUND - 470 * self.scale * self.looks[key]["height"]
 
 
 def _offset(action, t):
@@ -470,14 +591,15 @@ def _offset(action, t):
 
 
 def _focus_key(stage, speaker):
-    if speaker in stage.home:
-        return speaker
-    return "moti" if "moti" in stage.home else None
+    return speaker if speaker in stage.home else None
 
 
 def camera(stage: Stage, scene: dict, t: float, duration: float, first: bool, last: bool):
-    """Zoom and centre for this frame: a slow push-in on normal lines, a snappy punch-in on big reactions,
-    a pull-out reveal on the opening hook and a hard zoom on the punchline."""
+    """Zoom and centre for this frame. A pull-out reveal on the opening hook, quick hard cuts between a wide shot
+    and a close-up of the speaker, a punch-in on big reactions, a hard zoom on the final line,
+    and a steady wide shot while an info card is on screen."""
+    if has_card(scene):
+        return 1.0 + .04 * ease(t / max(.1, duration)), W / 2, H / 2
     fx, fy = stage.face(_focus_key(stage, scene["speaker"]))
     mx, my = W / 2, GROUND - 380 * stage.scale
     strong = scene["emotion"] in STRONG or scene["action"] in ("jump", "shake", "squash")
@@ -486,10 +608,16 @@ def camera(stage: Stage, scene: dict, t: float, duration: float, first: bool, la
     elif last and t > duration - .9:
         k = pop((t - (duration - .9)) / .3)
         zoom, blend = 1.12 + .28 * k, .35 + .6 * min(1.0, k)
-    elif strong:
+    elif strong and t < CUT_EVERY:
         zoom, blend = 1.06 + .2 * pop(t / .28), .75
     else:
-        zoom, blend = 1.06 + .07 * ease(t / max(.1, duration)), .4
+        shot = int(t / CUT_EVERY)
+        since = t - shot * CUT_EVERY
+        if shot % 2:
+            zoom, blend = 1.3, .95  # hard cut to a close-up
+        else:
+            zoom, blend = 1.06 + .05 * ease(since / CUT_EVERY), .4
+        zoom *= 1 + .05 * (1 - ease(since / .18))  # a small punch on every cut
     cx, cy = mx + (fx - mx) * blend, my + (fy - my) * blend
     if (scene["emotion"] in ("shocked", "angry") or scene["action"] == "shake") and t < .45:
         fade = 1 - t / .45
@@ -508,13 +636,16 @@ def _apply_camera(world, zoom, cx, cy):
 
 def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, talk: float, total_time: float,
                total: float, first: bool, previous: dict | None = None, last: bool = False) -> Image.Image:
-    world = background(scene["setting"]).copy()
+    world = background(scene["setting"], stage.theme["name"]).copy()
     world_draw = ImageDraw.Draw(world, "RGBA")
     speaker = scene["speaker"]
+    card_on = has_card(scene)
+    scale = stage.scale * (CARD_SCALE if card_on else 1)
     heads = []
     for key in stage.cast:
+        who = stage.looks[key]
         x = stage.home[key]
-        acting = key == speaker or (speaker == "narrator" and key == "moti")
+        acting = key == speaker
         emotion = scene["emotion"] if acting or speaker == "narrator" else (
             "confused" if scene["emotion"] == "confused" else "neutral")
         dx, dy = _offset(scene["action"], scene_time) if acting else (0, 0)
@@ -527,7 +658,6 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
         blink = (total_time + x / 300) % 3.4 < .12
         mouth = talk if key == speaker else 0
         ground = GROUND + dy + breathe + bounce
-        dog = LOOKS[key].get("dog")
 
         # Squash and stretch: breathing, talking, and the bigger actions
         squash = 1 + .012 * math.sin(total_time * 2.4 + x)
@@ -540,17 +670,13 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
 
         # A soft shadow that shrinks when the character jumps
         lift = min(1.0, max(0.0, -dy) / 90)
-        centre = x + dx + (150 * stage.scale * .8 if dog else 0)
-        spread = (190 if dog else 150) * stage.scale * (1 - .35 * lift)
-        world_draw.ellipse((centre - spread, GROUND - 16, centre + spread, GROUND + 22),
+        spread = 150 * scale * (1 - .35 * lift)
+        world_draw.ellipse((x + dx - spread, GROUND - 16, x + dx + spread, GROUND + 22),
                            fill=(0, 0, 0, int(80 * (1 - .4 * lift))))
 
         layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        if dog:
-            top = draw_dog(layer, x + dx, ground, stage.scale, emotion, look, blink, total_time)
-        else:
-            top = draw_person(layer, key, x + dx, ground, stage.scale, emotion, mouth, look, blink,
-                              scene["action"] if acting else "idle", total_time)
+        top = draw_person(layer, who, x + dx, ground, scale, emotion, mouth, look, blink,
+                          scene["action"] if acting else "idle", total_time)
         _place(world, layer, squash)
         if acting:
             heads.append((top, emotion))
@@ -565,35 +691,47 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
     def on_screen(point):
         return (point[0] - left) * zoom, (point[1] - top_edge) * zoom
 
-    # Big-moment effects, drawn on top of the moving camera
-    face = on_screen(stage.face(_focus_key(stage, speaker)))
-    punchline = last and scene_time > duration - .9
-    if (scene["emotion"] in ("shocked", "angry") and scene_time < .5) or punchline:
-        strength = 1 - scene_time / .5 if not punchline else min(1.0, (scene_time - (duration - .9)) / .2)
-        _speed_lines(draw, face[0], face[1], max(0.0, strength), int(total_time * 15))
-    for head, emotion in heads:
-        if emotion in BURSTS:
-            sx, sy = on_screen(head)
-            _burst(draw, sx, sy, emotion, scene_time)
+    # Big-moment effects, drawn on top of the moving camera (not while a card is being read)
+    if not card_on:
+        face = on_screen(stage.face(_focus_key(stage, speaker)))
+        punchline = last and scene_time > duration - .9
+        if (scene["emotion"] in ("shocked", "angry") and scene_time < .5) or punchline:
+            strength = 1 - scene_time / .5 if not punchline else min(1.0, (scene_time - (duration - .9)) / .2)
+            _speed_lines(draw, face[0], face[1], max(0.0, strength), int(total_time * 15))
+        for head, emotion in heads:
+            if emotion in BURSTS:
+                sx, sy = on_screen(head)
+                _burst(draw, sx, sy, emotion, scene_time)
     if previous is not None and previous["setting"] != scene["setting"] and scene_time < .16:
         draw.rectangle((0, 0, W, H), fill=(255, 255, 255, int(255 * (1 - scene_time / .16))))
 
     image.paste((12, 10, 20), (0, SHADE_TOP, W, H), _bottom_shade())
-    # Speaker name chip slides in, then the karaoke caption
-    name = "Narrator" if speaker == "narrator" else LOOKS[speaker]["name"]
+    # Speaker name chip slides in, in the character's own colour, then the karaoke caption
+    if speaker in stage.looks:
+        name, chip_color = stage.looks[speaker]["name"], tuple(stage.looks[speaker]["top"])
+    else:
+        name, chip_color = "Narrator", (60, 60, 70)
     font = bold(44)
     width = font.getlength(name) + 56
     slide = -(1 - ease(scene_time / .22)) * 340
-    rrect(image, SAFE_LEFT + slide, CAPTION_Y - 120, width, 70, 35, SPEAKER_COLORS.get(speaker, (60, 60, 70)))
+    rrect(image, SAFE_LEFT + slide, CAPTION_Y - 120, width, 70, 35, chip_color)
     label(draw, SAFE_LEFT + slide + width / 2, CAPTION_Y - 85, name, font)
-    draw_caption(image, draw, stage, scene["caption"], min(1, scene_time / max(.1, duration)))
-    # Series chip, and the title as a hook for the first 2.5 seconds
+    draw_caption(image, draw, stage, screen_text(scene["caption"]), min(1, scene_time / max(.1, duration)))
+    # Series chips: channel name, then this series and episode number
     chip = bold(38)
-    rrect(image, SAFE_LEFT, 150, chip.getlength(SERIES_NAME) + 48, 62, 31, (20, 18, 30), 200)
+    chip_width = chip.getlength(SERIES_NAME) + 48
+    rrect(image, SAFE_LEFT, 150, chip_width, 62, 31, (20, 18, 30), 200)
     label(draw, SAFE_LEFT + 24, 181, SERIES_NAME, chip, stage.accent, "lm")
+    if stage.series_label:
+        small = bold(32)
+        x2 = SAFE_LEFT + chip_width + 14
+        rrect(image, x2, 156, small.getlength(stage.series_label) + 40, 50, 25, stage.accent)
+        label(draw, x2 + 20, 181, stage.series_label, small, INK, "lm")
+    draw_card(image, draw, stage, scene.get("card") or {}, scene_time, duration)
+    # The title as a hook for the first 2.5 seconds
     if first and total_time < 2.5:
         font = heavy(72)
-        lines = wrap(stage.story["title"], font, SAFE_RIGHT - SAFE_LEFT - 40)[:3]
+        lines = wrap(screen_text(stage.story["title"]), font, SAFE_RIGHT - SAFE_LEFT - 40)[:3]
         alpha = int(255 * min(1, (2.5 - total_time) / .4))
         drop = (1 - ease(total_time / .3)) * -120
         height = len(lines) * font.size * 1.18 + 44
@@ -642,15 +780,12 @@ def make_music(seed: int, seconds: float, rate: int) -> np.ndarray:
     return out / max(1e-6, float(np.abs(out).max()))
 
 
-def rimshot(rate: int) -> np.ndarray:
-    """A short original 'ba-dum-tss' made from tones and noise."""
-    rng = np.random.default_rng(7)
+def chime(rate: int) -> np.ndarray:
+    """A bright two-note 'ding' under the takeaway line."""
     parts = []
-    for freq, length in ((150, .12), (110, .16)):
+    for freq, length in ((880.0, .14), (1318.5, .5)):
         t = np.arange(int(length * rate)) / rate
-        parts.append(np.sin(math.tau * freq * t) * np.exp(-t * 20))
-    t = np.arange(int(.5 * rate)) / rate
-    parts.append(rng.uniform(-1, 1, len(t)) * np.exp(-t * 7) * .6)
+        parts.append(np.sin(math.tau * freq * t) * np.exp(-t * 6) * .6)
     return np.concatenate(parts).astype(np.float32)
 
 
@@ -676,7 +811,7 @@ def whoosh(rate: int) -> np.ndarray:
 
 
 def pop_sound(rate: int) -> np.ndarray:
-    """A cartoon 'pop' for the reaction bubbles."""
+    """A cartoon 'pop' for the reaction bubbles and info cards."""
     t = np.arange(int(.09 * rate)) / rate
     freq = 950 - 4500 * t
     return (np.sin(math.tau * np.cumsum(freq) / rate) * np.exp(-t * 30) * .7).astype(np.float32)
@@ -700,10 +835,10 @@ def mix_audio(clips: list[np.ndarray], story: dict, seed: int, rate: int):
             effects.append((start, boing(rate)))
         if previous is not None and previous["setting"] != scene["setting"]:
             effects.append((start - .12, whoosh(rate)))
-        if scene["emotion"] in (*STRONG, "confused"):
+        if scene["emotion"] in (*STRONG, "confused") or has_card(scene):
             effects.append((start + .05, pop_sound(rate)))
         previous = scene
-    effects.append((starts[-1] + durations[-1] - .9, rimshot(rate)))
+    effects.append((starts[-1] + durations[-1] - .9, chime(rate)))
     for start, sound in effects:
         at = max(0, int(start * rate))
         end = min(len(mixed), at + len(sound))
@@ -727,7 +862,7 @@ def mouth_track(clip: np.ndarray, rate: int, frames: int) -> np.ndarray:
 
 def render(story: dict, clips: list[np.ndarray], out_path: Path, rate: int = config.TTS_SAMPLE_RATE) -> float:
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    seed = int(hashlib.sha256(story["premise"].encode("utf-8")).hexdigest(), 16) % 2**32
+    seed = int(hashlib.sha256(story["topic"].encode("utf-8")).hexdigest(), 16) % 2**32
     audio, durations = mix_audio(clips, story, seed, rate)
     total = len(audio) / rate
     if not config.MIN_SECONDS <= total <= config.MAX_SECONDS:

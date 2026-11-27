@@ -1,12 +1,18 @@
 """Makes and uploads one cartoon Short. Anything that fails a check is never published."""
 import argparse
 import json
+import random
 import sys
 from pathlib import Path
 
+from . import cast as casting
 from . import config, history, quality, render, voice
 
 USER_AGENT = "CartoonAutopilot/1.0"
+
+
+def new_seed() -> int:
+    return random.SystemRandom().randrange(1, 2**31)
 
 
 def create_story(session, youtube, entries: list[dict], strategy: dict | None = None) -> dict:
@@ -14,18 +20,25 @@ def create_story(session, youtube, entries: list[dict], strategy: dict | None = 
 
     strategy = strategy or {}
     plan = strategy.get("plan", "")
+    pillar = history.next_pillar(entries, strategy)
     format_name = history.next_format(entries, strategy)
+    seed = new_seed()
+    cast = casting.generate(seed)
     trending = trends.popular_titles(youtube)
     past = [f"{entry['topic']} ({entry.get('title', '')})" for entry in entries]
-    print(f"Style: {format_name}; {len(trending)} popular titles" + ("; following this week's strategy" if plan else ""))
+    names = ", ".join(look["name"] for look in cast["looks"].values())
+    print(f"Series: {pillar}; style: {format_name}; cast: {names}; colours: {cast['theme']['name']}; "
+          f"{len(trending)} popular titles" + ("; following this week's strategy" if plan else ""))
 
     feedback = ""
     for attempt in range(1, config.MAX_ATTEMPTS + 1):
-        print(f"Attempt {attempt}: writing the story")
+        print(f"Attempt {attempt}: writing the episode")
         try:
-            story = brain.write_story(session, format_name, trending, past, feedback, plan)
+            story = brain.write_story(session, pillar, format_name, cast, trending, past, feedback, plan)
+            story.update(pillar=pillar, format=format_name, cast_seed=seed,
+                         episode=1 + sum(1 for entry in entries if entry.get("pillar")))
             issues = quality.problems(story)
-            for text in (story["premise"], story["title"]):
+            for text in (story["topic"], story["title"]):
                 repeat = history.repeat_problem(entries, text)
                 if repeat:
                     issues.append(f"story {repeat}; write a completely different situation")
@@ -40,10 +53,8 @@ def create_story(session, youtube, entries: list[dict], strategy: dict | None = 
             continue
 
         if verdict["approved"]:
-            story["topic"] = story["premise"]  # history and the weekly review key stories by topic
-            story["format"] = format_name
             story["sources"] = []
-            print(f"Approved (funny score {verdict['funny_score']}): {story['title']}")
+            print(f"Approved (score {verdict['score']}): {story['title']}")
             return story
         feedback = "; ".join(verdict["problems"]) or "The editor rejected the story."
         print(f"Rejected by the editor: {feedback}")

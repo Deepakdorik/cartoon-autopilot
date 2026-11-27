@@ -58,28 +58,36 @@ def _rows(entries: list[dict], moment: datetime) -> list[dict]:
             continue
         stats = entry["stats"]
         rows.append({
-            "date": entry["date"], "format": entry["format"], "title": entry["title"], "topic": entry["topic"],
+            "date": entry["date"], "format": entry.get("format", ""), "pillar": entry.get("pillar", ""),
+            "title": entry["title"], "topic": entry["topic"],
             "views": stats["views"], "likes": stats["likes"], "comments": stats["comments"],
             "days_live": round(hours / 24, 1),
         })
     return rows
 
 
-def _format_summary(rows: list[dict]) -> dict:
+def _summary_by(rows: list[dict], field: str, options) -> dict:
     summary = {}
-    for name in config.FORMATS:
-        views = [r["views"] for r in rows if r["format"] == name]
+    for name in options:
+        views = [r["views"] for r in rows if r[field] == name]
         if views:
             summary[name] = {"videos": len(views), "average_views": round(sum(views) / len(views))}
     return summary
 
 
+def _format_summary(rows: list[dict]) -> dict:
+    return {"series": _summary_by(rows, "pillar", config.PILLARS),
+            "styles": _summary_by(rows, "format", config.FORMATS)}
+
+
 REVIEW_SCHEMA = {
     "type": "object",
-    "required": ["diagnosis", "plan", "favour_formats", "avoid_formats"],
+    "required": ["diagnosis", "plan", "favour_pillars", "avoid_pillars", "favour_formats", "avoid_formats"],
     "properties": {
         "diagnosis": {"type": "array", "items": {"type": "string"}},
         "plan": {"type": "string"},
+        "favour_pillars": {"type": "array", "items": {"type": "string", "enum": list(config.PILLARS)}},
+        "avoid_pillars": {"type": "array", "items": {"type": "string", "enum": list(config.PILLARS)}},
         "favour_formats": {"type": "array", "items": {"type": "string", "enum": list(config.FORMATS)}},
         "avoid_formats": {"type": "array", "items": {"type": "string", "enum": list(config.FORMATS)}},
     },
@@ -91,7 +99,8 @@ def _ask_for_review(session, rows: list[dict], summary: dict, previous: dict) ->
 
     best = sorted(rows, key=lambda r: r["views"], reverse=True)
     table = "\n".join(
-        f"- {r['date']} | {r['format']} | {r['views']} views, {r['likes']} likes, {r['comments']} comments, "
+        f"- {r['date']} | {r['pillar'] or 'old comedy'} | {r['format']} | {r['views']} views, {r['likes']} likes, "
+        f"{r['comments']} comments, "
         f"{r['days_live']} days live | {r['title']}" for r in best
     )
     old_plan = previous.get("plan", "(no earlier strategy: this is the first review)")
@@ -102,10 +111,10 @@ Every Short we published, best first:
 {table}
 </videos>
 
-Average views per format:
-<formats>
+Average views per series (pillar) and per episode style (format):
+<summary>
 {json.dumps(summary, ensure_ascii=False)}
-</formats>
+</summary>
 
 Last week's strategy, which these numbers partly reflect:
 <previous_strategy>
@@ -113,14 +122,16 @@ Last week's strategy, which these numbers partly reflect:
 </previous_strategy>
 
 1. diagnosis: 3 to 5 short points explaining, from these numbers only, what the best Shorts have in common
-   (story idea, characters, opening line, punchline style, title wording, format) and what the weakest ones did wrong. Say plainly if there is too little
-   data to be sure. Do not invent numbers.
-2. plan: the strategy for the next 7 days in at most 150 words: which story ideas and characters to lean into, how to open the first 2 seconds, what kind of punchline lands,
-   which title patterns to copy, and ONE new thing to test this week so next week's review can measure it.
-   Keep everything honest: no clickbait, no misleading titles, no asking for likes, no copying other channels,
-   no repeating topics. Variety of formats must stay.
-3. favour_formats: 1 or 2 formats that did best. avoid_formats: 0 to 2 formats that clearly did worst
-   (they will still appear now and then). Leave both empty if the data cannot tell.""", REVIEW_SCHEMA)
+   (series, topic, opening line, how practical the tip was, title wording, style) and what the weakest ones did
+   wrong. Say plainly if there is too little data to be sure. Do not invent numbers.
+2. plan: the strategy for the next 7 days in at most 150 words: which kinds of topics to lean into, how to open the
+   first 2 seconds, how to make the tip feel instantly useful, which title patterns to copy, and ONE new thing to
+   test this week so next week's review can measure it.
+   Keep everything honest and safe: no clickbait, no misleading titles, no asking for likes, no copying other
+   channels, no repeating topics, no financial advice or promises. All four series and variety of styles must stay.
+3. favour_pillars: 1 or 2 series that did best. avoid_pillars: 0 or 1 series that clearly did worst.
+   favour_formats: 1 or 2 styles that did best. avoid_formats: 0 to 2 styles that clearly did worst.
+   Everything still appears now and then. Leave these empty if the data cannot tell.""", REVIEW_SCHEMA)
 
 
 def _report(moment: datetime, rows: list[dict], summary: dict, review: dict) -> str:
@@ -138,21 +149,22 @@ def _report(moment: datetime, rows: list[dict], summary: dict, review: dict) -> 
         "",
         review["plan"],
         "",
-        f"Shown more often: {', '.join(review['favour_formats']) or 'no change'}. "
-        f"Shown less often: {', '.join(review['avoid_formats']) or 'none'}.",
+        f"Shown more often: {', '.join(review['favour_pillars'] + review['favour_formats']) or 'no change'}. "
+        f"Shown less often: {', '.join(review['avoid_pillars'] + review['avoid_formats']) or 'none'}.",
         "",
-        "## Formats",
+        "## Series and styles",
         "",
-        "| Format | Shorts | Average views |",
+        "| Series or style | Shorts | Average views |",
         "|---|---|---|",
-        *[f"| {name} | {s['videos']} | {s['average_views']} |" for name, s in summary.items()],
+        *[f"| {name} | {s['videos']} | {s['average_views']} |"
+          for group in summary.values() for name, s in group.items()],
         "",
         "## Every Short, best first",
         "",
-        "| Date | Views | Likes | Comments | Format | Title |",
-        "|---|---|---|---|---|---|",
-        *[f"| {r['date']} | {r['views']} | {r['likes']} | {r['comments']} | {r['format']} | "
-          f"{r['title'].replace('|', '/')} |" for r in rows],
+        "| Date | Views | Likes | Comments | Series | Style | Title |",
+        "|---|---|---|---|---|---|---|",
+        *[f"| {r['date']} | {r['views']} | {r['likes']} | {r['comments']} | {r['pillar'] or 'old comedy'} | "
+          f"{r['format']} | {r['title'].replace('|', '/')} |" for r in rows],
         "",
     ]
     return "\n".join(lines)

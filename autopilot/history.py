@@ -32,24 +32,34 @@ def can_upload(entries: list[dict], moment: datetime) -> tuple[bool, str]:
     return True, slot
 
 
-def next_format(entries: list[dict], strategy: dict | None = None) -> str:
-    """Pick the format used least recently, leaning toward this week's winning formats
-    while still using every format now and then so the channel never looks repetitive."""
-    recent = [e["format"] for e in reversed(entries)]
-    # Least recently used first; never-used formats first of all, in config order
-    by_age = sorted(config.FORMATS, key=lambda f: recent.index(f) if f in recent else len(recent), reverse=True)
-    strategy = strategy or {}
-    favour = [f for f in by_age if f in strategy.get("favour_formats", [])]
-    # A favoured format fills at most every other video, and never two of the last three
+def next_choice(entries: list[dict], field: str, options, favour=(), avoid=()) -> str:
+    """Pick the option used least recently, leaning toward this week's winners
+    while still using every option now and then so the channel never looks repetitive."""
+    recent = [e.get(field) for e in reversed(entries)]
+    # Least recently used first; never-used options first of all, in config order
+    by_age = sorted(options, key=lambda f: recent.index(f) if f in recent else len(recent), reverse=True)
+    favour = [f for f in by_age if f in favour]
+    # A favoured option fills at most every other video, and never two of the last three
     if favour and not (recent and recent[0] in favour):
         for name in favour:
             if name not in recent[:2]:
                 return name
-    avoid = set(strategy.get("avoid_formats", []))
     for name in by_age:
-        if not (name in avoid and name in recent[:10]):  # weak formats still appear about once in 10
+        if not (name in avoid and name in recent[:10]):  # weak options still appear about once in 10
             return name
     return by_age[0]
+
+
+def next_format(entries: list[dict], strategy: dict | None = None) -> str:
+    strategy = strategy or {}
+    return next_choice(entries, "format", config.FORMATS, strategy.get("favour_formats", []),
+                       set(strategy.get("avoid_formats", [])))
+
+
+def next_pillar(entries: list[dict], strategy: dict | None = None) -> str:
+    strategy = strategy or {}
+    return next_choice(entries, "pillar", config.PILLARS, strategy.get("favour_pillars", []),
+                       set(strategy.get("avoid_pillars", [])))
 
 
 STOPWORDS = {
@@ -89,6 +99,7 @@ def record(entries: list[dict], moment: datetime, short: dict, video_id: str,
         "slot": slot_for(moment),
         "topic": short["topic"],
         "format": short["format"],
+        "pillar": short.get("pillar", ""),
         "title": short["title"],
         "video_id": video_id,
         "sources": short["sources"],

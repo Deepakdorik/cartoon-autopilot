@@ -1,16 +1,49 @@
-"""Checks every story with plain code before any time is spent on voice and rendering."""
+"""Checks every episode with plain code before any time is spent on voice and rendering."""
 import re
 
 from . import config
 
 BLOCKED = re.compile(
     r"\b(modi|rahul|bjp|congress|election|hindu|muslim|christian|sikh|caste|dalit|brahmin|madrasi|bihari|chinki|"
-    r"gora|kaala|kaali|mota|moti aurat|pagal|langda|andha|daaru|sharab|beer|whisky|cigarette|ganja|nasha|"
-    r"bet|satta|sex|kiss|marunga|maar dalunga|chaku|bandook|gun|suicide|terror|bomb|"
-    r"amazon|flipkart|jio|airtel|zomato|swiggy|instagram|facebook|whatsapp|google|apple|samsung)\b",
+    r"gora|kaala|kaali|mota|moti aurat|langda|andha|daaru|sharab|beer|whisky|cigarette|ganja|nasha|"
+    r"bet|betting|satta|casino|sex|kiss|marunga|maar dalunga|chaku|bandook|gun|suicide|terror|bomb|"
+    r"amazon|flipkart|jio|airtel|zomato|swiggy|instagram|facebook|whatsapp|google|apple|samsung|youtube|"
+    r"telegram|linkedin|chatgpt|openai|gemini|claude|copilot|midjourney|perplexity|grok|microsoft|"
+    r"paytm|phonepe|gpay|zerodha|groww|sbi|hdfc|icici|lic)\b",
     re.IGNORECASE,
 )
-CLICKBAIT = re.compile(r"(you won'?t believe|shocking|100%|guaranteed|must watch)", re.IGNORECASE)
+# Money, career and tech ideas that can mislead or harm viewers; YouTube treats these as scams or harmful
+RISKY = re.compile(
+    r"(crypto|bitcoin|forex|intraday|\bf\s?&\s?o\b|options? trading|trading tips?|stock tips?|share tips?|"
+    r"penny stock|multibagger|loan app|instant loan|guaranteed (returns?|income|profit)|fixed profit|risk[- ]free|"
+    r"sure[- ]?shot|jackpot|lottery|get rich|rich quick|jaldi ameer|ghar baithe (kamao|paise)|"
+    r"(earn|kamao|kamaye)\s*(rs\.?\s*)?[\d,]+\s*(per day|daily|roz|har din)|per day (earn|kamai)|\bmlm\b|network marketing|pyramid scheme|"
+    r"double (your|apna|apne) (money|paisa|paise)|\d+\s*(din|days?|mahine|months?)\s*(mein|me|in)\s*double|"
+    r"job guarantee|guaranteed job|pakki naukri|deepfake|hacking|hacker|cheating|nakal)",
+    re.IGNORECASE,
+)
+CLICKBAIT = re.compile(r"(you won'?t believe|shocking|100%|guaranteed|must watch|\b\d{2}% (log|people))", re.IGNORECASE)
+DEVANAGARI = re.compile(r"[ऀ-ॿ]")
+CARD_LINES = {"tip": (1, 2), "steps": (2, 3), "number": (1, 2), "wrong_right": (2, 2), "word": (2, 2)}
+
+
+def card_problems(number: int, card: dict) -> list[str]:
+    kind = card.get("kind", "none")
+    heading = card.get("heading", "").strip()
+    lines = [line for line in card.get("lines", []) if line.strip()]
+    if kind == "none":
+        return []
+    issues = []
+    low, high = CARD_LINES[kind]
+    if not low <= len(lines) <= high:
+        issues.append(f"scene {number}: a {kind} card needs {low} to {high} lines, got {len(lines)}")
+    if not heading or len(heading.split()) > 6 or len(heading) > 34:
+        issues.append(f"scene {number}: card heading must be 1 to 5 short words")
+    if any(len(line) > 60 for line in lines):
+        issues.append(f"scene {number}: card lines must be at most 8 words")
+    if kind == "number" and lines and len(lines[0]) > 12:
+        issues.append(f"scene {number}: the number card's first line must be at most 12 characters")
+    return issues
 
 
 def problems(story: dict) -> list[str]:
@@ -20,34 +53,43 @@ def problems(story: dict) -> list[str]:
     cast = story.get("cast", [])
 
     if not 6 <= len(scenes) <= 10:
-        issues.append(f"needs 6 to 10 scenes, got {len(scenes)}")
+        issues.append(f"needs 6 to 9 scenes, got {len(scenes)}")
     if not 20 <= len(title) <= 70:
         issues.append(f"title must be 30 to 60 characters, got {len(title)}")
     if CLICKBAIT.search(title) or "#" in title:
         issues.append("title reads as clickbait or contains a hashtag")
-    if not 2 <= len(set(cast)) <= 3:
-        issues.append("cast must have 2 or 3 characters")
+    if not 2 <= len(set(cast)) <= 3 or not {"learner", "guide"} <= set(cast):
+        issues.append("cast must be learner and guide, and optionally friend")
 
-    # "Moti" is also the dog's name, so only the phrase "moti aurat" is blocked, not the name
-    combined = " ".join([story.get("premise", ""), title, story.get("description", "")]
-                        + [scene["caption"] for scene in scenes])
-    blocked = BLOCKED.search(combined)
-    if blocked:
-        issues.append(f"blocked word or topic: {blocked.group(0)}")
+    cards = [scene.get("card", {}) for scene in scenes]
+    on_screen = [story.get("topic", ""), title, story.get("description", "")]
+    on_screen += [scene["caption"] for scene in scenes]
+    on_screen += [" ".join([card.get("heading", ""), *card.get("lines", [])]) for card in cards]
+    combined = " ".join(on_screen)
+    for pattern, kind in ((BLOCKED, "blocked word or topic"), (RISKY, "risky money, job or tech claim")):
+        found = pattern.search(combined)
+        if found:
+            issues.append(f"{kind}: {found.group(0)}")
 
     words = sum(len(scene["voice_text"].split()) for scene in scenes)
     if not 70 <= words <= 140:
-        issues.append(f"voice script should be 85 to 125 words, got {words}")
+        issues.append(f"voice script should be 90 to 125 words, got {words}")
     if len({scene["setting"] for scene in scenes}) > 2:
         issues.append("use at most 2 settings")
 
     for number, scene in enumerate(scenes, 1):
         if not scene["voice_text"].strip() or not scene["caption"].strip():
             issues.append(f"scene {number} has no speech or caption")
-        if scene["speaker"] == "moti":
-            issues.append(f"scene {number}: Moti never talks; use the narrator")
-        elif scene["speaker"] != "narrator" and scene["speaker"] not in cast:
+        if scene["speaker"] != "narrator" and scene["speaker"] not in cast:
             issues.append(f"scene {number}: {scene['speaker']} speaks but is not in the cast")
-    if scenes and all(scene["speaker"] == "narrator" for scene in scenes):
+        card = scene.get("card", {})
+        if DEVANAGARI.search(" ".join([scene["caption"], card.get("heading", ""), *card.get("lines", [])])):
+            issues.append(f"scene {number}: caption and card must be in Roman script")
+        issues.extend(card_problems(number, card))
+    if cards and cards[0].get("kind", "none") != "none":
+        issues.append("scene 1 must use card kind none (the title shows there)")
+    if sum(card.get("kind", "none") != "none" for card in cards) < 3:
+        issues.append("at least 3 scenes need an info card")
+    if scenes and sum(scene["speaker"] == "narrator" for scene in scenes) > len(scenes) / 2:
         issues.append("most lines should be dialogue, not narration")
     return issues
