@@ -229,6 +229,10 @@ class Video(unittest.TestCase):
                                    False, "wave", 1.0)
                 self.assertIsNotNone(layer.getbbox(), style)
 
+    def test_step_numbers_are_not_shown_twice(self):
+        rows = render.card_rows({"kind": "steps", "heading": "3 steps", "lines": ["1. Role do", "Step 2: Context", "3) Task"]}, 3.0)
+        self.assertEqual([row["text"][0] for row in rows], ["Role do", "Context", "Task"])
+
     def test_screen_text_drops_what_the_font_cannot_draw(self):
         self.assertEqual(render.screen_text("Bachat ₹500 \U0001F4B8"), "Bachat Rs 500")
 
