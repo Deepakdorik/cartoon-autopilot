@@ -54,6 +54,7 @@ jobs:
       - name: Save preview frames
         run: |
           mkdir -p preview
+          python -m autopilot.sheet preview/characters.png
           video=$(ls output/cartoon-*.mp4 | head -n 1)
           cp "$video" preview/sample.mp4
           cp "${video%.mp4}.json" preview/script.json
