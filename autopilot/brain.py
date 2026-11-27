@@ -130,7 +130,8 @@ Rules:
 - speaker: learner, guide, friend (only if in the cast) or narrator. Mostly dialogue; keep narrator lines short.
 - voice_text: the spoken line in Hinglish written in Devanagari script, 90 to 125 words across all scenes.
   One storyteller voices everyone, so each line must make clear from its wording who is talking.
-- caption: the same words in Roman-script Hinglish (no Devanagari).
+- caption: the same words in Roman-script Hinglish (no Devanagari). Never start voice_text or caption with the
+  speaker's name and a colon: the screen already shows who is talking.
 - emotion: one of {emotions}. action: one of {actions}. Match both to the line; use big reactions on turning points.
 - setting: one of {settings}. Use one or two settings in total. "studio" is a bright, colourful explainer backdrop.
 - card: the on-screen info card for the scene, in Roman script, short enough to read at a glance.

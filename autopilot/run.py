@@ -2,6 +2,7 @@
 import argparse
 import json
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -9,6 +10,21 @@ from . import cast as casting
 from . import config, history, quality, render, voice
 
 USER_AGENT = "CartoonAutopilot/1.0"
+
+
+def strip_speaker_names(story: dict, cast: dict) -> None:
+    """The name chip already shows who talks, so a caption must not start with "Name:" (the voice would read it)."""
+    names = [look["name"] for look in cast["looks"].values()] + ["Narrator"]
+    for scene in story.get("scenes", []):
+        caption = scene.get("caption", "")
+        for name in names:
+            match = re.match(rf"\s*{re.escape(name)}\s*:\s*", caption, re.IGNORECASE)
+            if match:
+                scene["caption"] = caption[match.end():]
+                voice_prefix = re.match(r"\s*[^\s:।]+(?:\s+[^\s:।]+){0,2}\s*:\s*", scene.get("voice_text", ""))
+                if voice_prefix:
+                    scene["voice_text"] = scene["voice_text"][voice_prefix.end():]
+                break
 
 
 def new_seed() -> int:
@@ -37,6 +53,7 @@ def create_story(session, youtube, entries: list[dict], strategy: dict | None = 
             story = brain.write_story(session, pillar, format_name, cast, trending, past, feedback, plan)
             story.update(pillar=pillar, format=format_name, cast_seed=seed,
                          episode=1 + sum(1 for entry in entries if entry.get("pillar")))
+            strip_speaker_names(story, cast)
             issues = quality.problems(story)
             for text in (story["topic"], story["title"]):
                 repeat = history.repeat_problem(entries, text)
