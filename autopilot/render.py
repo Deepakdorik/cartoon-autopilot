@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from . import cast as casting
 from . import config
+from .characters import draw_person  # people, dressed-up animals and robots
 from .drawing import (CAPTION_Y, SAFE_LEFT, SAFE_RIGHT, WHITE, bold, circle, draw_caption, ease, fit, heavy,
                       label, pop, rrect, wrap)
 
@@ -205,173 +206,6 @@ def _bottom_shade() -> Image.Image:
     return Image.fromarray(np.repeat(rows[:, None], W, axis=1), "L")
 
 
-# ---------- characters ----------
-
-def _brows(draw, cx, ey, r, emotion, s):
-    w = 34 * s
-    for side in (-1, 1):
-        x = cx + side * 38 * s
-        if emotion == "angry":
-            inner, outer = ey - 30 * s, ey - 52 * s
-        elif emotion == "sad":
-            inner, outer = ey - 54 * s, ey - 34 * s
-        elif emotion == "shocked":
-            inner = outer = ey - 62 * s
-        elif emotion == "confused" and side == 1:
-            inner, outer = ey - 62 * s, ey - 52 * s
-        elif emotion == "smug":
-            inner, outer = ey - 44 * s, ey - 50 * s
-        else:
-            inner, outer = ey - 46 * s, ey - 46 * s
-        draw.line((x - side * w / 2, inner, x + side * w / 2, outer), fill=INK, width=max(4, int(9 * s)))
-
-
-def _mouth(img, draw, cx, my, emotion, open_amount, s):
-    if open_amount > .08:
-        h = (14 + 46 * open_amount) * s
-        w = (30 + 16 * open_amount) * s
-        draw.ellipse((cx - w, my - h / 2, cx + w, my + h / 2), fill=(120, 30, 40))
-        draw.ellipse((cx - w * .6, my + h * .05, cx + w * .6, my + h / 2), fill=(230, 100, 110))
-        return
-    width = max(4, int(7 * s))
-    if emotion in ("happy", "laughing"):
-        draw.chord((cx - 40 * s, my - 34 * s, cx + 40 * s, my + 26 * s), 0, 180, fill=(120, 30, 40))
-    elif emotion == "sad":
-        draw.arc((cx - 32 * s, my, cx + 32 * s, my + 40 * s), 200, 340, fill=INK, width=width)
-    elif emotion == "shocked":
-        draw.ellipse((cx - 16 * s, my - 18 * s, cx + 16 * s, my + 22 * s), fill=(120, 30, 40))
-    elif emotion == "smug":
-        draw.arc((cx - 10 * s, my - 30 * s, cx + 46 * s, my + 12 * s), 20, 140, fill=INK, width=width)
-    elif emotion == "angry":
-        draw.rectangle((cx - 30 * s, my - 6 * s, cx + 30 * s, my + 10 * s), fill=WHITE, outline=INK, width=width)
-    else:
-        draw.arc((cx - 28 * s, my - 26 * s, cx + 28 * s, my + 10 * s), 30, 150, fill=INK, width=width)
-
-
-def _eyes(img, draw, cx, ey, s, look, blink, emotion, glasses):
-    for side in (-1, 1):
-        x = cx + side * 38 * s
-        if blink:
-            draw.line((x - 20 * s, ey, x + 20 * s, ey), fill=INK, width=max(4, int(7 * s)))
-        else:
-            size = 26 if emotion == "shocked" else 22
-            draw.ellipse((x - size * s, ey - (size + 4) * s, x + size * s, ey + (size + 4) * s), fill=WHITE,
-                         outline=INK, width=max(2, int(4 * s)))
-            pupil = 11 * s if emotion != "shocked" else 8 * s
-            px = x + look * 8 * s
-            draw.ellipse((px - pupil, ey - pupil + 2 * s, px + pupil, ey + pupil + 2 * s), fill=INK)
-        if glasses:
-            draw.ellipse((x - 32 * s, ey - 32 * s, x + 32 * s, ey + 32 * s), outline=INK, width=max(3, int(6 * s)))
-    if glasses:
-        draw.line((cx - 6 * s, ey, cx + 6 * s, ey), fill=INK, width=max(3, int(6 * s)))
-
-
-def _hair(img, draw, who, hx, hy, r, s):
-    color, style = who["hair_color"], who["hair"]
-    if style == "spiky":
-        for i in range(-3, 4):
-            x = hx + i * 30 * s
-            draw.polygon([(x - 28 * s, hy - r * .55), (x + i * 4 * s, hy - r - 42 * s), (x + 28 * s, hy - r * .55)],
-                         fill=color)
-        draw.chord((hx - r, hy - r, hx + r, hy + r * .6), 180, 360, fill=color)
-    elif style == "ponytail":
-        draw.chord((hx - r * 1.04, hy - r * 1.06, hx + r * 1.04, hy + r * .7), 175, 365, fill=color)
-        draw.ellipse((hx + r * .7, hy - r * .9, hx + r * 1.35, hy + r * .2), fill=color)
-        circle(img, hx + r * .82, hy - r * .55, 14 * s, (255, 210, 60))
-    elif style == "long":
-        draw.chord((hx - r * 1.04, hy - r * 1.06, hx + r * 1.04, hy + r * .7), 175, 365, fill=color)
-    elif style == "bun":
-        circle(img, hx, hy - r * 1.05, r * .42, color)
-        draw.chord((hx - r * 1.03, hy - r * 1.04, hx + r * 1.03, hy + r * .5), 180, 360, fill=color)
-    elif style == "short":
-        draw.chord((hx - r * 1.02, hy - r * 1.04, hx + r * 1.02, hy + r * .55), 180, 360, fill=color)
-        draw.polygon([(hx - r * .2, hy - r * .95), (hx + r * .78, hy - r * .6), (hx + r * .1, hy - r * .4)],
-                     fill=color)
-    elif style == "curly":
-        for i in range(9):
-            angle = math.pi * (1.05 + .9 * i / 8)
-            circle(img, hx + math.cos(angle) * r * .86, hy + math.sin(angle) * r * .86, r * .3, color)
-        draw.chord((hx - r * .98, hy - r * 1.0, hx + r * .98, hy + r * .3), 180, 360, fill=color)
-    elif style == "cap":
-        cap = tuple(who["cap_color"])
-        draw.chord((hx - r * 1.02, hy - r * 1.06, hx + r * 1.02, hy + r * .5), 180, 360, fill=cap)
-        draw.rounded_rectangle((hx - r * .2, hy - r * .42, hx + r * 1.35, hy - r * .24), radius=max(1, int(r * .08)),
-                               fill=cap)
-    elif style == "bald":
-        for side in (-1, 1):
-            draw.chord((hx + side * r * .78 - r * .32, hy - r * .4, hx + side * r * .78 + r * .32, hy + r * .25),
-                       90 if side < 0 else 270, 270 if side < 0 else 450, fill=color)
-        circle(img, hx - r * .35, hy - r * .6, r * .16, (236, 186, 136), 160)
-
-
-def draw_person(img, who, x, ground, scale, emotion, talk, look, blink, action, t):
-    """Draws one character from its generated look (see cast.py). Returns the top of the head."""
-    skin, top, legs = tuple(who["skin"]), tuple(who["top"]), tuple(who["legs"])
-    hair_color = tuple(who["hair_color"])
-    s = scale * who["height"]
-    draw = ImageDraw.Draw(img)
-    bw = 190 * scale * who["width"]
-    # Body
-    hip = ground - 160 * s
-    shoulder = hip - 240 * s
-    for side in (-1, 1):
-        lx = x + side * bw * .22
-        if not who.get("sari"):
-            rrect(img, lx - 26 * s, hip - 10 * s, 52 * s, ground - hip, 20 * s, legs)
-        rrect(img, lx - 40 * s, ground - 26 * s, 80 * s, 34 * s, 16 * s, INK)
-    if who.get("sari"):
-        draw.polygon([(x - bw * .42, shoulder + 40 * s), (x + bw * .42, shoulder + 40 * s),
-                      (x + bw * .62, ground - 20 * s), (x - bw * .62, ground - 20 * s)], fill=top)
-        draw.line((x - bw * .62, ground - 34 * s, x + bw * .62, ground - 34 * s), fill=(255, 200, 60),
-                  width=max(4, int(16 * s)))
-        draw.line((x - bw * .3, shoulder + 30 * s, x + bw * .5, hip + 40 * s), fill=(255, 200, 60),
-                  width=max(4, int(18 * s)))
-    rrect(img, x - bw / 2, shoulder, bw, hip - shoulder + 30 * s, 70 * s, top)
-    # Arms
-    arm_w = max(6, int(30 * s))
-    hand = 26 * s
-    for side in (-1, 1):
-        sx, sy = x + side * bw * .46, shoulder + 40 * s
-        if action == "facepalm" and side == 1:
-            hx, hy = x + 30 * s, shoulder - 120 * s
-        elif action == "wave" and side == 1:
-            hx, hy = sx + 70 * s + math.sin(t * 14) * 26 * s, sy - 150 * s
-        elif emotion in ("angry", "shocked") and talk > .1:
-            hx, hy = sx + side * 90 * s, sy - 60 * s + math.sin(t * 9 + side) * 20 * s
-        else:
-            swing = math.sin(t * 6 + side) * 12 * s if talk > .1 else 0
-            hx, hy = sx + side * 34 * s + swing, hip + 20 * s
-        draw.line((sx, sy, hx, hy), fill=top, width=arm_w)
-        circle(img, hx, hy, hand, skin)
-    # Head
-    r = 104 * s
-    hx, hy = x, shoulder - r * .82
-    circle(img, hx, hy + r * .9, 30 * s, skin)  # neck
-    if who["hair"] == "long":
-        rrect(img, hx - r * 1.1, hy - r * .6, r * 2.2, r * 2.0, r * .6, hair_color)  # hair falling behind
-    circle(img, hx, hy, r, skin)
-    _hair(img, draw, {**who, "hair_color": hair_color}, hx, hy, r, s)
-    if emotion == "angry":
-        circle(img, hx, hy + r * .1, r * .9, (230, 60, 50), 70)
-    if emotion in ("happy", "laughing", "smug"):
-        for side in (-1, 1):
-            circle(img, hx + side * 62 * s, hy + 26 * s, 18 * s, (255, 120, 120), 110)
-    ey = hy - 6 * s
-    _eyes(img, draw, hx, ey, s, look, blink, emotion, who.get("glasses"))
-    _brows(draw, hx, ey, r, emotion, s)
-    circle(img, hx, hy + 22 * s, 12 * s, tuple(max(0, c - 30) for c in skin))  # nose
-    if who.get("beard"):
-        draw.chord((hx - r * .9, hy - r * .2, hx + r * .9, hy + r * 1.02), 0, 180, fill=hair_color)
-    if who.get("moustache"):
-        for side in (-1, 1):
-            draw.ellipse((hx + (side * 30 - 32) * s, hy + 32 * s, hx + (side * 30 + 32) * s, hy + 58 * s),
-                         fill=(70, 60, 60))
-    _mouth(img, draw, hx, hy + 62 * s, emotion, talk, s)
-    if action == "facepalm":
-        circle(img, hx + 30 * s, hy + 10 * s, hand * 1.5, skin)
-    return hx, hy - r
-
-
 # ---------- effects ----------
 
 def draw_effect(img, draw, emotion, x, top, t, accent=None):
@@ -557,7 +391,7 @@ def _place(world, layer, squash):
 class Stage:
     def __init__(self, story: dict):
         self.story = story
-        drawn = casting.generate(story["cast_seed"])
+        drawn = casting.generate(story["cast_seed"], story.get("pillar", ""))
         self.looks, self.theme = drawn["looks"], drawn["theme"]
         self.accent = tuple(self.theme["accent"])
         roles = [role for role in dict.fromkeys(story["cast"]) if role in self.looks][:3]
