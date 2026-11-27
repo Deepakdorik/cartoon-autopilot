@@ -1,9 +1,18 @@
 name: Preview cartoon
 
-# Run by hand to check the animation. Renders the sample story silently and never uploads anything.
-# Still frames and the video are saved to the "preview-frames" branch.
+# Run by hand to check the animation. It NEVER uploads anything to YouTube.
+#   sample: the saved sample script, silent (no AI used)
+#   voice:  the saved sample script with the real AI voice
+#   new:    a brand-new episode written, checked, voiced and animated exactly like the daily run
+# The video, its script and still frames are saved to the "preview-frames" branch.
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "sample = saved script, silent; voice = saved script with voice; new = brand-new AI episode with voice"
+        type: choice
+        options: [sample, voice, new]
+        default: sample
 
 permissions:
   contents: write
@@ -11,7 +20,7 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -29,16 +38,25 @@ jobs:
       - name: Run tests
         run: python -m unittest discover -s tests -t .
 
-      - name: Render the sample cartoon (silent, not uploaded)
+      - name: Make the preview video (never uploaded)
         env:
-          TTS_PROVIDER: dry
-        run: time python -m autopilot.run --fixture fixtures/sample.json
+          MODE: ${{ inputs.mode || 'sample' }}
+          TTS_PROVIDER: ${{ (inputs.mode == 'voice' || inputs.mode == 'new') && 'gemini' || 'dry' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_TOKEN_JSON: ${{ inputs.mode == 'new' && secrets.YOUTUBE_TOKEN_JSON || '' }}
+        run: |
+          if [ "$MODE" = "new" ]; then
+            time python -m autopilot.run --no-upload
+          else
+            time python -m autopilot.run --fixture fixtures/sample.json
+          fi
 
       - name: Save preview frames
         run: |
           mkdir -p preview
           video=$(ls output/cartoon-*.mp4 | head -n 1)
           cp "$video" preview/sample.mp4
+          cp "${video%.mp4}.json" preview/script.json
           ffmpeg -y -loglevel error -i "$video" -vf "fps=1/2,scale=270:-1,tile=6x3" -frames:v 1 preview/sheet.png
           for t in 0.3 1.5 4 8 13 18 24 30; do
             ffmpeg -y -loglevel error -ss "$t" -i "$video" -frames:v 1 -vf "scale=540:-1" "preview/frame-$t.png" || true
