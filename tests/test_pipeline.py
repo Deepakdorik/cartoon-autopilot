@@ -153,7 +153,11 @@ class Rules(unittest.TestCase):
             self.assertEqual(len({look["name"] for look in d["looks"].values()}), 3)
         text = cast.describe(drawn[0])
         self.assertIn("learner", text)
-        self.assertTrue("man" in text or "woman" in text)
+        self.assertTrue("man" in text or "male" in text)
+        many = [look for seed in range(200) for look in cast.generate(seed, "ai_tech")["looks"].values()]
+        self.assertEqual({look["kind"] for look in many}, {"human", "animal", "robot"})
+        self.assertEqual({look["species"] for look in many if look["kind"] == "animal"}, set(cast.SPECIES))
+        self.assertGreater(len({(look.get("hair"), look.get("outfit")) for look in many}), 25)
 
     def test_fixture_is_never_uploaded(self):
         with tempfile.TemporaryDirectory() as folder, \
@@ -221,17 +225,42 @@ class Video(unittest.TestCase):
     def test_every_hair_style_draws(self):
         from PIL import Image
 
-        base = cast.generate(3)["looks"]["learner"]
-        for style in ("spiky", "short", "curly", "cap", "ponytail", "long", "bun", "bald"):
-            for extra in ({}, {"glasses": True, "beard": True}, {"sari": True, "moustache": True}):
+        import random
+
+        rng = random.Random(5)
+        base = cast._human(rng, "female", False, set(), set())
+        animal = cast._animal(rng, "male", set(), set())
+        robot = cast._robot(rng, "female", set(), set())
+        looks = [{**base, "hair": style, "outfit": outfit, "head": head, "eyes": eyes, "nose": nose,
+                  "glasses": True, "headphones": True, "beard": True, "moustache": True, "scarf": True,
+                  "freckles": True, "bindi": True, "earrings": True, "lashes": True}
+                 for style, outfit, head, eyes, nose in zip(
+                     ("spiky", "short", "sidepart", "curly", "afro", "mohawk", "cap", "topknot", "ponytail", "long",
+                      "bob", "bun", "braid", "bald"),
+                     ("tee", "hoodie", "shirt_tie", "jacket", "stripes", "kurta", "saree") * 2,
+                     ("round", "oval", "wide") * 5, ("big", "normal", "sleepy") * 5, ("dot", "button", "long") * 5)]
+        looks += [{**animal, "species": species, "glasses": True, "headphones": True} for species in cast.SPECIES]
+        looks.append(robot)
+        for who in looks:
+            for emotion, action, talk, blink in (("happy", "wave", .6, False), ("angry", "facepalm", 0, False),
+                                                 ("shocked", "idle", .3, False), ("sad", "idle", 0, True),
+                                                 ("smug", "idle", 0, False), ("confused", "idle", 0, False)):
                 layer = Image.new("RGBA", (config.WIDTH, config.HEIGHT), (0, 0, 0, 0))
-                render.draw_person(layer, {**base, "hair": style, **extra}, 500, 1350, 1.3, "happy", .5, 0,
-                                   False, "wave", 1.0)
-                self.assertIsNotNone(layer.getbbox(), style)
+                top = render.draw_person(layer, who, 500, 1350, 1.3, emotion, talk, 0, blink, action, 1.0)
+                self.assertIsNotNone(layer.getbbox(), who.get("species") or who.get("hair") or who["kind"])
+                self.assertLess(top[1], 1350)
 
     def test_step_numbers_are_not_shown_twice(self):
         rows = render.card_rows({"kind": "steps", "heading": "3 steps", "lines": ["1. Role do", "Step 2: Context", "3) Task"]}, 3.0)
         self.assertEqual([row["text"][0] for row in rows], ["Role do", "Context", "Task"])
+
+    def test_character_sheet(self):
+        from autopilot import sheet
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "characters.png"
+            sheet.main(str(path), 4)
+            self.assertTrue(path.exists())
 
     def test_screen_text_drops_what_the_font_cannot_draw(self):
         self.assertEqual(render.screen_text("Bachat ₹500 \U0001F4B8"), "Bachat Rs 500")
