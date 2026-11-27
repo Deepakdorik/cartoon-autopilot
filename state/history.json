@@ -18,13 +18,18 @@
         "views": 1043,
         "likes": 0,
         "comments": 0
+      },
+      "4": {
+        "views": 1054,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 1043,
+      "views": 1054,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-11-27T04:38+05:30"
+      "checked": "2026-11-28T04:18+05:30"
     }
   },
   {
@@ -41,13 +46,18 @@
         "views": 701,
         "likes": 3,
         "comments": 0
+      },
+      "3": {
+        "views": 1045,
+        "likes": 4,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 701,
-      "likes": 3,
+      "views": 1045,
+      "likes": 4,
       "comments": 0,
-      "checked": "2026-11-27T04:38+05:30"
+      "checked": "2026-11-28T04:18+05:30"
     }
   },
   {
@@ -57,6 +67,30 @@
     "format": "relatable_desi",
     "title": "Jab Bunty ne lagaya AC ka desi hack 😂",
     "video_id": "CNlLtvaMh2I",
+    "sources": [],
+    "news_url": "",
+    "daily": {
+      "2": {
+        "views": 2,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 2,
+      "likes": 0,
+      "comments": 0,
+      "checked": "2026-11-28T04:18+05:30"
+    }
+  },
+  {
+    "date": "2026-11-28",
+    "slot": "noon",
+    "topic": "Always specify role, context, and clear format when prompting an AI chat assistant instead of typing vague one-word requests.",
+    "format": "mistake_fix",
+    "pillar": "ai_tech",
+    "title": "AI Se Sahi Answer Kaise Laye? 🤖",
+    "video_id": "gyKXtPrT0-M",
     "sources": [],
     "news_url": ""
   }
