@@ -12,21 +12,33 @@ import requests
 from googleapiclient.discovery import build
 from googleapiclient.http import HttpMockSequence
 
-from autopilot import brain, config, history, quality, render, run, tracker, youtube
+from autopilot import brain, cast, config, history, quality, render, run, tracker, youtube
 
 SAMPLE = json.loads((config.ROOT / "fixtures" / "sample.json").read_text(encoding="utf-8"))
 CHART = json.dumps({"items": [{
-    "snippet": {"title": "Popular comedy clip"},
+    "snippet": {"title": "Popular education clip"},
     "contentDetails": {"duration": "PT40S"},
     "statistics": {"viewCount": "1000"},
 }]})
-GOOD = {"approved": True, "funny_score": 8, "problems": []}
-BAD = {"approved": False, "funny_score": 8, "problems": ["punchline is too weak"]}
+GOOD = {"approved": True, "score": 8, "problems": []}
+BAD = {"approved": False, "score": 8, "problems": ["the tip is too vague"]}
+CARDS = {
+    "none": {"kind": "none", "heading": "", "lines": []},
+    "tip": {"kind": "tip", "heading": "Yaad rakho", "lines": ["Pehle save karo", "Phir kharch karo"]},
+    "steps": {"kind": "steps", "heading": "3 steps", "lines": ["Likho", "Socho", "Bolo"]},
+    "number": {"kind": "number", "heading": "Emergency fund", "lines": ["6 mahine", "ka kharcha alag rakho"]},
+    "wrong_right": {"kind": "wrong_right", "heading": "Galti pakdo", "lines": ["I am agree", "I agree"]},
+    "word": {"kind": "word", "heading": "Agree", "lines": ["Matlab: sehmat hona", "I agree with you."]},
+}
 
 
 def story() -> dict:
-    keys = ("premise", "title", "description", "tags", "hashtags", "cast", "scenes")
+    keys = ("topic", "title", "description", "tags", "hashtags", "cast", "scenes")
     return json.loads(json.dumps({key: SAMPLE[key] for key in keys}))
+
+
+def full_story() -> dict:
+    return json.loads(json.dumps(SAMPLE))
 
 
 def at(day: int, hour: int) -> datetime:
@@ -67,18 +79,46 @@ class Rules(unittest.TestCase):
         self.assertEqual(quality.problems(SAMPLE), [])
 
     def test_offensive_or_brand_words_are_rejected(self):
-        for line in ("Bunty ne daaru pi li", "Uncle ka mota pet", "Pinky ne Swiggy se order kiya"):
+        for line in ("Usne daaru pi li", "Uncle ka mota pet", "Swiggy se order kiya", "ChatGPT se poocho"):
             bad = story()
             bad["scenes"][0]["caption"] = line
             self.assertTrue(any("blocked" in issue for issue in quality.problems(bad)), line)
 
-    def test_dog_never_talks_and_speakers_are_in_the_cast(self):
+    def test_risky_money_and_job_claims_are_rejected(self):
+        for line in ("Crypto mein invest karo", "10 din mein double ho jayega", "Guaranteed returns milenge",
+                     "Ghar baithe kamao", "Earn 5000 per day", "Job guarantee hai"):
+            bad = story()
+            bad["scenes"][1]["card"]["lines"][0] = line
+            self.assertTrue(any("risky" in issue for issue in quality.problems(bad)), line)
+
+    def test_honest_money_examples_are_allowed(self):
+        for line in ("Maan lo salary 30,000 hai", "If you earn 30000 a month, save first",
+                     "Rule of 72 se samjho paisa kab double hoga"):
+            ok = story()
+            ok["scenes"][1]["caption"] = line
+            self.assertFalse(any("risky" in issue for issue in quality.problems(ok)), line)
+
+    def test_speakers_must_be_in_the_cast(self):
         bad = story()
-        bad["scenes"][0]["speaker"] = "moti"
-        bad["scenes"][1]["speaker"] = "pinky"
+        bad["cast"] = ["learner", "guide"]
         issues = " ".join(quality.problems(bad))
-        self.assertIn("Moti never talks", issues)
-        self.assertIn("pinky speaks but is not in the cast", issues)
+        self.assertIn("friend speaks but is not in the cast", issues)
+        bad["cast"] = ["learner", "friend"]
+        self.assertIn("cast must be learner and guide", " ".join(quality.problems(bad)))
+
+    def test_cards_are_checked(self):
+        bad = story()
+        bad["scenes"][0]["card"] = CARDS["tip"]
+        self.assertIn("scene 1 must use card kind none", " ".join(quality.problems(bad)))
+        bad = story()
+        for scene in bad["scenes"][1:]:
+            scene["card"] = CARDS["none"]
+        self.assertIn("at least 3 scenes need an info card", " ".join(quality.problems(bad)))
+        bad = story()
+        bad["scenes"][1]["card"] = {"kind": "wrong_right", "heading": "Galti", "lines": ["सिर्फ एक"]}
+        issues = " ".join(quality.problems(bad))
+        self.assertIn("Roman script", issues)
+        self.assertIn("needs 2 to 2 lines", issues)
 
     def test_one_cartoon_a_day(self):
         self.assertEqual([history.slot_for(at(25, hour)) for hour in (12, 16, 20)], ["noon", "afternoon", "evening"])
@@ -90,9 +130,30 @@ class Rules(unittest.TestCase):
         self.assertTrue(history.can_upload(entries, at(26, 20))[0])
 
     def test_repeated_story_is_rejected(self):
-        entries = [{"topic": SAMPLE["premise"], "title": SAMPLE["title"], "sources": []}]
-        self.assertTrue(history.repeat_problem(entries, "Bunty sets ten alarms to wake up at 5 AM for gym"))
-        self.assertEqual(history.repeat_problem(entries, "Verma Uncle teaches Pinky to bargain for tomatoes"), "")
+        entries = [{"topic": SAMPLE["topic"], "title": SAMPLE["title"], "sources": []}]
+        self.assertTrue(history.repeat_problem(entries, "Saying 'I am agree' is wrong, say 'I agree' instead"))
+        self.assertEqual(history.repeat_problem(entries, "How the 50-30-20 budgeting rule splits a salary"), "")
+
+    def test_series_and_styles_rotate(self):
+        entries = [{"pillar": "english", "format": "mistake_fix"}]
+        self.assertNotEqual(history.next_pillar(entries), "english")
+        self.assertNotEqual(history.next_format(entries), "mistake_fix")
+        used = [{"pillar": name, "format": "quiz_time"} for name in ("ai_tech", "money", "english", "career")]
+        self.assertEqual(history.next_pillar(used), "ai_tech")  # least recently used comes back
+        self.assertEqual(history.next_pillar(used, {"favour_pillars": ["money"]}), "money")
+
+    def test_every_episode_gets_a_new_cast_and_colours(self):
+        drawn = [cast.generate(seed) for seed in range(1, 21)]
+        names = {tuple(look["name"] for look in d["looks"].values()) for d in drawn}
+        themes = {d["theme"]["name"] for d in drawn}
+        self.assertGreater(len(names), 15)
+        self.assertGreater(len(themes), 4)
+        self.assertEqual(cast.generate(7), cast.generate(7))  # same seed, same characters
+        for d in drawn:
+            self.assertEqual(len({look["name"] for look in d["looks"].values()}), 3)
+        text = cast.describe(drawn[0])
+        self.assertIn("learner", text)
+        self.assertTrue("man" in text or "woman" in text)
 
     def test_fixture_is_never_uploaded(self):
         with tempfile.TemporaryDirectory() as folder, \
@@ -110,19 +171,22 @@ class Flow(unittest.TestCase):
 
     def test_story_passes_after_editor_retry(self):
         fake = FakeGemini([BAD, GOOD])
-        result = run.create_story(fake, self.chart(), [], {"plan": "More Dadi stories"})
-        self.assertEqual(result["topic"], SAMPLE["premise"])
+        result = run.create_story(fake, self.chart(), [], {"plan": "More money episodes"})
+        self.assertEqual(result["topic"], SAMPLE["topic"])
+        self.assertIn(result["pillar"], config.PILLARS)
+        self.assertEqual(result["episode"], 1)
+        self.assertIn("cast_seed", result)
         self.assertEqual(len(fake.requests), 4)
-        self.assertIn("punchline is too weak", fake.requests[2][2]["input"])
-        self.assertIn("More Dadi stories", fake.requests[0][2]["input"])
+        self.assertIn("the tip is too vague", fake.requests[2][2]["input"])
+        self.assertIn("More money episodes", fake.requests[0][2]["input"])
 
-    def test_unfunny_story_is_never_published(self):
-        fake = FakeGemini([{"approved": True, "funny_score": 4, "problems": []}] * config.MAX_ATTEMPTS)
+    def test_weak_episode_is_never_published(self):
+        fake = FakeGemini([{"approved": True, "score": 4, "problems": []}] * config.MAX_ATTEMPTS)
         with self.assertRaises(RuntimeError):
             run.create_story(fake, self.chart(), [])
 
     def test_repeat_is_rejected_before_the_editor(self):
-        entries = [{"topic": SAMPLE["premise"], "title": SAMPLE["title"], "format": "dadi_wins", "sources": []}]
+        entries = [{"topic": SAMPLE["topic"], "title": SAMPLE["title"], "format": "mistake_fix", "sources": []}]
         fake = FakeGemini([])
         with self.assertRaises(RuntimeError):
             run.create_story(fake, self.chart(), entries)
@@ -131,20 +195,47 @@ class Flow(unittest.TestCase):
 
 
 class Video(unittest.TestCase):
-    def test_frames_draw_for_every_setting_action_and_emotion(self):
-        stage = render.Stage(story())
+    def test_frames_draw_for_every_setting_action_emotion_and_card(self):
+        stage = render.Stage(full_story())
         for setting in config.SETTINGS:
-            for action, emotion in zip(config.ACTIONS, config.EMOTIONS):
-                for speaker in ("bunty", "dadi", "narrator"):
-                    scene = {"speaker": speaker, "caption": "Test line", "emotion": emotion,
-                             "action": action, "setting": setting}
-                    image = render.draw_scene(stage, scene, .4, 2.0, .7, 1.0, 30.0, True)
+            for index, (action, emotion) in enumerate(zip(config.ACTIONS, config.EMOTIONS)):
+                card = CARDS[config.CARD_KINDS[index % len(config.CARD_KINDS)]]
+                for speaker in ("learner", "guide", "narrator"):
+                    scene = {"speaker": speaker, "caption": "Test line ₹ 500 \U0001F600", "emotion": emotion,
+                             "action": action, "setting": setting, "card": card}
+                    image = render.draw_scene(stage, scene, .4, 2.0, .7, 1.0, 30.0, False)
                     self.assertEqual(image.size, (config.WIDTH, config.HEIGHT))
 
+    def test_cards_show_on_screen(self):
+        stage = render.Stage(full_story())
+        for kind, card in CARDS.items():
+            if kind == "none":
+                continue
+            scene = {"speaker": "guide", "caption": "Dekho", "emotion": "happy", "action": "idle",
+                     "setting": "studio", "card": card}
+            image = render.draw_scene(stage, scene, 1.9, 2.0, .3, 10.0, 30.0, False)
+            corner = image.getpixel((render.SAFE_LEFT + 10, render.CARD_TOP + 120))
+            self.assertGreater(sum(corner), 760, kind)  # the white card is there
+            self.assertEqual(render.card_rows(card, 2.0)[0]["text"][0], render.screen_text(card["lines"][0]))
+
+    def test_every_hair_style_draws(self):
+        from PIL import Image
+
+        base = cast.generate(3)["looks"]["learner"]
+        for style in ("spiky", "short", "curly", "cap", "ponytail", "long", "bun", "bald"):
+            for extra in ({}, {"glasses": True, "beard": True}, {"sari": True, "moustache": True}):
+                layer = Image.new("RGBA", (config.WIDTH, config.HEIGHT), (0, 0, 0, 0))
+                render.draw_person(layer, {**base, "hair": style, **extra}, 500, 1350, 1.3, "happy", .5, 0,
+                                   False, "wave", 1.0)
+                self.assertIsNotNone(layer.getbbox(), style)
+
+    def test_screen_text_drops_what_the_font_cannot_draw(self):
+        self.assertEqual(render.screen_text("Bachat ₹500 \U0001F4B8"), "Bachat Rs 500")
+
     def test_transition_and_punchline_frames(self):
-        stage = render.Stage(story())
-        before = {"speaker": "bunty", "caption": "Pehle", "emotion": "happy", "action": "idle", "setting": "home"}
-        scene = {"speaker": "dadi", "caption": "Baje na beta", "emotion": "shocked", "action": "shake",
+        stage = render.Stage(full_story())
+        before = {"speaker": "learner", "caption": "Pehle", "emotion": "happy", "action": "idle", "setting": "home"}
+        scene = {"speaker": "guide", "caption": "Ab samjhe", "emotion": "shocked", "action": "shake",
                  "setting": "park"}
         flash = render.draw_scene(stage, scene, .02, 2.0, .5, 10.0, 30.0, False, before, False)
         self.assertGreater(sum(flash.getpixel((540, 700))), 600)  # white flash on a change of place
@@ -152,6 +243,10 @@ class Video(unittest.TestCase):
         self.assertEqual(punch.size, (config.WIDTH, config.HEIGHT))
         zoom, *_ = render.camera(stage, scene, 1.9, 2.0, False, True)
         self.assertGreater(zoom, 1.3)  # hard zoom on the punchline
+        calm = {**scene, "emotion": "neutral", "action": "idle"}
+        wide, *_ = render.camera(stage, calm, .5, 4.0, False, False)
+        close, *_ = render.camera(stage, calm, 2.0, 4.0, False, False)
+        self.assertGreater(close - wide, .15)  # a hard cut to a close-up
 
     def test_mouth_follows_speech_loudness(self):
         rate = config.TTS_SAMPLE_RATE
@@ -217,11 +312,18 @@ class Upload(unittest.TestCase):
     def test_metadata_is_honest_and_not_for_kids(self):
         body = youtube.build_body({**SAMPLE, "sources": []})
         self.assertFalse(body["status"]["selfDeclaredMadeForKids"])
-        self.assertEqual(body["snippet"]["categoryId"], "23")
+        self.assertEqual(body["snippet"]["categoryId"], "27")
         description = body["snippet"]["description"]
-        self.assertTrue(description.startswith("#BuntyKiDuniya #DadiKeJokes #Shorts"))
+        self.assertTrue(description.startswith("#IAgree #EnglishMistakes #SpokenEnglish"))
+        self.assertIn("#EnglishSeekho", description)
         self.assertIn("AI tools", description)
         self.assertNotIn("Sources", description)
+        self.assertNotIn("financial advice", description)
+
+    def test_money_episodes_carry_the_education_only_note(self):
+        description = youtube.build_body({**SAMPLE, "pillar": "money", "sources": []})["snippet"]["description"]
+        self.assertIn("financial advice nahi", description)
+        self.assertIn("#MoneyTips", description)
 
     def test_only_the_configured_channel_is_allowed(self):
         wrong = json.dumps({"items": [{"snippet": {"customUrl": "@bgminews7424"}}]})
