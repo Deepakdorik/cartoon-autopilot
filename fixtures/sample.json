@@ -1,19 +1,22 @@
 {
-  "premise": "Bunty sets ten alarms to wake up at 5 AM for the gym, the whole neighbourhood wakes up except him",
-  "format": "plan_backfires",
-  "title": "Bunty ne 5 baje uthne ke liye 10 alarm lagaye",
-  "description": "Bunty ka plan: kal se subah 5 baje gym.\nDas alarm lag gaye... par uthega kaun?",
-  "tags": ["hindi cartoon comedy", "bunty ki duniya", "dadi jokes cartoon", "alarm comedy", "desi cartoon shorts", "funny hindi story"],
-  "hashtags": ["#BuntyKiDuniya", "#DadiKeJokes"],
-  "cast": ["bunty", "dadi", "moti"],
+  "topic": "Saying 'I am agree' is wrong; the correct phrase is 'I agree'",
+  "pillar": "english",
+  "format": "mistake_fix",
+  "cast_seed": 20261127,
+  "episode": 1,
+  "title": "Meeting mein 'I am agree' bola? Ye galti hai 😅",
+  "description": "Kya aap bhi 'I am agree' bolte ho?\nSeekho sahi tareeka aur 2 aur polite options.\nComment mein batao: aap kaunsi English galti karte the?",
+  "tags": ["spoken english", "english seekho", "i am agree or i agree", "common english mistakes", "english in hindi", "office english", "english speaking practice", "hinglish english tips"],
+  "hashtags": ["#IAgree", "#EnglishMistakes", "#SpokenEnglish", "#LearnEnglish"],
+  "cast": ["learner", "guide", "friend"],
   "scenes": [
-    {"speaker": "bunty", "voice_text": "कल से मैं सुबह पाँच बजे उठूँगा, जिम जाऊँगा। दस अलार्म लगा दिए हैं!", "caption": "Kal se main subah paanch baje uthunga, gym jaunga. Das alarm laga diye hain!", "emotion": "smug", "action": "wave", "setting": "home"},
-    {"speaker": "dadi", "voice_text": "दस अलार्म? बेटा, तू तो एक अलार्म से भी नहीं उठता।", "caption": "Das alarm? Beta, tu toh ek alarm se bhi nahi uthta.", "emotion": "confused", "action": "idle", "setting": "home"},
-    {"speaker": "bunty", "voice_text": "इसीलिए तो दस, दादी! एक फेल हुआ, तो बाकी नौ हैं ना।", "caption": "Isiliye toh das, Dadi! Ek fail hua, toh baaki nau hain na.", "emotion": "happy", "action": "jump", "setting": "home"},
-    {"speaker": "narrator", "voice_text": "अगली सुबह, ठीक पाँच बजे। अलार्म नंबर एक, दो, तीन, चार...", "caption": "Agli subah, theek paanch baje. Alarm number ek, do, teen, chaar...", "emotion": "shocked", "action": "shake", "setting": "home"},
-    {"speaker": "narrator", "voice_text": "मोती ने दोनों कान दबा लिए। और बंटी? बंटी चैन से सो रहा था।", "caption": "Moti ne dono kaan daba liye. Aur Bunty? Bunty chain se so raha tha.", "emotion": "sad", "action": "squash", "setting": "home"},
-    {"speaker": "dadi", "voice_text": "उठ जा! मैं तो वॉक करके वापस भी आ गई।", "caption": "Uth ja! Main toh walk karke wapas bhi aa gayi.", "emotion": "angry", "action": "walk_in", "setting": "home"},
-    {"speaker": "bunty", "voice_text": "क्या? दादी, मेरे अलार्म बजे ही नहीं क्या?", "caption": "Kya? Dadi, mere alarm baje hi nahi kya?", "emotion": "shocked", "action": "shake", "setting": "home"},
-    {"speaker": "dadi", "voice_text": "बजे ना बेटा। तेरे दस अलार्म से पूरा मोहल्ला उठ गया। बस तू नहीं उठा।", "caption": "Baje na beta. Tere das alarm se poora mohalla uth gaya. Bas tu nahi utha.", "emotion": "smug", "action": "facepalm", "setting": "home"}
+    {"speaker": "learner", "voice_text": "बॉस ने पूछा, प्लान ठीक है? मैंने बोला, यस सर, आई ऍम अग्री! सब हँसने क्यों लगे?", "caption": "Boss ne poocha, plan theek hai? Maine bola, Yes sir, I am agree! Sab hasne kyun lage?", "emotion": "confused", "action": "shake", "setting": "office", "card": {"kind": "none", "heading": "", "lines": []}},
+    {"speaker": "guide", "voice_text": "क्योंकि आई ऍम अग्री गलत इंग्लिश है। अग्री खुद एक वर्ब है, इसमें ऍम नहीं लगता।", "caption": "Kyunki 'I am agree' galat English hai. Agree khud ek verb hai, isme 'am' nahi lagta.", "emotion": "smug", "action": "wave", "setting": "office", "card": {"kind": "wrong_right", "heading": "Galti pakdo", "lines": ["I am agree", "I agree"]}},
+    {"speaker": "learner", "voice_text": "मतलब मैं इतने साल से गलत बोल रहा था? फिर सही क्या है?", "caption": "Matlab main itne saal se galat bol raha tha? Phir sahi kya hai?", "emotion": "shocked", "action": "jump", "setting": "office", "card": {"kind": "none", "heading": "", "lines": []}},
+    {"speaker": "guide", "voice_text": "सिंपल है। हाँ कहना हो तो बोलो, आई अग्री। ना कहना हो तो, आई डोंट अग्री।", "caption": "Simple hai. Haan kehna ho toh bolo: I agree. Na kehna ho toh: I don't agree.", "emotion": "happy", "action": "idle", "setting": "studio", "card": {"kind": "tip", "heading": "Sahi tareeka", "lines": ["Haan: I agree", "Na: I don't agree"]}},
+    {"speaker": "friend", "voice_text": "और ज़्यादा पोलाइट लगना हो तो?", "caption": "Aur zyada polite lagna ho toh?", "emotion": "confused", "action": "idle", "setting": "studio", "card": {"kind": "none", "heading": "", "lines": []}},
+    {"speaker": "guide", "voice_text": "बोलो, आई कम्प्लीटली अग्री, या फिर, आई अग्री विद यू। तीनों बिल्कुल सही हैं।", "caption": "Bolo: I completely agree, ya phir: I agree with you. Teeno bilkul sahi hain.", "emotion": "laughing", "action": "wave", "setting": "studio", "card": {"kind": "steps", "heading": "3 sahi options", "lines": ["I agree", "I completely agree", "I agree with you"]}},
+    {"speaker": "learner", "voice_text": "कल मीटिंग में कॉन्फिडेंटली बोलूँगा, आई कम्प्लीटली अग्री!", "caption": "Kal meeting mein confidently bolunga: I completely agree!", "emotion": "happy", "action": "jump", "setting": "office", "card": {"kind": "word", "heading": "Agree", "lines": ["Matlab: sehmat hona", "I agree with your plan."]}},
+    {"speaker": "guide", "voice_text": "याद रखो, अग्री के साथ ऍम, इज़, आर नहीं लगता। कमेंट में बताओ, आप कौन सी गलती करते थे?", "caption": "Yaad rakho: agree ke saath am, is, are nahi lagta. Comment mein batao, aap kaunsi galti karte the?", "emotion": "smug", "action": "wave", "setting": "studio", "card": {"kind": "tip", "heading": "Yaad rakho", "lines": ["Agree ke saath am/is/are nahi", "Bolo: I agree"]}}
   ]
 }
