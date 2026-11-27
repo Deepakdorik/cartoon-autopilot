@@ -62,6 +62,13 @@ jobs:
           for t in 0.3 1.5 4 8 13 18 24 30; do
             ffmpeg -y -loglevel error -ss "$t" -i "$video" -frames:v 1 -vf "scale=540:-1" "preview/frame-$t.png" || true
           done
+          # Text copies (base64 chunks) of the sheet and a small video, readable from GitHub's normal file pages
+          mkdir -p preview/b64
+          python -c "from PIL import Image; Image.open('preview/characters.png').convert('RGB').save('preview/characters.jpg', quality=85)"
+          ffmpeg -y -loglevel error -i "$video" -vf "scale=540:-2" -c:v libx264 -crf 28 -preset veryfast -c:a aac -b:a 96k preview/small.mp4
+          base64 -w 76 preview/characters.jpg | split -l 3000 -d -a 2 - preview/b64/characters.jpg.part
+          base64 -w 76 preview/small.mp4 | split -l 3000 -d -a 2 - preview/b64/small.mp4.part
+          ls preview/b64 > preview/b64-index.txt
           git config user.name "cartoon-autopilot"
           git config user.email "cartoon-autopilot@users.noreply.github.com"
           git checkout --orphan preview-frames
