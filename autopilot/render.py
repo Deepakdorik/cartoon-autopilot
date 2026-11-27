@@ -463,6 +463,7 @@ def card_rows(card: dict, duration: float) -> list[dict]:
     elif kind == "steps":
         step = max(.45, duration * .55 / len(lines))
         for index, line in enumerate(lines[:3]):
+            line = re.sub(r"^(step\s*)?\d+\s*[.):-]\s*", "", line, flags=re.IGNORECASE) or line  # the badge shows it
             font, wrapped = _fit_lines(line, inner - 80, 44, 32, 2)
             rows.append({"text": wrapped, "font": font, "fill": INK, "reveal": .25 + index * step,
                          "badge": str(index + 1)})
