@@ -23,13 +23,18 @@
         "views": 1054,
         "likes": 0,
         "comments": 0
+      },
+      "5": {
+        "views": 1054,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
       "views": 1054,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-11-28T04:18+05:30"
+      "checked": "2026-11-29T03:19+05:30"
     }
   },
   {
@@ -51,13 +56,18 @@
         "views": 1045,
         "likes": 4,
         "comments": 0
+      },
+      "4": {
+        "views": 1138,
+        "likes": 4,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 1045,
+      "views": 1138,
       "likes": 4,
       "comments": 0,
-      "checked": "2026-11-28T04:18+05:30"
+      "checked": "2026-11-29T03:19+05:30"
     }
   },
   {
@@ -74,13 +84,18 @@
         "views": 2,
         "likes": 0,
         "comments": 0
+      },
+      "3": {
+        "views": 2,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
       "views": 2,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-11-28T04:18+05:30"
+      "checked": "2026-11-29T03:19+05:30"
     }
   },
   {
@@ -91,6 +106,30 @@
     "pillar": "ai_tech",
     "title": "AI Se Sahi Answer Kaise Laye? 🤖",
     "video_id": "gyKXtPrT0-M",
+    "sources": [],
+    "news_url": "",
+    "daily": {
+      "2": {
+        "views": 1,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 1,
+      "likes": 0,
+      "comments": 0,
+      "checked": "2026-11-29T03:19+05:30"
+    }
+  },
+  {
+    "date": "2026-11-29",
+    "slot": "noon",
+    "topic": "Use the 50-30-20 budgeting rule to balance essential needs, future savings, and personal wants.",
+    "format": "problem_solution",
+    "pillar": "money",
+    "title": "Salary aate hi khatam? Ye rule try karo 💸",
+    "video_id": "LQ6oWUiqVBA",
     "sources": [],
     "news_url": ""
   }
