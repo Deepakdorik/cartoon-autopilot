@@ -28,13 +28,18 @@
         "views": 1054,
         "likes": 0,
         "comments": 0
+      },
+      "6": {
+        "views": 1055,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 1054,
+      "views": 1055,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-11-29T03:19+05:30"
+      "checked": "2026-11-30T03:22+05:30"
     }
   },
   {
@@ -61,13 +66,18 @@
         "views": 1138,
         "likes": 4,
         "comments": 0
+      },
+      "5": {
+        "views": 1139,
+        "likes": 4,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 1138,
+      "views": 1139,
       "likes": 4,
       "comments": 0,
-      "checked": "2026-11-29T03:19+05:30"
+      "checked": "2026-11-30T03:22+05:30"
     }
   },
   {
@@ -89,13 +99,18 @@
         "views": 2,
         "likes": 0,
         "comments": 0
+      },
+      "4": {
+        "views": 3,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 2,
+      "views": 3,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-11-29T03:19+05:30"
+      "checked": "2026-11-30T03:22+05:30"
     }
   },
   {
@@ -113,13 +128,18 @@
         "views": 1,
         "likes": 0,
         "comments": 0
+      },
+      "3": {
+        "views": 1,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
       "views": 1,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-11-29T03:19+05:30"
+      "checked": "2026-11-30T03:22+05:30"
     }
   },
   {
@@ -130,6 +150,30 @@
     "pillar": "money",
     "title": "Salary aate hi khatam? Ye rule try karo 💸",
     "video_id": "LQ6oWUiqVBA",
+    "sources": [],
+    "news_url": "",
+    "daily": {
+      "2": {
+        "views": 54,
+        "likes": 1,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 54,
+      "likes": 1,
+      "comments": 0,
+      "checked": "2026-11-30T03:22+05:30"
+    }
+  },
+  {
+    "date": "2026-11-30",
+    "slot": "noon",
+    "topic": "Saying 'Myself Meera' to introduce yourself is grammatically wrong; say 'I am Meera' or 'My name is Meera' instead.",
+    "format": "myth_buster",
+    "pillar": "english",
+    "title": "Interview mein ye English galti mat karna ❌",
+    "video_id": "yVTCgh_0blk",
     "sources": [],
     "news_url": ""
   }
