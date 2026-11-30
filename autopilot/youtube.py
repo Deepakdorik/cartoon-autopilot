@@ -84,6 +84,19 @@ def build_body(short: dict) -> dict:
     }
 
 
+def set_thumbnail(youtube, video_id: str, image_path: Path) -> bool:
+    """Sets the custom thumbnail. Never fails the run: the video is already up (YouTube may refuse custom
+    thumbnails until the channel is phone-verified)."""
+    try:
+        youtube.thumbnails().set(videoId=video_id,
+                                 media_body=MediaFileUpload(str(image_path), mimetype="image/jpeg")).execute()
+        print("Custom thumbnail set")
+        return True
+    except Exception as error:  # noqa: BLE001
+        print(f"Custom thumbnail not set: {error}")
+        return False
+
+
 def upload(youtube, short: dict, video_path: Path) -> str:
     media = MediaFileUpload(str(video_path), mimetype="video/mp4", chunksize=8 * 1024 * 1024, resumable=True)
     request = youtube.videos().insert(part="snippet,status", body=build_body(short), media_body=media)

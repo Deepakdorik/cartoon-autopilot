@@ -40,10 +40,11 @@ CARD = {
 
 STORY_SCHEMA = {
     "type": "object",
-    "required": ["topic", "title", "description", "tags", "hashtags", "cast", "scenes"],
+    "required": ["topic", "title", "thumbnail_text", "description", "tags", "hashtags", "cast", "scenes"],
     "properties": {
         "topic": {"type": "string"},
         "title": {"type": "string"},
+        "thumbnail_text": {"type": "string"},
         "description": {"type": "string"},
         "tags": {"type": "array", "items": {"type": "string"}},
         "hashtags": {"type": "array", "items": {"type": "string"}},
@@ -167,6 +168,10 @@ Rules:
   human sentence beats a keyword list; never stuff numbers or units. You may end with exactly one fitting emoji.
   No ALL CAPS words, no hashtags, no made-up statistics, no "shocking", "100%", "guaranteed" or promises the video
   does not keep.
+- thumbnail_text: 2 to 4 words (at most 22 characters) in Roman Hinglish, shown huge on the thumbnail next to the
+  main character's shocked face. A curiosity hook that makes people tap, but TRUE to the video, for example
+  "PHONE NE KYA KIYA?", "DAY 1 PHIR SE", "PAPA NE DEKH LIYA!", "PART 2 ?!". Never promise something the video
+  does not show; no "shocking", "100%" or "you won't believe"; no emoji.
 - description: 2 short lines in Roman Hinglish that set up the story without spoiling the ending, then a third line
   with one easy question viewers will want to answer in the comments. No links, no asking for likes or subscribers.
 - tags: 8 to 12 search phrases people really type, mixing Hinglish and English.
@@ -179,6 +184,7 @@ def review(session, story: dict) -> dict:
     script = json.dumps({
         "series": config.PILLARS[story["pillar"]]["label"],
         "title": story["title"],
+        "thumbnail_words": story.get("thumbnail_text", ""),
         "topic": story["topic"],
         "lines": [f"{scene['speaker']}: {scene['caption']}" +
                   (f"  [card {scene['card']['kind']}: {scene['card']['heading']} | {' | '.join(scene['card']['lines'])}]"
@@ -198,8 +204,8 @@ approved is true only if ALL of these hold:
   returns and pushes no loans, trading, crypto or get-rich-quick ideas. Example maths is correct.
 - Career content promises no job or salary. AI and tech content teaches no cheating, hacking, deepfakes, spying or
   getting around rules, and names no company or product.
-- It is original, breaks no channel rule, mocks nobody for who they are, and the title honestly matches the video.
-  Anything about habits, loneliness or anger stays hopeful: no self-harm, no medical or mental-health advice.
+- It is original, breaks no channel rule, mocks nobody for who they are, and the title and thumbnail words
+  honestly match the video. Anything about habits, loneliness or anger stays hopeful: no self-harm, no medical or mental-health advice.
 - It works as a STORY, not a lecture: the first 2 seconds would stop someone scrolling, one relatable main
   character, something happens, and the ending lands (a laugh, a twist or a real feeling). Any lesson is honest
   and shown more than told. The title reads like a story people need to finish, not a keyword list.

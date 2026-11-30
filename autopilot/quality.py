@@ -61,8 +61,11 @@ def problems(story: dict) -> list[str]:
     if not 2 <= len(set(cast)) <= 3 or not {"learner", "guide"} <= set(cast):
         issues.append("cast must be learner and guide, and optionally friend")
 
+    thumb = story.get("thumbnail_text", "").strip()
+    if not thumb or len(thumb.split()) > 4 or len(thumb) > 24 or CLICKBAIT.search(thumb) or "#" in thumb:
+        issues.append("thumbnail_text must be 2 to 4 honest words, at most 22 characters, no clickbait words")
     cards = [scene.get("card", {}) for scene in scenes]
-    on_screen = [story.get("topic", ""), title, story.get("description", "")]
+    on_screen = [story.get("topic", ""), title, thumb, story.get("description", "")]
     on_screen += [scene["caption"] for scene in scenes]
     on_screen += [" ".join([card.get("heading", ""), *card.get("lines", [])]) for card in cards]
     combined = " ".join(on_screen)

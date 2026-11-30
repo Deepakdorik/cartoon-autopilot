@@ -140,6 +140,15 @@ def main(argv=None) -> int:
     seconds = render.render(story, clips, video_path)
     video_path.with_suffix(".json").write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Rendered {video_path} ({seconds:.1f}s): {story['title']}")
+    thumb_path = video_path.with_name(video_path.stem + "-thumb.jpg")
+    try:
+        from . import story_thumb
+
+        story_thumb.make(story, thumb_path)
+        print(f"Thumbnail made: {thumb_path} ({story_thumb.hook_text(story)})")
+    except Exception as error:  # noqa: BLE001  a thumbnail problem never stops the video
+        thumb_path = None
+        print(f"Thumbnail skipped: {error}")
 
     if args.no_upload:
         return 0
@@ -150,6 +159,8 @@ def main(argv=None) -> int:
     video_id = youtube_api.upload(youtube, story, video_path)
     history.record(entries, moment, story, video_id)
     print(f"Uploaded: https://www.youtube.com/shorts/{video_id}")
+    if thumb_path:
+        youtube_api.set_thumbnail(youtube, video_id, thumb_path)
     return 0
 
 
