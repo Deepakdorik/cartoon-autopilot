@@ -188,7 +188,7 @@ class Rules(unittest.TestCase):
 @mock.patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"})
 class Flow(unittest.TestCase):
     def chart(self):
-        return fake_youtube([({"status": "200"}, CHART)] * 2)
+        return fake_youtube([({"status": "200"}, CHART)] * len(config.TREND_CATEGORY_IDS))
 
     def test_story_passes_after_editor_retry(self):
         fake = FakeGemini([BAD, GOOD])
