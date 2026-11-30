@@ -110,10 +110,14 @@ class Rules(unittest.TestCase):
         bad = story()
         bad["scenes"][0]["card"] = CARDS["tip"]
         self.assertIn("scene 1 must use card kind none", " ".join(quality.problems(bad)))
-        bad = story()
-        for scene in bad["scenes"][1:]:
+        ok = story()
+        for scene in ok["scenes"]:
             scene["card"] = CARDS["none"]
-        self.assertIn("at least 3 scenes need an info card", " ".join(quality.problems(bad)))
+        self.assertEqual(quality.problems(ok), [])  # a story needs no cards at all
+        bad = story()
+        for scene in bad["scenes"][1:-1]:
+            scene["card"] = CARDS["tip"]
+        self.assertIn("use at most 2 cards", " ".join(quality.problems(bad)))
         bad = story()
         bad["scenes"][1]["card"] = {"kind": "wrong_right", "heading": "Galti", "lines": ["सिर्फ एक"]}
         issues = " ".join(quality.problems(bad))
@@ -131,7 +135,8 @@ class Rules(unittest.TestCase):
 
     def test_repeated_story_is_rejected(self):
         entries = [{"topic": SAMPLE["topic"], "title": SAMPLE["title"], "sources": []}]
-        self.assertTrue(history.repeat_problem(entries, "Saying 'I am agree' is wrong, say 'I agree' instead"))
+        self.assertTrue(history.repeat_problem(
+            entries, "A student scrolls reels for hours, then starts Day 1 keeping his phone in another room"))
         self.assertEqual(history.repeat_problem(entries, "How the 50-30-20 budgeting rule splits a salary"), "")
 
     def test_speaker_names_are_not_read_out(self):
@@ -150,8 +155,8 @@ class Rules(unittest.TestCase):
         entries = [{"pillar": "english", "format": "mistake_fix"}]
         self.assertNotEqual(history.next_pillar(entries), "english")
         self.assertNotEqual(history.next_format(entries), "mistake_fix")
-        used = [{"pillar": name, "format": "quiz_time"} for name in ("ai_tech", "money", "english", "career")]
-        self.assertEqual(history.next_pillar(used), "ai_tech")  # least recently used comes back
+        used = [{"pillar": name, "format": "comedy_skit"} for name in config.PILLARS]
+        self.assertEqual(history.next_pillar(used), list(config.PILLARS)[0])  # least recently used comes back
         self.assertEqual(history.next_pillar(used, {"favour_pillars": ["money"]}), "money")
 
     def test_every_episode_gets_a_new_cast_and_colours(self):
@@ -196,6 +201,21 @@ class Flow(unittest.TestCase):
         self.assertIn("the tip is too vague", fake.requests[2][2]["input"])
         self.assertIn("More money episodes", fake.requests[0][2]["input"])
 
+    def test_a_clear_hit_gets_a_part_two(self):
+        from autopilot import strategy
+
+        rows = [{"title": title, "topic": title, "pillar": "", "views": views}
+                for title, views in (("Bunty hit", 1100), ("A", 55), ("B", 54), ("C", 20))]
+        sequel = strategy.pick_sequel(rows, [])
+        self.assertEqual((sequel["title"], sequel["pillar"]), ("Bunty hit", "comedy"))
+        self.assertIsNone(strategy.pick_sequel(rows, [{"sequel_of": "Bunty hit"}]))  # only one Part 2
+        self.assertIsNone(strategy.pick_sequel([{**row, "views": 50} for row in rows], []))  # no clear hit
+        fake = FakeGemini([GOOD])
+        result = run.create_story(fake, self.chart(), [], {"sequel": sequel})
+        self.assertEqual((result["sequel_of"], result["pillar"]), ("Bunty hit", "comedy"))
+        self.assertIn("PART 2", fake.requests[0][2]["input"])
+        self.assertEqual(config.STRATEGY_DAYS, 1)  # the review runs every day
+
     def test_weak_episode_is_never_published(self):
         fake = FakeGemini([{"approved": True, "score": 4, "problems": []}] * config.MAX_ATTEMPTS)
         with self.assertRaises(RuntimeError):
@@ -221,6 +241,17 @@ class Video(unittest.TestCase):
                              "action": action, "setting": setting, "card": card}
                     image = render.draw_scene(stage, scene, .4, 2.0, .7, 1.0, 30.0, False)
                     self.assertEqual(image.size, (config.WIDTH, config.HEIGHT))
+
+    def test_black_opening_line(self):
+        stage = render.Stage(full_story())
+        scene = full_story()["scenes"][0]
+        image = render.draw_scene(stage, scene, 1.5, 3.0, 0, 1.5, 30.0, True)
+        self.assertLess(sum(image.getpixel((40, 700))), 60)  # black screen, no scenery
+        band = image.crop((60, int(config.HEIGHT * .3), config.WIDTH - 60, int(config.HEIGHT * .6))).convert("L")
+        self.assertGreater(band.getextrema()[1], 200)  # the white line is there
+        quiet = render.draw_scene(stage, scene, .01, 3.0, 0, .01, 30.0, True)
+        self.assertLess(quiet.crop((60, int(config.HEIGHT * .3), config.WIDTH - 60,
+                                    int(config.HEIGHT * .6))).convert("L").getextrema()[1], 80)  # fades in
 
     def test_cards_show_on_screen(self):
         stage = render.Stage(full_story())
@@ -357,10 +388,10 @@ class Upload(unittest.TestCase):
     def test_metadata_is_honest_and_not_for_kids(self):
         body = youtube.build_body({**SAMPLE, "sources": []})
         self.assertFalse(body["status"]["selfDeclaredMadeForKids"])
-        self.assertEqual(body["snippet"]["categoryId"], "27")
+        self.assertEqual(body["snippet"]["categoryId"], "1")
         description = body["snippet"]["description"]
-        self.assertTrue(description.startswith("#IAgree #EnglishMistakes #SpokenEnglish"))
-        self.assertIn("#EnglishSeekho", description)
+        self.assertTrue(description.startswith("#ReelAddiction #Day1 #Motivation"))
+        self.assertIn("#SelfImprovement", description)
         self.assertIn("AI tools", description)
         self.assertNotIn("Sources", description)
         self.assertNotIn("financial advice", description)
