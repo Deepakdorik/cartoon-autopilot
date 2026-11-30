@@ -1,22 +1,22 @@
 {
-  "topic": "Saying 'I am agree' is wrong; the correct phrase is 'I agree'",
-  "pillar": "english",
-  "format": "mistake_fix",
-  "cast_seed": 20261127,
+  "topic": "A student who scrolls reels for hours starts Day 1 by keeping his phone in another room for one hour",
+  "pillar": "self_growth",
+  "format": "day_one",
+  "cast_seed": 20261130,
   "episode": 1,
-  "title": "Meeting mein 'I am agree' bola? Ye galti hai 😅",
-  "description": "Kya aap bhi 'I am agree' bolte ho?\nSeekho sahi tareeka aur 2 aur polite options.\nComment mein batao: aap kaunsi English galti karte the?",
-  "tags": ["spoken english", "english seekho", "i am agree or i agree", "common english mistakes", "english in hindi", "office english", "english speaking practice", "hinglish english tips"],
-  "hashtags": ["#IAgree", "#EnglishMistakes", "#SpokenEnglish", "#LearnEnglish"],
+  "title": "Usne 3 saal mein 1,000 reels dekhi. Ek kitaab nahi.",
+  "description": "Bas paanch minute aur... aur phir teen saal nikal gaye.\nEk chhota sa Day 1 sab badal sakta hai.\nAapka Day 1 kis cheez se shuru hoga?",
+  "tags": ["reel addiction", "phone addiction story", "study motivation hindi", "day 1 motivation", "animated story hindi", "self improvement hindi", "hindi cartoon story", "screen time kam kaise kare"],
+  "hashtags": ["#ReelAddiction", "#Day1", "#Motivation", "#StudyMotivation"],
   "cast": ["learner", "guide", "friend"],
   "scenes": [
-    {"speaker": "learner", "voice_text": "बॉस ने पूछा, प्लान ठीक है? मैंने बोला, यस सर, आई ऍम अग्री! सब हँसने क्यों लगे?", "caption": "Boss ne poocha, plan theek hai? Maine bola, Yes sir, I am agree! Sab hasne kyun lage?", "emotion": "confused", "action": "shake", "setting": "office", "card": {"kind": "none", "heading": "", "lines": []}},
-    {"speaker": "guide", "voice_text": "क्योंकि आई ऍम अग्री गलत इंग्लिश है। अग्री खुद एक वर्ब है, इसमें ऍम नहीं लगता।", "caption": "Kyunki 'I am agree' galat English hai. Agree khud ek verb hai, isme 'am' nahi lagta.", "emotion": "smug", "action": "wave", "setting": "office", "card": {"kind": "wrong_right", "heading": "Galti pakdo", "lines": ["I am agree", "I agree"]}},
-    {"speaker": "learner", "voice_text": "मतलब मैं इतने साल से गलत बोल रहा था? फिर सही क्या है?", "caption": "Matlab main itne saal se galat bol raha tha? Phir sahi kya hai?", "emotion": "shocked", "action": "jump", "setting": "office", "card": {"kind": "none", "heading": "", "lines": []}},
-    {"speaker": "guide", "voice_text": "सिंपल है। हाँ कहना हो तो बोलो, आई अग्री। ना कहना हो तो, आई डोंट अग्री।", "caption": "Simple hai. Haan kehna ho toh bolo: I agree. Na kehna ho toh: I don't agree.", "emotion": "happy", "action": "idle", "setting": "studio", "card": {"kind": "tip", "heading": "Sahi tareeka", "lines": ["Haan: I agree", "Na: I don't agree"]}},
-    {"speaker": "friend", "voice_text": "और ज़्यादा पोलाइट लगना हो तो?", "caption": "Aur zyada polite lagna ho toh?", "emotion": "confused", "action": "idle", "setting": "studio", "card": {"kind": "none", "heading": "", "lines": []}},
-    {"speaker": "guide", "voice_text": "बोलो, आई कम्प्लीटली अग्री, या फिर, आई अग्री विद यू। तीनों बिल्कुल सही हैं।", "caption": "Bolo: I completely agree, ya phir: I agree with you. Teeno bilkul sahi hain.", "emotion": "laughing", "action": "wave", "setting": "studio", "card": {"kind": "steps", "heading": "3 sahi options", "lines": ["I agree", "I completely agree", "I agree with you"]}},
-    {"speaker": "learner", "voice_text": "कल मीटिंग में कॉन्फिडेंटली बोलूँगा, आई कम्प्लीटली अग्री!", "caption": "Kal meeting mein confidently bolunga: I completely agree!", "emotion": "happy", "action": "jump", "setting": "office", "card": {"kind": "word", "heading": "Agree", "lines": ["Matlab: sehmat hona", "I agree with your plan."]}},
-    {"speaker": "guide", "voice_text": "याद रखो, अग्री के साथ ऍम, इज़, आर नहीं लगता। कमेंट में बताओ, आप कौन सी गलती करते थे?", "caption": "Yaad rakho: agree ke saath am, is, are nahi lagta. Comment mein batao, aap kaunsi galti karte the?", "emotion": "smug", "action": "wave", "setting": "studio", "card": {"kind": "tip", "heading": "Yaad rakho", "lines": ["Agree ke saath am/is/are nahi", "Bolo: I agree"]}}
+    {"speaker": "narrator", "voice_text": "उसने तीन साल में हज़ार रील्स देखीं। पर एक भी किताब पूरी नहीं पढ़ी।", "caption": "Usne teen saal mein hazaar reels dekhi. Par ek bhi kitaab poori nahi padhi.", "emotion": "neutral", "action": "idle", "setting": "black", "card": {"kind": "none", "heading": "", "lines": []}},
+    {"speaker": "learner", "voice_text": "बस पाँच मिनट और... फिर पढ़ाई शुरू करूँगा।", "caption": "Bas paanch minute aur... phir padhai shuru karunga.", "emotion": "smug", "action": "idle", "setting": "home", "card": {"kind": "number", "heading": "Aaj ka screen time", "lines": ["6 ghante", "Aur padhai: 0 minute"]}},
+    {"speaker": "friend", "voice_text": "पाँच मिनट? तू यह कल भी बोला था, परसों भी!", "caption": "Paanch minute? Tu yeh kal bhi bola tha, parson bhi!", "emotion": "angry", "action": "shake", "setting": "home", "card": {"kind": "none", "heading": "", "lines": []}},
+    {"speaker": "learner", "voice_text": "तो क्या करूँ? फोन हाथ में आते ही सब भूल जाता हूँ।", "caption": "Toh kya karun? Phone haath mein aate hi sab bhool jaata hoon.", "emotion": "sad", "action": "facepalm", "setting": "home", "card": {"kind": "none", "heading": "", "lines": []}},
+    {"speaker": "guide", "voice_text": "फोन को दूसरे कमरे में रख दो। सिर्फ एक घंटा। बस इतना।", "caption": "Phone ko doosre kamre mein rakh do. Sirf ek ghanta. Bas itna.", "emotion": "happy", "action": "wave", "setting": "home", "card": {"kind": "tip", "heading": "Day 1 ka rule", "lines": ["Phone doosre kamre mein", "Sirf 1 ghanta"]}},
+    {"speaker": "learner", "voice_text": "एक घंटा... चलो, ट्राई करता हूँ।", "caption": "Ek ghanta... chalo, try karta hoon.", "emotion": "neutral", "action": "idle", "setting": "home", "card": {"kind": "none", "heading": "", "lines": []}},
+    {"speaker": "narrator", "voice_text": "पहले दिन मुश्किल लगा। सातवें दिन, उसने पहली किताब ख़त्म की।", "caption": "Pehle din mushkil laga. Saatve din, usne pehli kitaab khatam ki.", "emotion": "happy", "action": "jump", "setting": "home", "card": {"kind": "none", "heading": "", "lines": []}},
+    {"speaker": "narrator", "voice_text": "हज़ार रील्स याद नहीं। पर वो एक किताब, आज भी याद है।", "caption": "Hazaar reels yaad nahi. Par woh ek kitaab, aaj bhi yaad hai.", "emotion": "neutral", "action": "idle", "setting": "black", "card": {"kind": "none", "heading": "", "lines": []}}
   ]
 }
