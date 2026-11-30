@@ -33,7 +33,7 @@ CARDS = {
 
 
 def story() -> dict:
-    keys = ("topic", "title", "description", "tags", "hashtags", "cast", "scenes")
+    keys = ("topic", "title", "thumbnail_text", "description", "tags", "hashtags", "cast", "scenes")
     return json.loads(json.dumps({key: SAMPLE[key] for key in keys}))
 
 
@@ -241,6 +241,30 @@ class Video(unittest.TestCase):
                              "action": action, "setting": setting, "card": card}
                     image = render.draw_scene(stage, scene, .4, 2.0, .7, 1.0, 30.0, False)
                     self.assertEqual(image.size, (config.WIDTH, config.HEIGHT))
+
+    def test_custom_thumbnail_is_fresh_art_under_two_megabytes(self):
+        from PIL import Image
+
+        from autopilot import story_thumb
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = story_thumb.make(full_story(), Path(folder) / "thumb.jpg")
+            self.assertLess(path.stat().st_size, 2_000_000)
+            with Image.open(path) as image:
+                self.assertEqual(image.size, (config.WIDTH, config.HEIGHT))
+                top = image.convert("RGB").crop((60, 150, config.WIDTH - 60, 330))
+                self.assertTrue(any(r > 230 and g > 200 and b < 90 for r, g, b in top.getdata()))  # yellow hook words
+        self.assertEqual(story_thumb.hook_text(full_story()), "1000 REELS, 0 KITAAB")
+        bad = story()
+        bad["thumbnail_text"] = "SHOCKING SECRET REVEALED NOW"
+        self.assertIn("thumbnail_text", " ".join(quality.problems(bad)))
+
+    def test_thumbnail_failure_never_stops_the_run(self):
+        class Refusing:
+            def thumbnails(self):
+                raise RuntimeError("custom thumbnails are not allowed for this channel yet")
+
+        self.assertFalse(youtube.set_thumbnail(Refusing(), "abc", Path("x.jpg")))
 
     def test_black_opening_line(self):
         stage = render.Stage(full_story())
