@@ -1,4 +1,4 @@
-"""Uses the free Gemini tier to write an original animated explainer episode and to review it strictly."""
+"""Uses the free Gemini tier to write an original animated story episode and to review it strictly."""
 import json
 
 from . import cast as casting
@@ -6,8 +6,11 @@ from . import config, gemini
 from .gemini import BadAnswer  # noqa: F401  (run.py catches it from here)
 
 SYSTEM = f"""You write "Toon Dhamaka", a YouTube Shorts series of {config.NICHE}, in natural {config.LANGUAGE},
-for students and young working people in India (16 and older). Every episode teaches one genuinely useful thing
-through a tiny animated story with original characters, so it is fun to watch and worth saving.
+for students and young working people in India (16 and older). Every episode is a STORY first: one relatable
+character, a real struggle or a funny situation, a turn, and an ending that hits (a laugh, a twist or a feeling),
+with an honest life lesson inside it that is never preached. People share stories, not lectures.
+- Stories about habits, loneliness or anger stay hopeful and safe: never show or mention self-harm, never give
+  medical or mental-health advice, and never shame anyone.
 
 Accuracy and safety come first:
 - State only facts you are certain are true and that stay true (evergreen). Never give current interest rates,
@@ -82,30 +85,42 @@ def ask(session, prompt: str, schema: dict) -> dict:
 def _strategy_block(plan: str) -> str:
     if not plan:
         return ""
-    return f"""This week's channel strategy, written from our own videos' view counts. Follow it unless it conflicts with a rule:
-<weekly_strategy>
+    return f"""Today's channel strategy, written from our own videos' view counts. Follow it unless it conflicts with a rule:
+<daily_strategy>
 {plan}
-</weekly_strategy>"""
+</daily_strategy>"""
+
+
+def _sequel_block(sequel: dict | None) -> str:
+    if not sequel:
+        return ""
+    return f"""This episode is PART 2 of our best-performing Short, because viewers loved it. Continue the same story
+idea with new events (new characters are fine: say who they are). Title it as a Part 2 of the original, for example
+ending with "| Part 2".
+<original_hit>
+Title: {sequel['title']}
+Story: {sequel['topic']}
+</original_hit>"""
 
 
 def write_story(session, pillar: str, format_name: str, cast: dict, trending: list[str], past: list[str],
-                feedback: str = "", plan: str = "") -> dict:
+                feedback: str = "", plan: str = "", sequel: dict | None = None) -> dict:
     series = config.PILLARS[pillar]
     trend_block = "\n".join(f"- {title}" for title in trending) or "(chart unavailable)"
     past_block = "\n".join(f"- {topic}" for topic in past[-400:]) or "(none yet)"
     settings, emotions, actions = (", ".join(values) for values in (config.SETTINGS, config.EMOTIONS, config.ACTIONS))
-    return ask(session, f"""Write one new 35 to 50 second animated Short for the "{series['label']}" series.
+    return ask(session, f"""Write one new 30 to 50 second animated story Short for the "{series['label']}" series.
 
 Subject area: {series['about']}
-Episode style: {format_name}: {config.FORMATS[format_name]}
+Story style: {format_name}: {config.FORMATS[format_name]}
 {_strategy_block(plan)}
+{_sequel_block(sequel)}
 
 Today's characters, drawn fresh for this episode. Use their names in the dialogue and get Hindi grammar right for
 each one's gender:
 {casting.describe(cast)}
 
-Popular education and tech videos in India right now. Use them only to sense what people want to learn today;
-never copy a title or video:
+Popular videos in India right now. Use them only to sense what people care about today; never copy a title or video:
 <trending_titles>
 {trend_block}
 </trending_titles>
@@ -118,37 +133,42 @@ Topics already covered. Never repeat any of these, not even reworded:
 {f'A previous attempt was rejected. Fix this: {feedback}' if feedback else ''}
 
 Rules:
-- topic: one English sentence naming the single, specific thing this episode teaches, specific enough to tell
-  episodes apart (for example "saying 'I am agree' is wrong; say 'I agree'").
-- Teach ONE specific, correct, genuinely useful thing a viewer can use today. Fun first: a relatable situation,
-  quick reactions and a small twist, the wrong idea first and then the fix.
-- cast: the 2 or 3 characters on screen; always learner and guide, friend is optional.
-- 6 to 9 scenes. Scene 1 must hook within 2 seconds with a relatable problem, a wrong answer or a surprising
-  question; no greetings and no "aaj hum seekhenge". Every scene moves the story forward; no filler.
-  The last scene gives the takeaway in one crisp line and asks viewers one easy question to answer in the comments.
+- topic: one English sentence describing this exact story and its turn, specific enough to tell episodes apart.
+- The learner is the main character: the story is about THEM. Make viewers feel "yeh toh main hoon". Show, don't
+  lecture: the lesson comes from what happens, in at most one short line near the end.
+- cast: the 2 or 3 characters on screen; always learner and guide, friend is optional (the guide can be a friend,
+  parent, boss or even the learner's future self; the friend can play the inner voice).
+- 6 to 9 scenes. Scene 1 must stop the scroll within 2 seconds. Best openers: a "black" scene where the narrator
+  says one striking, true-to-the-story line (for example "Usne 3 saal mein 1,000 reels dekhi. Ek kitaab nahi."),
+  or a funny line in the middle of a weird situation. No greetings and no "aaj hum seekhenge".
+  Every scene moves the story forward; no filler. The last scene lands the ending (a laugh, a twist or a feeling);
+  an emotional story may end on a "black" scene that calls back the first line with a new meaning.
   Do not ask for likes or subscribers.
-- speaker: learner, guide, friend (only if in the cast) or narrator. Mostly dialogue; keep narrator lines short.
+- speaker: learner, guide, friend (only if in the cast) or narrator. A "black" scene always uses the narrator.
 - voice_text: the spoken line in Hinglish written in Devanagari script, 90 to 125 words across all scenes.
   One storyteller voices everyone, so each line must make clear from its wording who is talking.
 - caption: the same words in Roman-script Hinglish (no Devanagari). Never start voice_text or caption with the
   speaker's name and a colon: the screen already shows who is talking.
 - emotion: one of {emotions}. action: one of {actions}. Match both to the line; use big reactions on turning points.
-- setting: one of {settings}. Use one or two settings in total. "studio" is a bright, colourful explainer backdrop.
-- card: the on-screen info card for the scene, in Roman script, short enough to read at a glance.
-  Scene 1 uses kind "none". At least 3 other scenes need a real card. Kinds:
+- setting: one of {settings}. Use one or two places in total (plus "black" scenes, which do not count). "black" is
+  a plain black screen with only the narrator's line in big white text: use it for at most 2 scenes.
+- card: an optional on-screen card, in Roman script, short enough to read at a glance. Use 0 to 2 cards in the
+  whole story, only where a number, a rule or a before/after really helps (stories need few cards).
+  Scene 1 and "black" scenes use kind "none". Kinds:
   "tip": heading + 1 or 2 short lines. "steps": heading + 2 or 3 steps (at most 6 words each).
   "number": heading + 1 line with a short number or amount (at most 12 characters, for example "Rs 2,000")
   and optionally 1 more line explaining it. "wrong_right": heading + exactly 2 lines, the wrong way first and the
   right way second. "word": heading is the English word or phrase, then exactly 2 lines: its meaning in Hinglish
   and a short example sentence. "none": no card (heading empty, no lines).
   Headings at most 5 words; lines at most 8 words. Write money as "Rs" (not the rupee sign). No emoji on cards.
-- title: 30 to 60 characters in Roman Hinglish that makes the viewer want the answer, with the main keyword early.
-  Patterns that work: "Ye English mistake mat karna", "Salary aate hi khatam? Ye rule try karo",
-  "Interview mein ye kabhi mat bolna", "POV: ...", or a short question. You may end with exactly one fitting emoji.
+- title: 20 to 55 characters in Roman Hinglish that sounds like the first line of a story people need to finish,
+  not like a lesson. Patterns that work: "Usne 3 saal se kisi ki aankhon mein nahi dekha", "Jab Papa ne meri
+  screen time dekh li", "Day 1 phir se", "Salary aayi... aur 5 din mein gayab", "POV: ...". A short, plain,
+  human sentence beats a keyword list; never stuff numbers or units. You may end with exactly one fitting emoji.
   No ALL CAPS words, no hashtags, no made-up statistics, no "shocking", "100%", "guaranteed" or promises the video
   does not keep.
-- description: 2 short lines in Roman Hinglish on what the viewer learns, then a third line with the comment question.
-  No links, no asking for likes or subscribers.
+- description: 2 short lines in Roman Hinglish that set up the story without spoiling the ending, then a third line
+  with one easy question viewers will want to answer in the comments. No links, no asking for likes or subscribers.
 - tags: 8 to 12 search phrases people really type, mixing Hinglish and English.
 - hashtags: 4 hashtags: 2 specific CamelCase ones about this exact topic and 2 popular ones people follow for this
   kind of video. Do not use #Shorts.""",
@@ -179,12 +199,15 @@ approved is true only if ALL of these hold:
 - Career content promises no job or salary. AI and tech content teaches no cheating, hacking, deepfakes, spying or
   getting around rules, and names no company or product.
 - It is original, breaks no channel rule, mocks nobody for who they are, and the title honestly matches the video.
-- The viewer clearly learns one useful thing, the cards match what is said, the hook would stop someone scrolling
-  in the first 2 seconds, and it is fun to watch.
-score: 1 to 10 for how useful and entertaining it is, where 7 means most viewers would save or share it.
+  Anything about habits, loneliness or anger stays hopeful: no self-harm, no medical or mental-health advice.
+- It works as a STORY, not a lecture: the first 2 seconds would stop someone scrolling, one relatable main
+  character, something happens, and the ending lands (a laugh, a twist or a real feeling). Any lesson is honest
+  and shown more than told. The title reads like a story people need to finish, not a keyword list.
+score: 1 to 10 for how much people would want to watch it to the end and send it to a friend, where 7 means most
+viewers would. Be tough: a plain lesson with no story scores at most 5.
 problems: each concrete issue and how to fix it, or empty.""", REVIEW_SCHEMA)
     if verdict["score"] < 7:
         verdict["approved"] = False
-        verdict["problems"].append(f"Not useful or engaging enough (score {verdict['score']}): sharpen the hook, "
-                                   "make the tip more specific and the story more fun.")
+        verdict["problems"].append(f"Not gripping enough (score {verdict['score']}): sharpen the opening line, make "
+                                   "the main character more relatable and the ending land harder.")
     return verdict

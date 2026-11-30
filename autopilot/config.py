@@ -12,13 +12,14 @@ REPORT_FILE = ROOT / "state" / "weekly-report.md"
 # Channel: the cartoons have their own channel, separate from the science Shorts
 CHANNEL_NAME = "Toon Dhamaka"
 CHANNEL_HANDLE = "@toondhamakaofficial"  # Uploads are refused on any other channel
-NICHE = "animated Hinglish explainer mini-stories that teach AI and tech, money, English and career skills"
+NICHE = ("original animated Hinglish short stories about everyday life: habits and discipline, desi comedy, "
+         "money, careers, English and tech")
 LANGUAGE = "Hinglish"
 REGION = "IN"
 TIMEZONE = timezone(timedelta(hours=5, minutes=30))
 PRIVACY_STATUS = os.getenv("PRIVACY_STATUS", "public")
-YOUTUBE_CATEGORY_ID = "27"  # Education
-TREND_CATEGORY_IDS = ("27", "28")  # Education, Science & Technology
+YOUTUBE_CATEGORY_ID = "1"  # Film & Animation: these are short animated stories
+TREND_CATEGORY_IDS = ("1", "23", "27")  # Film & Animation, Comedy, Education
 
 # One cartoon a day at about 8 PM India time: fewer, better videos are safer for monetization
 MAX_UPLOADS_PER_DAY = 1
@@ -26,13 +27,18 @@ SLOTS = (("noon", 14), ("afternoon", 18), ("evening", 24))  # slot name, ends be
 
 # Story hashtags come first (YouTube shows the first 3 above the title), then these. Keep the total under 10:
 # YouTube ignores every hashtag on a video that has more than 15.
-BASE_HASHTAGS = ("#Shorts", "#ToonDhamaka", "#HinglishTips", "#Animation")
+BASE_HASHTAGS = ("#Shorts", "#ToonDhamaka", "#HindiCartoon", "#Animation")
 MAX_HASHTAGS = 10
 TRACK_DAYS = 7  # Each Short's views, likes and comments are recorded every day for its first 7 days
 REPEAT_SIMILARITY = 0.6
-STRATEGY_DAYS = 7
-MIN_REVIEW_AGE_HOURS = 48
-MIN_REVIEW_VIDEOS = 4
+# The review runs every day (the user does not want to wait a week): it judges every Short that is at least
+# 20 hours old, so each new day's story already learns from yesterday's numbers.
+STRATEGY_DAYS = 1
+MIN_REVIEW_AGE_HOURS = 20
+MIN_REVIEW_VIDEOS = 3
+# A Short that beats the channel's usual views by this much (and has at least SEQUEL_MIN_VIEWS) gets a Part 2
+SEQUEL_FACTOR = 3
+SEQUEL_MIN_VIEWS = 300
 
 # Free Gemini models, tried in this order if one is busy or hits its free limit
 TEXT_MODELS = ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
@@ -43,20 +49,41 @@ MAX_ATTEMPTS = 3
 # Voice: one lively storyteller who performs every character
 TTS_PROVIDER = os.getenv("TTS_PROVIDER", "gemini")
 TTS_VOICE = "Puck"
-TTS_STYLE = ("a lively, friendly Indian explainer storyteller speaking natural Hinglish with energy and comic timing, "
-             "giving each character a clearly different voice and stressing the key tip")
+TTS_STYLE = ("an expressive Indian storyteller speaking natural Hinglish like a short-film narrator: calm and "
+             "emotional in serious moments, quick comic timing in funny ones, a clearly different voice for each "
+             "character, and a pause before the last line")
 TTS_SAMPLE_RATE = 24000
 
 # A new cast is drawn for every episode (see cast.py); the script only uses these roles
 ROLES = ("learner", "guide", "friend")
 SPEAKERS = (*ROLES, "narrator")
-SETTINGS = ("studio", "home", "kitchen", "street", "office", "park", "night_terrace", "market", "railway")
+# "black" is a plain black screen with one line of white text and no characters: the quiet, emotional
+# opening (and closing) line that story channels use to stop the scroll
+SETTINGS = ("studio", "home", "kitchen", "street", "office", "park", "night_terrace", "market", "railway", "black")
 EMOTIONS = ("happy", "smug", "angry", "shocked", "sad", "laughing", "confused", "neutral")
 ACTIONS = ("idle", "jump", "shake", "walk_in", "squash", "facepalm", "wave")
 CARD_KINDS = ("none", "tip", "steps", "number", "wrong_right", "word")
 
-# The four series. They rotate, and the weekly review shows the ones that work more often.
+# The series. They rotate, and the daily review shows the ones that work more often.
+# Every episode is a STORY first (our own numbers: comedy stories got ~1,000 views, plain lessons got under 60);
+# the series only decides what life problem the story is about.
 PILLARS = {
+    "self_growth": {
+        "label": "Zindagi Ki Kahani",
+        "about": "a young person's everyday struggle with discipline and habits: phone and reel addiction, "
+                 "procrastination, waking up late, giving up too early, comparing yourself with others, loneliness, "
+                 "anger, starting again on Day 1. Show the struggle honestly and end with a small, real change.",
+        "hashtags": ("#Motivation", "#SelfImprovement"),
+        "note": "",
+    },
+    "comedy": {
+        "label": "Desi Comedy",
+        "about": "funny everyday Indian situations: relatives, hostel and office life, bargaining, exams, family "
+                 "WhatsApp groups, traffic, Wi-Fi, festivals at home (no religion jokes). Big reactions and a twist "
+                 "punchline; a small honest life lesson may hide inside the joke.",
+        "hashtags": ("#DesiComedy", "#FunnyCartoon"),
+        "note": "",
+    },
     "ai_tech": {
         "label": "AI & Tech",
         "about": "using AI chat assistants and technology smartly and safely for study, work and daily life: "
@@ -90,15 +117,22 @@ PILLARS = {
     },
 }
 
-# Episode styles, rotated so the channel stays varied; the weekly review favours the ones that work
+# Story styles, rotated so the channel stays varied; the daily review favours the ones that work.
+# All of them are stories with one main character and an ending that lands; none of them is a lecture.
 FORMATS = {
-    "mistake_fix": "The learner makes a common mistake; the guide shows the right way and why it matters.",
-    "problem_solution": "The learner has a relatable everyday problem; the guide solves it in 2 or 3 clear steps.",
-    "myth_buster": "The learner believes a popular myth; the guide busts it with the simple truth.",
-    "quick_hack": "One powerful, practical tip, shown as a before-and-after.",
-    "quiz_time": "The guide asks a quick question, the learner guesses wrong, then the right answer is revealed.",
-    "story_lesson": "A tiny story with a twist ending that teaches the lesson, for example two friends who "
-                    "choose differently.",
+    "emotional_story": "A quiet, emotional story: open on a black screen with one powerful line, show the "
+                       "character's struggle, a turning point, and end by calling back the opening line with a "
+                       "new meaning.",
+    "comedy_skit": "A fast funny skit: an everyday situation escalates with big reactions and ends on a twist "
+                   "punchline people want to send to a friend.",
+    "twist_story": "The story seems to go one way, then a final twist flips its meaning and teaches the lesson "
+                   "without saying it out loud.",
+    "day_one": "The character fails again and again, then starts Day 1 with one tiny change; show the counter of "
+               "days and what changes.",
+    "two_paths": "Two friends face the same choice and choose differently; cut between them and show where each "
+                 "ends up.",
+    "inner_voice": "The character argues with their own inner voice (the friend role plays the inner voice); "
+                   "funny or emotional, it ends with the character choosing better.",
 }
 
 # Video

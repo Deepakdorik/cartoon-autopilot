@@ -469,8 +469,39 @@ def _apply_camera(world, zoom, cx, cy):
     return frame, (left, top, zoom)
 
 
+def draw_black(stage: Stage, scene: dict, scene_time: float, duration: float, total_time: float,
+               total: float) -> Image.Image:
+    """A quiet black screen with the narrator's line in big white text, its words appearing as they are spoken.
+    Story channels open (and close) like this: one striking line, nothing else on screen."""
+    image = Image.new("RGB", (W, H), (8, 8, 12))
+    draw = ImageDraw.Draw(image)
+    text = screen_text(scene["caption"])
+    font, lines = _fit_lines(text, SAFE_RIGHT - SAFE_LEFT - 40, 84, 50, 5)
+    words_total = max(1, len(text.split()))
+    shown = min(words_total, int(min(1.0, scene_time / max(.1, duration * .8)) * words_total) + 1)
+    fade = ease(scene_time / .35)
+    step = font.size * 1.3
+    y = H * .44 - (len(lines) - 1) * step / 2
+    count = 0
+    for line in lines:
+        visible = []
+        for word in line.split():
+            count += 1
+            if count <= shown:
+                visible.append(word)
+        if visible:
+            shade = int(255 * fade)
+            left = (SAFE_LEFT + SAFE_RIGHT) / 2 - font.getlength(line) / 2  # the line never shifts as words appear
+            label(draw, left, y, " ".join(visible), font, (shade, shade, shade), "lm")
+        y += step
+    rrect(image, 0, 0, max(2, W * total_time / total), 8, 0, stage.accent)
+    return image
+
+
 def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, talk: float, total_time: float,
                total: float, first: bool, previous: dict | None = None, last: bool = False) -> Image.Image:
+    if scene["setting"] == "black":
+        return draw_black(stage, scene, scene_time, duration, total_time, total)
     world = background(scene["setting"], stage.theme["name"]).copy()
     world_draw = ImageDraw.Draw(world, "RGBA")
     speaker = scene["speaker"]
@@ -537,7 +568,8 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
             if emotion in BURSTS:
                 sx, sy = on_screen(head)
                 _burst(draw, sx, sy, emotion, scene_time)
-    if previous is not None and previous["setting"] != scene["setting"] and scene_time < .16:
+    if (previous is not None and previous["setting"] not in (scene["setting"], "black")
+            and scene_time < .16):
         draw.rectangle((0, 0, W, H), fill=(255, 255, 255, int(255 * (1 - scene_time / .16))))
 
     image.paste((12, 10, 20), (0, SHADE_TOP, W, H), _bottom_shade())

@@ -1,4 +1,5 @@
-"""Every 7 days: reads how each Short performed, works out why, and sets the next week's strategy.
+"""Every day: reads how each Short performed, works out why, sets the strategy for the next uploads,
+and picks a clear hit for a Part 2.
 
 The strategy only steers topic choice, hooks, titles and which formats appear more often.
 It can never switch off a safety rule, the fact-check or format variety."""
@@ -104,7 +105,8 @@ def _ask_for_review(session, rows: list[dict], summary: dict, previous: dict) ->
         f"{r['days_live']} days live | {r['title']}" for r in best
     )
     old_plan = previous.get("plan", "(no earlier strategy: this is the first review)")
-    return brain.ask(session, f"""You are reviewing the last weeks of our YouTube Shorts channel to find what gets views.
+    return brain.ask(session, f"""You are reviewing our YouTube Shorts channel every day to find what gets views.
+Remember what our numbers already showed: funny or emotional STORIES got about 20 times the views of plain lessons.
 
 Every Short we published, best first:
 <videos>
@@ -116,19 +118,19 @@ Average views per series (pillar) and per episode style (format):
 {json.dumps(summary, ensure_ascii=False)}
 </summary>
 
-Last week's strategy, which these numbers partly reflect:
+The previous strategy, which these numbers partly reflect:
 <previous_strategy>
 {old_plan}
 </previous_strategy>
 
 1. diagnosis: 3 to 5 short points explaining, from these numbers only, what the best Shorts have in common
-   (series, topic, opening line, how practical the tip was, title wording, style) and what the weakest ones did
+   (series, story idea, main character, opening line, ending, title wording, style) and what the weakest ones did
    wrong. Say plainly if there is too little data to be sure. Do not invent numbers.
-2. plan: the strategy for the next 7 days in at most 150 words: which kinds of topics to lean into, how to open the
-   first 2 seconds, how to make the tip feel instantly useful, which title patterns to copy, and ONE new thing to
-   test this week so next week's review can measure it.
+2. plan: the strategy for the next few uploads (it is reviewed again every day) in at most 150 words: which kinds
+   of stories to lean into, how to open the first 2 seconds, what kind of ending lands, which title patterns to
+   copy, and ONE new thing to test next so the following review can measure it.
    Keep everything honest and safe: no clickbait, no misleading titles, no asking for likes, no copying other
-   channels, no repeating topics, no financial advice or promises. All four series and variety of styles must stay.
+   channels, no repeating topics, no financial advice or promises. Variety of series and styles must stay.
 3. favour_pillars: 1 or 2 series that did best. avoid_pillars: 0 or 1 series that clearly did worst.
    favour_formats: 1 or 2 styles that did best. avoid_formats: 0 to 2 styles that clearly did worst.
    Everything still appears now and then. Leave these empty if the data cannot tell.""", REVIEW_SCHEMA)
@@ -137,15 +139,15 @@ Last week's strategy, which these numbers partly reflect:
 def _report(moment: datetime, rows: list[dict], summary: dict, review: dict) -> str:
     rows = sorted(rows, key=lambda r: r["views"], reverse=True)
     lines = [
-        f"# Weekly review: {moment.date().isoformat()}",
+        f"# Daily review: {moment.date().isoformat()}",
         "",
-        "Made automatically from YouTube view counts. The plan below steers the next 7 days of Shorts.",
+        "Made automatically from YouTube view counts, every day. The plan below steers the next Shorts.",
         "",
         "## Why some Shorts did better",
         "",
         *[f"- {point}" for point in review["diagnosis"]],
         "",
-        "## Plan for the next 7 days",
+        "## Plan for the next uploads",
         "",
         review["plan"],
         "",
@@ -170,6 +172,20 @@ def _report(moment: datetime, rows: list[dict], summary: dict, review: dict) -> 
     return "\n".join(lines)
 
 
+def pick_sequel(rows: list[dict], entries: list[dict]) -> dict | None:
+    """The Short that clearly beat the others gets a Part 2, once (successful story channels do exactly this)."""
+    if len(rows) < 3:
+        return None
+    views = sorted(r["views"] for r in rows)
+    median = views[len(views) // 2]
+    best = max(rows, key=lambda r: r["views"])
+    done = {entry.get("sequel_of") for entry in entries}
+    if best["views"] < max(config.SEQUEL_MIN_VIEWS, config.SEQUEL_FACTOR * max(1, median)) or best["title"] in done:
+        return None
+    return {"title": best["title"], "topic": best["topic"],
+            "pillar": best["pillar"] if best["pillar"] in config.PILLARS else "comedy"}
+
+
 def review_if_due(session, youtube, entries: list[dict], moment: datetime) -> dict:
     """Returns the strategy to use now. Never stops an upload: on any problem it keeps the old strategy."""
     strategy = load()
@@ -180,15 +196,19 @@ def review_if_due(session, youtube, entries: list[dict], moment: datetime) -> di
         history.save(entries)
         rows = _rows(entries, moment)
         if len(rows) < config.MIN_REVIEW_VIDEOS:
-            print(f"Weekly review waits: only {len(rows)} Shorts are at least 2 days old")
+            print(f"Daily review waits: only {len(rows)} Shorts are at least {config.MIN_REVIEW_AGE_HOURS} hours old")
             return strategy
+        sequel = pick_sequel(rows, entries)
+        if sequel:
+            print(f"Clear hit found, next episode is its Part 2: {sequel['title']}")
+        strategy = {**strategy, "sequel": sequel}  # kept even if the AI review below fails
         summary = _format_summary(rows)
         review = _ask_for_review(session, rows, summary, strategy)
-        strategy = {"updated": moment.date().isoformat(), **review}
+        strategy = {"updated": moment.date().isoformat(), **review, "sequel": sequel}
         config.STRATEGY_FILE.parent.mkdir(parents=True, exist_ok=True)
         config.STRATEGY_FILE.write_text(json.dumps(strategy, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         config.REPORT_FILE.write_text(_report(moment, rows, summary, review), encoding="utf-8")
-        print(f"Weekly review done. New plan: {review['plan']}")
+        print(f"Daily review done. New plan: {review['plan']}")
     except Exception as error:  # a failed review must never block the day's Short
-        print(f"Weekly review skipped: {error}")
+        print(f"Daily review skipped: {error}")
     return strategy

@@ -74,8 +74,12 @@ def problems(story: dict) -> list[str]:
     words = sum(len(scene["voice_text"].split()) for scene in scenes)
     if not 70 <= words <= 140:
         issues.append(f"voice script should be 90 to 125 words, got {words}")
-    if len({scene["setting"] for scene in scenes}) > 2:
-        issues.append("use at most 2 settings")
+    if len({scene["setting"] for scene in scenes if scene["setting"] != "black"}) > 2:
+        issues.append("use at most 2 places (black scenes do not count)")
+    if sum(scene["setting"] == "black" for scene in scenes) > 2:
+        issues.append("use at most 2 black scenes")
+    if scenes and all(scene["setting"] == "black" for scene in scenes):
+        issues.append("the characters must appear: only the opening or ending can be black")
 
     for number, scene in enumerate(scenes, 1):
         if not scene["voice_text"].strip() or not scene["caption"].strip():
@@ -86,10 +90,17 @@ def problems(story: dict) -> list[str]:
         if DEVANAGARI.search(" ".join([scene["caption"], card.get("heading", ""), *card.get("lines", [])])):
             issues.append(f"scene {number}: caption and card must be in Roman script")
         issues.extend(card_problems(number, card))
+        if scene["setting"] == "black":
+            if scene["speaker"] != "narrator":
+                issues.append(f"scene {number}: a black scene is spoken by the narrator")
+            if card.get("kind", "none") != "none":
+                issues.append(f"scene {number}: a black scene has no card")
+            if len(scene["caption"].split()) > 16:
+                issues.append(f"scene {number}: a black scene line must be at most 16 words")
     if cards and cards[0].get("kind", "none") != "none":
         issues.append("scene 1 must use card kind none (the title shows there)")
-    if sum(card.get("kind", "none") != "none" for card in cards) < 3:
-        issues.append("at least 3 scenes need an info card")
-    if scenes and sum(scene["speaker"] == "narrator" for scene in scenes) > len(scenes) / 2:
-        issues.append("most lines should be dialogue, not narration")
+    if sum(card.get("kind", "none") != "none" for card in cards) > 2:
+        issues.append("use at most 2 cards: this is a story, not a lesson")
+    if scenes and sum(scene["speaker"] != "narrator" for scene in scenes) < 2:
+        issues.append("the characters need at least 2 lines of their own")
     return issues

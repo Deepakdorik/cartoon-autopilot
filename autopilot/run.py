@@ -36,27 +36,35 @@ def create_story(session, youtube, entries: list[dict], strategy: dict | None = 
 
     strategy = strategy or {}
     plan = strategy.get("plan", "")
-    pillar = history.next_pillar(entries, strategy)
+    sequel = strategy.get("sequel")
+    if sequel and any(entry.get("sequel_of") == sequel["title"] for entry in entries):
+        sequel = None  # its Part 2 is already out
+    pillar = sequel["pillar"] if sequel and sequel.get("pillar") in config.PILLARS else history.next_pillar(entries,
+                                                                                                         strategy)
     format_name = history.next_format(entries, strategy)
+    # A Part 2 naturally repeats its original's topic, so only the original is left out of the repeat check
+    others = [entry for entry in entries if not sequel or entry.get("title") != sequel["title"]]
     seed = new_seed()
     cast = casting.generate(seed, pillar)
     trending = trends.popular_titles(youtube)
     past = [f"{entry['topic']} ({entry.get('title', '')})" for entry in entries]
     names = ", ".join(look["name"] for look in cast["looks"].values())
     print(f"Series: {pillar}; style: {format_name}; cast: {names}; colours: {cast['theme']['name']}; "
-          f"{len(trending)} popular titles" + ("; following this week's strategy" if plan else ""))
+          f"{len(trending)} popular titles" + ("; following today's strategy" if plan else "")
+          + (f"; Part 2 of: {sequel['title']}" if sequel else ""))
 
     feedback = ""
     for attempt in range(1, config.MAX_ATTEMPTS + 1):
         print(f"Attempt {attempt}: writing the episode")
         try:
-            story = brain.write_story(session, pillar, format_name, cast, trending, past, feedback, plan)
+            story = brain.write_story(session, pillar, format_name, cast, trending, past, feedback, plan, sequel)
             story.update(pillar=pillar, format=format_name, cast_seed=seed,
-                         episode=1 + sum(1 for entry in entries if entry.get("pillar")))
+                         episode=1 + sum(1 for entry in entries if entry.get("pillar")),
+                         sequel_of=sequel["title"] if sequel else "")
             strip_speaker_names(story, cast)
             issues = quality.problems(story)
             for text in (story["topic"], story["title"]):
-                repeat = history.repeat_problem(entries, text)
+                repeat = history.repeat_problem(others, text)
                 if repeat:
                     issues.append(f"story {repeat}; write a completely different situation")
             if issues:
