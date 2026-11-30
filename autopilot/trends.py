@@ -29,6 +29,9 @@ def popular_titles(youtube, limit: int = 40) -> list[str]:
         except HttpError as error:
             print(f"Trend chart {category} unavailable: {error.status_code}")
             continue
+        except Exception as error:  # noqa: BLE001  trends are only a hint; they must never stop the day's story
+            print(f"Trend chart {category} unavailable: {type(error).__name__}")
+            continue
         videos.extend(response.get("items", []))
 
     seen, ranked = set(), []
