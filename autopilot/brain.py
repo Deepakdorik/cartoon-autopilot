@@ -2,7 +2,7 @@
 import json
 
 from . import cast as casting
-from . import config, gemini
+from . import config, gemini, trends
 from .gemini import BadAnswer  # noqa: F401  (run.py catches it from here)
 
 SYSTEM = f"""You write "Toon Dhamaka", a YouTube Shorts series of {config.NICHE}, in natural {config.LANGUAGE},
@@ -121,10 +121,17 @@ Today's characters, drawn fresh for this episode. Use their names in the dialogu
 each one's gender:
 {casting.describe(cast)}
 
-Popular videos in India right now. Use them only to sense what people care about today; never copy a title or video:
+Most-viewed videos in India right now, with their views. Study which titles get the most views and copy their
+winning PATTERN (a question, a number, "POV:", a strong emotion word, a cliffhanger) in our own words. Never copy a
+title word for word and never copy a story:
 <trending_titles>
 {trend_block}
 </trending_titles>
+
+Tags those popular videos use today. In your tags, reuse the ones that truly match this video (never unrelated ones):
+<popular_tags>
+{", ".join(trends.popular_tags()[:40]) or "(none)"}
+</popular_tags>
 
 Topics already covered. Never repeat any of these, not even reworded:
 <past_topics>
@@ -142,7 +149,9 @@ Rules:
 - 6 to 9 scenes. Scene 1 must stop the scroll within 2 seconds. Best openers: a "black" scene where the narrator
   says one striking, true-to-the-story line (for example "Usne 3 saal mein 1,000 reels dekhi. Ek kitaab nahi."),
   or a funny line in the middle of a weird situation. No greetings and no "aaj hum seekhenge".
-  Every scene moves the story forward; no filler. The last scene lands the ending (a laugh, a twist or a feeling);
+  Every scene moves the story forward; no filler. HALFWAY through, add a re-hook that stops people leaving: a
+  surprise turn, a wrong guess revealed, or a line like "Par asli twist toh abhi baaki hai...". The last scene
+  pays it off and lands the ending (a laugh, a twist or a feeling);
   an emotional story may end on a "black" scene that calls back the first line with a new meaning.
   Do not ask for likes or subscribers.
 - speaker: learner, guide, friend (only if in the cast) or narrator. A "black" scene always uses the narrator.
@@ -207,7 +216,8 @@ approved is true only if ALL of these hold:
 - It is original, breaks no channel rule, mocks nobody for who they are, and the title and thumbnail words
   honestly match the video. Anything about habits, loneliness or anger stays hopeful: no self-harm, no medical or mental-health advice.
 - It works as a STORY, not a lecture: the first 2 seconds would stop someone scrolling, one relatable main
-  character, something happens, and the ending lands (a laugh, a twist or a real feeling). Any lesson is honest
+  character, something happens, a surprise halfway keeps people watching, and the ending lands (a laugh, a twist
+  or a real feeling). Any lesson is honest
   and shown more than told. The title reads like a story people need to finish, not a keyword list.
 score: 1 to 10 for how much people would want to watch it to the end and send it to a friend, where 7 means most
 viewers would. Be tough: a plain lesson with no story scores at most 5.

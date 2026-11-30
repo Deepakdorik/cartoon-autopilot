@@ -46,7 +46,13 @@ def hashtags(short: dict) -> list[str]:
     """Topic hashtags first (YouTube shows the first 3 above the title), then the channel's own."""
     found, seen = [], set()
     series = config.PILLARS.get(short.get("pillar", ""), {}).get("hashtags", ())
-    for raw in [*short.get("hashtags", [])[:4], *series, *config.BASE_HASHTAGS]:
+    title = short.get("title", "")
+    question = [tag for pattern, tags in (
+        (r"\b(kyun|kyon|why)\b", ("#Why", "#Kyun")), (r"\b(kaise|how)\b", ("#How", "#Kaise")),
+        (r"\b(kahan|kaha|where)\b", ("#Where",)), (r"\b(possible|sambhav)\b", ("#Possible",)),
+        (r"\b(rupees?|rs\.?|paisa|paise|salary|money)\b", ("#Rupees", "#Paisa")),
+    ) if re.search(pattern, title, re.IGNORECASE) for tag in tags]  # only tags that match the video
+    for raw in [*short.get("hashtags", [])[:4], *question, *series, *config.BASE_HASHTAGS]:
         tag = "#" + re.sub(r"[^0-9A-Za-z]", "", raw)
         if len(tag) > 2 and tag.lower() not in seen:
             seen.add(tag.lower())
