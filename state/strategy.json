@@ -1,0 +1,26 @@
+{
+  "updated": "2026-12-01",
+  "diagnosis": [
+    "Character-driven comedy skits featuring Bunty's tech mishaps (dadi_wins, plan_backfires) performed best, generating over 1,000 views each.",
+    "Plain instructional videos and tip lists (AI tips, English mistakes, budget rules) struggled to gain traction, all staying under 75 views.",
+    "Specific titles featuring character names and chaotic scenarios ('Bunty ka smart home disaster') drew significantly more interest than generic title formats.",
+    "With only six uploads on record, data is still limited, but clear early audience preference leans toward narrative comedy over direct advice."
+  ],
+  "plan": "Prioritize comedy skits and character-driven story formats over direct advice videos. Hook viewers in the first two seconds with an immediate action or situational dialogue rather than a topic statement. End videos on a humorous backfire or punchy twist. Title shorts with narrative scenario setups featuring recognizable characters. Test a 'two_paths' comedy format next to measure if structured decision choices drive higher engagement.",
+  "favour_pillars": [
+    "comedy"
+  ],
+  "avoid_pillars": [
+    "ai_tech"
+  ],
+  "favour_formats": [
+    "comedy_skit",
+    "twist_story"
+  ],
+  "avoid_formats": [],
+  "sequel": {
+    "title": "Bunty ka smart home disaster 😂",
+    "topic": "Bunty tries to impress Dadi with modern smart home voice commands, but Dadi turns off the Wi-Fi router manually with a slipper, winning the argument instantly.",
+    "pillar": "comedy"
+  }
+}

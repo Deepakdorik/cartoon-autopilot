@@ -33,13 +33,18 @@
         "views": 1055,
         "likes": 0,
         "comments": 0
+      },
+      "7": {
+        "views": 1055,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
       "views": 1055,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-11-30T03:22+05:30"
+      "checked": "2026-12-01T10:20+05:30"
     }
   },
   {
@@ -71,13 +76,18 @@
         "views": 1139,
         "likes": 4,
         "comments": 0
+      },
+      "6": {
+        "views": 1141,
+        "likes": 4,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 1139,
+      "views": 1141,
       "likes": 4,
       "comments": 0,
-      "checked": "2026-11-30T03:22+05:30"
+      "checked": "2026-12-01T10:20+05:30"
     }
   },
   {
@@ -104,13 +114,18 @@
         "views": 3,
         "likes": 0,
         "comments": 0
+      },
+      "5": {
+        "views": 4,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 3,
+      "views": 4,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-11-30T03:22+05:30"
+      "checked": "2026-12-01T10:20+05:30"
     }
   },
   {
@@ -133,13 +148,18 @@
         "views": 1,
         "likes": 0,
         "comments": 0
+      },
+      "4": {
+        "views": 1,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
       "views": 1,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-11-30T03:22+05:30"
+      "checked": "2026-12-01T10:20+05:30"
     }
   },
   {
@@ -157,13 +177,18 @@
         "views": 54,
         "likes": 1,
         "comments": 0
+      },
+      "3": {
+        "views": 62,
+        "likes": 1,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 54,
+      "views": 62,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-11-30T03:22+05:30"
+      "checked": "2026-12-01T10:20+05:30"
     }
   },
   {
@@ -174,6 +199,31 @@
     "pillar": "english",
     "title": "Interview mein ye English galti mat karna ❌",
     "video_id": "yVTCgh_0blk",
+    "sources": [],
+    "news_url": "",
+    "daily": {
+      "2": {
+        "views": 71,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 71,
+      "likes": 0,
+      "comments": 0,
+      "checked": "2026-12-01T10:20+05:30"
+    }
+  },
+  {
+    "date": "2026-12-01",
+    "slot": "noon",
+    "topic": "Vivek installs motion sensors to beat smart home Wi-Fi issues, only to realize he must continuously dance bhangra to keep the fan running.",
+    "format": "comedy_skit",
+    "pillar": "comedy",
+    "sequel_of": "Bunty ka smart home disaster 😂",
+    "title": "Vivek ka smart home disaster | Part 2 😂",
+    "video_id": "hMMbO6vb4WU",
     "sources": [],
     "news_url": ""
   }
