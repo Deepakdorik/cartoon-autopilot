@@ -242,6 +242,14 @@ class Video(unittest.TestCase):
                     image = render.draw_scene(stage, scene, .4, 2.0, .7, 1.0, 30.0, False)
                     self.assertEqual(image.size, (config.WIDTH, config.HEIGHT))
 
+    def test_no_black_opening_and_short_length(self):
+        bad = story()
+        bad["scenes"][0] = {**bad["scenes"][-1]}
+        self.assertIn("scene 1 must not be black", " ".join(quality.problems(bad)))
+        long = story()
+        long["scenes"][1]["voice_text"] += " " + " ".join(["शब्द"] * 40)
+        self.assertIn("70 to 95 words", " ".join(quality.problems(long)))
+
     def test_custom_thumbnail_is_fresh_art_under_two_megabytes(self):
         from PIL import Image
 
@@ -268,7 +276,7 @@ class Video(unittest.TestCase):
 
     def test_black_opening_line(self):
         stage = render.Stage(full_story())
-        scene = full_story()["scenes"][0]
+        scene = full_story()["scenes"][-1]  # the black closing line
         image = render.draw_scene(stage, scene, 1.5, 3.0, 0, 1.5, 30.0, True)
         self.assertLess(sum(image.getpixel((40, 700))), 60)  # black screen, no scenery
         band = image.crop((60, int(config.HEIGHT * .3), config.WIDTH - 60, int(config.HEIGHT * .6))).convert("L")
