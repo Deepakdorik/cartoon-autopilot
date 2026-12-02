@@ -139,5 +139,8 @@ FORMATS = {
 WIDTH = 1080
 HEIGHT = 1920
 FPS = 30
+# Big captions, 2 words at a time: easy to read on a phone with the sound off
+CAPTION_WORDS = 2
+CAPTION_SIZE = 96
 MIN_SECONDS = 25
 MAX_SECONDS = 58
