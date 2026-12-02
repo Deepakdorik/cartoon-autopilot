@@ -1,0 +1,45 @@
+name: Image test
+
+# Run by hand once: checks whether the free Gemini key can make cartoon backgrounds and thumbnail art.
+# It NEVER uploads anything to YouTube. Results go to the "image-test" branch.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: pip install requests pillow
+
+      - name: Ask the image models for two test pictures
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python tools/image_test.py
+
+      - name: Save the results
+        if: always()
+        run: |
+          mkdir -p preview/b64
+          for f in preview/*-small.jpg; do
+            [ -e "$f" ] || continue
+            base64 -w 76 "$f" | split -l 3000 -d -a 2 - "preview/b64/$(basename "$f").part"
+          done
+          ls preview/b64 > preview/b64-index.txt
+          git config user.name "cartoon-autopilot"
+          git config user.email "cartoon-autopilot@users.noreply.github.com"
+          git checkout --orphan image-test
+          git rm -rf --cached . > /dev/null
+          git add -f preview
+          git commit -m "Image test results"
+          git push -f origin HEAD:image-test
