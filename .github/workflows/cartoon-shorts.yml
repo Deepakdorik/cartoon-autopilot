@@ -4,6 +4,10 @@ on:
   schedule:
     # GitHub uses UTC. This is 8:00 PM India time, once a day.
     - cron: "30 14 * * *"
+    # Earlier backups at 6:07 PM and 6:37 PM India time: GitHub has been starting the 8 PM run 7 to 14 hours late,
+    # so whichever of these runs first posts the day's cartoon near prime time; the rest do nothing (1 per day).
+    - cron: "37 12 * * *"
+    - cron: "7 13 * * *"
   workflow_dispatch:
 
 concurrency:
