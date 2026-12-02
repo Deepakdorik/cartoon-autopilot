@@ -41,10 +41,10 @@
       }
     },
     "stats": {
-      "views": 1055,
+      "views": 1063,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-01T10:20+05:30"
+      "checked": "2026-12-02T18:04+05:30"
     }
   },
   {
@@ -81,13 +81,18 @@
         "views": 1141,
         "likes": 4,
         "comments": 0
+      },
+      "7": {
+        "views": 1146,
+        "likes": 4,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 1141,
+      "views": 1146,
       "likes": 4,
       "comments": 0,
-      "checked": "2026-12-01T10:20+05:30"
+      "checked": "2026-12-02T18:04+05:30"
     }
   },
   {
@@ -119,13 +124,18 @@
         "views": 4,
         "likes": 0,
         "comments": 0
+      },
+      "6": {
+        "views": 4,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
       "views": 4,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-01T10:20+05:30"
+      "checked": "2026-12-02T18:04+05:30"
     }
   },
   {
@@ -153,13 +163,18 @@
         "views": 1,
         "likes": 0,
         "comments": 0
+      },
+      "5": {
+        "views": 1,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
       "views": 1,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-01T10:20+05:30"
+      "checked": "2026-12-02T18:04+05:30"
     }
   },
   {
@@ -182,13 +197,18 @@
         "views": 62,
         "likes": 1,
         "comments": 0
+      },
+      "4": {
+        "views": 62,
+        "likes": 1,
+        "comments": 0
       }
     },
     "stats": {
       "views": 62,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-01T10:20+05:30"
+      "checked": "2026-12-02T18:04+05:30"
     }
   },
   {
@@ -206,13 +226,18 @@
         "views": 71,
         "likes": 0,
         "comments": 0
+      },
+      "3": {
+        "views": 119,
+        "likes": 1,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 71,
-      "likes": 0,
+      "views": 119,
+      "likes": 1,
       "comments": 0,
-      "checked": "2026-12-01T10:20+05:30"
+      "checked": "2026-12-02T18:04+05:30"
     }
   },
   {
@@ -224,6 +249,31 @@
     "sequel_of": "Bunty ka smart home disaster 😂",
     "title": "Vivek ka smart home disaster | Part 2 😂",
     "video_id": "hMMbO6vb4WU",
+    "sources": [],
+    "news_url": "",
+    "daily": {
+      "2": {
+        "views": 98,
+        "likes": 1,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 98,
+      "likes": 1,
+      "comments": 0,
+      "checked": "2026-12-02T18:04+05:30"
+    }
+  },
+  {
+    "date": "2026-12-02",
+    "slot": "evening",
+    "topic": "Sameer struggles with endless phone reels and procrastination, but realizes starting fresh on Day 1 is better than giving up.",
+    "format": "emotional_story",
+    "pillar": "self_growth",
+    "sequel_of": "",
+    "title": "Day 1 phir se shuru karna padega 📱",
+    "video_id": "BzW6jMutgag",
     "sources": [],
     "news_url": ""
   }
