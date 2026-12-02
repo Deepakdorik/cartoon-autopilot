@@ -11,7 +11,7 @@
   "hashtags": ["#ReelAddiction", "#Day1", "#Motivation", "#StudyMotivation"],
   "cast": ["learner", "guide", "friend"],
   "scenes": [
-    {"speaker": "narrator", "voice_text": "उसने तीन साल में हज़ार रील्स देखीं। पर एक भी किताब पूरी नहीं पढ़ी।", "caption": "Usne teen saal mein hazaar reels dekhi. Par ek bhi kitaab poori nahi padhi.", "emotion": "neutral", "action": "idle", "setting": "black", "card": {"kind": "none", "heading": "", "lines": []}},
+    {"speaker": "friend", "voice_text": "तीन साल में हज़ार रील्स! और एक भी किताब पूरी नहीं?", "caption": "Teen saal mein hazaar reels! Aur ek bhi kitaab poori nahi?", "emotion": "shocked", "action": "shake", "setting": "home", "card": {"kind": "none", "heading": "", "lines": []}},
     {"speaker": "learner", "voice_text": "बस पाँच मिनट और... फिर पढ़ाई शुरू करूँगा।", "caption": "Bas paanch minute aur... phir padhai shuru karunga.", "emotion": "smug", "action": "idle", "setting": "home", "card": {"kind": "number", "heading": "Aaj ka screen time", "lines": ["6 ghante", "Aur padhai: 0 minute"]}},
     {"speaker": "friend", "voice_text": "पाँच मिनट? तू यह कल भी बोला था, परसों भी!", "caption": "Paanch minute? Tu yeh kal bhi bola tha, parson bhi!", "emotion": "angry", "action": "shake", "setting": "home", "card": {"kind": "none", "heading": "", "lines": []}},
     {"speaker": "learner", "voice_text": "तो क्या करूँ? फोन हाथ में आते ही सब भूल जाता हूँ।", "caption": "Toh kya karun? Phone haath mein aate hi sab bhool jaata hoon.", "emotion": "sad", "action": "facepalm", "setting": "home", "card": {"kind": "none", "heading": "", "lines": []}},
