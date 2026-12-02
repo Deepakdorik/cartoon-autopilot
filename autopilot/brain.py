@@ -110,7 +110,8 @@ def write_story(session, pillar: str, format_name: str, cast: dict, trending: li
     trend_block = "\n".join(f"- {title}" for title in trending) or "(chart unavailable)"
     past_block = "\n".join(f"- {topic}" for topic in past[-400:]) or "(none yet)"
     settings, emotions, actions = (", ".join(values) for values in (config.SETTINGS, config.EMOTIONS, config.ACTIONS))
-    return ask(session, f"""Write one new 30 to 50 second animated story Short for the "{series['label']}" series.
+    return ask(session, f"""Write one new 30 to 40 second animated story Short for the "{series['label']}" series.
+Short and tight: viewers who reach the end and replay it are what make YouTube push a Short.
 
 Subject area: {series['about']}
 Story style: {format_name}: {config.FORMATS[format_name]}
@@ -146,22 +147,24 @@ Rules:
   lecture: the lesson comes from what happens, in at most one short line near the end.
 - cast: the 2 or 3 characters on screen; always learner and guide, friend is optional (the guide can be a friend,
   parent, boss or even the learner's future self; the friend can play the inner voice).
-- 6 to 9 scenes. Scene 1 must stop the scroll within 2 seconds. Best openers: a "black" scene where the narrator
-  says one striking, true-to-the-story line (for example "Usne 3 saal mein 1,000 reels dekhi. Ek kitaab nahi."),
-  or a funny line in the middle of a weird situation. No greetings and no "aaj hum seekhenge".
+- 6 to 9 scenes. Scene 1 must stop the scroll in the FIRST SECOND (half our viewers swipe away before that):
+  never a black screen; a character is already in the middle of something surprising or funny, with a big
+  reaction (action "jump", "shake" or "walk_in", emotion "shocked", "angry" or "laughing") and a striking first
+  line (for example "Ruko! Ye phone mera dimaag kha raha hai!"). No greetings, no setup, no "aaj hum seekhenge".
   Every scene moves the story forward; no filler. HALFWAY through, add a re-hook that stops people leaving: a
   surprise turn, a wrong guess revealed, or a line like "Par asli twist toh abhi baaki hai...". The last scene
   pays it off and lands the ending (a laugh, a twist or a feeling);
   an emotional story may end on a "black" scene that calls back the first line with a new meaning.
   Do not ask for likes or subscribers.
 - speaker: learner, guide, friend (only if in the cast) or narrator. A "black" scene always uses the narrator.
-- voice_text: the spoken line in Hinglish written in Devanagari script, 90 to 125 words across all scenes.
+- voice_text: the spoken line in Hinglish written in Devanagari script, 70 to 95 words across all scenes.
   One storyteller voices everyone, so each line must make clear from its wording who is talking.
 - caption: the same words in Roman-script Hinglish (no Devanagari). Never start voice_text or caption with the
   speaker's name and a colon: the screen already shows who is talking.
 - emotion: one of {emotions}. action: one of {actions}. Match both to the line; use big reactions on turning points.
 - setting: one of {settings}. Use one or two places in total (plus "black" scenes, which do not count). "black" is
-  a plain black screen with only the narrator's line in big white text: use it for at most 2 scenes.
+  a plain black screen with only the narrator's line in big white text: use it only for the LAST scene, never
+  for scene 1.
 - card: an optional on-screen card, in Roman script, short enough to read at a glance. Use 0 to 2 cards in the
   whole story, only where a number, a rule or a before/after really helps (stories need few cards).
   Scene 1 and "black" scenes use kind "none". Kinds:

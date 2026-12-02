@@ -75,8 +75,11 @@ def problems(story: dict) -> list[str]:
             issues.append(f"{kind}: {found.group(0)}")
 
     words = sum(len(scene["voice_text"].split()) for scene in scenes)
-    if not 70 <= words <= 140:
-        issues.append(f"voice script should be 90 to 125 words, got {words}")
+    if not 60 <= words <= 105:
+        issues.append(f"voice script should be 70 to 95 words (a 30 to 40 second Short), got {words}")
+    if scenes and scenes[0]["setting"] == "black":
+        issues.append("scene 1 must not be black: open on a character already in action (half the viewers swipe "
+                      "away in the first second)")
     if len({scene["setting"] for scene in scenes if scene["setting"] != "black"}) > 2:
         issues.append("use at most 2 places (black scenes do not count)")
     if sum(scene["setting"] == "black" for scene in scenes) > 2:
