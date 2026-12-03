@@ -142,5 +142,5 @@ FPS = 30
 # Big captions, 2 words at a time: easy to read on a phone with the sound off
 CAPTION_WORDS = 2
 CAPTION_SIZE = 96
-MIN_SECONDS = 25
+MIN_SECONDS = 15  # a slightly short finished story is still posted, never thrown away
 MAX_SECONDS = 58
