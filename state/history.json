@@ -41,10 +41,10 @@
       }
     },
     "stats": {
-      "views": 1063,
+      "views": 1065,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-02T18:04+05:30"
+      "checked": "2026-12-03T20:48+05:30"
     }
   },
   {
@@ -92,7 +92,7 @@
       "views": 1146,
       "likes": 4,
       "comments": 0,
-      "checked": "2026-12-02T18:04+05:30"
+      "checked": "2026-12-03T20:48+05:30"
     }
   },
   {
@@ -129,13 +129,18 @@
         "views": 4,
         "likes": 0,
         "comments": 0
+      },
+      "7": {
+        "views": 6,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 4,
+      "views": 6,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-02T18:04+05:30"
+      "checked": "2026-12-03T20:48+05:30"
     }
   },
   {
@@ -168,13 +173,18 @@
         "views": 1,
         "likes": 0,
         "comments": 0
+      },
+      "6": {
+        "views": 3,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 1,
+      "views": 3,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-02T18:04+05:30"
+      "checked": "2026-12-03T20:48+05:30"
     }
   },
   {
@@ -202,13 +212,18 @@
         "views": 62,
         "likes": 1,
         "comments": 0
+      },
+      "5": {
+        "views": 62,
+        "likes": 1,
+        "comments": 0
       }
     },
     "stats": {
       "views": 62,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-02T18:04+05:30"
+      "checked": "2026-12-03T20:48+05:30"
     }
   },
   {
@@ -231,13 +246,18 @@
         "views": 119,
         "likes": 1,
         "comments": 0
+      },
+      "4": {
+        "views": 119,
+        "likes": 1,
+        "comments": 0
       }
     },
     "stats": {
       "views": 119,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-02T18:04+05:30"
+      "checked": "2026-12-03T20:48+05:30"
     }
   },
   {
@@ -256,13 +276,18 @@
         "views": 98,
         "likes": 1,
         "comments": 0
+      },
+      "3": {
+        "views": 115,
+        "likes": 1,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 98,
+      "views": 115,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-02T18:04+05:30"
+      "checked": "2026-12-03T20:48+05:30"
     }
   },
   {
@@ -274,6 +299,31 @@
     "sequel_of": "",
     "title": "Day 1 phir se shuru karna padega 📱",
     "video_id": "BzW6jMutgag",
+    "sources": [],
+    "news_url": "",
+    "daily": {
+      "2": {
+        "views": 6,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 6,
+      "likes": 0,
+      "comments": 0,
+      "checked": "2026-12-03T20:48+05:30"
+    }
+  },
+  {
+    "date": "2026-12-03",
+    "slot": "evening",
+    "topic": "Nikhil tries two different interview paths, choosing a heavily memorized script over a real conversation, leading to a funny rejection twist.",
+    "format": "twist_story",
+    "pillar": "career",
+    "sequel_of": "",
+    "title": "Jab interview mein script hi bhool gaya 😱",
+    "video_id": "j6DuYMbSUhs",
     "sources": [],
     "news_url": ""
   }

@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "diagnosis": [
-    "Comedy and character scenarios like the Bunty series received significantly higher views than direct instructional videos.",
-    "Videos with narrative setups and relatable desi household situations outperformed dry problem-solution tips.",
-    "Direct instructional titles without a story hook generated very low views.",
-    "There is still limited data across most pillars, so conclusions should be tested further."
+    "Comedy and relatable desi daily life skits performed significantly better than direct instructions or tips.",
+    "Videos featuring recurring characters like Bunty with funny household situations got over 1000 views, whereas purely instructional titles got under 120 views.",
+    "There is still limited data on emotional stories and AI tech topics, which received very low views.",
+    "Titles using emojis and dramatic character misadventures attract more initial clicks than dry problem-solution formats."
   ],
-  "plan": "Lean into character-driven comedy skits and relatable desi daily life stories rather than direct instruction. Open the first two seconds with a sudden funny dialogue or an immediate action to hook viewers instantly. End the story on a humorous backfire or a lighthearted twist with an honest everyday lesson. Use narrative scenario titles featuring recurring characters like Bunty. One new thing to test next: introduce an inner_voice format where a character argues with their own habits to measure if internal monologues drive higher engagement.",
+  "plan": "Continue leaning heavily into character-driven comedy skits featuring recurring desi situations and relatable household disasters with Bunty. Open the first 2 seconds with an immediate funny line or abrupt disaster to hook scrollers instantly. End with a lighthearted humorous backfire rather than a preachy moral lesson. Keep title patterns informal and story-based with expressive emojis. For the next test, introduce a two_paths format comparing a smart choice versus a funny bad habit to see if branching scenarios improve engagement.",
   "favour_pillars": [
     "comedy"
   ],
@@ -16,6 +16,8 @@
   "favour_formats": [
     "comedy_skit"
   ],
-  "avoid_formats": [],
+  "avoid_formats": [
+    "emotional_story"
+  ],
   "sequel": null
 }
