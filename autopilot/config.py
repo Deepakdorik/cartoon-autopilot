@@ -39,6 +39,8 @@ MIN_REVIEW_VIDEOS = 3
 # A Short that beats the channel's usual views by this much (and has at least SEQUEL_MIN_VIEWS) gets a Part 2
 SEQUEL_FACTOR = 3
 SEQUEL_MIN_VIEWS = 300
+# The same hits also steer the next stories toward similar everyday situations for this many days
+FOLLOW_DAYS = 7
 
 # Free Gemini models, tried in this order if one is busy or hits its free limit
 TEXT_MODELS = ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite")

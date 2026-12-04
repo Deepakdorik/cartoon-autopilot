@@ -149,8 +149,11 @@ Rules:
   parent, boss or even the learner's future self; the friend can play the inner voice).
 - 6 to 9 scenes. Scene 1 must stop the scroll in the FIRST SECOND (half our viewers swipe away before that):
   never a black screen; a character is already in the middle of something surprising or funny, with a big
-  reaction (action "jump", "shake" or "walk_in", emotion "shocked", "angry" or "laughing") and a striking first
-  line (for example "Ruko! Ye phone mera dimaag kha raha hai!"). No greetings, no setup, no "aaj hum seekhenge".
+  reaction (action "jump", "shake" or "walk_in", emotion "shocked", "angry" or "laughing"). The first line is
+  EITHER a burning question the viewer must hear answered (for example "Interview mein script bhool gaye toh kya
+  karoge?", "Salary 5 din mein kahan gayi?") OR the character already in the middle of the action (for example
+  "Ruko! Ye phone mera dimaag kha raha hai!"), at most 10 words. The whole story then answers that question or
+  shows how that moment ends. No greetings, no setup, no backstory first, no "aaj hum seekhenge".
   Every scene moves the story forward; no filler. HALFWAY through, add a re-hook that stops people leaving: a
   surprise turn, a wrong guess revealed, or a line like "Par asli twist toh abhi baaki hai...". The last scene
   pays it off and lands the ending (a laugh, a twist or a feeling);

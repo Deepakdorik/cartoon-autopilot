@@ -33,9 +33,10 @@ def new_seed() -> int:
 
 def create_story(session, youtube, entries: list[dict], strategy: dict | None = None) -> dict:
     from . import brain, trends
+    from .strategy import plan_text
 
     strategy = strategy or {}
-    plan = strategy.get("plan", "")
+    plan = plan_text(strategy)
     sequel = strategy.get("sequel")
     if sequel and any(entry.get("sequel_of") == sequel["title"] for entry in entries):
         sequel = None  # its Part 2 is already out

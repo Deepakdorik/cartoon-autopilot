@@ -186,6 +186,35 @@ def pick_sequel(rows: list[dict], entries: list[dict]) -> dict | None:
             "pillar": best["pillar"] if best["pillar"] in config.PILLARS else "comedy"}
 
 
+def pick_winners(rows: list[dict]) -> list[dict]:
+    """Recent Shorts that clearly beat the channel's usual views. The next few stories take on similar everyday
+    situations (never the same story), until the hit is more than FOLLOW_DAYS old."""
+    if len(rows) < config.MIN_REVIEW_VIDEOS:
+        return []
+    views = sorted(r["views"] for r in rows)
+    median = views[len(views) // 2]
+    bar = max(config.SEQUEL_MIN_VIEWS, config.SEQUEL_FACTOR * max(1, median))
+    hits = [r for r in rows if r["views"] >= bar and r["days_live"] <= config.FOLLOW_DAYS]
+    hits.sort(key=lambda r: r["views"], reverse=True)
+    return [{"title": r["title"], "topic": r["topic"], "views": r["views"]} for r in hits[:3]]
+
+
+def plan_text(strategy: dict) -> str:
+    """The plan the writer follows, plus our recent hits to build on."""
+    plan = strategy.get("plan", "")
+    winners = strategy.get("winners") or []
+    if not winners:
+        return plan
+    hits = "\n".join(f"- {w['title']} ({w['views']} views): {w['topic']}" for w in winners)
+    return f"""{plan}
+
+Our recent hits, far above our usual views:
+{hits}
+Double down on what made them work: a NEW everyday situation of the same kind (the same sort of moment viewers
+live through, the same kind of main character and twist), with a title in the same pattern. Never repeat or
+reword their stories (a Part 2 is handled separately).""".strip()
+
+
 def review_if_due(session, youtube, entries: list[dict], moment: datetime) -> dict:
     """Returns the strategy to use now. Never stops an upload: on any problem it keeps the old strategy."""
     strategy = load()
@@ -201,10 +230,13 @@ def review_if_due(session, youtube, entries: list[dict], moment: datetime) -> di
         sequel = pick_sequel(rows, entries)
         if sequel:
             print(f"Clear hit found, next episode is its Part 2: {sequel['title']}")
-        strategy = {**strategy, "sequel": sequel}  # kept even if the AI review below fails
+        winners = pick_winners(rows)
+        if winners:
+            print("Recent hits to build on: " + "; ".join(f"{w['title']} ({w['views']})" for w in winners))
+        strategy = {**strategy, "sequel": sequel, "winners": winners}  # kept even if the AI review below fails
         summary = _format_summary(rows)
         review = _ask_for_review(session, rows, summary, strategy)
-        strategy = {"updated": moment.date().isoformat(), **review, "sequel": sequel}
+        strategy = {"updated": moment.date().isoformat(), **review, "sequel": sequel, "winners": winners}
         config.STRATEGY_FILE.parent.mkdir(parents=True, exist_ok=True)
         config.STRATEGY_FILE.write_text(json.dumps(strategy, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         config.REPORT_FILE.write_text(_report(moment, rows, summary, review), encoding="utf-8")
