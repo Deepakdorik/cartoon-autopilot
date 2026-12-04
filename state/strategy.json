@@ -1,23 +1,30 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-05",
   "diagnosis": [
-    "Comedy and relatable desi daily life skits performed significantly better than direct instructions or tips.",
-    "Videos featuring recurring characters like Bunty with funny household situations got over 1000 views, whereas purely instructional titles got under 120 views.",
-    "There is still limited data on emotional stories and AI tech topics, which received very low views.",
-    "Titles using emojis and dramatic character misadventures attract more initial clicks than dry problem-solution formats."
+    "High-performing videos leverage relatable character struggles and unexpected turns, with twist_story leading at 1,100+ views.",
+    "Instructional and tip-based formats like AI fixes (4 views) and money advice (62 views) underperform compared to emotional and comedic narratives.",
+    "Titles starting with situational hooks like 'Jab...' or character disaster hooks gain far more traction than direct advice titles.",
+    "Data set size is small with limited uploads per category, so while narrative preference is clear, sample size requires continued validation."
   ],
-  "plan": "Continue leaning heavily into character-driven comedy skits featuring recurring desi situations and relatable household disasters with Bunty. Open the first 2 seconds with an immediate funny line or abrupt disaster to hook scrollers instantly. End with a lighthearted humorous backfire rather than a preachy moral lesson. Keep title patterns informal and story-based with expressive emojis. For the next test, introduce a two_paths format comparing a smart choice versus a funny bad habit to see if branching scenarios improve engagement.",
+  "plan": "Prioritize character-driven stories centered on career and everyday desi struggles. Open in the first 2 seconds with immediate tension or comedic action. Conclude with a humorous turn or relatable takeaway rather than explicit advice. Style titles using situational hooks ('Jab...') and natural Hinglish phrases. For the next test, introduce the two_paths format comparing a bad decision to a smart workaround in a workplace context to track viewer retention.",
   "favour_pillars": [
+    "career",
     "comedy"
   ],
   "avoid_pillars": [
     "ai_tech"
   ],
   "favour_formats": [
+    "twist_story",
     "comedy_skit"
   ],
-  "avoid_formats": [
-    "emotional_story"
-  ],
-  "sequel": null
+  "avoid_formats": [],
+  "sequel": null,
+  "winners": [
+    {
+      "title": "Jab interview mein script hi bhool gaya 😱",
+      "topic": "Nikhil tries two different interview paths, choosing a heavily memorized script over a real conversation, leading to a funny rejection twist.",
+      "views": 1109
+    }
+  ]
 }

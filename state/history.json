@@ -41,10 +41,10 @@
       }
     },
     "stats": {
-      "views": 1065,
+      "views": 1069,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-03T20:48+05:30"
+      "checked": "2026-12-05T02:39+05:30"
     }
   },
   {
@@ -89,10 +89,10 @@
       }
     },
     "stats": {
-      "views": 1146,
+      "views": 1149,
       "likes": 4,
       "comments": 0,
-      "checked": "2026-12-03T20:48+05:30"
+      "checked": "2026-12-05T02:39+05:30"
     }
   },
   {
@@ -137,10 +137,10 @@
       }
     },
     "stats": {
-      "views": 6,
+      "views": 8,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-03T20:48+05:30"
+      "checked": "2026-12-05T02:39+05:30"
     }
   },
   {
@@ -181,10 +181,10 @@
       }
     },
     "stats": {
-      "views": 3,
+      "views": 4,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-03T20:48+05:30"
+      "checked": "2026-12-05T02:39+05:30"
     }
   },
   {
@@ -217,13 +217,18 @@
         "views": 62,
         "likes": 1,
         "comments": 0
+      },
+      "7": {
+        "views": 62,
+        "likes": 1,
+        "comments": 0
       }
     },
     "stats": {
       "views": 62,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-03T20:48+05:30"
+      "checked": "2026-12-05T02:39+05:30"
     }
   },
   {
@@ -251,13 +256,18 @@
         "views": 119,
         "likes": 1,
         "comments": 0
+      },
+      "6": {
+        "views": 120,
+        "likes": 1,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 119,
+      "views": 120,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-03T20:48+05:30"
+      "checked": "2026-12-05T02:39+05:30"
     }
   },
   {
@@ -281,13 +291,18 @@
         "views": 115,
         "likes": 1,
         "comments": 0
+      },
+      "5": {
+        "views": 117,
+        "likes": 1,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 115,
+      "views": 117,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-03T20:48+05:30"
+      "checked": "2026-12-05T02:39+05:30"
     }
   },
   {
@@ -306,13 +321,18 @@
         "views": 6,
         "likes": 0,
         "comments": 0
+      },
+      "4": {
+        "views": 149,
+        "likes": 1,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 6,
-      "likes": 0,
+      "views": 149,
+      "likes": 1,
       "comments": 0,
-      "checked": "2026-12-03T20:48+05:30"
+      "checked": "2026-12-05T02:39+05:30"
     }
   },
   {
@@ -324,6 +344,31 @@
     "sequel_of": "",
     "title": "Jab interview mein script hi bhool gaya 😱",
     "video_id": "j6DuYMbSUhs",
+    "sources": [],
+    "news_url": "",
+    "daily": {
+      "3": {
+        "views": 1109,
+        "likes": 8,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 1109,
+      "likes": 8,
+      "comments": 0,
+      "checked": "2026-12-05T02:39+05:30"
+    }
+  },
+  {
+    "date": "2026-12-05",
+    "slot": "noon",
+    "topic": "Mintu spends all his money on online sales leaving zero balance, until Tanmay shows him how saving first on Day 1 builds real savings.",
+    "format": "day_one",
+    "pillar": "money",
+    "sequel_of": "",
+    "title": "Jab sale dekh kar saari salary khatam kar di 😱",
+    "video_id": "7g2zP5BpR1k",
     "sources": [],
     "news_url": ""
   }
