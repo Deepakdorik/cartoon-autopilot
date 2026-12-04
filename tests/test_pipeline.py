@@ -216,6 +216,21 @@ class Flow(unittest.TestCase):
         self.assertIn("PART 2", fake.requests[0][2]["input"])
         self.assertEqual(config.STRATEGY_DAYS, 1)  # the review runs every day
 
+    def test_recent_hits_steer_the_next_stories(self):
+        from autopilot import strategy
+
+        rows = [{"title": title, "topic": title + " story", "pillar": "", "views": views, "days_live": days}
+                for title, views, days in (("Interview hit", 857, 1), ("Old hit", 900, 20), ("A", 88, 2),
+                                           ("B", 116, 3), ("C", 120, 4))]
+        winners = strategy.pick_winners(rows)
+        self.assertEqual([w["title"] for w in winners], ["Interview hit"])  # the 20-day-old hit no longer steers
+        fake = FakeGemini([GOOD])
+        run.create_story(fake, self.chart(), [], {"plan": "Lean into careers", "winners": winners})
+        prompt = fake.requests[0][2]["input"]
+        self.assertIn("Lean into careers", prompt)
+        self.assertIn("Interview hit (857 views)", prompt)
+        self.assertIn("burning question", prompt)  # question-first or action-first opening
+
     def test_weak_episode_is_never_published(self):
         fake = FakeGemini([{"approved": True, "score": 4, "problems": []}] * config.MAX_ATTEMPTS)
         with self.assertRaises(RuntimeError):
