@@ -1,12 +1,13 @@
 {
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "diagnosis": [
-    "High-performing videos leverage relatable character struggles and unexpected turns, with twist_story leading at 1,100+ views.",
-    "Instructional and tip-based formats like AI fixes (4 views) and money advice (62 views) underperform compared to emotional and comedic narratives.",
-    "Titles starting with situational hooks like 'Jab...' or character disaster hooks gain far more traction than direct advice titles.",
-    "Data set size is small with limited uploads per category, so while narrative preference is clear, sample size requires continued validation."
+    "High-performing videos centered on sudden situational panic or chaotic misadventures (e.g. freezing in an interview with 1,190 views or smart-home disasters with 1,149 views).",
+    "The 'twist_story' format and 'career' pillar outperformed plain advice, showing viewers engage with story-driven stakes rather than tips.",
+    "Informational advice titles ('AI Se Sahi Answer Kaise Laye?' with 4 views, 'Salary aate hi khatam?' with 62 views) severely lagged behind narrative episodes.",
+    "Titles using immediate situational setups like 'Jab...' performed far better than generic 'Part 2' sequels or direct questions.",
+    "Data size is limited with only one video per pillar under the current categorization, requiring continued testing to verify long-term trends."
   ],
-  "plan": "Prioritize character-driven stories centered on career and everyday desi struggles. Open in the first 2 seconds with immediate tension or comedic action. Conclude with a humorous turn or relatable takeaway rather than explicit advice. Style titles using situational hooks ('Jab...') and natural Hinglish phrases. For the next test, introduce the two_paths format comparing a bad decision to a smart workaround in a workplace context to track viewer retention.",
+  "plan": "Focus on high-stakes situational dilemmas primarily in career and comedy, placing relatable characters into immediate, awkward predicaments. Open in the first two seconds directly inside the tension or chaotic moment without backstory. Conclude with an ironic twist or grounded realization rather than an explicit lesson. Style titles with natural situational setups starting with 'Jab...' that highlight a universal struggle. For the next upload, test the two_paths format in a workplace setting to contrast a panicked decision against a practical approach and track viewer completion.",
   "favour_pillars": [
     "career",
     "comedy"
@@ -15,16 +16,19 @@
     "ai_tech"
   ],
   "favour_formats": [
-    "twist_story",
-    "comedy_skit"
+    "twist_story"
   ],
   "avoid_formats": [],
-  "sequel": null,
+  "sequel": {
+    "title": "Jab interview mein script hi bhool gaya 😱",
+    "topic": "Nikhil tries two different interview paths, choosing a heavily memorized script over a real conversation, leading to a funny rejection twist.",
+    "pillar": "career"
+  },
   "winners": [
     {
       "title": "Jab interview mein script hi bhool gaya 😱",
       "topic": "Nikhil tries two different interview paths, choosing a heavily memorized script over a real conversation, leading to a funny rejection twist.",
-      "views": 1109
+      "views": 1190
     }
   ]
 }

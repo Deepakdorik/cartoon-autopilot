@@ -44,7 +44,7 @@
       "views": 1069,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-05T02:39+05:30"
+      "checked": "2026-12-06T02:20+05:30"
     }
   },
   {
@@ -92,7 +92,7 @@
       "views": 1149,
       "likes": 4,
       "comments": 0,
-      "checked": "2026-12-05T02:39+05:30"
+      "checked": "2026-12-06T02:20+05:30"
     }
   },
   {
@@ -140,7 +140,7 @@
       "views": 8,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-05T02:39+05:30"
+      "checked": "2026-12-06T02:20+05:30"
     }
   },
   {
@@ -184,7 +184,7 @@
       "views": 4,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-05T02:39+05:30"
+      "checked": "2026-12-06T02:20+05:30"
     }
   },
   {
@@ -228,7 +228,7 @@
       "views": 62,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-05T02:39+05:30"
+      "checked": "2026-12-06T02:20+05:30"
     }
   },
   {
@@ -261,13 +261,18 @@
         "views": 120,
         "likes": 1,
         "comments": 0
+      },
+      "7": {
+        "views": 120,
+        "likes": 1,
+        "comments": 0
       }
     },
     "stats": {
       "views": 120,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-05T02:39+05:30"
+      "checked": "2026-12-06T02:20+05:30"
     }
   },
   {
@@ -296,13 +301,18 @@
         "views": 117,
         "likes": 1,
         "comments": 0
+      },
+      "6": {
+        "views": 118,
+        "likes": 1,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 117,
+      "views": 118,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-05T02:39+05:30"
+      "checked": "2026-12-06T02:20+05:30"
     }
   },
   {
@@ -326,13 +336,18 @@
         "views": 149,
         "likes": 1,
         "comments": 0
+      },
+      "5": {
+        "views": 150,
+        "likes": 1,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 149,
+      "views": 150,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-05T02:39+05:30"
+      "checked": "2026-12-06T02:20+05:30"
     }
   },
   {
@@ -351,13 +366,18 @@
         "views": 1109,
         "likes": 8,
         "comments": 0
+      },
+      "4": {
+        "views": 1190,
+        "likes": 9,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 1109,
-      "likes": 8,
+      "views": 1190,
+      "likes": 9,
       "comments": 0,
-      "checked": "2026-12-05T02:39+05:30"
+      "checked": "2026-12-06T02:20+05:30"
     }
   },
   {
@@ -369,6 +389,31 @@
     "sequel_of": "",
     "title": "Jab sale dekh kar saari salary khatam kar di 😱",
     "video_id": "7g2zP5BpR1k",
+    "sources": [],
+    "news_url": "",
+    "daily": {
+      "2": {
+        "views": 326,
+        "likes": 2,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 326,
+      "likes": 2,
+      "comments": 0,
+      "checked": "2026-12-06T02:20+05:30"
+    }
+  },
+  {
+    "date": "2026-12-06",
+    "slot": "noon",
+    "topic": "Pranav and Bot Bhai face the same tricky weakness question in a job interview, contrasting a memorized fake answer with an honest practical response.",
+    "format": "two_paths",
+    "pillar": "career",
+    "sequel_of": "Jab interview mein script hi bhool gaya 😱",
+    "title": "Jab interview mein script chipka di | Part 2 😱",
+    "video_id": "HKzEm8V4pB4",
     "sources": [],
     "news_url": ""
   }
