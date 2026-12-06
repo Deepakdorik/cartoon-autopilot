@@ -44,7 +44,7 @@
       "views": 1069,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-06T02:20+05:30"
+      "checked": "2026-12-07T02:23+05:30"
     }
   },
   {
@@ -92,7 +92,7 @@
       "views": 1149,
       "likes": 4,
       "comments": 0,
-      "checked": "2026-12-06T02:20+05:30"
+      "checked": "2026-12-07T02:23+05:30"
     }
   },
   {
@@ -140,7 +140,7 @@
       "views": 8,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-06T02:20+05:30"
+      "checked": "2026-12-07T02:23+05:30"
     }
   },
   {
@@ -184,7 +184,7 @@
       "views": 4,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-06T02:20+05:30"
+      "checked": "2026-12-07T02:23+05:30"
     }
   },
   {
@@ -228,7 +228,7 @@
       "views": 62,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-06T02:20+05:30"
+      "checked": "2026-12-07T02:23+05:30"
     }
   },
   {
@@ -272,7 +272,7 @@
       "views": 120,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-06T02:20+05:30"
+      "checked": "2026-12-07T02:23+05:30"
     }
   },
   {
@@ -306,13 +306,18 @@
         "views": 118,
         "likes": 1,
         "comments": 0
+      },
+      "7": {
+        "views": 119,
+        "likes": 1,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 118,
+      "views": 119,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-06T02:20+05:30"
+      "checked": "2026-12-07T02:23+05:30"
     }
   },
   {
@@ -341,13 +346,18 @@
         "views": 150,
         "likes": 1,
         "comments": 0
+      },
+      "6": {
+        "views": 150,
+        "likes": 1,
+        "comments": 0
       }
     },
     "stats": {
       "views": 150,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-06T02:20+05:30"
+      "checked": "2026-12-07T02:23+05:30"
     }
   },
   {
@@ -371,13 +381,18 @@
         "views": 1190,
         "likes": 9,
         "comments": 0
+      },
+      "5": {
+        "views": 1192,
+        "likes": 9,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 1190,
+      "views": 1192,
       "likes": 9,
       "comments": 0,
-      "checked": "2026-12-06T02:20+05:30"
+      "checked": "2026-12-07T02:23+05:30"
     }
   },
   {
@@ -396,13 +411,18 @@
         "views": 326,
         "likes": 2,
         "comments": 0
+      },
+      "3": {
+        "views": 392,
+        "likes": 2,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 326,
+      "views": 392,
       "likes": 2,
       "comments": 0,
-      "checked": "2026-12-06T02:20+05:30"
+      "checked": "2026-12-07T02:23+05:30"
     }
   },
   {
@@ -414,6 +434,31 @@
     "sequel_of": "Jab interview mein script hi bhool gaya 😱",
     "title": "Jab interview mein script chipka di | Part 2 😱",
     "video_id": "HKzEm8V4pB4",
+    "sources": [],
+    "news_url": "",
+    "daily": {
+      "2": {
+        "views": 36,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 36,
+      "likes": 0,
+      "comments": 0,
+      "checked": "2026-12-07T02:23+05:30"
+    }
+  },
+  {
+    "date": "2026-12-07",
+    "slot": "noon",
+    "topic": "Omkar tries to use heavy office vocabulary in a casual conversation, but Mintu shows him how simple words work better, leading to a funny self-realization.",
+    "format": "twist_story",
+    "pillar": "english",
+    "sequel_of": "",
+    "title": "Jab office mein heavy English bol di 😱",
+    "video_id": "dhWmKDlP3n0",
     "sources": [],
     "news_url": ""
   }

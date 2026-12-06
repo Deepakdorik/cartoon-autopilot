@@ -1,17 +1,18 @@
 # 7-day performance
 
-Updated 06 Dec 2026, 02:20 AM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
+Updated 07 Dec 2026, 02:23 AM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
 
-**Last 7 days:** 5 Shorts, 1,904 views, 14 likes, 0 comments.
+**Last 7 days:** 5 Shorts, 1,889 views, 13 likes, 0 comments.
 
-**Best so far:** [Jab interview mein script hi bhool gaya 😱](https://www.youtube.com/shorts/j6DuYMbSUhs) with 1,190 views.
+**Best so far:** [Jab interview mein script hi bhool gaya 😱](https://www.youtube.com/shorts/j6DuYMbSUhs) with 1,192 views.
 
 | Uploaded | Title | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 | Day 6 | Day 7 | Likes | Comments |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-05 noon | [Jab sale dekh kar saari salary khatam kar di 😱](https://www.youtube.com/shorts/7g2zP5BpR1k) |  | 326 |  |  |  |  |  | 2 | 0 |
-| 2026-12-03 evening | [Jab interview mein script hi bhool gaya 😱](https://www.youtube.com/shorts/j6DuYMbSUhs) |  |  | 1,109 | 1,190 |  |  |  | 9 | 0 |
-| 2026-12-02 evening | [Day 1 phir se shuru karna padega 📱](https://www.youtube.com/shorts/BzW6jMutgag) |  | 6 |  | 149 | 150 |  |  | 1 | 0 |
-| 2026-12-01 noon | [Vivek ka smart home disaster / Part 2 😂](https://www.youtube.com/shorts/hMMbO6vb4WU) |  | 98 | 115 |  | 117 | 118 |  | 1 | 0 |
+| 2026-12-06 noon | [Jab interview mein script chipka di / Part 2 😱](https://www.youtube.com/shorts/HKzEm8V4pB4) |  | 36 |  |  |  |  |  | 0 | 0 |
+| 2026-12-05 noon | [Jab sale dekh kar saari salary khatam kar di 😱](https://www.youtube.com/shorts/7g2zP5BpR1k) |  | 326 | 392 |  |  |  |  | 2 | 0 |
+| 2026-12-03 evening | [Jab interview mein script hi bhool gaya 😱](https://www.youtube.com/shorts/j6DuYMbSUhs) |  |  | 1,109 | 1,190 | 1,192 |  |  | 9 | 0 |
+| 2026-12-02 evening | [Day 1 phir se shuru karna padega 📱](https://www.youtube.com/shorts/BzW6jMutgag) |  | 6 |  | 149 | 150 | 150 |  | 1 | 0 |
+| 2026-12-01 noon | [Vivek ka smart home disaster / Part 2 😂](https://www.youtube.com/shorts/hMMbO6vb4WU) |  | 98 | 115 |  | 117 | 118 | 119 | 1 | 0 |
 | 2026-11-30 noon | [Interview mein ye English galti mat karna ❌](https://www.youtube.com/shorts/yVTCgh_0blk) |  | 71 | 119 | 119 |  | 120 | 120 | 1 | 0 |
 | 2026-11-29 noon | [Salary aate hi khatam? Ye rule try karo 💸](https://www.youtube.com/shorts/LQ6oWUiqVBA) |  | 54 | 62 | 62 | 62 |  | 62 | 1 | 0 |
 | 2026-11-28 noon | [AI Se Sahi Answer Kaise Laye? 🤖](https://www.youtube.com/shorts/gyKXtPrT0-M) |  | 1 | 1 | 1 | 1 | 3 |  | 0 | 0 |
