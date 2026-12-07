@@ -432,6 +432,15 @@ class Tracking(unittest.TestCase):
 
 
 class Upload(unittest.TestCase):
+    def test_late_runs_go_public_at_7_pm(self):
+        at = lambda day, hour, minute=0: datetime(2026, 12, day, hour, minute, tzinfo=config.TIMEZONE)  # noqa: E731
+        with mock.patch.object(config, "PRIVACY_STATUS", "public"):
+            self.assertIsNone(youtube.go_live_time(at(7, 20, 5)))  # on time: public now
+            self.assertEqual(youtube.go_live_time(at(8, 2, 33)), at(8, 19))  # a 2:33 AM run waits for 7 PM
+            self.assertEqual(youtube.go_live_time(at(7, 23, 10)), at(8, 19))
+        status = youtube.build_body({**SAMPLE, "sources": []}, at(8, 19))["status"]
+        self.assertEqual((status["privacyStatus"], status["publishAt"]), ("private", "2026-12-08T13:30:00Z"))
+
     def test_metadata_is_honest_and_not_for_kids(self):
         body = youtube.build_body({**SAMPLE, "sources": []})
         self.assertFalse(body["status"]["selfDeclaredMadeForKids"])
