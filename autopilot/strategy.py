@@ -212,7 +212,8 @@ Our recent hits, far above our usual views:
 {hits}
 Double down on what made them work: a NEW everyday situation of the same kind (the same sort of moment viewers
 live through, the same kind of main character and twist), with a title in the same pattern. Never repeat or
-reword their stories (a Part 2 is handled separately).""".strip()
+reword their stories, and never call the new one a "Part 2": it must stand on its own for a viewer who never saw
+the hit.""".strip()
 
 
 def review_if_due(session, youtube, entries: list[dict], moment: datetime) -> dict:
@@ -227,7 +228,7 @@ def review_if_due(session, youtube, entries: list[dict], moment: datetime) -> di
         if len(rows) < config.MIN_REVIEW_VIDEOS:
             print(f"Daily review waits: only {len(rows)} Shorts are at least {config.MIN_REVIEW_AGE_HOURS} hours old")
             return strategy
-        sequel = pick_sequel(rows, entries)
+        sequel = pick_sequel(rows, entries) if config.MAKE_PART_TWOS else None
         if sequel:
             print(f"Clear hit found, next episode is its Part 2: {sequel['title']}")
         winners = pick_winners(rows)

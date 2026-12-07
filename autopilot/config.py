@@ -39,9 +39,12 @@ REPEAT_SIMILARITY = 0.6
 STRATEGY_DAYS = 1
 MIN_REVIEW_AGE_HOURS = 20
 MIN_REVIEW_VIDEOS = 3
-# A Short that beats the channel's usual views by this much (and has at least SEQUEL_MIN_VIEWS) gets a Part 2
+# A Short that beats the channel's usual views by this much (and has at least SEQUEL_MIN_VIEWS) counts as a hit
 SEQUEL_FACTOR = 3
 SEQUEL_MIN_VIEWS = 300
+# Part 2s are switched off: both we made flopped (38 and 119 views against 1,192 and 1,149 for their originals),
+# because new viewers skip a "Part 2" of something they never saw. Hits get fresh stand-alone stories instead.
+MAKE_PART_TWOS = False
 # The same hits also steer the next stories toward similar everyday situations for this many days
 FOLLOW_DAYS = 7
 

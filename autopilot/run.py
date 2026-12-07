@@ -37,7 +37,7 @@ def create_story(session, youtube, entries: list[dict], strategy: dict | None = 
 
     strategy = strategy or {}
     plan = plan_text(strategy)
-    sequel = strategy.get("sequel")
+    sequel = strategy.get("sequel") if config.MAKE_PART_TWOS else None  # an old saved Part 2 plan is ignored too
     if sequel and any(entry.get("sequel_of") == sequel["title"] for entry in entries):
         sequel = None  # its Part 2 is already out
     pillar = sequel["pillar"] if sequel and sequel.get("pillar") in config.PILLARS else history.next_pillar(entries,

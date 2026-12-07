@@ -185,7 +185,7 @@ Rules:
   does not keep.
 - thumbnail_text: 2 to 4 words (at most 22 characters) in Roman Hinglish, shown huge on the thumbnail next to the
   main character's shocked face. A curiosity hook that makes people tap, but TRUE to the video, for example
-  "PHONE NE KYA KIYA?", "DAY 1 PHIR SE", "PAPA NE DEKH LIYA!", "PART 2 ?!". Never promise something the video
+  "PHONE NE KYA KIYA?", "DAY 1 PHIR SE", "PAPA NE DEKH LIYA!", "BOSS AA GAYA!". Never promise something the video
   does not show; no "shocking", "100%" or "you won't believe"; no emoji.
 - description: 2 short lines in Roman Hinglish that set up the story without spoiling the ending, then a third line
   with one easy question viewers will want to answer in the comments. No links, no asking for likes or subscribers.
