@@ -201,19 +201,18 @@ class Flow(unittest.TestCase):
         self.assertIn("the tip is too vague", fake.requests[2][2]["input"])
         self.assertIn("More money episodes", fake.requests[0][2]["input"])
 
-    def test_a_clear_hit_gets_a_part_two(self):
+    def test_part_twos_are_switched_off(self):
         from autopilot import strategy
 
         rows = [{"title": title, "topic": title, "pillar": "", "views": views}
                 for title, views in (("Bunty hit", 1100), ("A", 55), ("B", 54), ("C", 20))]
         sequel = strategy.pick_sequel(rows, [])
         self.assertEqual((sequel["title"], sequel["pillar"]), ("Bunty hit", "comedy"))
-        self.assertIsNone(strategy.pick_sequel(rows, [{"sequel_of": "Bunty hit"}]))  # only one Part 2
-        self.assertIsNone(strategy.pick_sequel([{**row, "views": 50} for row in rows], []))  # no clear hit
+        self.assertFalse(config.MAKE_PART_TWOS)  # both Part 2s flopped; hits get fresh stand-alone stories
         fake = FakeGemini([GOOD])
-        result = run.create_story(fake, self.chart(), [], {"sequel": sequel})
-        self.assertEqual((result["sequel_of"], result["pillar"]), ("Bunty hit", "comedy"))
-        self.assertIn("PART 2", fake.requests[0][2]["input"])
+        result = run.create_story(fake, self.chart(), [], {"sequel": sequel})  # an old saved Part 2 plan
+        self.assertEqual(result["sequel_of"], "")
+        self.assertNotIn("PART 2 of our best-performing", fake.requests[0][2]["input"])
         self.assertEqual(config.STRATEGY_DAYS, 1)  # the review runs every day
 
     def test_recent_hits_steer_the_next_stories(self):
