@@ -3,6 +3,7 @@ import json
 import os
 import re
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from google.auth.transport.requests import Request
@@ -60,7 +61,7 @@ def hashtags(short: dict) -> list[str]:
     return found[:config.MAX_HASHTAGS]
 
 
-def build_body(short: dict) -> dict:
+def build_body(short: dict, publish_at: datetime | None = None) -> dict:
     tags = hashtags(short)
     note = config.PILLARS.get(short.get("pillar", ""), {}).get("note", "")
     description = (
@@ -71,7 +72,7 @@ def build_body(short: dict) -> dict:
         "The characters and their story are fictional."
     )
     keywords = list(dict.fromkeys([*short["tags"], *(t[1:] for t in tags[:3])]))
-    return {
+    body = {
         "snippet": {
             "title": short["title"].strip()[:100],
             "description": description[:4900],
@@ -88,6 +89,11 @@ def build_body(short: dict) -> dict:
             "embeddable": True,
         },
     }
+    if publish_at:
+        # Private now; YouTube itself makes it public at this time
+        body["status"]["privacyStatus"] = "private"
+        body["status"]["publishAt"] = publish_at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return body
 
 
 def set_thumbnail(youtube, video_id: str, image_path: Path) -> bool:
@@ -103,9 +109,9 @@ def set_thumbnail(youtube, video_id: str, image_path: Path) -> bool:
         return False
 
 
-def upload(youtube, short: dict, video_path: Path) -> str:
+def upload(youtube, short: dict, video_path: Path, publish_at: datetime | None = None) -> str:
     media = MediaFileUpload(str(video_path), mimetype="video/mp4", chunksize=8 * 1024 * 1024, resumable=True)
-    request = youtube.videos().insert(part="snippet,status", body=build_body(short), media_body=media)
+    request = youtube.videos().insert(part="snippet,status", body=build_body(short, publish_at), media_body=media)
     response, failures = None, 0
     while response is None:
         try:
@@ -119,3 +125,21 @@ def upload(youtube, short: dict, video_path: Path) -> str:
     if "id" not in response:
         raise RuntimeError(f"Upload returned no video id: {response}")
     return response["id"]
+
+
+def go_live_time(moment: datetime) -> datetime | None:
+    """When the video should go public. None means right now (we are inside a good viewing window).
+    GitHub sometimes starts the job hours late; a Short that goes live at 3 AM gets almost no first-hour views,
+    so outside the windows it is scheduled for the start of the next one instead."""
+    if config.PRIVACY_STATUS != "public":
+        return None
+    if any(start <= moment.hour < end for start, end in config.LIVE_WINDOWS):
+        return None
+    day = moment.replace(minute=0, second=0, microsecond=0)
+    for offset in (0, 1):
+        for start, _ in sorted(config.LIVE_WINDOWS):
+            candidate = (day + timedelta(days=offset)).replace(hour=start)
+            if candidate > moment:
+                # Too close to schedule (the upload itself takes minutes): just go live now
+                return None if candidate - moment < timedelta(minutes=20) else candidate
+    return None

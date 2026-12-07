@@ -23,6 +23,9 @@ TREND_CATEGORY_IDS = ("1", "23", "27")  # Film & Animation, Comedy, Education
 
 # One cartoon a day at about 8 PM India time: fewer, better videos are safer for monetization
 MAX_UPLOADS_PER_DAY = 1
+# Good viewing window (India time, start hour to end hour). A cartoon finished outside it is uploaded as private
+# and YouTube makes it public at 7 PM (GitHub sometimes runs the job hours late; 3 AM uploads got few views).
+LIVE_WINDOWS = ((19, 23),)
 SLOTS = (("noon", 14), ("afternoon", 18), ("evening", 24))  # slot name, ends before this hour
 
 # Story hashtags come first (YouTube shows the first 3 above the title), then these. Keep the total under 10:
