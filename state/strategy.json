@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "diagnosis": [
-    "High-stakes relatable predicaments led views: the top video in the current cycle is career with twist_story at 1192 views, driven by acute situational panic.",
-    "Narrative titles beginning with 'Jab...' that highlight personal blunders outperformed prescriptive or question-style how-to titles (e.g., 392 views on the money day_one story vs 62 views on the rule-based money video).",
-    "Direct educational advice formats tanked: ai_tech in a mistake_fix style generated only 4 views, confirming viewers reject instructional lectures over stories.",
-    "Data sample sizes remain limited with only 1 to 2 videos per pillar in recent uploads, so trends must be confirmed over subsequent releases."
+    "Situational 'Jab...' titles focusing on personal panic and relatable blunders massively outperformed generic instructional titles.",
+    "The 'twist_story' format led overall view performance with an average of 768 views, showing strong audience appetite for narrative turns.",
+    "Direct sequel videos ('Part 2') experienced a severe decline in views compared to standalone original concepts.",
+    "Instructional and tip-focused videos without clear character stories performed worst, with AI tech tutorials receiving as few as 5 views."
   ],
-  "plan": "Lean heavily into character-driven dilemmas in career and everyday money management where ego or panic leads to an awkward bind. Hook the audience in the first 2 seconds directly inside the chaotic moment (e.g., staring blankly during a question or holding an impulsive purchase). Resolve with a sharp, grounded twist or humorous self-realization rather than a preachy lesson. Continue using situational 'Jab...' title framing focused on relatable human error. For the next upload, test the inner_voice format within a career or self-growth setting to dramatize internal overthinking versus external reality and measure audience retention.",
+  "plan": "Focus on relatable character stories in career and money using situational 'Jab...' titles. Hook viewers within 2 seconds right at the peak moment of panic or mistake. Resolve with grounded, humorous twists rather than preachy advice. Avoid direct sequel 'Part 2' formats and direct tutorial styles. Test the 'inner_voice' format next in an English or career scenario to compare internal overthinking against reality.",
   "favour_pillars": [
     "career",
     "money"
@@ -18,13 +18,15 @@
     "twist_story",
     "day_one"
   ],
-  "avoid_formats": [],
+  "avoid_formats": [
+    "two_paths"
+  ],
   "sequel": null,
   "winners": [
     {
       "title": "Jab interview mein script hi bhool gaya 😱",
       "topic": "Nikhil tries two different interview paths, choosing a heavily memorized script over a real conversation, leading to a funny rejection twist.",
-      "views": 1192
+      "views": 1193
     }
   ]
 }

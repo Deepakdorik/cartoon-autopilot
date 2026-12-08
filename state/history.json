@@ -41,10 +41,10 @@
       }
     },
     "stats": {
-      "views": 1069,
+      "views": 1072,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-07T02:23+05:30"
+      "checked": "2026-12-08T08:02+05:30"
     }
   },
   {
@@ -92,7 +92,7 @@
       "views": 1149,
       "likes": 4,
       "comments": 0,
-      "checked": "2026-12-07T02:23+05:30"
+      "checked": "2026-12-08T08:02+05:30"
     }
   },
   {
@@ -140,7 +140,7 @@
       "views": 8,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-07T02:23+05:30"
+      "checked": "2026-12-08T08:02+05:30"
     }
   },
   {
@@ -181,10 +181,10 @@
       }
     },
     "stats": {
-      "views": 4,
+      "views": 5,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-07T02:23+05:30"
+      "checked": "2026-12-08T08:02+05:30"
     }
   },
   {
@@ -228,7 +228,7 @@
       "views": 62,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-07T02:23+05:30"
+      "checked": "2026-12-08T08:02+05:30"
     }
   },
   {
@@ -272,7 +272,7 @@
       "views": 120,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-07T02:23+05:30"
+      "checked": "2026-12-08T08:02+05:30"
     }
   },
   {
@@ -317,7 +317,7 @@
       "views": 119,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-07T02:23+05:30"
+      "checked": "2026-12-08T08:02+05:30"
     }
   },
   {
@@ -351,13 +351,18 @@
         "views": 150,
         "likes": 1,
         "comments": 0
+      },
+      "7": {
+        "views": 150,
+        "likes": 1,
+        "comments": 0
       }
     },
     "stats": {
       "views": 150,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-07T02:23+05:30"
+      "checked": "2026-12-08T08:02+05:30"
     }
   },
   {
@@ -386,13 +391,18 @@
         "views": 1192,
         "likes": 9,
         "comments": 0
+      },
+      "6": {
+        "views": 1193,
+        "likes": 9,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 1192,
+      "views": 1193,
       "likes": 9,
       "comments": 0,
-      "checked": "2026-12-07T02:23+05:30"
+      "checked": "2026-12-08T08:02+05:30"
     }
   },
   {
@@ -416,13 +426,18 @@
         "views": 392,
         "likes": 2,
         "comments": 0
+      },
+      "4": {
+        "views": 408,
+        "likes": 2,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 392,
+      "views": 408,
       "likes": 2,
       "comments": 0,
-      "checked": "2026-12-07T02:23+05:30"
+      "checked": "2026-12-08T08:02+05:30"
     }
   },
   {
@@ -441,13 +456,18 @@
         "views": 36,
         "likes": 0,
         "comments": 0
+      },
+      "3": {
+        "views": 44,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 36,
+      "views": 44,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-07T02:23+05:30"
+      "checked": "2026-12-08T08:02+05:30"
     }
   },
   {
@@ -459,6 +479,31 @@
     "sequel_of": "",
     "title": "Jab office mein heavy English bol di 😱",
     "video_id": "dhWmKDlP3n0",
+    "sources": [],
+    "news_url": "",
+    "daily": {
+      "2": {
+        "views": 344,
+        "likes": 2,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 344,
+      "likes": 2,
+      "comments": 0,
+      "checked": "2026-12-08T08:02+05:30"
+    }
+  },
+  {
+    "date": "2026-12-08",
+    "slot": "noon",
+    "topic": "Chiku almost falls for a flash discount trap, but Bot Bhai uses the 24-hour rule to stop his impulse buying.",
+    "format": "inner_voice",
+    "pillar": "money",
+    "sequel_of": "",
+    "title": "Jab discount dekh kar bank khali hua 😱",
+    "video_id": "GoM2fC4vdhc",
     "sources": [],
     "news_url": ""
   }
