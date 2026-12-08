@@ -1,17 +1,18 @@
 # 7-day performance
 
-Updated 08 Dec 2026, 08:02 AM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
+Updated 09 Dec 2026, 05:14 AM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
 
-**Last 7 days:** 5 Shorts, 2,139 views, 14 likes, 0 comments.
+**Last 7 days:** 5 Shorts, 2,009 views, 13 likes, 0 comments.
 
 **Best so far:** [Jab interview mein script hi bhool gaya 😱](https://www.youtube.com/shorts/j6DuYMbSUhs) with 1,193 views.
 
 | Uploaded | Title | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 | Day 6 | Day 7 | Likes | Comments |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-07 noon | [Jab office mein heavy English bol di 😱](https://www.youtube.com/shorts/dhWmKDlP3n0) |  | 344 |  |  |  |  |  | 2 | 0 |
-| 2026-12-06 noon | [Jab interview mein script chipka di / Part 2 😱](https://www.youtube.com/shorts/HKzEm8V4pB4) |  | 36 | 44 |  |  |  |  | 0 | 0 |
-| 2026-12-05 noon | [Jab sale dekh kar saari salary khatam kar di 😱](https://www.youtube.com/shorts/7g2zP5BpR1k) |  | 326 | 392 | 408 |  |  |  | 2 | 0 |
-| 2026-12-03 evening | [Jab interview mein script hi bhool gaya 😱](https://www.youtube.com/shorts/j6DuYMbSUhs) |  |  | 1,109 | 1,190 | 1,192 | 1,193 |  | 9 | 0 |
+| 2026-12-08 noon | [Jab discount dekh kar bank khali hua 😱](https://www.youtube.com/shorts/GoM2fC4vdhc) |  | 6 |  |  |  |  |  | 0 | 0 |
+| 2026-12-07 noon | [Jab office mein heavy English bol di 😱](https://www.youtube.com/shorts/dhWmKDlP3n0) |  | 344 | 358 |  |  |  |  | 2 | 0 |
+| 2026-12-06 noon | [Jab interview mein script chipka di / Part 2 😱](https://www.youtube.com/shorts/HKzEm8V4pB4) |  | 36 | 44 | 44 |  |  |  | 0 | 0 |
+| 2026-12-05 noon | [Jab sale dekh kar saari salary khatam kar di 😱](https://www.youtube.com/shorts/7g2zP5BpR1k) |  | 326 | 392 | 408 | 408 |  |  | 2 | 0 |
+| 2026-12-03 evening | [Jab interview mein script hi bhool gaya 😱](https://www.youtube.com/shorts/j6DuYMbSUhs) |  |  | 1,109 | 1,190 | 1,192 | 1,193 | 1,193 | 9 | 0 |
 | 2026-12-02 evening | [Day 1 phir se shuru karna padega 📱](https://www.youtube.com/shorts/BzW6jMutgag) |  | 6 |  | 149 | 150 | 150 | 150 | 1 | 0 |
 | 2026-12-01 noon | [Vivek ka smart home disaster / Part 2 😂](https://www.youtube.com/shorts/hMMbO6vb4WU) |  | 98 | 115 |  | 117 | 118 | 119 | 1 | 0 |
 | 2026-11-30 noon | [Interview mein ye English galti mat karna ❌](https://www.youtube.com/shorts/yVTCgh_0blk) |  | 71 | 119 | 119 |  | 120 | 120 | 1 | 0 |

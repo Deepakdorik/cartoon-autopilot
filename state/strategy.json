@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "diagnosis": [
-    "Situational 'Jab...' titles focusing on personal panic and relatable blunders massively outperformed generic instructional titles.",
-    "The 'twist_story' format led overall view performance with an average of 768 views, showing strong audience appetite for narrative turns.",
-    "Direct sequel videos ('Part 2') experienced a severe decline in views compared to standalone original concepts.",
-    "Instructional and tip-focused videos without clear character stories performed worst, with AI tech tutorials receiving as few as 5 views."
+    "Situational crisis setups starting with 'Jab...' (such as interview panic at 1193 views and overspending at 408 views) far outperform instructional or generic advice titles like 'AI Se Sahi Answer Kaise Laye?' (5 views).",
+    "Story-led formats with grounded comedic outcomes, particularly 'twist_story' (avg 776 views) and 'day_one' (408 views), vastly outshine formulaic comparison formats like 'two_paths' (44 views).",
+    "Direct sequel labels such as 'Part 2' show severe audience drop-off (the career Part 2 dropped to 44 views from 1193), proving viewers demand self-contained stories.",
+    "Career and money pillars are resonating best with our young demographic, while didactic tech content completely flopped, though sample size is still small across all categories."
   ],
-  "plan": "Focus on relatable character stories in career and money using situational 'Jab...' titles. Hook viewers within 2 seconds right at the peak moment of panic or mistake. Resolve with grounded, humorous twists rather than preachy advice. Avoid direct sequel 'Part 2' formats and direct tutorial styles. Test the 'inner_voice' format next in an English or career scenario to compare internal overthinking against reality.",
+  "plan": "Prioritize standalone, relatable blunder narratives within career and money using situational 'Jab [mistake happens]' framing. Open instantly at the point of tension within the first two seconds, showing visible character panic instead of backstory. Conclude with a humorous, grounded twist where reality hits, ensuring the insight stays embedded in the action without preaching or advice. Strictly eliminate sequel tags or multi-part structures. Next, test the 'inner_voice' format in a self-growth scenario to measure whether internal overthinking creates the same strong engagement as external situational panic.",
   "favour_pillars": [
     "career",
     "money"
