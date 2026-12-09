@@ -285,6 +285,22 @@ class Video(unittest.TestCase):
         later = render.draw_scene(stage, first, .1, 2.0, .5, 3.0, 25.0, True).crop(box)
         self.assertNotEqual(list(hooked.getdata()), list(later.getdata()))  # big hook words only on the opening
 
+    def test_every_short_ends_with_thank_you_and_subscribe(self):
+        from autopilot import voice
+
+        sample = full_story()
+        with mock.patch.object(config, "TTS_PROVIDER", "dry"):
+            clips = voice.synthesize(sample)
+        self.assertEqual(len(clips), len(sample["scenes"]) + 1)  # one extra clip for the spoken thank-you
+        self.assertIn("subscribe", config.OUTRO_VOICE.lower())
+        audio, durations = render.mix_audio(clips, sample, 1, config.TTS_SAMPLE_RATE)
+        self.assertEqual(len(durations), len(sample["scenes"]) + 1)
+        stage = render.Stage(sample)
+        card = render.draw_outro(stage, 1.0, 2.5, .5, 30.0, 31.0)
+        self.assertEqual(card.size, (config.WIDTH, config.HEIGHT))
+        red = card.getpixel((config.WIDTH // 2, render.CAPTION_Y + 60 - 50))  # above the white word
+        self.assertEqual(red, render.SUBSCRIBE_RED)  # the big red Subscribe button
+
     def test_custom_thumbnail_is_fresh_art_under_two_megabytes(self):
         from PIL import Image
 
