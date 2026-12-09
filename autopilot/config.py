@@ -61,6 +61,9 @@ TTS_STYLE = ("an expressive Indian storyteller speaking natural Hinglish like a 
              "emotional in serious moments, quick comic timing in funny ones, a clearly different voice for each "
              "character, a brisk pace, the very first line said with full energy and no pause before it, and a short "
              "pause only before the last line")
+# Said by the main character at the very end of every Short, over a big Subscribe button (kept short: every extra
+# second at the end lowers the share of viewers who watch to the end)
+OUTRO_VOICE = "Thank you! Aisi aur kahaniyon ke liye, subscribe karo!"
 TTS_SAMPLE_RATE = 24000
 
 # A new cast is drawn for every episode (see cast.py); the script only uses these roles
