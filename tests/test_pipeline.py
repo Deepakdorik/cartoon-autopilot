@@ -262,7 +262,28 @@ class Video(unittest.TestCase):
         self.assertIn("scene 1 must not be black", " ".join(quality.problems(bad)))
         long = story()
         long["scenes"][1]["voice_text"] += " " + " ".join(["शब्द"] * 40)
-        self.assertIn("70 to 95 words", " ".join(quality.problems(long)))
+        self.assertIn("50 to 70 words", " ".join(quality.problems(long)))
+        self.assertEqual(quality.problems(story()), [])  # the sample story fits the new 20 to 28 second length
+        narrated = story()
+        narrated["scenes"][0] = {**narrated["scenes"][0], "speaker": "narrator"}
+        self.assertIn("not the narrator", " ".join(quality.problems(narrated)))
+
+    def test_opening_starts_on_the_first_word_with_big_hook_words(self):
+        import numpy as np
+
+        from autopilot import voice
+
+        rate = config.TTS_SAMPLE_RATE
+        audio = np.concatenate([np.zeros(rate // 2, dtype=np.float32), np.ones(rate, dtype=np.float32) * .5])
+        self.assertLess(len(audio) - len(voice.trim_start(audio)), rate // 2 + 1)
+        self.assertLess(len(voice.trim_start(audio)), len(audio) - rate // 3)  # the half-second lead-in is gone
+        self.assertEqual(render.hook_words(full_story()), "1000 REELS, 0 KITAAB")
+        stage = render.Stage(full_story())
+        first = full_story()["scenes"][0]
+        box = (60, 260, config.WIDTH - 60, 340)
+        hooked = render.draw_scene(stage, first, .1, 2.0, .5, .1, 25.0, True).crop(box)
+        later = render.draw_scene(stage, first, .1, 2.0, .5, 3.0, 25.0, True).crop(box)
+        self.assertNotEqual(list(hooked.getdata()), list(later.getdata()))  # big hook words only on the opening
 
     def test_custom_thumbnail_is_fresh_art_under_two_megabytes(self):
         from PIL import Image
