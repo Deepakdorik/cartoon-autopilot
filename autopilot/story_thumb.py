@@ -12,7 +12,7 @@ from . import cast as casting
 from . import config
 from .characters import draw_person
 from .drawing import heavy, wrap
-from .render import _place, screen_text
+from .render import _place, hook_words
 
 W, H = config.WIDTH, config.HEIGHT
 INK = (18, 14, 22)
@@ -21,10 +21,7 @@ MAX_BYTES = 1_900_000  # YouTube refuses thumbnails over 2 MB
 
 
 def hook_text(story: dict) -> str:
-    text = screen_text(story.get("thumbnail_text") or "")
-    if not text:
-        text = " ".join(screen_text(story.get("title", "")).split()[:4])
-    return text.upper()
+    return hook_words(story)
 
 
 def _burst(draw, dark, bright, cx, cy):

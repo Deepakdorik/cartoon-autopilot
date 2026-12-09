@@ -29,6 +29,7 @@ OUTLINE = (22, 16, 26)
 SERIES_NAME = "Toon Dhamaka"
 SHADE_TOP = 1390
 CUT_EVERY = 1.7  # seconds between hard cuts from the wide shot to a close-up of the speaker
+HOOK_SECONDS = 1.6  # how long the opening close-up and the big hook words last
 CARD_TOP = 250
 CARD_SCALE = .8  # characters step back while an info card is on screen
 ORDER = ("learner", "friend", "guide")  # left to right on stage
@@ -51,6 +52,12 @@ def screen_text(text: str) -> str:
     """Text the bundled fonts can draw: the rupee sign becomes Rs, and emoji are dropped."""
     text = _OFF_FONT.sub("", (text or "").replace("₹", "Rs "))
     return re.sub(r"\s+", " ", text).strip()
+
+
+def hook_words(story: dict) -> str:
+    """The 2 to 4 big words shown on the first frame: the thumbnail's hook, or the title's first words."""
+    text = screen_text(story.get("thumbnail_text") or "")
+    return (text or " ".join(screen_text(story.get("title", "")).split()[:4])).upper()
 
 
 def has_card(scene: dict) -> bool:
@@ -438,8 +445,10 @@ def camera(stage: Stage, scene: dict, t: float, duration: float, first: bool, la
     fx, fy = stage.face(_focus_key(stage, scene["speaker"]))
     mx, my = W / 2, GROUND - 380 * stage.scale
     strong = scene["emotion"] in STRONG or scene["action"] in ("jump", "shake", "squash")
-    if first and t < 2.5:
-        zoom, blend = 1.24 - .17 * ease(t / 2.5), .25
+    if first and t < HOOK_SECONDS:
+        # Open close on the main character's reaction, then settle: Studio showed 50-75% of viewers swiping away
+        # in the first second of the old slow pull-out from a wide shot
+        zoom, blend = 1.36 - .22 * ease(t / HOOK_SECONDS), .85
     elif last and t > duration - .9:
         k = pop((t - (duration - .9)) / .3)
         zoom, blend = 1.12 + .28 * k, .35 + .6 * min(1.0, k)
@@ -584,28 +593,31 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
     rrect(image, SAFE_LEFT + slide, CAPTION_Y - 120, width, 70, 35, chip_color)
     label(draw, SAFE_LEFT + slide + width / 2, CAPTION_Y - 85, name, font)
     draw_caption(image, draw, stage, screen_text(scene["caption"]), min(1, scene_time / max(.1, duration)))
-    # Series chips: channel name, then this series and episode number
+    hooking = first and total_time < HOOK_SECONDS
+    # Series chips: channel name, then this series and episode number (hidden while the hook words are up, so the
+    # first second shows one face and one big line, not a wall of text)
     chip = bold(38)
     chip_width = chip.getlength(SERIES_NAME) + 48
-    rrect(image, SAFE_LEFT, 150, chip_width, 62, 31, (20, 18, 30), 200)
-    label(draw, SAFE_LEFT + 24, 181, SERIES_NAME, chip, stage.accent, "lm")
-    if stage.series_label:
+    if not hooking:
+        rrect(image, SAFE_LEFT, 150, chip_width, 62, 31, (20, 18, 30), 200)
+        label(draw, SAFE_LEFT + 24, 181, SERIES_NAME, chip, stage.accent, "lm")
+    if stage.series_label and not hooking:
         small = bold(32)
         x2 = SAFE_LEFT + chip_width + 14
         rrect(image, x2, 156, small.getlength(stage.series_label) + 40, 50, 25, stage.accent)
         label(draw, x2 + 20, 181, stage.series_label, small, INK, "lm")
     draw_card(image, draw, stage, scene.get("card") or {}, scene_time, duration)
-    # The title as a hook for the first 2.5 seconds
-    if first and total_time < 2.5:
-        font = heavy(72)
-        lines = wrap(screen_text(stage.story["title"]), font, SAFE_RIGHT - SAFE_LEFT - 40)[:3]
-        alpha = int(255 * min(1, (2.5 - total_time) / .4))
-        drop = (1 - ease(total_time / .3)) * -120
-        height = len(lines) * font.size * 1.18 + 44
-        rrect(image, SAFE_LEFT - 10, 250 + drop, SAFE_RIGHT - SAFE_LEFT + 20, height, 28, (20, 18, 30),
-              min(225, alpha))
+    # 2 to 4 huge hook words (the thumbnail's) slam in on frame one. The full title used to sit here as a 3-line
+    # block for 2.5 s; YouTube already shows the title under every Short, so it only crowded the opening.
+    if hooking:
+        font = heavy(118)
+        lines = wrap(hook_words(stage.story), font, SAFE_RIGHT - SAFE_LEFT - 40)[:2]
+        alpha = int(255 * min(1, (HOOK_SECONDS - total_time) / .3))
+        top = 240 - (1 - ease(min(1.0, total_time / .12))) * 90  # snaps down into place almost at once
+        height = len(lines) * font.size * 1.15 + 40
+        rrect(image, SAFE_LEFT - 10, top, SAFE_RIGHT - SAFE_LEFT + 20, height, 30, (20, 18, 30), min(230, alpha))
         for number, line in enumerate(lines):
-            label(draw, (SAFE_LEFT + SAFE_RIGHT) / 2, 250 + drop + 22 + font.size * (.6 + number * 1.18), line, font,
+            label(draw, (SAFE_LEFT + SAFE_RIGHT) / 2, top + 20 + font.size * (.6 + number * 1.15), line, font,
                   stage.accent if number == 0 else WHITE)
     rrect(image, 0, 0, max(2, W * total_time / total), 8, 0, stage.accent)
     return image

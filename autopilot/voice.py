@@ -67,6 +67,17 @@ def split_scenes(audio: np.ndarray, weights: list[int], rate: int = config.TTS_S
     return [audio[start:end] for start, end in zip(cuts, cuts[1:])]
 
 
+def trim_start(audio: np.ndarray, rate: int = config.TTS_SAMPLE_RATE) -> np.ndarray:
+    """Drop the quiet lead-in before the first word, so the voice starts on the very first frame."""
+    if len(audio) == 0:
+        return audio
+    peak = float(np.abs(audio).max())
+    if peak < 1e-4:
+        return audio
+    loud = np.flatnonzero(np.abs(audio) > peak * .05)
+    return audio[max(0, int(loud[0]) - int(.03 * rate)):]
+
+
 def _dry(text: str) -> np.ndarray:
     """Silent speech of a realistic length, for test renders without an API key."""
     return np.zeros(int(max(1.6, len(text) * 0.068) * config.TTS_SAMPLE_RATE), dtype=np.float32)
@@ -79,5 +90,5 @@ def synthesize(short: dict) -> list[np.ndarray]:
     if config.TTS_PROVIDER != "gemini":
         raise ValueError(f"Unknown TTS_PROVIDER: {config.TTS_PROVIDER}")
     # One request per video keeps daily use far inside the free limit
-    narration = _gemini("\n".join(scene["voice_text"].strip() for scene in scenes))
+    narration = trim_start(_gemini("\n".join(scene["voice_text"].strip() for scene in scenes)))
     return split_scenes(narration, [len(scene["voice_text"]) for scene in scenes])

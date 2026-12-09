@@ -59,14 +59,15 @@ TTS_PROVIDER = os.getenv("TTS_PROVIDER", "gemini")
 TTS_VOICE = "Puck"
 TTS_STYLE = ("an expressive Indian storyteller speaking natural Hinglish like a short-film narrator: calm and "
              "emotional in serious moments, quick comic timing in funny ones, a clearly different voice for each "
-             "character, and a pause before the last line")
+             "character, a brisk pace, the very first line said with full energy and no pause before it, and a short "
+             "pause only before the last line")
 TTS_SAMPLE_RATE = 24000
 
 # A new cast is drawn for every episode (see cast.py); the script only uses these roles
 ROLES = ("learner", "guide", "friend")
 SPEAKERS = (*ROLES, "narrator")
-# "black" is a plain black screen with one line of white text and no characters: the quiet, emotional
-# opening (and closing) line that story channels use to stop the scroll
+# "black" is a plain black screen with one line of white text and no characters: only for a quiet, emotional
+# closing line (never the opening: viewers swipe away from a black first frame)
 SETTINGS = ("studio", "home", "kitchen", "street", "office", "park", "night_terrace", "market", "railway", "black")
 EMOTIONS = ("happy", "smug", "angry", "shocked", "sad", "laughing", "confused", "neutral")
 ACTIONS = ("idle", "jump", "shake", "walk_in", "squash", "facepalm", "wave")
@@ -128,9 +129,9 @@ PILLARS = {
 # Story styles, rotated so the channel stays varied; the daily review favours the ones that work.
 # All of them are stories with one main character and an ending that lands; none of them is a lecture.
 FORMATS = {
-    "emotional_story": "A quiet, emotional story: open on a black screen with one powerful line, show the "
-                       "character's struggle, a turning point, and end by calling back the opening line with a "
-                       "new meaning.",
+    "emotional_story": "An emotional story: open on the character at their lowest moment, saying one powerful "
+                       "line, show the struggle, a turning point, and end by calling back the opening line with a "
+                       "new meaning (a black screen is allowed only for that last line).",
     "comedy_skit": "A fast funny skit: an everyday situation escalates with big reactions and ends on a twist "
                    "punchline people want to send to a friend.",
     "twist_story": "The story seems to go one way, then a final twist flips its meaning and teaches the lesson "

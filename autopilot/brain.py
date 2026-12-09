@@ -147,12 +147,13 @@ Rules:
   lecture: the lesson comes from what happens, in at most one short line near the end.
 - cast: the 2 or 3 characters on screen; always learner and guide, friend is optional (the guide can be a friend,
   parent, boss or even the learner's future self; the friend can play the inner voice).
-- 6 to 9 scenes. Scene 1 must stop the scroll in the FIRST SECOND (half our viewers swipe away before that):
+- 5 to 7 scenes. Scene 1 must stop the scroll in the FIRST SECOND (YouTube Studio shows 50 to 75% of our viewers
+  swipe away before that, and those who stay leave after about 8 seconds, so the payoff must come fast):
   never a black screen; a character is already in the middle of something surprising or funny, with a big
   reaction (action "jump", "shake" or "walk_in", emotion "shocked", "angry" or "laughing"). The first line is
   EITHER a burning question the viewer must hear answered (for example "Interview mein script bhool gaye toh kya
   karoge?", "Salary 5 din mein kahan gayi?") OR the character already in the middle of the action (for example
-  "Ruko! Ye phone mera dimaag kha raha hai!"), at most 10 words. The whole story then answers that question or
+  "Ruko! Ye phone mera dimaag kha raha hai!"), at most 8 words, spoken by the main character, never the narrator. The whole story then answers that question or
   shows how that moment ends. No greetings, no setup, no backstory first, no "aaj hum seekhenge".
   Every scene moves the story forward; no filler. HALFWAY through, add a re-hook that stops people leaving: a
   surprise turn, a wrong guess revealed, or a line like "Par asli twist toh abhi baaki hai...". The last scene
@@ -160,7 +161,8 @@ Rules:
   an emotional story may end on a "black" scene that calls back the first line with a new meaning.
   Do not ask for likes or subscribers.
 - speaker: learner, guide, friend (only if in the cast) or narrator. A "black" scene always uses the narrator.
-- voice_text: the spoken line in Hinglish written in Devanagari script, 70 to 95 words across all scenes.
+- voice_text: the spoken line in Hinglish written in Devanagari script, 50 to 70 words across all scenes (a 20 to
+  28 second Short: short and fast, every line earns its place, the twist lands before viewers drift).
   One storyteller voices everyone, so each line must make clear from its wording who is talking.
 - caption: the same words in Roman-script Hinglish (no Devanagari). Never start voice_text or caption with the
   speaker's name and a colon: the screen already shows who is talking.

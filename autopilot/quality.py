@@ -52,8 +52,8 @@ def problems(story: dict) -> list[str]:
     title = story.get("title", "").strip()
     cast = story.get("cast", [])
 
-    if not 6 <= len(scenes) <= 10:
-        issues.append(f"needs 6 to 9 scenes, got {len(scenes)}")
+    if not 5 <= len(scenes) <= 8:
+        issues.append(f"needs 5 to 7 scenes, got {len(scenes)}")
     if not 20 <= len(title) <= 70:
         issues.append(f"title must be 30 to 60 characters, got {len(title)}")
     if CLICKBAIT.search(title) or "#" in title:
@@ -75,8 +75,10 @@ def problems(story: dict) -> list[str]:
             issues.append(f"{kind}: {found.group(0)}")
 
     words = sum(len(scene["voice_text"].split()) for scene in scenes)
-    if not 60 <= words <= 105:
-        issues.append(f"voice script should be 70 to 95 words (a 30 to 40 second Short), got {words}")
+    if not 42 <= words <= 80:
+        issues.append(f"voice script should be 50 to 70 words (a 20 to 28 second Short), got {words}")
+    if scenes and scenes[0]["speaker"] == "narrator":
+        issues.append("scene 1 must be spoken by a character in action, not the narrator")
     if scenes and scenes[0]["setting"] == "black":
         issues.append("scene 1 must not be black: open on a character already in action (half the viewers swipe "
                       "away in the first second)")
