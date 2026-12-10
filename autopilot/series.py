@@ -48,8 +48,10 @@ def brief(pillar: str, cast: dict, seed: int) -> str:
     if config.RECURRING_CAST_SEEDS.get(pillar) != seed:
         return ""
     looks = cast["looks"]
-    lines = "\n".join(f"- {looks[role]['name']} ({role}): {PERSONALITY[role]}" for role in ("learner", "guide"))
+    # Names only: listing the role words made the writer copy "learner:" into the lines, which the editor rejected
+    lines = "\n".join(f"- {looks[role]['name']}: {PERSONALITY[role]}" for role in ("learner", "guide"))
     return f"""This is a RUNNING SERIES: {looks['learner']['name']} and {looks['guide']['name']} star in every episode, and
-viewers subscribe to see what they do next. Keep them exactly the same people every time:
+viewers subscribe to see what they do next. Both of them appear in the episode (show them together in at least two
+shots). Keep them exactly the same people every time:
 {lines}
 Put {looks['learner']['name']}'s name in the title when it fits naturally (people search for characters they love)."""

@@ -20,7 +20,7 @@ API = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
 STYLE = ("3D animated movie still, Pixar and Disney style CGI render, stylized cartoon characters with big expressive "
          "eyes and exaggerated, readable facial expressions, soft subsurface skin, cinematic lighting with warm rim "
          "light, shallow depth of field, rich saturated colours, highly detailed, the main character large in the "
-         "centre of the frame, upper body visible, any other character close beside them. Not photorealistic. No text, no letters, "
+         "centre of the frame, upper body visible, any other character close beside them. Every human is a grown adult, no children. Not photorealistic. No text, no letters, "
          "no logos, no watermark.")
 PLACES = {
     "studio": "a colourful modern YouTube studio room with neon lights",
@@ -65,7 +65,8 @@ def _skin(rgb) -> str:
 # kept recognisable by the same few striking details in every picture (the test Short changed Kabir's hair colour
 # in its last scene when his description was plain).
 SIGNATURE = {
-    "learner": "a big bright-yellow star patch on the chest of the outfit",
+    # small and grown-up: a big chest star made the model draw a 13-year-old in a kid's hoodie
+    "learner": "a small gold star badge pinned on the collar",
     "guide": {"female": "big round gold jhumka earrings", "male": "thick rectangular black glasses"},
     "friend": "a bright green baseball cap",
 }
@@ -92,9 +93,10 @@ def describe_look(look: dict, role: str = "") -> str:
     age = ("old Indian grandmother" if look.get("elder") and gender == "female" else
            "old Indian man in his 60s" if look.get("elder") else
            # "about 20" alone was drawn as a 13-year-old: the channel is 16+ and never shows young children
-           "young adult Indian woman, a 21-year-old college student with a grown-up face and figure"
+           "ADULT young Indian woman aged 24, grown-up face with defined cheekbones, adult body proportions"
            if gender == "female" else
-           "young adult Indian man, a 21-year-old college student, tall, with a grown-up face and light stubble")
+           "ADULT young Indian man aged 24, tall, broad shoulders, strong jawline, visible stubble beard, adult body "
+           "proportions, not a boy")
     # Only two hair colours, said the same way every time: vaguer colours drifted to maroon between pictures
     hair = ("grey" if look.get("elder") else
             "dark brown" if colour_name(look["hair_color"]) in ("brown", "orange", "beige") else "jet-black")
