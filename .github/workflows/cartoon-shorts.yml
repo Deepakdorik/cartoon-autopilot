@@ -2,12 +2,18 @@ name: Cartoon Shorts
 
 on:
   schedule:
-    # GitHub uses UTC. This is 8:00 PM India time, once a day.
-    - cron: "30 14 * * *"
-    # Earlier backups at 6:07 PM and 6:37 PM India time: GitHub has been starting the 8 PM run 7 to 14 hours late,
-    # so whichever of these runs first posts the day's cartoon near prime time; the rest do nothing (1 per day).
-    - cron: "37 12 * * *"
+    # GitHub uses UTC. Three cartoons a day (10 Dec 2026), one per slot; a slot that already has its cartoon does
+    # nothing. GitHub often starts runs late, so each slot has a backup run.
+    # Noon slot: 12:07 PM and 12:47 PM India time (goes public 12 to 2 PM)
+    - cron: "37 6 * * *"
+    - cron: "17 7 * * *"
+    # Afternoon slot: 4:07 PM and 4:47 PM India time (goes public 4 to 6 PM)
+    - cron: "37 10 * * *"
+    - cron: "17 11 * * *"
+    # Evening slot: 6:37 PM, 7:07 PM and 8:00 PM India time (goes public 7 to 11 PM)
     - cron: "7 13 * * *"
+    - cron: "37 13 * * *"
+    - cron: "30 14 * * *"
   workflow_dispatch:
 
 concurrency:
