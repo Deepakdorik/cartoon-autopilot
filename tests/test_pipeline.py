@@ -459,6 +459,111 @@ class Video(unittest.TestCase):
         self.assertGreater(np.abs(audio).max(), 1000)
 
 
+class Pixar3D(unittest.TestCase):
+    """The Pixar-style 3D look: pictures from the free Cloudflare models, with a safe fall back to 2D."""
+
+    @staticmethod
+    def picture_bytes(color=(200, 120, 60)) -> bytes:
+        import io
+
+        from PIL import Image
+
+        buffer = io.BytesIO()
+        Image.new("RGB", (768, 1344), color).save(buffer, "JPEG")
+        return buffer.getvalue()
+
+    def fake_cloudflare(self, fail_first=0):
+        import base64
+
+        test = self
+
+        class Answer:
+            def __init__(self, status, payload):
+                self.status_code, self.payload, self.headers, self.text = status, payload, {}, "busy"
+
+            def json(self):
+                return self.payload
+
+        class Session:
+            calls = []
+
+            def post(self, url, headers, timeout, json=None, files=None):
+                Session.calls.append((url, json or {k: v[1] for k, v in files.items()}))
+                if len(Session.calls) <= fail_first:
+                    return Answer(500, {})
+                return Answer(200, {"result": {"image": base64.b64encode(test.picture_bytes()).decode()}})
+
+        return Session()
+
+    def test_every_character_is_described_the_same_way_in_every_scene(self):
+        sample = full_story()
+        looks = cast.generate(sample["cast_seed"], sample.get("pillar", ""))["looks"]
+        from autopilot import art
+
+        prompts = [art.scene_prompt(sample, scene, looks) for scene in sample["scenes"]]
+        for role in sample["cast"]:
+            line = art.describe_look(looks[role])
+            self.assertTrue(line.startswith(looks[role]["name"]))
+            self.assertTrue(all(line in prompt for prompt in prompts))
+        self.assertTrue(all("Pixar" in prompt and "No text" in prompt for prompt in prompts))
+
+    def test_pictures_are_made_for_every_scene_but_black_ones(self):
+        from autopilot import art
+
+        sample = full_story()
+        looks = cast.generate(sample["cast_seed"])["looks"]
+        session = self.fake_cloudflare(fail_first=1)  # one busy answer is retried
+        env = {"CLOUDFLARE_ACCOUNT_ID": "acct", "CLOUDFLARE_API_TOKEN": "tok"}
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, env), \
+                mock.patch("time.sleep"):
+            pictures = art.paint_story(session, sample, looks, Path(folder))
+            wanted = [i for i, scene in enumerate(sample["scenes"]) if scene["setting"] != "black"]
+            self.assertEqual(sorted(pictures), wanted)
+            from PIL import Image
+
+            with Image.open(pictures[wanted[0]]) as image:
+                self.assertEqual(image.size, (config.WIDTH, config.HEIGHT))  # filled to a full vertical frame
+        self.assertTrue(all("/ai/run/@cf/" in url for url, _ in session.calls))
+
+    def test_no_account_or_a_failed_picture_means_a_2d_short(self):
+        from autopilot import art
+
+        with mock.patch.dict(os.environ, {"CLOUDFLARE_ACCOUNT_ID": "", "CLOUDFLARE_API_TOKEN": ""}):
+            self.assertFalse(art.enabled())
+            self.assertEqual(run.make_pictures(full_story(), Path("unused")), {})
+        env = {"CLOUDFLARE_ACCOUNT_ID": "acct", "CLOUDFLARE_API_TOKEN": "tok"}
+        with mock.patch.dict(os.environ, env), mock.patch.object(config, "ART_STYLE", "3d"), \
+                mock.patch.object(art, "paint_story", side_effect=RuntimeError("daily limit")):
+            self.assertEqual(run.make_pictures(full_story(), Path("unused")), {})
+        with mock.patch.dict(os.environ, env), mock.patch.object(config, "ART_STYLE", "2d"):
+            self.assertFalse(art.enabled())
+
+    def test_3d_frames_outro_and_thumbnail_use_the_pictures(self):
+        from PIL import Image
+
+        from autopilot import story_thumb
+
+        sample = full_story()
+        with tempfile.TemporaryDirectory() as folder:
+            pictures = {}
+            for index, scene in enumerate(sample["scenes"]):
+                if scene["setting"] != "black":
+                    pictures[index] = Path(folder) / f"scene-{index}.jpg"
+                    Image.new("RGB", (config.WIDTH, config.HEIGHT), (0, 160, 90)).save(pictures[index])
+            stage = render.Stage(sample, pictures)
+            first = min(pictures)
+            frame = render.draw_scene(stage, sample["scenes"][first], 2.0, 3.0, .5, 2.0, 30.0, False,
+                                      None, False, stage.pictures[first])
+            r, g, b = frame.getpixel((config.WIDTH // 2, config.HEIGHT // 2))
+            self.assertTrue(g > 120 and r < 60)  # the 3D picture fills the frame, no 2D scenery
+            outro = render.draw_outro(stage, 1.0, 2.5, .5, 30.0, 31.0)
+            self.assertEqual(outro.getpixel((config.WIDTH // 2, render.CAPTION_Y + 10)), render.SUBSCRIBE_RED)
+            thumb = story_thumb.make(sample, Path(folder) / "thumb.jpg", pictures[first])
+            with Image.open(thumb) as image:
+                r, g, b = image.convert("RGB").getpixel((config.WIDTH // 2, config.HEIGHT - 200))
+                self.assertTrue(g > 120 and r < 60)
+
+
 class ModelFallback(unittest.TestCase):
     def test_slow_or_exhausted_model_moves_to_the_next(self):
         from autopilot import errors
