@@ -398,9 +398,11 @@ def _place(world, layer, squash):
 class Stage:
     def __init__(self, story: dict, pictures: dict | None = None):
         self.story = story
-        # Pixar-style 3D pictures, one per scene (see art.py); empty means the Short is drawn in 2D
-        self.pictures = {index: Image.open(path).convert("RGB").resize((W, H)).convert("RGBA")
-                         for index, path in (pictures or {}).items()}
+        # Pixar-style 3D pictures (see art.py): for each scene its main shot, then a reaction close-up the camera
+        # cuts to. Empty means the Short is drawn in 2D.
+        self.pictures = {index: [Image.open(path).convert("RGB").resize((W, H)).convert("RGBA")
+                                 for path in (paths if isinstance(paths, (list, tuple)) else [paths])]
+                         for index, paths in (pictures or {}).items()}
         drawn = casting.generate(story["cast_seed"], story.get("pillar", ""))
         self.looks, self.theme = drawn["looks"], drawn["theme"]
         self.accent = tuple(self.theme["accent"])
@@ -410,9 +412,9 @@ class Stage:
         self.home = dict(zip(self.cast, positions))
         self.scale = {1: 1.45, 2: 1.35, 3: 1.16}[len(self.cast)]
         self.series_name = SERIES_NAME
-        series = config.PILLARS.get(story.get("pillar", ""), {}).get("label", "")
-        episode = story.get("episode")
-        self.series_label = f"{series.upper()} • EP {episode}" if series and episode else series.upper()
+        from .series import label
+
+        self.series_label = label(story)  # a running series shows its stars: "KABIR & POOJA • EP 3"
 
     def face(self, key) -> tuple[float, float]:
         """Roughly where a character's face is, so the camera can cut to it."""
@@ -441,7 +443,7 @@ def _focus_key(stage, speaker):
     return speaker if speaker in stage.home else None
 
 
-def camera(stage: Stage, scene: dict, t: float, duration: float, first: bool, last: bool):
+def camera(stage: Stage, scene: dict, t: float, duration: float, first: bool, last: bool, shots: int = 1):
     """Zoom and centre for this frame. A pull-out reveal on the opening hook, quick hard cuts between a wide shot
     and a close-up of the speaker, a punch-in on big reactions, a hard zoom on the final line,
     and a steady wide shot while an info card is on screen."""
@@ -463,7 +465,8 @@ def camera(stage: Stage, scene: dict, t: float, duration: float, first: bool, la
         shot = int(t / CUT_EVERY)
         since = t - shot * CUT_EVERY
         if shot % 2:
-            zoom, blend = 1.3, .95  # hard cut to a close-up
+            # hard cut to a close-up: a 3D scene cuts to its own close-up picture, so it needs only a little zoom
+            zoom, blend = (1.1, .5) if shots > 1 else (1.3, .95)
         else:
             zoom, blend = 1.06 + .05 * ease(since / CUT_EVERY), .4
         zoom *= 1 + .05 * (1 - ease(since / .18))  # a small punch on every cut
@@ -520,6 +523,11 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
     speaker = scene["speaker"]
     card_on = has_card(scene)
     heads = []
+    shots = 1
+    if isinstance(picture, (list, tuple)):
+        # The main shot and its reaction close-up take turns at every hard cut (a card is read on the main shot)
+        shots = len(picture)
+        picture = picture[0 if card_on else int(scene_time / CUT_EVERY) % shots] if picture else None
     if picture is not None:
         # A Pixar-style 3D picture: the camera moves over it, and the reaction word pops next to the face
         world = picture.copy()
@@ -570,7 +578,13 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
             if emotion in ("angry", "sad"):
                 draw_effect(world, world_draw, emotion, top[0], top[1], scene_time)
 
-    zoom, cx, cy = camera(stage, scene, scene_time, duration, first, last)
+    zoom, cx, cy = camera(stage, scene, scene_time, duration, first, last, shots)
+    if picture is not None:
+        # The still picture pulses with the voice (a little push on every loud syllable) and sways slowly,
+        # so the frame is never frozen
+        zoom *= 1 + .022 * talk
+        cx += math.sin(total_time * .9) * 10
+        cy += math.cos(total_time * .7) * 8 - 6 * talk
     frame, (left, top_edge, zoom) = _apply_camera(world, zoom, cx, cy)
     image = frame.convert("RGB")
     draw = ImageDraw.Draw(image, "RGBA")
@@ -652,8 +666,8 @@ def draw_outro(stage: Stage, t: float, duration: float, talk: float, total_time:
     settings = [scene["setting"] for scene in stage.story["scenes"] if scene["setting"] != "black"]
     if stage.pictures:
         # 3D Shorts end on the main character's opening close-up, slowly zooming, under the thank-you
-        picture = stage.pictures[min(stage.pictures)]
-        world, _ = _apply_camera(picture, 1.04 + .06 * ease(t / max(.1, duration)), W / 2, H * .45)
+        picture = stage.pictures[min(stage.pictures)][0]
+        world, _ = _apply_camera(picture,1.04 + .06 * ease(t / max(.1, duration)), W / 2, H * .45)
         world = world.convert("RGBA")
         world.paste((12, 10, 20), (0, 0, W, H), Image.new("L", (W, H), 110))
     else:
@@ -673,7 +687,10 @@ def draw_outro(stage: Stage, t: float, duration: float, talk: float, total_time:
     font = heavy(int(min(110, 860 * 110 / max(1, heavy(110).getlength("THANK YOU!"))) * max(.3, grow)))
     rrect(image, SAFE_LEFT - 10, 230, SAFE_RIGHT - SAFE_LEFT + 20, 300, 34, (20, 18, 30), 225)
     label(draw, (SAFE_LEFT + SAFE_RIGHT) / 2, 320, "THANK YOU!", font, stage.accent)
-    label(draw, (SAFE_LEFT + SAFE_RIGHT) / 2, 455, "Aisi aur kahaniyon ke liye", bold(52))
+    from .series import outro_line
+
+    line = outro_line(stage.story)
+    label(draw, (SAFE_LEFT + SAFE_RIGHT) / 2, 455, line, fit(line, SAFE_RIGHT - SAFE_LEFT - 40, 52, bold, 30))
 
     # The button pops in a moment later, then pulses like it is being tapped
     press = pop(max(0.0, t - .25) / .3)

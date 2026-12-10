@@ -115,7 +115,9 @@ Story: {sequel['topic']}
 
 
 def write_story(session, pillar: str, format_name: str, cast: dict, trending: list[str], past: list[str],
-                feedback: str = "", plan: str = "", sequel: dict | None = None) -> dict:
+                feedback: str = "", plan: str = "", sequel: dict | None = None, seed: int = 0) -> dict:
+    from .series import brief
+
     series = config.PILLARS[pillar]
     trend_block = "\n".join(f"- {title}" for title in trending) or "(chart unavailable)"
     past_block = "\n".join(f"- {topic}" for topic in past[-400:]) or "(none yet)"
@@ -143,6 +145,7 @@ Story style: {format_name}: {config.FORMATS[format_name]}
 Today's characters, drawn fresh for this episode. Use their names in the dialogue and get Hindi grammar right for
 each one's gender:
 {casting.describe(cast)}
+{brief(pillar, cast, seed)}
 
 Most-viewed videos in India right now, with their views. Study which titles get the most views and copy their
 winning PATTERN (a question, a number, "POV:", a strong emotion word, a cliffhanger) in our own words. Never copy a

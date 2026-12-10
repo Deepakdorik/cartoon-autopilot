@@ -61,42 +61,73 @@ def _skin(rgb) -> str:
     return "fair" if level > 195 else "wheatish" if level > 160 else "brown" if level > 120 else "dark brown"
 
 
-def describe_look(look: dict) -> str:
+# One bold, unmissable signature item per role. The free model cannot be given a reference picture, so a star is
+# kept recognisable by the same few striking details in every picture (the test Short changed Kabir's hair colour
+# in its last scene when his description was plain).
+SIGNATURE = {
+    "learner": "a big bright-yellow star patch on the chest of the outfit",
+    "guide": {"female": "big round gold jhumka earrings", "male": "thick rectangular black glasses"},
+    "friend": "a bright green baseball cap",
+}
+
+
+def _signature(role: str, gender: str) -> str:
+    item = SIGNATURE.get(role, "")
+    return item.get(gender, item.get("male", "")) if isinstance(item, dict) else item
+
+
+def describe_look(look: dict, role: str = "") -> str:
     """One fixed English description of a character, used word for word in every scene so they stay the same."""
     name, gender = look["name"], look.get("gender", "male")
     outfit = f"{colour_name(look['top'])} {OUTFITS.get(look.get('outfit'), 't-shirt')}" if look.get("top") else ""
+    signature = _signature(role, gender)
+    always = f", always with {signature}" if signature else ""
     if look["kind"] == "robot":
         return (f"{name}: a cute rounded friendly robot with a {colour_name(look['top'])} metal body and glowing "
-                f"{colour_name(look['glow'])} eyes")
+                f"{colour_name(look['glow'])} eyes{always}")
     if look["kind"] == "animal":
         return (f"{name}: a cute anthropomorphic {look['species']} with {colour_name(look['fur'])} fur, "
                 f"{'female' if gender == 'female' else 'male'}, wearing a {outfit}"
-                + (", glasses" if look.get("glasses") else ""))
+                + (", glasses" if look.get("glasses") else "") + always)
     age = ("old Indian grandmother" if look.get("elder") and gender == "female" else
            "old Indian man in his 60s" if look.get("elder") else
            # "about 20" alone was drawn as a 13-year-old: the channel is 16+ and never shows young children
            "young adult Indian woman, a 21-year-old college student with a grown-up face and figure"
            if gender == "female" else
            "young adult Indian man, a 21-year-old college student, tall, with a grown-up face and light stubble")
-    hair = "grey" if look.get("elder") else colour_name(look["hair_color"]).replace("dark grey", "black")
-    extras = [word for word, on in (("glasses", look.get("glasses")), ("moustache", look.get("moustache")),
+    # Only two hair colours, said the same way every time: vaguer colours drifted to maroon between pictures
+    hair = ("grey" if look.get("elder") else
+            "dark brown" if colour_name(look["hair_color"]) in ("brown", "orange", "beige") else "jet-black")
+    extras = [word for word, on in (("glasses", look.get("glasses") and "glasses" not in signature),
+                                    ("moustache", look.get("moustache")),
                                     ("short beard", look.get("beard")), ("small bindi", look.get("bindi")),
                                     ("earrings", look.get("earrings")), ("headphones round the neck",
                                                                          look.get("headphones"))) if on]
     return (f"{name}: a {age}, {_skin(look['skin'])} skin, {HAIR.get(look.get('hair'), 'short')} {hair} hair, "
-            f"wearing a {outfit}" + (", " + ", ".join(extras) if extras else ""))
+            f"wearing a {outfit}" + (", " + ", ".join(extras) if extras else "") + always)
 
 
-def scene_prompt(story: dict, scene: dict, looks: dict) -> str:
+def scene_prompt(story: dict, scene: dict, looks: dict, reaction: bool = False) -> str:
+    """The picture for a scene. reaction=True is the second shot the camera cuts to: a tight close-up of the other
+    character reacting (or of the speaker's face, when nobody else is in the scene), for a real cut, not a zoom."""
     on_screen = [role for role in dict.fromkeys(story.get("cast", [])) if role in looks]
     speaker = scene["speaker"] if scene["speaker"] in looks else (on_screen[0] if on_screen else None)
     shot = (scene.get("shot") or "").strip()
     # Only the speaker and the characters the shot names: describing everyone made the model blend them into one
     # odd face (seen in the first test: a panda drawn as a bald human)
     named = [role for role in on_screen if role != speaker and looks[role]["name"].split()[0].lower() in shot.lower()]
-    people = "; ".join(describe_look(looks[role]) for role in ([speaker] if speaker else []) + named[:1])
-    focus = (f"Main focus: {looks[speaker]['name']}, {EMOTION_WORDS.get(scene['emotion'], '')}. " if speaker else "")
     place = PLACES.get(scene["setting"], PLACES["home"])
+    emotion = EMOTION_WORDS.get(scene["emotion"], "")
+    if reaction and speaker:
+        if named:
+            who, feeling = named[0], f"reacting to what {looks[speaker]['name']} just said, big readable expression"
+        else:
+            who, feeling = speaker, emotion
+        return (f"{STYLE} Scene: tight close-up of {looks[who]['name']}'s face and shoulders only, {feeling}, "
+                f"one character alone in the frame. Setting, softly blurred behind: {place}. "
+                f"Character: {describe_look(looks[who], who)}.")[:1900]
+    people = "; ".join(describe_look(looks[role], role) for role in ([speaker] if speaker else []) + named[:1])
+    focus = f"Main focus: {looks[speaker]['name']}, {emotion}. " if speaker else ""
     return f"{STYLE} Scene: {shot} {focus}Setting: {place}. Characters: {people}."[:1900]
 
 
@@ -180,15 +211,22 @@ def paint(session, prompt: str, seed: int, out_path: Path) -> Path:
     raise RuntimeError("no picture: " + " | ".join(dict.fromkeys(errors)))
 
 
-def paint_story(session, story: dict, looks: dict, folder: Path) -> dict[int, Path]:
-    """A picture for every scene except the black ones: {scene index: file}. Raises if any picture fails, so the
-    whole Short falls back to one style instead of mixing two."""
+def paint_story(session, story: dict, looks: dict, folder: Path) -> dict[int, list[Path]]:
+    """Pictures for every scene except the black ones: {scene index: [main shot, reaction close-up]}.
+    A missing main shot raises, so the whole Short falls back to one style instead of mixing two; a missing
+    reaction close-up only means that scene keeps its one picture."""
     folder.mkdir(parents=True, exist_ok=True)
     pictures = {}
     for index, scene in enumerate(story["scenes"]):
         if scene["setting"] == "black":
             continue
         seed = (int(story.get("cast_seed", 1)) * 31 + index * 7919) % 2_000_000_000
-        pictures[index] = paint(session, scene_prompt(story, scene, looks), seed, folder / f"scene-{index}.jpg")
-        print(f"Picture {len(pictures)}: scene {index + 1} done")
+        pictures[index] = [paint(session, scene_prompt(story, scene, looks), seed, folder / f"scene-{index}.jpg")]
+        if config.ART_SHOTS_PER_SCENE > 1:
+            try:
+                pictures[index].append(paint(session, scene_prompt(story, scene, looks, reaction=True), seed + 1,
+                                             folder / f"scene-{index}-b.jpg"))
+            except Exception as error:  # noqa: BLE001
+                print(f"Scene {index + 1}: no reaction close-up ({str(error)[:120]})")
+        print(f"Scene {index + 1}: {len(pictures[index])} pictures done")
     return pictures

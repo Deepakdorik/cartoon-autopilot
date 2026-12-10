@@ -79,6 +79,9 @@ ART_STYLE = os.getenv("ART_STYLE", "3d")
 ART_MODELS = tuple(filter(None, os.getenv("ART_MODELS", "@cf/black-forest-labs/flux-1-schnell,"
                                                        "@cf/black-forest-labs/flux-2-klein-4b").split(",")))
 ART_WIDTH, ART_HEIGHT = 768, 1344
+# Two pictures per scene (the main shot and a reaction close-up the camera cuts to), so the Short has real cuts
+# instead of one still per scene: about 12 pictures a Short, 36 a day for 3 Shorts, well inside the free ~100
+ART_SHOTS_PER_SCENE = 2
 
 # A new cast is drawn for every episode (see cast.py); the script only uses these roles
 ROLES = ("learner", "guide", "friend")

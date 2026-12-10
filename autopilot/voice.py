@@ -85,10 +85,13 @@ def _dry(text: str) -> np.ndarray:
 
 def synthesize(short: dict) -> list[np.ndarray]:
     """One clip per scene, then one more for the thank-you-and-subscribe line at the end."""
+    from .series import outro_voice
+
     scenes = short["scenes"]
-    lines = [scene["voice_text"].strip() for scene in scenes] + [config.OUTRO_VOICE]
+    outro = outro_voice(short) if "cast_seed" in short else config.OUTRO_VOICE  # a running series names its stars
+    lines = [scene["voice_text"].strip() for scene in scenes] + [outro]
     if config.TTS_PROVIDER == "dry":
-        return [_dry(scene["caption"]) for scene in scenes] + [_dry(config.OUTRO_VOICE)]
+        return [_dry(scene["caption"]) for scene in scenes] + [_dry(outro)]
     if config.TTS_PROVIDER != "gemini":
         raise ValueError(f"Unknown TTS_PROVIDER: {config.TTS_PROVIDER}")
     # One request per video keeps daily use far inside the free limit

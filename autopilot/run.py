@@ -59,9 +59,11 @@ def create_story(session, youtube, entries: list[dict], strategy: dict | None = 
     for attempt in range(1, config.MAX_ATTEMPTS + 1):
         print(f"Attempt {attempt}: writing the episode")
         try:
-            story = brain.write_story(session, pillar, format_name, cast, trending, past, feedback, plan, sequel)
+            story = brain.write_story(session, pillar, format_name, cast, trending, past, feedback, plan, sequel,
+                                      seed)
+            # Episodes are counted per series, so viewers see "Kabir & Pooja EP 3", not a channel-wide number
             story.update(pillar=pillar, format=format_name, cast_seed=seed,
-                         episode=1 + sum(1 for entry in entries if entry.get("pillar")),
+                         episode=1 + sum(1 for entry in entries if entry.get("pillar") == pillar),
                          sequel_of=sequel["title"] if sequel else "")
             strip_speaker_names(story, cast)
             issues = quality.problems(story)
@@ -119,7 +121,7 @@ def make_pictures(story: dict, folder: Path) -> dict:
         looks = casting.generate(story["cast_seed"], story.get("pillar", ""))["looks"]
         with requests.Session() as session:
             pictures = art.paint_story(session, story, looks, folder)
-        print(f"Look: Pixar-style 3D ({len(pictures)} pictures)")
+        print(f"Look: Pixar-style 3D ({sum(len(shots) for shots in pictures.values())} pictures)")
         return pictures
     except Exception as error:  # noqa: BLE001
         print(f"3D pictures failed, drawing this Short in 2D instead: {error}")
@@ -186,7 +188,7 @@ def main(argv=None) -> int:
     try:
         from . import story_thumb
 
-        story_thumb.make(story, thumb_path, pictures[min(pictures)] if pictures else None)
+        story_thumb.make(story, thumb_path, pictures[min(pictures)][0] if pictures else None)
         print(f"Thumbnail made: {thumb_path} ({story_thumb.hook_text(story)})")
     except Exception as error:  # noqa: BLE001  a thumbnail problem never stops the video
         thumb_path = None
