@@ -514,6 +514,9 @@ class Pixar3D(unittest.TestCase):
             self.assertLessEqual(len(described), 2)  # never all three: the model blends them into one face
         self.assertTrue(all("Pixar" in prompt and "No text" in prompt for prompt in prompts))
         self.assertTrue(all("maroon" not in art.describe_look(look) for look in looks.values()))
+        # Words the free model's safety filter reads as NSFW (a whole test Short fell back to 2D over "adult body")
+        for prompt in prompts + [art.safe_prompt(scene, looks) for scene in sample["scenes"]]:
+            self.assertNotRegex(prompt.lower(), r"\badult|\bbody\b|\bchild|\bnude|\bsexy")
 
     def test_pictures_are_made_for_every_scene_but_black_ones(self):
         from autopilot import art
