@@ -124,14 +124,17 @@ class Rules(unittest.TestCase):
         self.assertIn("Roman script", issues)
         self.assertIn("needs 2 to 2 lines", issues)
 
-    def test_one_cartoon_a_day(self):
+    def test_three_cartoons_a_day_one_per_slot(self):
         self.assertEqual([history.slot_for(at(25, hour)) for hour in (12, 16, 20)], ["noon", "afternoon", "evening"])
         entries = []
         self.assertTrue(history.can_upload(entries, at(25, 20))[0])
         entries.append({"date": "2026-11-25", "slot": "evening", "format": "dadi_wins"})
         self.assertFalse(history.can_upload(entries, at(25, 20))[0])  # no double post in a slot
-        self.assertFalse(history.can_upload(entries, at(25, 12))[0])  # and never a second cartoon that day
+        self.assertTrue(history.can_upload(entries, at(25, 12))[0])  # the noon slot is still free
+        entries += [{"date": "2026-11-25", "slot": slot} for slot in ("noon", "afternoon")]
+        self.assertFalse(history.can_upload(entries, at(25, 23))[0])  # at most 3 a day
         self.assertTrue(history.can_upload(entries, at(26, 20))[0])
+        self.assertEqual(config.MAX_UPLOADS_PER_DAY, 3)
 
     def test_repeated_story_is_rejected(self):
         entries = [{"topic": SAMPLE["topic"], "title": SAMPLE["title"], "sources": []}]
@@ -155,9 +158,15 @@ class Rules(unittest.TestCase):
         entries = [{"pillar": "english", "format": "mistake_fix"}]
         self.assertNotEqual(history.next_pillar(entries), "english")
         self.assertNotEqual(history.next_format(entries), "mistake_fix")
-        used = [{"pillar": name, "format": "comedy_skit"} for name in config.PILLARS]
-        self.assertEqual(history.next_pillar(used), list(config.PILLARS)[0])  # least recently used comes back
-        self.assertEqual(history.next_pillar(used, {"favour_pillars": ["money"]}), "money")
+        used = [{"pillar": name, "format": "comedy_skit"} for name in config.PILLARS if name != "family"]
+        self.assertEqual(history.next_pillar(used), "family")  # comedy is due; the unused comedy series comes first
+        laughs = used + [{"pillar": "comedy"}, {"pillar": "family"}]
+        self.assertEqual(history.next_pillar(laughs), "self_growth")  # after two comedies, the others rotate
+        self.assertEqual(history.next_pillar(laughs, {"favour_pillars": ["money"]}), "money")
+        picks = []
+        for _ in range(9):
+            picks.append(history.next_pillar([*used, *({"pillar": p} for p in picks)]))
+        self.assertEqual(sum(p in config.COMEDY_PILLARS for p in picks), 6)  # 2 of every 3 are comedy
 
     def test_every_episode_gets_a_new_cast_and_colours(self):
         drawn = [cast.generate(seed) for seed in range(1, 21)]
@@ -468,12 +477,15 @@ class Tracking(unittest.TestCase):
 
 
 class Upload(unittest.TestCase):
-    def test_late_runs_go_public_at_7_pm(self):
+    def test_late_runs_go_public_in_the_next_viewing_window(self):
         at = lambda day, hour, minute=0: datetime(2026, 12, day, hour, minute, tzinfo=config.TIMEZONE)  # noqa: E731
         with mock.patch.object(config, "PRIVACY_STATUS", "public"):
             self.assertIsNone(youtube.go_live_time(at(7, 20, 5)))  # on time: public now
-            self.assertEqual(youtube.go_live_time(at(8, 2, 33)), at(8, 19))  # a 2:33 AM run waits for 7 PM
-            self.assertEqual(youtube.go_live_time(at(7, 23, 10)), at(8, 19))
+            self.assertIsNone(youtube.go_live_time(at(7, 12, 30)))  # lunch window: public now
+            self.assertEqual(youtube.go_live_time(at(8, 2, 33)), at(8, 12))  # a 2:33 AM run waits for noon
+            self.assertEqual(youtube.go_live_time(at(8, 14, 30)), at(8, 16))
+            self.assertEqual(youtube.go_live_time(at(8, 18, 10)), at(8, 19))
+            self.assertEqual(youtube.go_live_time(at(7, 23, 10)), at(8, 12))
         status = youtube.build_body({**SAMPLE, "sources": []}, at(8, 19))["status"]
         self.assertEqual((status["privacyStatus"], status["publishAt"]), ("private", "2026-12-08T13:30:00Z"))
 
