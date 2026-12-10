@@ -87,9 +87,12 @@ def describe_look(look: dict) -> str:
 def scene_prompt(story: dict, scene: dict, looks: dict) -> str:
     on_screen = [role for role in dict.fromkeys(story.get("cast", [])) if role in looks]
     speaker = scene["speaker"] if scene["speaker"] in looks else (on_screen[0] if on_screen else None)
-    people = "; ".join(describe_look(looks[role]) for role in on_screen)
-    focus = (f"Main focus: {looks[speaker]['name']}, {EMOTION_WORDS.get(scene['emotion'], '')}. " if speaker else "")
     shot = (scene.get("shot") or "").strip()
+    # Only the speaker and the characters the shot names: describing everyone made the model blend them into one
+    # odd face (seen in the first test: a panda drawn as a bald human)
+    named = [role for role in on_screen if role != speaker and looks[role]["name"].split()[0].lower() in shot.lower()]
+    people = "; ".join(describe_look(looks[role]) for role in ([speaker] if speaker else []) + named[:1])
+    focus = (f"Main focus: {looks[speaker]['name']}, {EMOTION_WORDS.get(scene['emotion'], '')}. " if speaker else "")
     place = PLACES.get(scene["setting"], PLACES["home"])
     return f"{STYLE} Scene: {shot} {focus}Setting: {place}. Characters: {people}."[:1900]
 
