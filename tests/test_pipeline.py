@@ -469,7 +469,7 @@ class Pixar3D(unittest.TestCase):
         from PIL import Image
 
         buffer = io.BytesIO()
-        Image.new("RGB", (768, 1344), color).save(buffer, "JPEG")
+        Image.new("RGB", (1024, 1024), color).save(buffer, "JPEG")  # flux-1-schnell's square pictures
         return buffer.getvalue()
 
     def fake_cloudflare(self, fail_first=0):
