@@ -20,7 +20,7 @@ API = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
 STYLE = ("3D animated movie still, Pixar and Disney style CGI render, stylized cartoon characters with big expressive "
          "eyes and exaggerated, readable facial expressions, soft subsurface skin, cinematic lighting with warm rim "
          "light, shallow depth of field, rich saturated colours, highly detailed, the main character large in the "
-         "centre of the frame, upper body visible, any other character close beside them. Every human is a grown adult, no children. Not photorealistic. No text, no letters, "
+         "centre of the frame, shown from the waist up, any other character close beside them. Everyone is in their twenties or older. Not photorealistic. No text, no letters, "
          "no logos, no watermark.")
 PLACES = {
     "studio": "a colourful modern YouTube studio room with neon lights",
@@ -84,7 +84,7 @@ def describe_look(look: dict, role: str = "") -> str:
     signature = _signature(role, gender)
     always = f", always with {signature}" if signature else ""
     if look["kind"] == "robot":
-        return (f"{name}: a cute rounded friendly robot with a {colour_name(look['top'])} metal body and glowing "
+        return (f"{name}: a cute rounded friendly robot with a {colour_name(look['top'])} metal shell and glowing "
                 f"{colour_name(look['glow'])} eyes{always}")
     if look["kind"] == "animal":
         return (f"{name}: a cute anthropomorphic {look['species']} with {colour_name(look['fur'])} fur, "
@@ -93,10 +93,11 @@ def describe_look(look: dict, role: str = "") -> str:
     age = ("old Indian grandmother" if look.get("elder") and gender == "female" else
            "old Indian man in his 60s" if look.get("elder") else
            # "about 20" alone was drawn as a 13-year-old: the channel is 16+ and never shows young children
-           "ADULT young Indian woman aged 24, grown-up face with defined cheekbones, adult body proportions"
+           # The safety filter blocks "adult body" wording as NSFW: say the age with job-like, grown-up details
+           "24-year-old Indian woman, a young office professional, tall, mature grown-up face with defined cheekbones"
            if gender == "female" else
-           "ADULT young Indian man aged 24, tall, broad shoulders, strong jawline, visible stubble beard, adult body "
-           "proportions, not a boy")
+           "24-year-old Indian man, a young office professional, tall, broad shoulders, strong jawline, "
+           "visible stubble beard, mature grown-up face")
     # Only two hair colours, said the same way every time: vaguer colours drifted to maroon between pictures
     hair = ("grey" if look.get("elder") else
             "dark brown" if colour_name(look["hair_color"]) in ("brown", "orange", "beige") else "jet-black")
@@ -131,6 +132,21 @@ def scene_prompt(story: dict, scene: dict, looks: dict, reaction: bool = False) 
     people = "; ".join(describe_look(looks[role], role) for role in ([speaker] if speaker else []) + named[:1])
     focus = f"Main focus: {looks[speaker]['name']}, {emotion}. " if speaker else ""
     return f"{STYLE} Scene: {shot} {focus}Setting: {place}. Characters: {people}."[:1900]
+
+
+def safe_prompt(scene: dict, looks: dict) -> str:
+    """The plainest picture of a scene: the speaker (looks and signature only), the emotion and the place."""
+    speaker = scene["speaker"] if scene["speaker"] in looks else next(iter(looks), None)
+    place = PLACES.get(scene["setting"], PLACES["home"])
+    who = ""
+    if speaker:
+        look = looks[speaker]
+        signature = _signature(speaker, look.get("gender", "male"))
+        who = (f"Character: {look['name']}, a friendly cartoon Indian character, "
+               f"{EMOTION_WORDS.get(scene['emotion'], 'smiling')}"
+               + (f", wearing a {colour_name(look['top'])} top" if look.get("top") else "")
+               + (f", with {signature}" if signature else "") + ". ")
+    return f"{STYLE} {who}Setting: {place}."
 
 
 def enabled() -> bool:
@@ -223,7 +239,14 @@ def paint_story(session, story: dict, looks: dict, folder: Path) -> dict[int, li
         if scene["setting"] == "black":
             continue
         seed = (int(story.get("cast_seed", 1)) * 31 + index * 7919) % 2_000_000_000
-        pictures[index] = [paint(session, scene_prompt(story, scene, looks), seed, folder / f"scene-{index}.jpg")]
+        try:
+            main = paint(session, scene_prompt(story, scene, looks), seed, folder / f"scene-{index}.jpg")
+        except Exception as error:  # noqa: BLE001
+            # A safety filter can block one wording of a harmless scene: retry once with the plain, safe version
+            # (the character and place only), so one blocked shot does not turn the whole Short back to 2D
+            print(f"Scene {index + 1}: picture blocked, trying the plain version ({str(error)[:90]})")
+            main = paint(session, safe_prompt(scene, looks), seed + 2, folder / f"scene-{index}.jpg")
+        pictures[index] = [main]
         if config.ART_SHOTS_PER_SCENE > 1:
             try:
                 pictures[index].append(paint(session, scene_prompt(story, scene, looks, reaction=True), seed + 1,
