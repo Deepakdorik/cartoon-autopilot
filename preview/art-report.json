@@ -1,0 +1,32 @@
+[
+  {
+    "try": "klein4b-form-size",
+    "status": 400,
+    "type": "application/json",
+    "error": "{\"errors\":[{\"message\":\"AiError: AiError: Your output has been flagged. Please choose another prompt / input image combination (2aa8782c-55ea-4395-b0fe-91e5ad870c30)\",\"code\":3030}],\"success\":false,\"result\":{},\"messages\":[]}"
+  },
+  {
+    "try": "klein4b-form-plain",
+    "status": 400,
+    "type": "application/json",
+    "error": "{\"errors\":[{\"message\":\"AiError: AiError: Your output has been flagged. Please choose another prompt / input image combination (3dca1eed-e0df-445a-84de-a603be590301)\",\"code\":3030}],\"success\":false,\"result\":{},\"messages\":[]}"
+  },
+  {
+    "try": "klein4b-json-size",
+    "status": 400,
+    "type": "application/json",
+    "error": "{\"errors\":[{\"message\":\"AiError: Bad input: Error: required properties at '/' are 'multipart' (2b891738-31be-46b3-b934-acef3b4c1bb0)\",\"code\":5006}],\"success\":false,\"result\":{},\"messages\":[]}"
+  },
+  {
+    "try": "schnell-json",
+    "status": 200,
+    "type": "application/json",
+    "size": "1024x1024"
+  },
+  {
+    "try": "klein9b-form-size",
+    "status": 400,
+    "type": "application/json",
+    "error": "{\"errors\":[{\"message\":\"AiError: AiError: Your output has been flagged. Please choose another prompt / input image combination (f6f9b122-f526-4d45-9526-018c450a04d3)\",\"code\":3030}],\"success\":false,\"result\":{},\"messages\":[]}"
+  }
+]
