@@ -185,6 +185,10 @@ Rules:
 - voice_text: the spoken line in Hinglish written in Devanagari script, 50 to 70 words across all scenes (a 20 to
   28 second Short: short and fast, every line earns its place, the twist lands before viewers drift).
   One storyteller voices everyone, so each line must make clear from its wording who is talking.
+  Every character line is REAL DIALOGUE: what that speaker says out loud, in their own voice, to someone on screen
+  ("Mummy! Main toh bas paani peene aaya tha!"). Never narration inside a character's line ("Pooja boli...",
+  "Tabhi light jali..."), never one character speaking another character's thoughts. Only the narrator narrates.
+  The million-view cartoons are almost all dialogue and reactions.
 - caption: the same words in Roman-script Hinglish (no Devanagari). Never start voice_text or caption with the
   speaker's name and a colon: the screen already shows who is talking.
 - emotion: one of {emotions}. action: one of {actions}. Match both to the line; use big reactions on turning points.
@@ -212,7 +216,7 @@ Rules:
   main character's shocked face. A curiosity hook that makes people tap, but TRUE to the video, for example
   "PHONE NE KYA KIYA?", "DAY 1 PHIR SE", "PAPA NE DEKH LIYA!", "BOSS AA GAYA!". Never promise something the video
   does not show; no "shocking", "100%" or "you won't believe"; no emoji.
-- description: 2 short lines in Roman Hinglish that set up the story without spoiling the ending, then a third line
+- description: 2 short lines in Roman Hinglish (not English) that set up the story without spoiling the ending, then a third line
   with one easy question viewers will want to answer in the comments. No links, no asking for likes or subscribers.
 - tags: 8 to 12 search phrases people really type, mixing Hinglish and English.
 - hashtags: 4 hashtags: 2 specific CamelCase ones about this exact topic and 2 popular ones people follow for this
@@ -245,6 +249,8 @@ Score each from 1 to 10, harshly; 8 means "as strong as those million-view Short
 - escalation: every scene bigger or funnier than the last, no slow or explaining lines.
 - ending: a payoff or twist in the last seconds that makes people replay it, comment or forward it.
 - title: would people tap and search for this title? Clear, emotional, not a lesson.
+Score escalation and emotion at most 5 if any character line is narration ("Pooja boli...", "Tabhi light jali...")
+or a character speaks another character's thoughts: viewers feel that as a story being read out, not acted.
 fixes: for every score under 8, one concrete rewrite instruction (what to change and how), most important first.
 """, VIRAL_SCHEMA)
     scores = [max(1, min(10, int(verdict[field]))) for field in VIRAL_FIELDS]
