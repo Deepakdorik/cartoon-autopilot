@@ -21,11 +21,14 @@ PRIVACY_STATUS = os.getenv("PRIVACY_STATUS", "public")
 YOUTUBE_CATEGORY_ID = "1"  # Film & Animation: these are short animated stories
 TREND_CATEGORY_IDS = ("1", "23", "27")  # Film & Animation, Comedy, Education
 
-# One cartoon a day at about 8 PM India time: fewer, better videos are safer for monetization
-MAX_UPLOADS_PER_DAY = 1
-# Good viewing window (India time, start hour to end hour). A cartoon finished outside it is uploaded as private
-# and YouTube makes it public at 7 PM (GitHub sometimes runs the job hours late; 3 AM uploads got few views).
-LIVE_WINDOWS = ((19, 23),)
+# Three cartoons a day (raised from 1 on 10 Dec 2026 at the owner's request, after the long videos were paused).
+# Both channels share one free Google project: 10,000 upload units a day, about 1,650 per Short, so the two
+# channels together can post at most about 5 Shorts a day (3 here + 2 science).
+MAX_UPLOADS_PER_DAY = 3
+# Good viewing windows (India time, start hour to end hour): lunch break, after school/college, and prime time.
+# A cartoon finished outside them is uploaded as private and YouTube makes it public at the next window's start
+# (GitHub sometimes runs the job hours late; 3 AM uploads got few views).
+LIVE_WINDOWS = ((12, 14), (16, 18), (19, 23))
 SLOTS = (("noon", 14), ("afternoon", 18), ("evening", 24))  # slot name, ends before this hour
 
 # Story hashtags come first (YouTube shows the first 3 above the title), then these. Keep the total under 10:
@@ -96,6 +99,16 @@ PILLARS = {
         "hashtags": ("#DesiComedy", "#FunnyCartoon"),
         "note": "",
     },
+    "family": {
+        "label": "Ghar Ki Comedy",
+        "about": "funny desi family and school life that every Indian viewer has lived: mummy's chappal and "
+                 "'sharma ji ka beta' comparisons, papa and the TV remote or AC temperature, sibling fights, exam "
+                 "results day, homework excuses, the teacher who catches everything, guests at home, phone "
+                 "battery at 1%. Big reactions, fast escalation and a twist punchline people forward to family "
+                 "and friends (no religion, caste or region jokes; nobody is hurt).",
+        "hashtags": ("#DesiFamily", "#IndianParents"),
+        "note": "",
+    },
     "ai_tech": {
         "label": "AI & Tech",
         "about": "using AI chat assistants and technology smartly and safely for study, work and daily life: "
@@ -128,6 +141,10 @@ PILLARS = {
         "note": "General career tips only. No job or salary is promised.",
     },
 }
+
+# Comedy wins on this channel: comedy stories got about 1,000 views each, plain lessons under 60. Two of every
+# three Shorts come from these series; the third rotates through the others so the channel stays varied.
+COMEDY_PILLARS = ("comedy", "family")
 
 # Story styles, rotated so the channel stays varied; the daily review favours the ones that work.
 # All of them are stories with one main character and an ending that lands; none of them is a lecture.

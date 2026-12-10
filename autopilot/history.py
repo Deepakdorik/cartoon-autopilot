@@ -57,8 +57,12 @@ def next_format(entries: list[dict], strategy: dict | None = None) -> str:
 
 
 def next_pillar(entries: list[dict], strategy: dict | None = None) -> str:
+    """Two of every three Shorts are comedy (our clear winner); the third rotates through the other series."""
     strategy = strategy or {}
-    return next_choice(entries, "pillar", config.PILLARS, strategy.get("favour_pillars", []),
+    recent = [e.get("pillar") for e in reversed(entries)][:2]
+    laughs = len(recent) == 2 and all(p in config.COMEDY_PILLARS for p in recent)
+    options = [p for p in config.PILLARS if (p in config.COMEDY_PILLARS) != laughs]
+    return next_choice(entries, "pillar", options, strategy.get("favour_pillars", []),
                        set(strategy.get("avoid_pillars", [])))
 
 

@@ -110,8 +110,15 @@ def write_story(session, pillar: str, format_name: str, cast: dict, trending: li
     trend_block = "\n".join(f"- {title}" for title in trending) or "(chart unavailable)"
     past_block = "\n".join(f"- {topic}" for topic in past[-400:]) or "(none yet)"
     settings, emotions, actions = (", ".join(values) for values in (config.SETTINGS, config.EMOTIONS, config.ACTIONS))
-    return ask(session, f"""Write one new 30 to 40 second animated story Short for the "{series['label']}" series.
+    return ask(session, f"""Write one new 20 to 30 second animated story Short for the "{series['label']}" series.
 Short and tight: viewers who reach the end and replay it are what make YouTube push a Short.
+What the Hindi animated Shorts with millions of views have in common, and what this one must have too:
+- A situation EVERY Indian viewer has lived (home, family, school/college, friends, office), so the comment
+  section fills with "same here" and people forward it to a sibling or friend. Niche lessons do not spread.
+- One clear, instantly readable conflict in the first second, then fast escalation: each scene is bigger or
+  funnier than the last. Big faces, big reactions, no slow setup.
+- A twist or punchline in the last 3 seconds that makes people replay it or tag someone.
+- The characters are teens or young adults (never young children); it is made for a 16+ audience, not for kids.
 
 Subject area: {series['about']}
 Story style: {format_name}: {config.FORMATS[format_name]}
