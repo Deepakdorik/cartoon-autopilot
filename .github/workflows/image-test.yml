@@ -1,7 +1,7 @@
 name: Image test
 
-# Run by hand once: checks whether the free Gemini key can make cartoon backgrounds and thumbnail art.
-# It NEVER uploads anything to YouTube. Results go to the "image-test" branch.
+# Run by hand: checks which free Cloudflare image models can paint the Pixar-style 3D scenes, with the sample
+# script's first scene. It NEVER uploads anything to YouTube. Results go to the "image-test" branch.
 on:
   workflow_dispatch:
 
@@ -20,12 +20,13 @@ jobs:
           python-version: "3.12"
 
       - name: Install tools
-        run: pip install requests pillow
+        run: pip install -r requirements.txt
 
-      - name: Ask the image models for two test pictures
+      - name: Ask the free image models for a test picture
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python tools/image_test.py
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python tools/art_test.py
 
       - name: Save the results
         if: always()
