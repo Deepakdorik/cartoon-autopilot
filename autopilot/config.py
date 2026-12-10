@@ -55,7 +55,7 @@ FOLLOW_DAYS = 7
 TEXT_MODELS = ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
 TTS_MODELS = ("gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts")
 RETRY_WAITS = (0, 60, 180, 420)
-MAX_ATTEMPTS = 3
+MAX_ATTEMPTS = 5  # more rewrites, because the viral QC now rejects weak episodes
 
 # Voice: one lively storyteller who performs every character
 TTS_PROVIDER = os.getenv("TTS_PROVIDER", "gemini")
@@ -109,6 +109,17 @@ PILLARS = {
         "hashtags": ("#DesiFamily", "#IndianParents"),
         "note": "",
     },
+    "kismat": {
+        "label": "Kismat Ki Kahani",
+        "about": "a desi twist-of-fate story like the Hindi cartoon stories getting millions of views right now: a "
+                 "poor but honest, hard-working person (a chaiwala, a rickshaw driver, a poor daughter-in-law, a "
+                 "village student) is looked down on by a greedy or proud relative, neighbour or boss; one small "
+                 "act of kindness, honesty or cleverness changes everything, and the proud one gets a fitting, "
+                 "funny comeuppance. Emotional, satisfying, never preachy. No magic money, no lottery, no get-rich "
+                 "schemes: the change comes from the character's own goodness or skill.",
+        "hashtags": ("#HindiKahani", "#MoralStory"),
+        "note": "",
+    },
     "ai_tech": {
         "label": "AI & Tech",
         "about": "using AI chat assistants and technology smartly and safely for study, work and daily life: "
@@ -142,9 +153,23 @@ PILLARS = {
     },
 }
 
-# Comedy wins on this channel: comedy stories got about 1,000 views each, plain lessons under 60. Two of every
-# three Shorts come from these series; the third rotates through the others so the channel stays varied.
-COMEDY_PILLARS = ("comedy", "family")
+# Mass-appeal series. On this channel comedy stories got about 1,000 views each and plain lessons under 60; the
+# Hindi animated Shorts getting millions of views (studied 10 Dec 2026) are desi comedy, family nok-jhok and
+# twist-of-fate "garib vs ghamandi" stories. Two of every three Shorts come from these series; the third rotates
+# through the others so the channel stays varied.
+MASS_PILLARS = ("comedy", "family", "kismat")
+# Each series keeps the same characters (same names, faces and colours) in every episode, like the big Hindi
+# cartoon channels' recurring stars, so returning viewers recognise them. Changing a number gives a new cast.
+RECURRING_CAST_SEEDS = {"comedy": 1101, "family": 2202, "kismat": 3303}
+
+# Viral QC: after the editor approves, a second judge scores the episode like a top Hindi Shorts creator would
+# (1 to 10 each on hook, relatability, emotion, escalation, ending and title). It is posted only if the average is
+# at least VIRAL_PASS_AVERAGE with no score under VIRAL_PASS_MIN; otherwise it is rewritten with the judge's fixes.
+# If no attempt passes, the best one is still posted when it averages at least VIRAL_FALLBACK_AVERAGE (an empty
+# slot earns nothing); below that the slot is skipped.
+VIRAL_PASS_AVERAGE = 8.0
+VIRAL_PASS_MIN = 7
+VIRAL_FALLBACK_AVERAGE = 7.0
 
 # Story styles, rotated so the channel stays varied; the daily review favours the ones that work.
 # All of them are stories with one main character and an ending that lands; none of them is a lecture.

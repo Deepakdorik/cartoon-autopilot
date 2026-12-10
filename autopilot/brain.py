@@ -6,7 +6,8 @@ from . import config, gemini, trends
 from .gemini import BadAnswer  # noqa: F401  (run.py catches it from here)
 
 SYSTEM = f"""You write "Toon Dhamaka", a YouTube Shorts series of {config.NICHE}, in natural {config.LANGUAGE},
-for students and young working people in India (16 and older). Every episode is a STORY first: one relatable
+for Hindi-speaking viewers aged 16 and older, from small towns and villages as much as big cities (and Hindi/Urdu
+speakers abroad). Every episode is a STORY first: one relatable
 character, a real struggle or a funny situation, a turn, and an ending that hits (a laugh, a twist or a feeling),
 with an honest life lesson inside it that is never preached. People share stories, not lectures.
 - Stories about habits, loneliness or anger stay hopeful and safe: never show or mention self-harm, never give
@@ -68,6 +69,14 @@ STORY_SCHEMA = {
     },
 }
 
+VIRAL_FIELDS = ("hook", "relatable", "emotion", "escalation", "ending", "title")
+VIRAL_SCHEMA = {
+    "type": "object",
+    "required": [*VIRAL_FIELDS, "fixes"],
+    "properties": {**{field: {"type": "integer"} for field in VIRAL_FIELDS},
+                   "fixes": {"type": "array", "items": {"type": "string"}}},
+}
+
 REVIEW_SCHEMA = {
     "type": "object",
     "required": ["approved", "score", "problems"],
@@ -112,9 +121,14 @@ def write_story(session, pillar: str, format_name: str, cast: dict, trending: li
     settings, emotions, actions = (", ".join(values) for values in (config.SETTINGS, config.EMOTIONS, config.ACTIONS))
     return ask(session, f"""Write one new 20 to 30 second animated story Short for the "{series['label']}" series.
 Short and tight: viewers who reach the end and replay it are what make YouTube push a Short.
-What the Hindi animated Shorts with millions of views have in common, and what this one must have too:
-- A situation EVERY Indian viewer has lived (home, family, school/college, friends, office), so the comment
-  section fills with "same here" and people forward it to a sibling or friend. Niche lessons do not spread.
+What the Hindi animated Shorts with millions of views have in common (studied on YouTube: "Gareeb Sheru kaise
+bana sabse ameer", "Garib bahu ka bhagya", Aalu-Mooli desi husband-wife nok-jhok, "Sheru Bhai ki chai ki dukaan",
+90s nani ke gaon ki kahani, each 0.4 to 5 million views), and what this one must have too:
+- Big, simple emotions everybody feels: an underdog, a proud or greedy person who gets what they deserve, desi
+  ghar ki nok-jhok, nostalgia, a mystery. A situation EVERY Hindi-speaking viewer has lived or seen (home,
+  family, gaon, mohalla, school/college, office), so the comments fill with "same here" and people forward it.
+  Niche lessons (budgeting rules, English grammar, career tips) do not spread on their own: if the series is one
+  of those, hide the lesson inside a big-emotion story.
 - One clear, instantly readable conflict in the first second, then fast escalation: each scene is bigger or
   funnier than the last. Big faces, big reactions, no slow setup.
 - A twist or punchline in the last 3 seconds that makes people replay it or tag someone.
@@ -188,8 +202,10 @@ Rules:
   Headings at most 5 words; lines at most 8 words. Write money as "Rs" (not the rupee sign). No emoji on cards.
 - title: 20 to 55 characters in Roman Hinglish that sounds like the first line of a story people need to finish,
   not like a lesson. Patterns that work: "Usne 3 saal se kisi ki aankhon mein nahi dekha", "Jab Papa ne meri
-  screen time dekh li", "Day 1 phir se", "Salary aayi... aur 5 din mein gayab", "POV: ...". A short, plain,
-  human sentence beats a keyword list; never stuff numbers or units. You may end with exactly one fitting emoji.
+  screen time dekh li", "Day 1 phir se", "Salary aayi... aur 5 din mein gayab", "POV: ...", "Ghamandi chacha ki
+  akad ek din mein tooti". A short, plain, human sentence beats a keyword list; never stuff numbers or units.
+  Then one fitting emoji, and you may add a short search tail people type, like "| Hindi Cartoon Story" or
+  "| Desi Comedy", if the whole title stays under 65 characters.
   No ALL CAPS words, no hashtags, no made-up statistics, no "shocking", "100%", "guaranteed" or promises the video
   does not keep.
 - thumbnail_text: 2 to 4 words (at most 22 characters) in Roman Hinglish, shown huge on the thumbnail next to the
@@ -202,6 +218,43 @@ Rules:
 - hashtags: 4 hashtags: 2 specific CamelCase ones about this exact topic and 2 popular ones people follow for this
   kind of video. Do not use #Shorts.""",
                STORY_SCHEMA)
+
+
+def viral_check(session, story: dict) -> dict:
+    """A second, harsher judge: would this Short really get views? Returns 1-10 scores, their average and fixes."""
+    script = json.dumps({
+        "title": story["title"],
+        "thumbnail_words": story.get("thumbnail_text", ""),
+        "lines": [f"{scene['speaker']} ({scene['emotion']}, {scene['action']}): {scene['caption']}"
+                  for scene in story["scenes"]],
+    }, ensure_ascii=False)
+    verdict = ask(session, f"""You run a Hindi animated YouTube Shorts channel whose Shorts regularly get millions of
+views, and you earn your living from views, subscribers and ad money. Judge this Short exactly as YouTube's viewers
+would: in the Shorts feed, with a thumb ready to swipe away. Compare it with what is getting millions of views on
+Hindi animation right now: underdog and twist-of-fate stories ("Gareeb Sheru kaise bana sabse ameer"), desi
+husband-wife and family nok-jhok (Aalu-Mooli), "ghamandi gets a lesson" moral twists, 90s gaon nostalgia.
+
+<short>
+{script}
+</short>
+
+Score each from 1 to 10, harshly; 8 means "as strong as those million-view Shorts", 5 means "most people swipe":
+- hook: the first line and first second. Would a scrolling viewer stop? Something must already be happening.
+- relatable: would a typical Hindi-speaking viewer from a small town feel "yeh toh mere ghar ki baat hai"?
+- emotion: how strongly it makes people laugh, feel, or root for someone.
+- escalation: every scene bigger or funnier than the last, no slow or explaining lines.
+- ending: a payoff or twist in the last seconds that makes people replay it, comment or forward it.
+- title: would people tap and search for this title? Clear, emotional, not a lesson.
+fixes: for every score under 8, one concrete rewrite instruction (what to change and how), most important first.
+""", VIRAL_SCHEMA)
+    scores = [max(1, min(10, int(verdict[field]))) for field in VIRAL_FIELDS]
+    verdict["average"] = round(sum(scores) / len(scores), 2)
+    verdict["lowest"] = min(scores)
+    return verdict
+
+
+def viral_passes(verdict: dict) -> bool:
+    return verdict["average"] >= config.VIRAL_PASS_AVERAGE and verdict["lowest"] >= config.VIRAL_PASS_MIN
 
 
 def review(session, story: dict) -> dict:

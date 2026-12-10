@@ -45,7 +45,7 @@ def create_story(session, youtube, entries: list[dict], strategy: dict | None = 
     format_name = history.next_format(entries, strategy)
     # A Part 2 naturally repeats its original's topic, so only the original is left out of the repeat check
     others = [entry for entry in entries if not sequel or entry.get("title") != sequel["title"]]
-    seed = new_seed()
+    seed = config.RECURRING_CAST_SEEDS.get(pillar) or new_seed()  # the big series keep their recurring stars
     cast = casting.generate(seed, pillar)
     trending = trends.popular_titles(youtube)
     past = [f"{entry['topic']} ({entry.get('title', '')})" for entry in entries]
@@ -55,6 +55,7 @@ def create_story(session, youtube, entries: list[dict], strategy: dict | None = 
           + (f"; Part 2 of: {sequel['title']}" if sequel else ""))
 
     feedback = ""
+    best, best_score = None, 0.0  # the best editor-approved episode, in case none reaches the viral bar
     for attempt in range(1, config.MAX_ATTEMPTS + 1):
         print(f"Attempt {attempt}: writing the episode")
         try:
@@ -78,12 +79,29 @@ def create_story(session, youtube, entries: list[dict], strategy: dict | None = 
             print(f"Rejected: {feedback}")
             continue
 
-        if verdict["approved"]:
-            story["sources"] = []
-            print(f"Approved (score {verdict['score']}): {story['title']}")
+        if not verdict["approved"]:
+            feedback = "; ".join(verdict["problems"]) or "The editor rejected the story."
+            print(f"Rejected by the editor: {feedback}")
+            continue
+        story["sources"] = []
+        try:
+            viral = brain.viral_check(session, story)
+        except brain.BadAnswer as error:
+            print(f"Viral QC answer unusable ({error}); keeping the editor's approval only")
+            viral = {"average": config.VIRAL_FALLBACK_AVERAGE, "lowest": 0, "fixes": []}
+        scores = ", ".join(f"{field} {viral[field]}" for field in brain.VIRAL_FIELDS if field in viral)
+        print(f"Viral QC: average {viral['average']} ({scores})")
+        if brain.viral_passes(viral):
+            print(f"Approved (editor score {verdict['score']}, viral {viral['average']}): {story['title']}")
             return story
-        feedback = "; ".join(verdict["problems"]) or "The editor rejected the story."
-        print(f"Rejected by the editor: {feedback}")
+        if viral["average"] > best_score:
+            best, best_score = story, viral["average"]
+        feedback = ("A top Hindi Shorts creator says this would not go viral yet. Rewrite it with these fixes: "
+                    + "; ".join(viral.get("fixes") or ["make the hook, emotion and ending much stronger"]))
+        print(f"Rejected by viral QC: {feedback}")
+    if best is not None and best_score >= config.VIRAL_FALLBACK_AVERAGE:
+        print(f"No attempt reached the viral bar; posting the best one (viral {best_score}): {best['title']}")
+        return best
     raise RuntimeError(f"No story passed the checks after {config.MAX_ATTEMPTS} attempts")
 
 
