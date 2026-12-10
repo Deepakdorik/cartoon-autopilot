@@ -19,8 +19,8 @@ from . import config
 API = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
 STYLE = ("3D animated movie still, Pixar and Disney style CGI render, stylized cartoon characters with big expressive "
          "eyes and exaggerated, readable facial expressions, soft subsurface skin, cinematic lighting with warm rim "
-         "light, shallow depth of field, rich saturated colours, highly detailed, vertical 9:16 frame, the main "
-         "character large in the middle of the frame, upper body visible. Not photorealistic. No text, no letters, "
+         "light, shallow depth of field, rich saturated colours, highly detailed, the main character large in the "
+         "centre of the frame, upper body visible, any other character close beside them. Not photorealistic. No text, no letters, "
          "no logos, no watermark.")
 PLACES = {
     "studio": "a colourful modern YouTube studio room with neon lights",
@@ -122,12 +122,37 @@ def _call(session, model: str, prompt: str, seed: int) -> bytes:
     return base64.b64decode(image)
 
 
-def cover(image: Image.Image, width: int = config.WIDTH, height: int = config.HEIGHT) -> Image.Image:
-    """Fills the vertical frame: scales the picture up and crops the sides (or top and bottom) evenly."""
+def _crop_fill(image: Image.Image, width: int, height: int) -> Image.Image:
     scale = max(width / image.width, height / image.height)
-    resized = image.convert("RGB").resize((round(image.width * scale), round(image.height * scale)), Image.LANCZOS)
+    resized = image.resize((round(image.width * scale), round(image.height * scale)), Image.LANCZOS)
     left, top = (resized.width - width) // 2, max(0, int((resized.height - height) * .35))
     return resized.crop((left, top, left + width, top + height))
+
+
+ART_SQUARE_ZOOM = 1.33  # a 1024x1024 picture is drawn 1436 wide: each side loses only 12%
+ART_SQUARE_TOP = .11  # it starts just under the channel chips and ends just above the captions
+EDGE = 60  # pixels of soft fade where the picture meets the blurred fill
+
+
+def cover(image: Image.Image, width: int = config.WIDTH, height: int = config.HEIGHT) -> Image.Image:
+    """Fills the vertical frame. A tall picture is cropped evenly. A square or wide one is shown big in the middle
+    (only a little trimmed at the sides, so a second character stays in), over a soft, darker blurred copy."""
+    from PIL import ImageEnhance, ImageFilter
+
+    image = image.convert("RGB")
+    if image.height / image.width >= 1.5:
+        return _crop_fill(image, width, height)
+    back = ImageEnhance.Brightness(_crop_fill(image, width, height).filter(ImageFilter.GaussianBlur(40))).enhance(.55)
+    size = round(width * ART_SQUARE_ZOOM)
+    middle = image.resize((size, round(size * image.height / image.width)), Image.LANCZOS)
+    middle = middle.crop(((size - width) // 2, 0, (size - width) // 2 + width, middle.height))
+    mask = Image.new("L", middle.size, 255)
+    for k in range(EDGE):  # fade the top and bottom edges into the blur
+        level = int(255 * k / EDGE)
+        mask.paste(level, (0, k, width, k + 1))
+        mask.paste(level, (0, middle.height - 1 - k, width, middle.height - k))
+    back.paste(middle, (0, int(height * ART_SQUARE_TOP)), mask)
+    return back
 
 
 def paint(session, prompt: str, seed: int, out_path: Path) -> Path:

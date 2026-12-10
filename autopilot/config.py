@@ -73,8 +73,11 @@ TTS_SAMPLE_RATE = 24000
 # day, no card), when the CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN secrets are set. Without them, or if a
 # picture fails, the Short is drawn in the 2D style. "2d" always draws in 2D.
 ART_STYLE = os.getenv("ART_STYLE", "3d")
-ART_MODELS = tuple(filter(None, os.getenv("ART_MODELS", "@cf/black-forest-labs/flux-2-klein-4b,"
-                                                       "@cf/black-forest-labs/flux-1-schnell").split(",")))
+# flux-1-schnell (tested 10 Dec 2026): true Pixar-style pictures, 1024x1024, about 100 neurons each, so about
+# 100 free pictures a day. The FLUX.2 models refused even a harmless family scene ("output flagged"), so they are
+# only a backup.
+ART_MODELS = tuple(filter(None, os.getenv("ART_MODELS", "@cf/black-forest-labs/flux-1-schnell,"
+                                                       "@cf/black-forest-labs/flux-2-klein-4b").split(",")))
 ART_WIDTH, ART_HEIGHT = 768, 1344
 
 # A new cast is drawn for every episode (see cast.py); the script only uses these roles
