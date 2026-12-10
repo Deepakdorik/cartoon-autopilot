@@ -74,7 +74,10 @@ def describe_look(look: dict) -> str:
                 + (", glasses" if look.get("glasses") else ""))
     age = ("old Indian grandmother" if look.get("elder") and gender == "female" else
            "old Indian man in his 60s" if look.get("elder") else
-           "young Indian woman about 20" if gender == "female" else "young Indian man about 20")
+           # "about 20" alone was drawn as a 13-year-old: the channel is 16+ and never shows young children
+           "young adult Indian woman, a 21-year-old college student with a grown-up face and figure"
+           if gender == "female" else
+           "young adult Indian man, a 21-year-old college student, tall, with a grown-up face and light stubble")
     hair = "grey" if look.get("elder") else colour_name(look["hair_color"]).replace("dark grey", "black")
     extras = [word for word, on in (("glasses", look.get("glasses")), ("moustache", look.get("moustache")),
                                     ("short beard", look.get("beard")), ("small bindi", look.get("bindi")),
