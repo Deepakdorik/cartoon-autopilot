@@ -58,15 +58,24 @@ def text_response(answer) -> FakeResponse:
         {"type": "text", "text": json.dumps(answer, ensure_ascii=False)}]}]})
 
 
+VIRAL = {"hook": 9, "relatable": 8, "emotion": 8, "escalation": 8, "ending": 9, "title": 8, "fixes": []}
+WEAK = {"hook": 5, "relatable": 6, "emotion": 5, "escalation": 6, "ending": 5, "title": 6,
+        "fixes": ["open on the fight, not the setup"]}
+
+
 class FakeGemini:
-    def __init__(self, verdicts):
+    def __init__(self, verdicts, viral=None):
         self.verdicts = list(verdicts)
+        self.viral = list(viral or [])  # the viral QC's answers; a passing one when the list runs out
         self.requests = []
 
     def post(self, url, headers, json, timeout):
         self.requests.append((url, headers, json))
-        if "scenes" in json["response_format"]["schema"]["properties"]:
+        properties = json["response_format"]["schema"]["properties"]
+        if "scenes" in properties:
             return text_response(story())
+        if "hook" in properties:
+            return text_response(self.viral.pop(0) if self.viral else VIRAL)
         return text_response(self.verdicts.pop(0))
 
 
@@ -166,7 +175,7 @@ class Rules(unittest.TestCase):
         picks = []
         for _ in range(9):
             picks.append(history.next_pillar([*used, *({"pillar": p} for p in picks)]))
-        self.assertEqual(sum(p in config.COMEDY_PILLARS for p in picks), 6)  # 2 of every 3 are comedy
+        self.assertEqual(sum(p in config.MASS_PILLARS for p in picks), 6)  # 2 of every 3 are mass-appeal series
 
     def test_every_episode_gets_a_new_cast_and_colours(self):
         drawn = [cast.generate(seed) for seed in range(1, 21)]
@@ -206,9 +215,28 @@ class Flow(unittest.TestCase):
         self.assertIn(result["pillar"], config.PILLARS)
         self.assertEqual(result["episode"], 1)
         self.assertIn("cast_seed", result)
-        self.assertEqual(len(fake.requests), 4)
+        self.assertEqual(len(fake.requests), 5)  # write, editor (rejects), write, editor, viral QC
         self.assertIn("the tip is too vague", fake.requests[2][2]["input"])
         self.assertIn("More money episodes", fake.requests[0][2]["input"])
+
+    def test_viral_qc_rewrites_weak_episodes_and_keeps_recurring_stars(self):
+        fake = FakeGemini([GOOD, GOOD], viral=[WEAK])
+        entries = [{"pillar": "career", "topic": "A resume with a typo", "title": "Resume ki galti"},
+                   {"pillar": "english", "topic": "Saying I am agree at work", "title": "I am agree?"}]
+        result = run.create_story(fake, self.chart(), entries)
+        self.assertIn(result["pillar"], config.MASS_PILLARS)
+        self.assertEqual(result["cast_seed"], config.RECURRING_CAST_SEEDS[result["pillar"]])
+        self.assertEqual(len(fake.requests), 6)  # the weak first draft was rewritten
+        self.assertIn("open on the fight, not the setup", fake.requests[3][2]["input"])
+        self.assertIn("millions of", fake.requests[2][2]["input"])  # the judge compares with million-view Shorts
+
+    def test_a_never_viral_slot_posts_the_best_draft_only_if_it_is_decent(self):
+        decent = {**WEAK, "hook": 7, "relatable": 7, "emotion": 7, "escalation": 7, "ending": 7, "title": 7}
+        fake = FakeGemini([GOOD] * config.MAX_ATTEMPTS, viral=[decent] + [WEAK] * (config.MAX_ATTEMPTS - 1))
+        self.assertEqual(run.create_story(fake, self.chart(), [])["topic"], SAMPLE["topic"])
+        fake = FakeGemini([GOOD] * config.MAX_ATTEMPTS, viral=[WEAK] * config.MAX_ATTEMPTS)
+        with self.assertRaises(RuntimeError):
+            run.create_story(fake, self.chart(), [])  # nothing good enough: the slot is skipped
 
     def test_part_twos_are_switched_off(self):
         from autopilot import strategy
