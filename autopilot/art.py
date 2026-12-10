@@ -109,7 +109,7 @@ def _call(session, model: str, prompt: str, seed: int) -> bytes:
     else:
         body = {"prompt": prompt, "seed": seed, "width": config.ART_WIDTH, "height": config.ART_HEIGHT}
         if "schnell" in model:
-            body = {"prompt": prompt, "seed": seed, "steps": 8}
+            body = {"prompt": prompt, "steps": 8}  # this model refuses width, height and seed
         response = session.post(url, headers=headers, json=body, timeout=180)
     if response.status_code >= 400:
         raise RuntimeError(f"{model} answered {response.status_code}: {response.text[:200]}")
@@ -144,7 +144,9 @@ def paint(session, prompt: str, seed: int, out_path: Path) -> Path:
                 return out_path
             except Exception as error:  # noqa: BLE001  one bad answer: try again, then the next model
                 errors.append(str(error)[:160])
-    raise RuntimeError("no picture: " + " | ".join(errors[-3:]))
+                if " 400:" in str(error):
+                    break  # bad input will not get better by waiting
+    raise RuntimeError("no picture: " + " | ".join(dict.fromkeys(errors)))
 
 
 def paint_story(session, story: dict, looks: dict, folder: Path) -> dict[int, Path]:
