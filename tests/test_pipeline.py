@@ -503,12 +503,17 @@ class Pixar3D(unittest.TestCase):
         prompts = [art.scene_prompt(sample, scene, looks) for scene in sample["scenes"]]
         for scene, prompt in zip(sample["scenes"], prompts):
             if scene["speaker"] in looks:
-                line = art.describe_look(looks[scene["speaker"]])
+                line = art.describe_look(looks[scene["speaker"]], scene["speaker"])
                 self.assertTrue(line.startswith(looks[scene["speaker"]]["name"]))
                 self.assertIn(line, prompt)  # the same words for the same character, every time
-            described = [role for role in sample["cast"] if art.describe_look(looks[role]) in prompt]
+                self.assertIn("always with", line)  # their signature item, so they stay recognisable
+                close = art.scene_prompt(sample, scene, looks, reaction=True)
+                self.assertIn("close-up", close)
+                self.assertEqual(sum(art.describe_look(looks[r], r) in close for r in sample["cast"]), 1)
+            described = [role for role in sample["cast"] if art.describe_look(looks[role], role) in prompt]
             self.assertLessEqual(len(described), 2)  # never all three: the model blends them into one face
         self.assertTrue(all("Pixar" in prompt and "No text" in prompt for prompt in prompts))
+        self.assertTrue(all("maroon" not in art.describe_look(look) for look in looks.values()))
 
     def test_pictures_are_made_for_every_scene_but_black_ones(self):
         from autopilot import art
@@ -524,7 +529,8 @@ class Pixar3D(unittest.TestCase):
             self.assertEqual(sorted(pictures), wanted)
             from PIL import Image
 
-            with Image.open(pictures[wanted[0]]) as image:
+            self.assertTrue(all(len(shots) == 2 for shots in pictures.values()))  # main shot + reaction close-up
+            with Image.open(pictures[wanted[0]][0]) as image:
                 self.assertEqual(image.size, (config.WIDTH, config.HEIGHT))  # filled to a full vertical frame
         self.assertTrue(all("/ai/run/@cf/" in url for url, _ in session.calls))
 
@@ -565,6 +571,54 @@ class Pixar3D(unittest.TestCase):
             with Image.open(thumb) as image:
                 r, g, b = image.convert("RGB").getpixel((config.WIDTH // 2, config.HEIGHT - 200))
                 self.assertTrue(g > 120 and r < 60)
+
+
+class Series(unittest.TestCase):
+    """Viewers subscribe to characters: a running series names its two stars everywhere."""
+
+    def test_a_running_series_names_its_stars_and_counts_its_own_episodes(self):
+        from autopilot import series, voice
+
+        pillar = "family"
+        seed = config.RECURRING_CAST_SEEDS[pillar]
+        looks = cast.generate(seed, pillar)["looks"]
+        star, partner = looks["learner"]["name"], looks["guide"]["name"]
+        episode = full_story()
+        episode.update(pillar=pillar, cast_seed=seed, episode=3)
+        self.assertEqual(series.stars(episode), (star, partner))
+        self.assertEqual(series.label(episode), f"{star} & {partner} • EP 3".upper())
+        self.assertIn(star, series.outro_voice(episode))
+        self.assertIn("subscribe", series.outro_voice(episode).lower())
+        self.assertIn(partner, series.outro_line(episode))
+        self.assertIn("RUNNING SERIES", series.brief(pillar, cast.generate(seed, pillar), seed))
+        with mock.patch.object(config, "TTS_PROVIDER", "dry"):
+            self.assertEqual(len(voice.synthesize(episode)), len(episode["scenes"]) + 1)
+        self.assertEqual(render.Stage(episode).series_label, series.label(episode))
+
+        one_off = full_story()
+        one_off.update(pillar=pillar, cast_seed=seed + 1, episode=2)
+        self.assertIsNone(series.stars(one_off))
+        self.assertEqual(series.outro_voice(one_off), config.OUTRO_VOICE)
+        self.assertEqual(series.brief(pillar, cast.generate(seed + 1, pillar), seed + 1), "")
+
+    def test_3d_scenes_cut_between_the_main_shot_and_the_reaction(self):
+        from PIL import Image
+
+        sample = full_story()
+        first = next(i for i, scene in enumerate(sample["scenes"])
+                     if scene["setting"] != "black" and not render.has_card(scene))
+        with tempfile.TemporaryDirectory() as folder:
+            a, b = Path(folder) / "a.jpg", Path(folder) / "b.jpg"
+            Image.new("RGB", (config.WIDTH, config.HEIGHT), (200, 30, 30)).save(a)
+            Image.new("RGB", (config.WIDTH, config.HEIGHT), (30, 30, 200)).save(b)
+            stage = render.Stage(sample, {first: [a, b]})
+            shots = stage.pictures[first]
+            main = render.draw_scene(stage, sample["scenes"][first], .2 + render.CUT_EVERY * 2, 9.0, 0, 5.0, 30.0,
+                                     False, None, False, shots)
+            cut = render.draw_scene(stage, sample["scenes"][first], .2 + render.CUT_EVERY, 9.0, 0, 5.0, 30.0,
+                                    False, None, False, shots)
+            self.assertGreater(main.getpixel((config.WIDTH // 2, 700))[0], 150)  # red main shot
+            self.assertGreater(cut.getpixel((config.WIDTH // 2, 700))[2], 150)  # blue reaction close-up
 
 
 class ModelFallback(unittest.TestCase):
