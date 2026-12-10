@@ -501,10 +501,13 @@ class Pixar3D(unittest.TestCase):
         from autopilot import art
 
         prompts = [art.scene_prompt(sample, scene, looks) for scene in sample["scenes"]]
-        for role in sample["cast"]:
-            line = art.describe_look(looks[role])
-            self.assertTrue(line.startswith(looks[role]["name"]))
-            self.assertTrue(all(line in prompt for prompt in prompts))
+        for scene, prompt in zip(sample["scenes"], prompts):
+            if scene["speaker"] in looks:
+                line = art.describe_look(looks[scene["speaker"]])
+                self.assertTrue(line.startswith(looks[scene["speaker"]]["name"]))
+                self.assertIn(line, prompt)  # the same words for the same character, every time
+            described = [role for role in sample["cast"] if art.describe_look(looks[role]) in prompt]
+            self.assertLessEqual(len(described), 2)  # never all three: the model blends them into one face
         self.assertTrue(all("Pixar" in prompt and "No text" in prompt for prompt in prompts))
 
     def test_pictures_are_made_for_every_scene_but_black_ones(self):
