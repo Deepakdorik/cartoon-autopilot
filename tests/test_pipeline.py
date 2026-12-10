@@ -198,7 +198,7 @@ class Rules(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.object(config, "OUTPUT_DIR", Path(folder)), \
                 mock.patch.object(config, "TTS_PROVIDER", "dry"), \
-                mock.patch.object(run.render, "render", lambda *_: 33.0), \
+                mock.patch.object(run.render, "render", lambda *_, **__: 33.0), \
                 mock.patch.object(youtube, "upload", side_effect=AssertionError("fixture reached upload")):
             self.assertEqual(run.main(["--fixture", str(config.ROOT / "fixtures" / "sample.json")]), 0)
 
