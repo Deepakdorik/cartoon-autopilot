@@ -105,6 +105,27 @@ def create_story(session, youtube, entries: list[dict], strategy: dict | None = 
     raise RuntimeError(f"No story passed the checks after {config.MAX_ATTEMPTS} attempts")
 
 
+def make_pictures(story: dict, folder: Path) -> dict:
+    """Pixar-style 3D pictures for the scenes, or {} to draw the Short in 2D (no free account, or a picture
+    failed). Never stops the Short."""
+    from . import art
+
+    if not art.enabled():
+        print("Look: 2D (3D pictures are off or the free Cloudflare account is not connected)")
+        return {}
+    import requests
+
+    try:
+        looks = casting.generate(story["cast_seed"], story.get("pillar", ""))["looks"]
+        with requests.Session() as session:
+            pictures = art.paint_story(session, story, looks, folder)
+        print(f"Look: Pixar-style 3D ({len(pictures)} pictures)")
+        return pictures
+    except Exception as error:  # noqa: BLE001
+        print(f"3D pictures failed, drawing this Short in 2D instead: {error}")
+        return {}
+
+
 def track(youtube, entries: list[dict], moment) -> None:
     """Updates the 7-day performance numbers. A failure here never stops the day's Short."""
     from . import tracker
@@ -155,15 +176,17 @@ def main(argv=None) -> int:
 
     stamp = moment.strftime("%Y%m%d-%H%M")
     video_path = config.OUTPUT_DIR / f"cartoon-{stamp}.mp4"
+    pictures = make_pictures(story, video_path.with_name(video_path.stem + "-art"))
+    story["art_style"] = "3d" if pictures else "2d"
     clips = voice.synthesize(story)
-    seconds = render.render(story, clips, video_path)
+    seconds = render.render(story, clips, video_path, pictures=pictures)
     video_path.with_suffix(".json").write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Rendered {video_path} ({seconds:.1f}s): {story['title']}")
     thumb_path = video_path.with_name(video_path.stem + "-thumb.jpg")
     try:
         from . import story_thumb
 
-        story_thumb.make(story, thumb_path)
+        story_thumb.make(story, thumb_path, pictures[min(pictures)] if pictures else None)
         print(f"Thumbnail made: {thumb_path} ({story_thumb.hook_text(story)})")
     except Exception as error:  # noqa: BLE001  a thumbnail problem never stops the video
         thumb_path = None

@@ -44,19 +44,26 @@ def _hook_font(text: str):
     return font, wrap(text, font, W - 120)[:2]
 
 
-def make(story: dict, out_path: Path) -> Path:
-    drawn = casting.generate(story["cast_seed"], story.get("pillar", ""))
-    dark, bright = (tuple(color) for color in drawn["theme"]["sky"])
-    base = Image.new("RGB", (W, H))
-    _burst(ImageDraw.Draw(base), dark, bright, W / 2, H * .6)
-    world = base.convert("RGBA")
+def make(story: dict, out_path: Path, picture: Path | None = None) -> Path:
+    """picture: the Short's opening 3D close-up, when the Short was made in 3D; otherwise a 2D face is drawn."""
+    if picture is not None:
+        with Image.open(picture) as opened:
+            image = opened.convert("RGB").resize((W, H))
+        # Darken the top a little so the hook words always stand out
+        shade = Image.linear_gradient("L").resize((W, H)).point(lambda v: max(0, 150 - v))
+        image.paste((10, 8, 16), (0, 0, W, H), shade)
+    else:
+        drawn = casting.generate(story["cast_seed"], story.get("pillar", ""))
+        dark, bright = (tuple(color) for color in drawn["theme"]["sky"])
+        base = Image.new("RGB", (W, H))
+        _burst(ImageDraw.Draw(base), dark, bright, W / 2, H * .6)
+        world = base.convert("RGBA")
 
-    # The main character, huge and shocked, filling the middle of the frame
-    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    draw_person(layer, drawn["looks"]["learner"], W / 2, 2400, 3.0, "shocked", .8, 0, False, "idle", .3)
-    _place(world, layer, 1.0)
-
-    image = world.convert("RGB")
+        # The main character, huge and shocked, filling the middle of the frame
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        draw_person(layer, drawn["looks"]["learner"], W / 2, 2400, 3.0, "shocked", .8, 0, False, "idle", .3)
+        _place(world, layer, 1.0)
+        image = world.convert("RGB")
     draw = ImageDraw.Draw(image)
     text = hook_text(story)
     font, lines = _hook_font(text)

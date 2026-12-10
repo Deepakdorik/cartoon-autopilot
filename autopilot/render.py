@@ -396,8 +396,11 @@ def _place(world, layer, squash):
 # ---------- scenes ----------
 
 class Stage:
-    def __init__(self, story: dict):
+    def __init__(self, story: dict, pictures: dict | None = None):
         self.story = story
+        # Pixar-style 3D pictures, one per scene (see art.py); empty means the Short is drawn in 2D
+        self.pictures = {index: Image.open(path).convert("RGB").resize((W, H)).convert("RGBA")
+                         for index, path in (pictures or {}).items()}
         drawn = casting.generate(story["cast_seed"], story.get("pillar", ""))
         self.looks, self.theme = drawn["looks"], drawn["theme"]
         self.accent = tuple(self.theme["accent"])
@@ -413,6 +416,8 @@ class Stage:
 
     def face(self, key) -> tuple[float, float]:
         """Roughly where a character's face is, so the camera can cut to it."""
+        if self.pictures:
+            return W / 2, H * .38  # the 3D pictures are framed with the main face in the upper middle
         if key not in self.home:
             return W / 2, GROUND - 420 * self.scale
         return self.home[key], GROUND - 470 * self.scale * self.looks[key]["height"]
@@ -443,7 +448,7 @@ def camera(stage: Stage, scene: dict, t: float, duration: float, first: bool, la
     if has_card(scene):
         return 1.0 + .04 * ease(t / max(.1, duration)), W / 2, H / 2
     fx, fy = stage.face(_focus_key(stage, scene["speaker"]))
-    mx, my = W / 2, GROUND - 380 * stage.scale
+    mx, my = (W / 2, H / 2) if stage.pictures else (W / 2, GROUND - 380 * stage.scale)
     strong = scene["emotion"] in STRONG or scene["action"] in ("jump", "shake", "squash")
     if first and t < HOOK_SECONDS:
         # Open close on the main character's reaction, then settle: Studio showed 50-75% of viewers swiping away
@@ -508,16 +513,23 @@ def draw_black(stage: Stage, scene: dict, scene_time: float, duration: float, to
 
 
 def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, talk: float, total_time: float,
-               total: float, first: bool, previous: dict | None = None, last: bool = False) -> Image.Image:
+               total: float, first: bool, previous: dict | None = None, last: bool = False,
+               picture: Image.Image | None = None) -> Image.Image:
     if scene["setting"] == "black":
         return draw_black(stage, scene, scene_time, duration, total_time, total)
-    world = background(scene["setting"], stage.theme["name"]).copy()
-    world_draw = ImageDraw.Draw(world, "RGBA")
     speaker = scene["speaker"]
     card_on = has_card(scene)
-    scale = stage.scale * (CARD_SCALE if card_on else 1)
     heads = []
-    for key in stage.cast:
+    if picture is not None:
+        # A Pixar-style 3D picture: the camera moves over it, and the reaction word pops next to the face
+        world = picture.copy()
+        if speaker != "narrator":
+            heads.append(((W / 2, H * .30), scene["emotion"]))
+    else:
+        world = background(scene["setting"], stage.theme["name"]).copy()
+    world_draw = ImageDraw.Draw(world, "RGBA")
+    scale = stage.scale * (CARD_SCALE if card_on else 1)
+    for key in (stage.cast if picture is None else ()):
         who = stage.looks[key]
         x = stage.home[key]
         acting = key == speaker
@@ -638,15 +650,22 @@ def draw_outro(stage: Stage, t: float, duration: float, talk: float, total_time:
     """The closing card after the story: the main character waves and says thank you over a big red Subscribe
     button."""
     settings = [scene["setting"] for scene in stage.story["scenes"] if scene["setting"] != "black"]
-    world = (background(settings[-1], stage.theme["name"]).copy() if settings
-             else Image.new("RGBA", (W, H), (20, 18, 30, 255)))
-    world.paste((12, 10, 20), (0, 0, W, H), Image.new("L", (W, H), 140))  # dim the scenery so the words stand out
-    host = outro_host(stage)
-    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    bounce = -abs(math.sin(total_time * 9)) * 10 * talk
-    draw_person(layer, stage.looks[host], W / 2, GROUND - 40 + bounce, stage.scale * 1.05, "happy", talk, 0,
-                (total_time % 3.4) < .12, "wave", total_time)
-    _place(world, layer, 1 + .03 * talk * math.sin(total_time * 18))
+    if stage.pictures:
+        # 3D Shorts end on the main character's opening close-up, slowly zooming, under the thank-you
+        picture = stage.pictures[min(stage.pictures)]
+        world, _ = _apply_camera(picture, 1.04 + .06 * ease(t / max(.1, duration)), W / 2, H * .45)
+        world = world.convert("RGBA")
+        world.paste((12, 10, 20), (0, 0, W, H), Image.new("L", (W, H), 110))
+    else:
+        world = (background(settings[-1], stage.theme["name"]).copy() if settings
+                 else Image.new("RGBA", (W, H), (20, 18, 30, 255)))
+        world.paste((12, 10, 20), (0, 0, W, H), Image.new("L", (W, H), 140))  # dim the scenery for the words
+        host = outro_host(stage)
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        bounce = -abs(math.sin(total_time * 9)) * 10 * talk
+        draw_person(layer, stage.looks[host], W / 2, GROUND - 40 + bounce, stage.scale * 1.05, "happy", talk, 0,
+                    (total_time % 3.4) < .12, "wave", total_time)
+        _place(world, layer, 1 + .03 * talk * math.sin(total_time * 18))
     image = world.convert("RGB")
     draw = ImageDraw.Draw(image, "RGBA")
 
@@ -789,7 +808,8 @@ def mouth_track(clip: np.ndarray, rate: int, frames: int) -> np.ndarray:
     return np.clip(levels / peak, 0, 1)
 
 
-def render(story: dict, clips: list[np.ndarray], out_path: Path, rate: int = config.TTS_SAMPLE_RATE) -> float:
+def render(story: dict, clips: list[np.ndarray], out_path: Path, rate: int = config.TTS_SAMPLE_RATE,
+           pictures: dict | None = None) -> float:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     seed = int(hashlib.sha256(story["topic"].encode("utf-8")).hexdigest(), 16) % 2**32
     audio, durations = mix_audio(clips, story, seed, rate)
@@ -813,7 +833,7 @@ def render(story: dict, clips: list[np.ndarray], out_path: Path, rate: int = con
         "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", str(out_path),
     ], stdin=subprocess.PIPE)
 
-    stage = Stage(story)
+    stage = Stage(story, pictures)
     starts = list(np.cumsum([0] + durations[:-1]))
     tracks = [mouth_track(clip, rate, int(d * config.FPS) + 2) for clip, d in zip(clips, durations)]
     frames = int(total * config.FPS)
@@ -832,7 +852,8 @@ def render(story: dict, clips: list[np.ndarray], out_path: Path, rate: int = con
                 ffmpeg.stdin.write(image.tobytes())
                 continue
             image = draw_scene(stage, scenes[index], local, durations[index], talk, now, total, index == 0,
-                               scenes[index - 1] if index else None, index == len(scenes) - 1)
+                               scenes[index - 1] if index else None, index == len(scenes) - 1,
+                               stage.pictures.get(index))
             ffmpeg.stdin.write(image.tobytes())
     finally:
         ffmpeg.stdin.close()

@@ -54,9 +54,10 @@ STORY_SCHEMA = {
             "type": "array",
             "items": {
                 "type": "object",
-                "required": ["speaker", "voice_text", "caption", "emotion", "action", "setting", "card"],
+                "required": ["speaker", "voice_text", "caption", "emotion", "action", "setting", "shot", "card"],
                 "properties": {
                     "speaker": {"type": "string", "enum": list(config.SPEAKERS)},
+                    "shot": {"type": "string"},
                     "voice_text": {"type": "string"},
                     "caption": {"type": "string"},
                     "emotion": {"type": "string", "enum": list(config.EMOTIONS)},
@@ -195,6 +196,11 @@ Rules:
 - setting: one of {settings}. Use one or two places in total (plus "black" scenes, which do not count). "black" is
   a plain black screen with only the narrator's line in big white text: use it only for the LAST scene, never
   for scene 1.
+- shot: the picture for this scene, as a film director would describe one frame of a Pixar movie, in English, 15
+  to 35 words: who is in the frame (by name), exactly what they are doing with their hands and body, their facial
+  expression, one or two key props, and the camera (extreme close-up, close-up, medium shot or low angle). Make it
+  big and funny or emotional, so the frame alone tells the moment. Scene 1 is a close-up of the main character's
+  biggest reaction. No text or signs in the picture. A "black" scene's shot is empty.
 - card: an optional on-screen card, in Roman script, short enough to read at a glance. Use 0 to 2 cards in the
   whole story, only where a number, a rule or a before/after really helps (stories need few cards).
   Scene 1 and "black" scenes use kind "none". Kinds:

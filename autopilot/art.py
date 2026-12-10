@@ -1,0 +1,161 @@
+"""Pixar-style 3D scene pictures for every Short, made with Cloudflare's free Workers AI image models.
+
+Each scene gets one cinematic picture of the same characters (described the same way every time, from the
+episode's cast), and render.py moves the camera over it. If the free account is not connected, or any picture
+fails, the Short is drawn in the old 2D style instead: a Short is never lost because of the pictures.
+
+Secrets come only from the environment (GitHub secrets): CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.
+They are never printed or saved."""
+import base64
+import io
+import os
+import time
+from pathlib import Path
+
+from PIL import Image
+
+from . import config
+
+API = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
+STYLE = ("3D animated movie still, Pixar and Disney style CGI render, stylized cartoon characters with big expressive "
+         "eyes and exaggerated, readable facial expressions, soft subsurface skin, cinematic lighting with warm rim "
+         "light, shallow depth of field, rich saturated colours, highly detailed, vertical 9:16 frame, the main "
+         "character large in the middle of the frame, upper body visible. Not photorealistic. No text, no letters, "
+         "no logos, no watermark.")
+PLACES = {
+    "studio": "a colourful modern YouTube studio room with neon lights",
+    "home": "a cosy middle-class Indian home living room with a sofa, a ceiling fan and family photos",
+    "kitchen": "a homely Indian kitchen with steel utensils, a gas stove and a pressure cooker",
+    "street": "a busy, colourful Indian street with small shops, scooters and hanging wires",
+    "office": "a modern Indian office with desks, laptops and glass cabins",
+    "park": "a green Indian city park with trees, benches and a walking track",
+    "night_terrace": "an Indian rooftop terrace at night with city lights and water tanks",
+    "market": "a crowded Indian sabzi market with fruit and vegetable stalls",
+    "railway": "a busy Indian railway platform with a blue train and yellow lines",
+}
+EMOTION_WORDS = {
+    "happy": "big happy smile", "smug": "smug, cheeky grin", "angry": "furious, eyebrows down, red cheeks",
+    "shocked": "jaw-dropped shocked face, huge eyes", "sad": "teary, sad eyes", "laughing": "laughing out loud",
+    "confused": "confused, one eyebrow raised", "neutral": "calm expression",
+}
+COLOURS = {
+    "black": (25, 25, 25), "white": (245, 245, 245), "grey": (150, 150, 150), "red": (220, 40, 40),
+    "orange": (255, 140, 40), "yellow": (255, 210, 40), "green": (50, 170, 90), "teal": (0, 160, 160),
+    "blue": (40, 120, 230), "navy blue": (40, 60, 120), "purple": (130, 70, 200), "pink": (235, 80, 150),
+    "brown": (120, 80, 50), "beige": (240, 214, 160), "dark grey": (60, 64, 80), "maroon": (120, 50, 60),
+}
+OUTFITS = {"tee": "t-shirt", "hoodie": "hoodie", "shirt_tie": "formal shirt and tie", "jacket": "jacket",
+           "stripes": "striped t-shirt", "kurta": "kurta", "saree": "saree"}
+HAIR = {"spiky": "spiky", "short": "short neat", "sidepart": "side-parted", "curly": "curly", "afro": "big curly",
+        "mohawk": "mohawk", "cap": "short hair under a cap,", "topknot": "top-knot", "ponytail": "ponytail",
+        "long": "long straight", "bob": "bob-cut", "bun": "hair in a bun,", "braid": "braided", "bald": "bald,"}
+
+
+def colour_name(rgb) -> str:
+    rgb = tuple(rgb)
+    return min(COLOURS, key=lambda name: sum((a - b) ** 2 for a, b in zip(COLOURS[name], rgb)))
+
+
+def _skin(rgb) -> str:
+    level = sum(rgb) / 3
+    return "fair" if level > 195 else "wheatish" if level > 160 else "brown" if level > 120 else "dark brown"
+
+
+def describe_look(look: dict) -> str:
+    """One fixed English description of a character, used word for word in every scene so they stay the same."""
+    name, gender = look["name"], look.get("gender", "male")
+    outfit = f"{colour_name(look['top'])} {OUTFITS.get(look.get('outfit'), 't-shirt')}" if look.get("top") else ""
+    if look["kind"] == "robot":
+        return (f"{name}: a cute rounded friendly robot with a {colour_name(look['top'])} metal body and glowing "
+                f"{colour_name(look['glow'])} eyes")
+    if look["kind"] == "animal":
+        return (f"{name}: a cute anthropomorphic {look['species']} with {colour_name(look['fur'])} fur, "
+                f"{'female' if gender == 'female' else 'male'}, wearing a {outfit}"
+                + (", glasses" if look.get("glasses") else ""))
+    age = ("old Indian grandmother" if look.get("elder") and gender == "female" else
+           "old Indian man in his 60s" if look.get("elder") else
+           "young Indian woman about 20" if gender == "female" else "young Indian man about 20")
+    hair = "grey" if look.get("elder") else colour_name(look["hair_color"]).replace("dark grey", "black")
+    extras = [word for word, on in (("glasses", look.get("glasses")), ("moustache", look.get("moustache")),
+                                    ("short beard", look.get("beard")), ("small bindi", look.get("bindi")),
+                                    ("earrings", look.get("earrings")), ("headphones round the neck",
+                                                                         look.get("headphones"))) if on]
+    return (f"{name}: a {age}, {_skin(look['skin'])} skin, {HAIR.get(look.get('hair'), 'short')} {hair} hair, "
+            f"wearing a {outfit}" + (", " + ", ".join(extras) if extras else ""))
+
+
+def scene_prompt(story: dict, scene: dict, looks: dict) -> str:
+    on_screen = [role for role in dict.fromkeys(story.get("cast", [])) if role in looks]
+    speaker = scene["speaker"] if scene["speaker"] in looks else (on_screen[0] if on_screen else None)
+    people = "; ".join(describe_look(looks[role]) for role in on_screen)
+    focus = (f"Main focus: {looks[speaker]['name']}, {EMOTION_WORDS.get(scene['emotion'], '')}. " if speaker else "")
+    shot = (scene.get("shot") or "").strip()
+    place = PLACES.get(scene["setting"], PLACES["home"])
+    return f"{STYLE} Scene: {shot} {focus}Setting: {place}. Characters: {people}."[:1900]
+
+
+def enabled() -> bool:
+    return (config.ART_STYLE == "3d" and bool(os.getenv("CLOUDFLARE_ACCOUNT_ID"))
+            and bool(os.getenv("CLOUDFLARE_API_TOKEN")))
+
+
+def _call(session, model: str, prompt: str, seed: int) -> bytes:
+    url = API.format(account=os.environ["CLOUDFLARE_ACCOUNT_ID"], model=model)
+    headers = {"Authorization": f"Bearer {os.environ['CLOUDFLARE_API_TOKEN']}"}
+    if "flux-2" in model:  # the FLUX.2 models take a form, and can draw a true vertical frame
+        fields = {"prompt": prompt, "width": str(config.ART_WIDTH), "height": str(config.ART_HEIGHT),
+                  "seed": str(seed)}
+        response = session.post(url, headers=headers, files={k: (None, v) for k, v in fields.items()}, timeout=180)
+    else:
+        body = {"prompt": prompt, "seed": seed, "width": config.ART_WIDTH, "height": config.ART_HEIGHT}
+        if "schnell" in model:
+            body = {"prompt": prompt, "seed": seed, "steps": 8}
+        response = session.post(url, headers=headers, json=body, timeout=180)
+    if response.status_code >= 400:
+        raise RuntimeError(f"{model} answered {response.status_code}: {response.text[:200]}")
+    if response.headers.get("content-type", "").startswith("image/"):
+        return response.content
+    data = response.json()
+    image = (data.get("result") or {}).get("image") or data.get("image")
+    if not image:
+        raise RuntimeError(f"{model} sent no picture")
+    return base64.b64decode(image)
+
+
+def cover(image: Image.Image, width: int = config.WIDTH, height: int = config.HEIGHT) -> Image.Image:
+    """Fills the vertical frame: scales the picture up and crops the sides (or top and bottom) evenly."""
+    scale = max(width / image.width, height / image.height)
+    resized = image.convert("RGB").resize((round(image.width * scale), round(image.height * scale)), Image.LANCZOS)
+    left, top = (resized.width - width) // 2, max(0, int((resized.height - height) * .35))
+    return resized.crop((left, top, left + width, top + height))
+
+
+def paint(session, prompt: str, seed: int, out_path: Path) -> Path:
+    """One picture, trying each free model in turn, with a short wait between tries."""
+    errors = []
+    for model in config.ART_MODELS:
+        for wait in (0, 10, 30):
+            time.sleep(wait)
+            try:
+                raw = _call(session, model, prompt, seed)
+                with Image.open(io.BytesIO(raw)) as image:
+                    picture = cover(image)
+                picture.save(out_path, "JPEG", quality=92)
+                return out_path
+            except Exception as error:  # noqa: BLE001  one bad answer: try again, then the next model
+                errors.append(str(error)[:160])
+    raise RuntimeError("no picture: " + " | ".join(errors[-3:]))
+
+
+def paint_story(session, story: dict, looks: dict, folder: Path) -> dict[int, Path]:
+    """A picture for every scene except the black ones: {scene index: file}. Raises if any picture fails, so the
+    whole Short falls back to one style instead of mixing two."""
+    folder.mkdir(parents=True, exist_ok=True)
+    pictures = {}
+    for index, scene in enumerate(story["scenes"]):
+        if scene["setting"] == "black":
+            continue
+        seed = (int(story.get("cast_seed", 1)) * 31 + index * 7919) % 2_000_000_000
+        pictures[index] = paint(session, scene_prompt(story, scene, looks), seed, folder / f"scene-{index}.jpg")
+        print(f"Picture {len(pictures)}: scene {index + 1} done")
+    return pictures

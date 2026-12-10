@@ -69,6 +69,14 @@ TTS_STYLE = ("an expressive Indian storyteller speaking natural Hinglish like a 
 OUTRO_VOICE = "Thank you! Aisi aur kahaniyon ke liye, subscribe karo!"
 TTS_SAMPLE_RATE = 24000
 
+# Look: "3d" paints every scene as a Pixar-style 3D picture with Cloudflare's free Workers AI (10,000 free units a
+# day, no card), when the CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN secrets are set. Without them, or if a
+# picture fails, the Short is drawn in the 2D style. "2d" always draws in 2D.
+ART_STYLE = os.getenv("ART_STYLE", "3d")
+ART_MODELS = tuple(filter(None, os.getenv("ART_MODELS", "@cf/black-forest-labs/flux-2-klein-4b,"
+                                                       "@cf/black-forest-labs/flux-1-schnell").split(",")))
+ART_WIDTH, ART_HEIGHT = 768, 1344
+
 # A new cast is drawn for every episode (see cast.py); the script only uses these roles
 ROLES = ("learner", "guide", "friend")
 SPEAKERS = (*ROLES, "narrator")
