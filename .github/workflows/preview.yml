@@ -44,6 +44,9 @@ jobs:
           TTS_PROVIDER: ${{ (inputs.mode == 'voice' || inputs.mode == 'new') && 'gemini' || 'dry' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YOUTUBE_TOKEN_JSON: ${{ inputs.mode == 'new' && secrets.YOUTUBE_TOKEN_JSON || '' }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ART_STYLE: ${{ vars.ART_STYLE || '3d' }}
         run: |
           if [ "$MODE" = "new" ]; then
             time python -m autopilot.run --no-upload
@@ -71,6 +74,13 @@ jobs:
           cp "${video%.mp4}-thumb.jpg" preview/thumb.jpg
           python -c "from PIL import Image; Image.open('preview/thumb.jpg').resize((540, 960)).save('preview/thumb-small.jpg', quality=85)"
           base64 -w 76 preview/thumb-small.jpg | split -l 3000 -d -a 2 - preview/b64/thumb.jpg.part
+          # The 3D scene pictures, when the Short was made in 3D
+          for art in output/*-art/scene-*.jpg; do
+            [ -e "$art" ] || continue
+            name="art-$(basename "$art")"
+            python -c "import sys; from PIL import Image; Image.open(sys.argv[1]).resize((540, 960)).save(sys.argv[2], quality=85)" "$art" "preview/$name"
+            base64 -w 76 "preview/$name" | split -l 3000 -d -a 2 - "preview/b64/$name.part"
+          done
           ls preview/b64 > preview/b64-index.txt
           git config user.name "cartoon-autopilot"
           git config user.email "cartoon-autopilot@users.noreply.github.com"
