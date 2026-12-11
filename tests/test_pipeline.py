@@ -532,7 +532,8 @@ class Pixar3D(unittest.TestCase):
             self.assertEqual(sorted(pictures), wanted)
             from PIL import Image
 
-            self.assertTrue(all(len(shots) == 2 for shots in pictures.values()))  # main shot + reaction close-up
+            # main shot, plus a reaction close-up when ART_SHOTS_PER_SCENE is 2
+            self.assertTrue(all(len(shots) == config.ART_SHOTS_PER_SCENE for shots in pictures.values()))
             with Image.open(pictures[wanted[0]][0]) as image:
                 self.assertEqual(image.size, (config.WIDTH, config.HEIGHT))  # filled to a full vertical frame
         self.assertTrue(all("/ai/run/@cf/" in url for url, _ in session.calls))
