@@ -1,38 +1,38 @@
 {
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "diagnosis": [
-    "Titles framing an immediate relatable blunder starting with 'Jab...' paired with 'twist_story' and 'day_one' formats generated the strongest viewership (career at 1,193 views and comedy at 702 views).",
-    "Explicit tutorial or lecture phrasing ('Ye rule try karo', 'AI Se Sahi Answer Kaise Laye?') drastically underperformed, gaining under 65 views.",
-    "Sequels and multi-part tagging consistently saw massive drops, such as career dropping from 1,193 views to 44 views in Part 2.",
-    "Inner monologue and comparative styles ('inner_voice' with 8 views, 'two_paths' with 44 views) failed to engage audiences compared to situational real-world stakes."
+    "Twist stories and comedy skits performed best, averaging over 500 views, while inner voice and multi-part formats struggled heavily.",
+    "Career, ai_tech, and comedy pillars generated significantly higher views than self_growth or money topics.",
+    "Titles starting with 'Jab' and highlighting an immediate relatable mishap drove the top performing views.",
+    "Part 2 videos and dry instructional titles failed to connect, earning very few views."
   ],
-  "plan": "Double down on standalone situational blunders across career and comedy pillars using 'Jab [mistake happens]' framing. Open within the first two seconds right in the middle of active distress (e.g., blanking out mid-meeting or an overloaded desk) with zero backstory setup. Conclude each story with an organic, grounded twist where the plan unravels naturally, embedding the takeaway directly into the comedic consequence without preaching or advice. Strictly keep every episode fully standalone with no sequel or multi-part tags. Next test: run an 'emotional_story' in career featuring a relatable early setback to see if earnest emotional resonance can match the viral traction of panic-based twists.",
+  "plan": "Lean into standalone career and ai_tech stories using twist_story and comedy_skit formats. Open the first two seconds directly in the middle of a funny panic or mistake with no intro setup. End with a natural, humorous consequence instead of a lecture. Keep using the 'Jab [situation]' title pattern for clear, honest matches. Next test: try a day_one format in the career pillar with an everyday workplace misunderstanding to check if fresh narrative angles beat recurring formats.",
   "favour_pillars": [
     "career",
-    "comedy"
+    "ai_tech"
   ],
   "avoid_pillars": [
-    "ai_tech"
+    "money"
   ],
   "favour_formats": [
     "twist_story",
-    "day_one"
+    "comedy_skit"
   ],
   "avoid_formats": [
-    "two_paths",
-    "inner_voice"
+    "inner_voice",
+    "two_paths"
   ],
   "sequel": null,
   "winners": [
     {
-      "title": "Jab interview mein script hi bhool gaya 😱",
-      "topic": "Nikhil tries two different interview paths, choosing a heavily memorized script over a real conversation, leading to a funny rejection twist.",
-      "views": 1193
+      "title": "Jab AI se leave letter likhwaya 😱",
+      "topic": "Karan blindly copy-pastes an AI-generated leave email without re-checking it, leaving standard placeholder bracket text inside the final message to his boss.",
+      "views": 1073
     },
     {
       "title": "Jab to-do list mein 20 kaam likh diye 😱",
       "topic": "Kavya tries to finish twenty office tasks at once and accomplishes nothing, until Robo Rani helps her focus on one priority each day, leading to a hilarious oversight.",
-      "views": 702
+      "views": 737
     }
   ]
 }
