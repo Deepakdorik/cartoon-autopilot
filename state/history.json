@@ -41,10 +41,10 @@
       }
     },
     "stats": {
-      "views": 1073,
+      "views": 1074,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-12T05:24+05:30"
+      "checked": "2026-12-13T04:12+05:30"
     }
   },
   {
@@ -89,10 +89,10 @@
       }
     },
     "stats": {
-      "views": 1149,
+      "views": 1151,
       "likes": 4,
       "comments": 0,
-      "checked": "2026-12-12T05:24+05:30"
+      "checked": "2026-12-13T04:12+05:30"
     }
   },
   {
@@ -140,7 +140,7 @@
       "views": 8,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-12T05:24+05:30"
+      "checked": "2026-12-13T04:12+05:30"
     }
   },
   {
@@ -184,7 +184,7 @@
       "views": 5,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-12T05:24+05:30"
+      "checked": "2026-12-13T04:12+05:30"
     }
   },
   {
@@ -228,7 +228,7 @@
       "views": 62,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-12T05:24+05:30"
+      "checked": "2026-12-13T04:12+05:30"
     }
   },
   {
@@ -272,7 +272,7 @@
       "views": 120,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-12T05:24+05:30"
+      "checked": "2026-12-13T04:12+05:30"
     }
   },
   {
@@ -317,7 +317,7 @@
       "views": 125,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-12T05:24+05:30"
+      "checked": "2026-12-13T04:12+05:30"
     }
   },
   {
@@ -362,7 +362,7 @@
       "views": 150,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-12T05:24+05:30"
+      "checked": "2026-12-13T04:12+05:30"
     }
   },
   {
@@ -407,7 +407,7 @@
       "views": 1193,
       "likes": 9,
       "comments": 0,
-      "checked": "2026-12-12T05:24+05:30"
+      "checked": "2026-12-13T04:12+05:30"
     }
   },
   {
@@ -457,7 +457,7 @@
       "views": 409,
       "likes": 2,
       "comments": 0,
-      "checked": "2026-12-12T05:24+05:30"
+      "checked": "2026-12-13T04:12+05:30"
     }
   },
   {
@@ -507,7 +507,7 @@
       "views": 44,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-12T12:15+05:30"
+      "checked": "2026-12-13T04:12+05:30"
     }
   },
   {
@@ -546,13 +546,18 @@
         "views": 358,
         "likes": 2,
         "comments": 0
+      },
+      "7": {
+        "views": 358,
+        "likes": 2,
+        "comments": 0
       }
     },
     "stats": {
       "views": 358,
       "likes": 2,
       "comments": 0,
-      "checked": "2026-12-12T12:15+05:30"
+      "checked": "2026-12-13T04:12+05:30"
     }
   },
   {
@@ -586,13 +591,18 @@
         "views": 11,
         "likes": 1,
         "comments": 0
+      },
+      "6": {
+        "views": 11,
+        "likes": 1,
+        "comments": 0
       }
     },
     "stats": {
       "views": 11,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-12T12:15+05:30"
+      "checked": "2026-12-13T04:12+05:30"
     }
   },
   {
@@ -621,13 +631,18 @@
         "views": 780,
         "likes": 3,
         "comments": 0
+      },
+      "5": {
+        "views": 780,
+        "likes": 3,
+        "comments": 0
       }
     },
     "stats": {
       "views": 780,
       "likes": 3,
       "comments": 0,
-      "checked": "2026-12-12T12:15+05:30"
+      "checked": "2026-12-13T04:12+05:30"
     }
   },
   {
@@ -651,13 +666,18 @@
         "views": 1118,
         "likes": 6,
         "comments": 0
+      },
+      "4": {
+        "views": 1212,
+        "likes": 6,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 1118,
+      "views": 1212,
       "likes": 6,
       "comments": 0,
-      "checked": "2026-12-12T12:15+05:30"
+      "checked": "2026-12-13T04:12+05:30"
     }
   },
   {
@@ -676,13 +696,18 @@
         "views": 1483,
         "likes": 5,
         "comments": 0
+      },
+      "3": {
+        "views": 1484,
+        "likes": 5,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 1483,
+      "views": 1484,
       "likes": 5,
       "comments": 0,
-      "checked": "2026-12-12T12:15+05:30"
+      "checked": "2026-12-13T04:12+05:30"
     }
   },
   {
@@ -695,6 +720,19 @@
     "title": "Jab Aarav ne resume mein jhoot bol diya 😱",
     "video_id": "DeYlSlQbikM",
     "sources": [],
-    "news_url": ""
+    "news_url": "",
+    "daily": {
+      "2": {
+        "views": 3,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 3,
+      "likes": 0,
+      "comments": 0,
+      "checked": "2026-12-13T04:12+05:30"
+    }
   }
 ]
