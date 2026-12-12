@@ -1,15 +1,15 @@
 # 7-day performance
 
-Updated 12 Dec 2026, 12:01 PM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
+Updated 12 Dec 2026, 12:15 PM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
 
-**Last 7 days:** 6 Shorts, 3,878 views, 17 likes, 0 comments.
+**Last 7 days:** 6 Shorts, 3,794 views, 17 likes, 0 comments.
 
-**Best so far:** [Jab TV par saare photos chal gaye 😱 | Desi Comedy](https://www.youtube.com/shorts/qoFiIbqcFxU) with 1,481 views.
+**Best so far:** [Jab TV par saare photos chal gaye 😱 | Desi Comedy](https://www.youtube.com/shorts/qoFiIbqcFxU) with 1,483 views.
 
 | Uploaded | Title | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 | Day 6 | Day 7 | Likes | Comments |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-11 noon | [Jab TV par saare photos chal gaye 😱 / Desi Comedy](https://www.youtube.com/shorts/qoFiIbqcFxU) |  | 1,481 |  |  |  |  |  | 5 | 0 |
-| 2026-12-10 noon | [Jab AI se leave letter likhwaya 😱](https://www.youtube.com/shorts/sDLFU9npKxg) |  | 1,073 | 1,204 |  |  |  |  | 6 | 0 |
+| 2026-12-11 noon | [Jab TV par saare photos chal gaye 😱 / Desi Comedy](https://www.youtube.com/shorts/qoFiIbqcFxU) |  | 1,483 |  |  |  |  |  | 5 | 0 |
+| 2026-12-10 noon | [Jab AI se leave letter likhwaya 😱](https://www.youtube.com/shorts/sDLFU9npKxg) |  | 1,073 | 1,118 |  |  |  |  | 6 | 0 |
 | 2026-12-09 noon | [Jab to-do list mein 20 kaam likh diye 😱](https://www.youtube.com/shorts/rIdWrdrShzk) |  | 702 | 739 | 780 |  |  |  | 3 | 0 |
 | 2026-12-08 noon | [Jab discount dekh kar bank khali hua 😱](https://www.youtube.com/shorts/GoM2fC4vdhc) |  | 6 | 8 | 11 | 11 |  |  | 1 | 0 |
 | 2026-12-07 noon | [Jab office mein heavy English bol di 😱](https://www.youtube.com/shorts/dhWmKDlP3n0) |  | 344 | 358 | 358 | 358 | 358 |  | 2 | 0 |

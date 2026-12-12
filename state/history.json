@@ -507,7 +507,7 @@
       "views": 44,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-12T12:01+05:30"
+      "checked": "2026-12-12T12:15+05:30"
     }
   },
   {
@@ -552,7 +552,7 @@
       "views": 358,
       "likes": 2,
       "comments": 0,
-      "checked": "2026-12-12T12:01+05:30"
+      "checked": "2026-12-12T12:15+05:30"
     }
   },
   {
@@ -592,7 +592,7 @@
       "views": 11,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-12T12:01+05:30"
+      "checked": "2026-12-12T12:15+05:30"
     }
   },
   {
@@ -627,7 +627,7 @@
       "views": 780,
       "likes": 3,
       "comments": 0,
-      "checked": "2026-12-12T12:01+05:30"
+      "checked": "2026-12-12T12:15+05:30"
     }
   },
   {
@@ -648,16 +648,16 @@
         "comments": 0
       },
       "3": {
-        "views": 1204,
+        "views": 1118,
         "likes": 6,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1204,
+      "views": 1118,
       "likes": 6,
       "comments": 0,
-      "checked": "2026-12-12T12:01+05:30"
+      "checked": "2026-12-12T12:15+05:30"
     }
   },
   {
@@ -673,16 +673,28 @@
     "news_url": "",
     "daily": {
       "2": {
-        "views": 1481,
+        "views": 1483,
         "likes": 5,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1481,
+      "views": 1483,
       "likes": 5,
       "comments": 0,
-      "checked": "2026-12-12T12:01+05:30"
+      "checked": "2026-12-12T12:15+05:30"
     }
+  },
+  {
+    "date": "2026-12-12",
+    "slot": "noon",
+    "topic": "Aarav tries to fake his online resume skills with bold claims, but Minku tests him on the spot with a basic task, revealing his actual lack of practice.",
+    "format": "twist_story",
+    "pillar": "kismat",
+    "sequel_of": "",
+    "title": "Jab Aarav ne resume mein jhoot bol diya 😱",
+    "video_id": "DeYlSlQbikM",
+    "sources": [],
+    "news_url": ""
   }
 ]
