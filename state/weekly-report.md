@@ -1,17 +1,17 @@
-# Daily review: 2026-12-11
+# Daily review: 2026-12-12
 
 Made automatically from YouTube view counts, every day. The plan below steers the next Shorts.
 
 ## Why some Shorts did better
 
-- Twist stories and comedy skits performed best, averaging over 500 views, while inner voice and multi-part formats struggled heavily.
-- Career, ai_tech, and comedy pillars generated significantly higher views than self_growth or money topics.
-- Titles starting with 'Jab' and highlighting an immediate relatable mishap drove the top performing views.
-- Part 2 videos and dry instructional titles failed to connect, earning very few views.
+- Top videos (career twist_story at 1193 views, ai_tech comedy_skit at 1080 views, comedy day_one at 780 views) focus on relatable panic moments around workplace blunders and tech mishaps.
+- twist_story (776 avg), comedy_skit (602 avg), and day_one (594 avg) heavily outperform formats like two_paths (44 views) and inner_voice (11 views).
+- Sequels and multi-part tags struggle sharply: the interview Part 2 dropped to 44 views compared to 1193 views for the original standalone story.
+- Titles starting with 'Jab [relatable disaster] 😱' continue to pull the strongest traffic, whereas instructional or tip-based titles fall below 100 views.
 
 ## Plan for the next uploads
 
-Lean into standalone career and ai_tech stories using twist_story and comedy_skit formats. Open the first two seconds directly in the middle of a funny panic or mistake with no intro setup. End with a natural, humorous consequence instead of a lecture. Keep using the 'Jab [situation]' title pattern for clear, honest matches. Next test: try a day_one format in the career pillar with an everyday workplace misunderstanding to check if fresh narrative angles beat recurring formats.
+Double down on standalone career and ai_tech stories using twist_story and comedy_skit formats. Hook viewers in the first two seconds right in the thick of the blunder without any preamble or setup. End with a funny, natural consequence rather than a moral lecture. Keep using the proven 'Jab [situation] 😱' title phrasing, avoiding multi-part sequels. Next test: produce a comedy_skit in the self_growth pillar focusing on a relatable habit blunder to see if comedic storytelling can elevate self-improvement numbers.
 
 Shown more often: career, ai_tech, twist_story, comedy_skit. Shown less often: money, inner_voice, two_paths.
 
@@ -20,15 +20,15 @@ Shown more often: career, ai_tech, twist_story, comedy_skit. Shown less often: m
 | Series or style | Shorts | Average views |
 |---|---|---|
 | self_growth | 1 | 150 |
-| comedy | 2 | 431 |
-| ai_tech | 2 | 539 |
+| comedy | 2 | 452 |
+| ai_tech | 2 | 542 |
 | money | 3 | 161 |
 | english | 2 | 239 |
 | career | 2 | 618 |
 | emotional_story | 1 | 150 |
-| comedy_skit | 2 | 599 |
+| comedy_skit | 2 | 602 |
 | twist_story | 2 | 776 |
-| day_one | 2 | 573 |
+| day_one | 2 | 594 |
 | two_paths | 1 | 44 |
 | inner_voice | 1 | 11 |
 
@@ -38,9 +38,9 @@ Shown more often: career, ai_tech, twist_story, comedy_skit. Shown less often: m
 |---|---|---|---|---|---|---|
 | 2026-12-03 | 1193 | 9 | 0 | career | twist_story | Jab interview mein script hi bhool gaya 😱 |
 | 2026-11-26 | 1149 | 4 | 0 | old comedy | dadi_wins | Bunty ka smart home disaster 😂 |
+| 2026-12-10 | 1080 | 4 | 0 | ai_tech | comedy_skit | Jab AI se leave letter likhwaya 😱 |
 | 2026-11-25 | 1073 | 0 | 0 | old comedy | plan_backfires | Bunty Ka Bluetooth Automation Trick |
-| 2026-12-10 | 1073 | 4 | 0 | ai_tech | comedy_skit | Jab AI se leave letter likhwaya 😱 |
-| 2026-12-09 | 737 | 2 | 0 | comedy | day_one | Jab to-do list mein 20 kaam likh diye 😱 |
+| 2026-12-09 | 780 | 3 | 0 | comedy | day_one | Jab to-do list mein 20 kaam likh diye 😱 |
 | 2026-12-05 | 409 | 2 | 0 | money | day_one | Jab sale dekh kar saari salary khatam kar di 😱 |
 | 2026-12-07 | 358 | 2 | 0 | english | twist_story | Jab office mein heavy English bol di 😱 |
 | 2026-12-02 | 150 | 1 | 0 | self_growth | emotional_story | Day 1 phir se shuru karna padega 📱 |

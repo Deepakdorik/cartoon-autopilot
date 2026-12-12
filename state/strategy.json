@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-11",
+  "updated": "2026-12-12",
   "diagnosis": [
-    "Twist stories and comedy skits performed best, averaging over 500 views, while inner voice and multi-part formats struggled heavily.",
-    "Career, ai_tech, and comedy pillars generated significantly higher views than self_growth or money topics.",
-    "Titles starting with 'Jab' and highlighting an immediate relatable mishap drove the top performing views.",
-    "Part 2 videos and dry instructional titles failed to connect, earning very few views."
+    "Top videos (career twist_story at 1193 views, ai_tech comedy_skit at 1080 views, comedy day_one at 780 views) focus on relatable panic moments around workplace blunders and tech mishaps.",
+    "twist_story (776 avg), comedy_skit (602 avg), and day_one (594 avg) heavily outperform formats like two_paths (44 views) and inner_voice (11 views).",
+    "Sequels and multi-part tags struggle sharply: the interview Part 2 dropped to 44 views compared to 1193 views for the original standalone story.",
+    "Titles starting with 'Jab [relatable disaster] 😱' continue to pull the strongest traffic, whereas instructional or tip-based titles fall below 100 views."
   ],
-  "plan": "Lean into standalone career and ai_tech stories using twist_story and comedy_skit formats. Open the first two seconds directly in the middle of a funny panic or mistake with no intro setup. End with a natural, humorous consequence instead of a lecture. Keep using the 'Jab [situation]' title pattern for clear, honest matches. Next test: try a day_one format in the career pillar with an everyday workplace misunderstanding to check if fresh narrative angles beat recurring formats.",
+  "plan": "Double down on standalone career and ai_tech stories using twist_story and comedy_skit formats. Hook viewers in the first two seconds right in the thick of the blunder without any preamble or setup. End with a funny, natural consequence rather than a moral lecture. Keep using the proven 'Jab [situation] 😱' title phrasing, avoiding multi-part sequels. Next test: produce a comedy_skit in the self_growth pillar focusing on a relatable habit blunder to see if comedic storytelling can elevate self-improvement numbers.",
   "favour_pillars": [
     "career",
     "ai_tech"
@@ -27,12 +27,12 @@
     {
       "title": "Jab AI se leave letter likhwaya 😱",
       "topic": "Karan blindly copy-pastes an AI-generated leave email without re-checking it, leaving standard placeholder bracket text inside the final message to his boss.",
-      "views": 1073
+      "views": 1080
     },
     {
       "title": "Jab to-do list mein 20 kaam likh diye 😱",
       "topic": "Kavya tries to finish twenty office tasks at once and accomplishes nothing, until Robo Rani helps her focus on one priority each day, leading to a hilarious oversight.",
-      "views": 737
+      "views": 780
     }
   ]
 }
