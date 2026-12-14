@@ -800,26 +800,76 @@ def make_music(seed: int, seconds: float, rate: int) -> np.ndarray:
     return out / max(1e-6, float(np.abs(out).max()))
 
 
+# Creepy lullabies for the music box, as semitones above the key's root (minor key, with the eerie raised 7th).
+# The first demo's plain low drone was "not real music" to the owner (14 Dec 2026): horror Shorts use a slow,
+# slightly out-of-tune music-box melody over dark strings.
+LULLABIES = (
+    (19, 12, 15, 14, 19, 12, 15, 11, 20, 12, 15, 14, 19, 17, 15, 14),
+    (12, 15, 19, 24, 23, 19, 15, 14, 12, 15, 19, 20, 19, 15, 14, 11),
+    (24, 19, 15, 19, 23, 19, 14, 19, 24, 20, 17, 20, 19, 15, 11, 12),
+)
+# Dark chord progression, two bars each: i, VI, iv, V (for A minor: Am, F, Dm, E)
+CHORDS = ((0, 3, 7), (-4, 0, 3), (5, 8, 12), (7, 11, 14))
+
+
+def _music_box_note(freq: float, length: int, rate: int) -> np.ndarray:
+    t = np.arange(length) / rate
+    wobble = 1 + .003 * np.sin(math.tau * 5.5 * t)  # the old, slightly warped music box
+    phase = math.tau * freq * np.cumsum(wobble) / rate
+    tone = np.sin(phase) + .45 * np.sin(2 * phase) + .2 * np.sin(3.01 * phase) + .08 * np.sin(5.4 * phase)
+    tone += .5 * np.sin(phase * 1.006)  # a second, detuned tine: the eerie beating sound
+    return tone * np.exp(-t * 2.6) * np.minimum(1, t * 400)
+
+
+def _string_chord(freqs, length: int, rate: int) -> np.ndarray:
+    t = np.arange(length) / rate
+    out = np.zeros(length)
+    for freq in freqs:
+        for detune in (.997, 1.0, 1.004):  # an ensemble of slightly out-of-tune strings
+            phase = math.tau * freq * detune * t
+            out += np.sin(phase) + .35 * np.sin(2 * phase) + .15 * np.sin(3 * phase)
+    fade = np.minimum(1, t / 1.2) * np.minimum(1, (length / rate - t) / .6)  # slow swell in and out
+    return out * fade * (.8 + .2 * np.sin(math.tau * 6 * t))  # a little tremolo
+
+
 def make_horror_music(seed: int, seconds: float, rate: int) -> np.ndarray:
-    """An original dread bed: a low detuned drone that slowly swells, a slow heartbeat, and a faint high,
-    out-of-tune shimmer. Made in code for each video, so there is no Content ID risk."""
+    """An original horror score for each video: a slow minor-key music-box lullaby with echoes, over dark string
+    chords and a low drone. Composed in code, so there is no Content ID risk."""
     rng = random.Random(seed)
     samples = int(seconds * rate)
-    t = np.arange(samples) / rate
-    root = rng.choice([49.0, 55.0, 58.27, 61.74])  # very low notes
-    swell = .55 + .45 * np.sin(math.tau * t / rng.uniform(7, 11)) ** 2
-    drone = (np.sin(math.tau * root * t) + .7 * np.sin(math.tau * root * 1.007 * t)
-             + .35 * np.sin(math.tau * root * 1.5 * t + 1)) * swell
-    shimmer = .12 * np.sin(math.tau * root * 16.9 * t) * (.5 + .5 * np.sin(math.tau * t / 5.3))
-    out = drone + shimmer
-    beat = heartbeat(rate)
-    period = 60 / rng.choice([54, 60, 66])
-    start = 0.4
-    while start * rate < samples:
-        at = int(start * rate)
-        end = min(samples, at + len(beat))
-        out[at:end] += beat[:end - at] * 2.2
-        start += period
+    out = np.zeros(samples + rate * 4)
+    root = rng.choice([220.0, 207.65, 233.08, 196.0])  # A, G#, A# or G
+    melody = rng.choice(LULLABIES)
+    beat = 60 / rng.choice([66, 72, 76])
+    step = int(beat / 2 * rate)  # eighth notes
+    bar = step * 8
+    # Music box: one bar of silence first so the opening line and the boom land on their own
+    position, index = bar // 2, 0
+    while position < samples:
+        note = melody[index % len(melody)]
+        if index % 16 != 15:  # a breath at the end of every phrase
+            out[position:position + step * 3] += _music_box_note(root * 2 ** (note / 12), step * 3, rate)[
+                :len(out[position:position + step * 3])] * .5
+        position += step
+        index += 1
+    # Strings: the chord progression, two bars per chord, an octave below the melody
+    position, index = 0, 0
+    while position < samples:
+        chord = CHORDS[index % len(CHORDS)]
+        length = bar * 2
+        part = _string_chord([root / 2 * 2 ** (n / 12) for n in chord], length, rate)
+        out[position:position + length] += part[:len(out[position:position + length])] * .12
+        position += length
+        index += 1
+    # Low drone on the root, slowly swelling
+    t = np.arange(len(out)) / rate
+    out += (np.sin(math.tau * root / 4 * t) + .5 * np.sin(math.tau * root / 4 * 1.005 * t)) * .35 * (
+        .6 + .4 * np.sin(math.tau * t / 9) ** 2)
+    # Echo, like a big empty house
+    for delay, gain in ((.37, .35), (.74, .2), (1.11, .1)):
+        shift = int(delay * rate)
+        out[shift:] += out[:-shift] * gain
+    out = out[:samples]
     return (out / max(1e-6, float(np.abs(out).max()))).astype(np.float32)
 
 
@@ -947,7 +997,7 @@ def mix_audio(clips: list[np.ndarray], story: dict, seed: int, rate: int):
     has_speech = np.max(np.abs(speech)) > 1e-4
     # A fuller music bed (it was 5%, so the gaps between lines felt empty); the voice stays clearly on top. The
     # low horror drone needs a little more level to be felt on phone speakers.
-    level = (.18 if has_speech else .22) if scary else (.1 if has_speech else .14)
+    level = (.16 if has_speech else .22) if scary else (.1 if has_speech else .14)
     mixed = speech * .9 + music * level
     starts = np.cumsum([0] + durations[:-1])
     effects = sound_cues(story, starts, durations, rate)

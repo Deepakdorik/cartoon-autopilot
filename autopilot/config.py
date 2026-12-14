@@ -218,12 +218,18 @@ HORROR_PILLARS = ("horror", "horror_comedy")
 # puppets cannot be scary. Without the free Cloudflare account they fall back to 2D.
 PICTURE_PILLARS = HORROR_PILLARS
 # The horror narrator: a different voice and delivery from the comedy storyteller
-HORROR_VOICE = "Enceladus"  # Gemini's breathy voice: good for a near-whisper
-HORROR_TTS_STYLE = ("a gripping Indian horror storyteller telling a true night-time story in natural Hinglish: "
-                    "low, slow and close to the microphone, almost a whisper in tense moments, pauses that build "
-                    "dread, a sudden sharp gasp or louder line on the scare, the first line said with instant "
-                    "tension and no pause before it; in a funny horror story, switch to quick comic timing on the "
-                    "punchline")
+# The first demo's breathy "Enceladus" read sounded robotic to the owner (14 Dec 2026): a gravelly, warmer voice
+# and a performance brief that asks for a real person reliving a memory, not a reading
+HORROR_VOICE = "Algenib"
+HORROR_TTS_STYLE = ("a real young Indian person telling friends, late at night, something terrifying that happened "
+                    "to them, in natural spoken Hinglish with native Hindi pronunciation. Not a reading and not an "
+                    "announcer: it is a memory they are reliving. Their voice is warm and human but uneasy; it "
+                    "breathes, hesitates on '...', trembles a little when they are scared, drops to a hushed, "
+                    "intimate whisper on the creepy details, and speeds up with real panic on the scare. Every line "
+                    "has a different feeling: curious, confused, frightened, then frozen. Each character sounds "
+                    "different: an old woman's voice sounds older and softer, a ghost's line slow and cold. Start "
+                    "the first line at once with tension; leave a heavy pause before the last line. In a funny "
+                    "horror story, the scare is real and the punchline has quick comic timing.")
 HORROR_OUTRO_VOICE = "Agli bhootiya raat ki kahani ke liye subscribe karo... agar himmat hai!"
 HORROR_OUTRO_LINE = "Agli bhootiya kahani ke liye"
 # Each series keeps the same characters (same names, faces and colours) in every episode, like the big Hindi

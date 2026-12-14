@@ -29,8 +29,10 @@ HORROR_STYLE = ("dark atmospheric 2D digital illustration, Indian horror comic a
                 "clean ink outlines, cold blue-green moonlight, deep black shadows, one warm flickering light "
                 "source, thin mist, eerie cinematic composition, strong readable facial expressions, the main "
                 "character large in the frame, shown from the waist up. Everyone is in their twenties or older. "
-                "Spooky and suspenseful, no blood, no gore, no injuries. Not photorealistic. No text, no letters, "
-                "no logos, no watermark.")
+                "Spooky and suspenseful, no blood, no gore, no injuries. Every face has clean, smooth, unmarked "
+                "skin: no red marks, red spots, stains, scratches, bruises, scars or face paint, and no bindi "
+                "(the first demo drew a red mark on a cheek that looked like blood). Not photorealistic. No text, "
+                "no letters, no logos, no watermark.")
 HORROR_PLACES = {
     "studio": "an empty, dark old TV studio at night with one flickering light",
     "home": "an old Indian village house at night, dim yellow bulb, long shadows, a half-open wooden door",
@@ -143,6 +145,9 @@ def scene_prompt(story: dict, scene: dict, looks: dict, reaction: bool = False) 
     """The picture for a scene. reaction=True is the second shot the camera cuts to: a tight close-up of the other
     character reacting (or of the speaker's face, when nobody else is in the scene), for a real cut, not a zoom."""
     STYLE, PLACES = style_and_places(story)  # noqa: N806  the horror series has its own look
+    if horror(story):
+        # A red bindi drifted into a red mark on a cheek (looked like blood): the horror cast wears no bindi
+        looks = {role: {**look, "bindi": False} for role, look in looks.items()}
     on_screen = [role for role in dict.fromkeys(story.get("cast", [])) if role in looks]
     speaker = scene["speaker"] if scene["speaker"] in looks else (on_screen[0] if on_screen else None)
     shot = (scene.get("shot") or "").strip()
