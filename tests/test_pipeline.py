@@ -516,6 +516,17 @@ class Video(unittest.TestCase):
         self.assertTrue(any(sound is render.boom(rate) for _, sound in cues))  # scares hit with a boom
         audio, _ = render.mix_audio([np.zeros(rate * 3, dtype=np.float32) for _ in horror["scenes"]], horror, 1, rate)
         self.assertGreater(np.abs(audio).max(), 1000)
+        # real music: the music-box melody plays notes (bright, changing pitch), not only a low hum
+        music = render.make_horror_music(5, 12.0, rate)
+        self.assertEqual(len(music), 12 * rate)
+        spectrum = np.abs(np.fft.rfft(music[rate * 3:rate * 9]))
+        freqs = np.fft.rfftfreq(rate * 6, 1 / rate)
+        self.assertGreater(spectrum[(freqs > 300) & (freqs < 1500)].sum(), spectrum[freqs < 120].sum() * .5)
+        # no bindi in horror pictures (it drifted into a blood-like mark), and the style forbids face marks
+        with_bindi = {role: {**look, "bindi": True} for role, look in looks.items()}
+        prompt = art.scene_prompt(horror, horror["scenes"][1], with_bindi)
+        self.assertNotIn("small bindi", prompt)
+        self.assertIn("no red marks", prompt)
 
     def test_pop_up_keyword_is_drawn_in_its_scene(self):
         story = full_story()
