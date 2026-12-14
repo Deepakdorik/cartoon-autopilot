@@ -25,16 +25,23 @@ TREND_CATEGORY_IDS = ("1", "23", "27")  # Film & Animation, Comedy, Education
 # Both channels share one free Google project: 10,000 upload units a day, about 1,650 per Short, so the two
 # channels together can post at most about 5 Shorts a day (3 here + 2 science).
 MAX_UPLOADS_PER_DAY = 3
-# Good viewing windows (India time, start hour to end hour): lunch break, after school/college, and prime time.
-# A cartoon finished outside them is uploaded as private and YouTube makes it public at the next window's start
-# (GitHub sometimes runs the job hours late; 3 AM uploads got few views).
-LIVE_WINDOWS = ((12, 14), (16, 18), (19, 23))
-SLOTS = (("noon", 14), ("afternoon", 18), ("evening", 24))  # slot name, ends before this hour
+# Good viewing windows (India time, start hour to end hour): lunch break, the trip home after work/college, and
+# night prime time (8-11 PM, when most Indians scroll Shorts). Moved from 4-6 PM and 7 PM on 14 Dec 2026: the
+# grown-up office/family audience is mostly busy at 4 PM. A cartoon finished outside them is uploaded as private and
+# YouTube makes it public at the next window's start (GitHub sometimes runs the job hours late; 3 AM uploads got
+# few views).
+LIVE_WINDOWS = ((12, 14), (17, 19), (20, 23))
+SLOTS = (("noon", 15), ("afternoon", 20), ("evening", 24))  # slot name, ends before this hour
 
 # Story hashtags come first (YouTube shows the first 3 above the title), then these. Keep the total under 10:
 # YouTube ignores every hashtag on a video that has more than 15.
 BASE_HASHTAGS = ("#Shorts", "#ToonDhamaka", "#HindiCartoon", "#Animation")
 MAX_HASHTAGS = 10
+# Hashtags that say nothing about the video; YouTube treats them as spam and they waste the 3 shown above the title
+SPAM_HASHTAGS = {"viral", "viralvideo", "viralshorts", "trending", "trend", "fyp", "foryou", "foryoupage", "explore",
+                 "explorepage", "shortsfeed", "youtubeshorts", "subscribe", "like"}
+# Always-on search phrases, added after the story's own tags while there is room
+BASE_TAGS = ("toon dhamaka", "hindi cartoon story", "desi cartoon comedy")
 TRACK_DAYS = 7  # Each Short's views, likes and comments are recorded every day for its first 7 days
 REPEAT_SIMILARITY = 0.6
 # The review runs every day (the user does not want to wait a week): it judges every Short that is at least

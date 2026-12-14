@@ -54,29 +54,57 @@ def hashtags(short: dict) -> list[str]:
         (r"\b(rupees?|rs\.?|paisa|paise|salary|money)\b", ("#Rupees", "#Paisa")),
     ) if re.search(pattern, title, re.IGNORECASE) for tag in tags]  # only tags that match the video
     for raw in [*short.get("hashtags", [])[:4], *question, *series, *config.BASE_HASHTAGS]:
-        tag = "#" + re.sub(r"[^0-9A-Za-z]", "", raw)
-        if len(tag) > 2 and tag.lower() not in seen:
-            seen.add(tag.lower())
-            found.append(tag)
+        # The writer sometimes returns several hashtags in one item ("#DesiComedy #GharKiKahani funny comedy"):
+        # gluing them made one long useless tag, so every word is its own hashtag
+        for part in re.split(r"[\s#,]+", raw):
+            tag = "#" + re.sub(r"[^0-9A-Za-z]", "", part)
+            if len(tag) > 2 and tag.lower() not in seen and tag[1:].lower() not in config.SPAM_HASHTAGS:
+                seen.add(tag.lower())
+                found.append(tag)
     return found[:config.MAX_HASHTAGS]
+
+
+def search_tags(short: dict, hashtag_list: list[str]) -> list[str]:
+    """Search phrases for the video's tags: the writer's phrases, the series stars' names, then the top hashtags as
+    words. YouTube allows 500 characters of tags in total."""
+    from .series import stars
+
+    names = stars(short) if "cast_seed" in short else None
+    phrases = [*short.get("tags", []), *([f"{names[0]} {names[1]}", f"{names[0]} cartoon"] if names else []),
+               *(t[1:] for t in hashtag_list[:3]), *config.BASE_TAGS]
+    kept, seen, used = [], set(), 0
+    for phrase in phrases:
+        phrase = re.sub(r"[<>#]", "", phrase).strip()
+        if not phrase or phrase.lower() in seen or used + len(phrase) + 1 > 480:
+            continue
+        seen.add(phrase.lower())
+        kept.append(phrase)
+        used += len(phrase) + 1
+    return kept[:15]
 
 
 def build_body(short: dict, publish_at: datetime | None = None) -> dict:
     tags = hashtags(short)
     note = config.PILLARS.get(short.get("pillar", ""), {}).get("note", "")
+    from .series import outro_line
+
+    # The story and its comment question come first: that is what viewers see when they open the description.
+    # YouTube still shows the first 3 hashtags above the title wherever they are.
+    follow = outro_line(short) if "cast_seed" in short else "Aisi aur kahaniyon ke liye"
     description = (
-        f"{' '.join(tags)}\n\n"
         f"{short['description'].strip()}\n\n"
+        f"{follow} Toon Dhamaka follow karo 🔔\n\n"
         + (f"{note}\n\n" if note else "")
-        + "Original animated characters, new in every episode. Script, voice and animation are made with AI tools.\n"
+        + f"{' '.join(tags)}\n\n"
+        "Original animated characters. Script, voice and animation are made with AI tools.\n"
         "The characters and their story are fictional."
     )
-    keywords = list(dict.fromkeys([*short["tags"], *(t[1:] for t in tags[:3])]))
+    keywords = search_tags(short, tags)
     body = {
         "snippet": {
             "title": short["title"].strip()[:100],
             "description": description[:4900],
-            "tags": keywords[:15],
+            "tags": keywords,
             "categoryId": config.YOUTUBE_CATEGORY_ID,
             "defaultLanguage": "hi",
             "defaultAudioLanguage": "hi",

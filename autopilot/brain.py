@@ -217,8 +217,11 @@ Rules:
   not like a lesson. Patterns that work: "Usne 3 saal se kisi ki aankhon mein nahi dekha", "Jab Papa ne meri
   screen time dekh li", "Day 1 phir se", "Salary aayi... aur 5 din mein gayab", "POV: ...", "Ghamandi chacha ki
   akad ek din mein tooti". A short, plain, human sentence beats a keyword list; never stuff numbers or units.
-  Then one fitting emoji, and you may add a short search tail people type, like "| Hindi Cartoon Story" or
-  "| Desi Comedy", if the whole title stays under 65 characters.
+  Then ONE emoji that fits this exact story (😂 funny fail, 🤦 facepalm, 😭 sad or relatable pain, 🙈 caught or
+  embarrassed, 🤯 twist, 😳 awkward, 😱 real shock); do not default to 😱. You may add a short search tail people
+  type, like "| Hindi Cartoon Story" or "| Desi Comedy", if the whole title stays under 65 characters.
+  Titles that start with "Jab ..." (when something happened) have done best on this channel; use them often but
+  not always.
   No ALL CAPS words, no hashtags, no made-up statistics, no "shocking", "100%", "guaranteed" or promises the video
   does not keep.
 - thumbnail_text: 2 to 4 words (at most 22 characters) in Roman Hinglish, shown huge on the thumbnail next to the
@@ -227,9 +230,10 @@ Rules:
   does not show; no "shocking", "100%" or "you won't believe"; no emoji.
 - description: 2 short lines in Roman Hinglish (not English) that set up the story without spoiling the ending, then a third line
   with one easy question viewers will want to answer in the comments. No links, no asking for likes or subscribers.
-- tags: 8 to 12 search phrases people really type, mixing Hinglish and English.
-- hashtags: 4 hashtags: 2 specific CamelCase ones about this exact topic and 2 popular ones people follow for this
-  kind of video. Do not use #Shorts.""",
+- tags: 8 to 12 search phrases people really type about THIS situation (for example "family group mein galat
+  message", "whatsapp funny hindi"), mixing Hinglish and English, each 2 to 5 words.
+- hashtags: exactly 4, each ONE CamelCase word with no spaces: 2 specific ones about this exact topic and 2 popular
+  ones people follow for this kind of video. Never #Shorts, #Viral, #Trending, #FYP or #ForYou.""",
                STORY_SCHEMA)
 
 
