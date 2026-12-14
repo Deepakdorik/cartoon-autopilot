@@ -67,6 +67,11 @@ def problems(story: dict) -> list[str]:
     cards = [scene.get("card", {}) for scene in scenes]
     on_screen = [story.get("topic", ""), title, thumb, story.get("description", "")]
     on_screen += [scene["caption"] for scene in scenes]
+    stickers = [scene.get("sticker", "").strip() for scene in scenes]
+    on_screen += stickers
+    if any(len(sticker) > 18 or len(sticker.split()) > 3 or CLICKBAIT.search(sticker) or "#" in sticker
+           for sticker in stickers):
+        issues.append("each sticker must be 1 to 3 honest words, at most 16 characters")
     on_screen += [" ".join([card.get("heading", ""), *card.get("lines", [])]) for card in cards]
     combined = " ".join(on_screen)
     for pattern, kind in ((BLOCKED, "blocked word or topic"), (RISKY, "risky money, job or tech claim")):

@@ -54,10 +54,12 @@ STORY_SCHEMA = {
             "type": "array",
             "items": {
                 "type": "object",
-                "required": ["speaker", "voice_text", "caption", "emotion", "action", "setting", "shot", "card"],
+                "required": ["speaker", "voice_text", "caption", "emotion", "action", "setting", "shot", "sticker",
+                             "card"],
                 "properties": {
                     "speaker": {"type": "string", "enum": list(config.SPEAKERS)},
                     "shot": {"type": "string"},
+                    "sticker": {"type": "string"},
                     "voice_text": {"type": "string"},
                     "caption": {"type": "string"},
                     "emotion": {"type": "string", "enum": list(config.EMOTIONS)},
@@ -204,6 +206,10 @@ Rules:
   expression, one or two key props, and the camera (extreme close-up, close-up, medium shot or low angle). Make it
   big and funny or emotional, so the frame alone tells the moment. Scene 1 is a close-up of the main character's
   biggest reaction. No text or signs in the picture. A "black" scene's shot is empty.
+- sticker: ONE to THREE punchy words in Roman Hinglish (at most 16 characters) that slam onto the screen with a
+  sound as the scene starts: the key word of this exact moment, like "SCREENSHOT!", "PAPA ONLINE", "DELETE?",
+  "6 GHANTE", "PAKDA GAYA". It must be true to the scene and different in every scene; no emoji. A "black" scene's
+  sticker is empty, and so is the sticker of a scene that has a card.
 - card: an optional on-screen card, in Roman script, short enough to read at a glance. Use 0 to 2 cards in the
   whole story, only where a number, a rule or a before/after really helps (stories need few cards).
   Scene 1 and "black" scenes use kind "none". Kinds:

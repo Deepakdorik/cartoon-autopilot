@@ -361,6 +361,41 @@ def draw_card(image, draw, stage, card: dict, t: float, duration: float):
 
 # ---------- characters on stage ----------
 
+STICKER_Y = 345  # centre of the pop-up keyword, under the series chips and above the characters' heads
+
+
+def shows_sticker(scene: dict, first: bool) -> bool:
+    """The first scene has the hook words instead, and a card scene has its card."""
+    return (bool((scene.get("sticker") or "").strip()) and not first and not has_card(scene)
+            and scene["setting"] != "black")
+
+
+def draw_sticker(image, stage, text: str, t: float):
+    """A big tilted keyword that slams in with the scene (its sound is in mix_audio), like the fast fact Shorts:
+    the eye gets something new about every two seconds, in time with a sound."""
+    text = screen_text(text).upper().strip()
+    font = heavy(92)
+    while font.size > 50 and font.getlength(text) > SAFE_RIGHT - SAFE_LEFT - 120:
+        font = heavy(font.size - 6)
+    width, height = int(font.getlength(text) + 70), int(font.size * 1.4)
+    tile = Image.new("RGBA", (width + 24, height + 24), (0, 0, 0, 0))
+    tile_draw = ImageDraw.Draw(tile)
+    tile_draw.rounded_rectangle((16, 18, width + 16, height + 18), 28, fill=(0, 0, 0, 150))  # drop shadow
+    tile_draw.rounded_rectangle((4, 4, width + 4, height + 4), 28, fill=(*stage.accent[:3], 255), outline=INK,
+                                width=7)
+    tile_draw.text((width / 2 + 4, height / 2 + 4), text, font=font, fill=INK, anchor="mm")
+    # Slams in: tiny to a little too big in 0.12 s, settles by 0.24 s, then breathes slightly
+    if t < .12:
+        size = .35 + .85 * (t / .12)
+    elif t < .24:
+        size = 1.2 - .2 * ((t - .12) / .12)
+    else:
+        size = 1 + .025 * math.sin((t - .24) * 7)
+    tile = tile.resize((max(1, int(tile.width * size)), max(1, int(tile.height * size))))
+    tile = tile.rotate(4 * math.cos(t * 2.2) - 3, resample=Image.BICUBIC, expand=True)
+    image.paste(tile, (int(W / 2 - tile.width / 2), int(STICKER_Y - tile.height / 2)), tile)
+
+
 def _paste_clipped(dest, sprite, x, y):
     """alpha_composite that also works when the sprite hangs off the frame edge."""
     left, top = max(0, -x), max(0, -y)
@@ -633,6 +668,8 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
         rrect(image, x2, 156, small.getlength(stage.series_label) + 40, 50, 25, stage.accent)
         label(draw, x2 + 20, 181, stage.series_label, small, INK, "lm")
     draw_card(image, draw, stage, scene.get("card") or {}, scene_time, duration)
+    if shows_sticker(scene, first):
+        draw_sticker(image, stage, scene["sticker"], scene_time)
     # 2 to 4 huge hook words (the thumbnail's) slam in on frame one. The full title used to sit here as a 3-line
     # block for 2.5 s; YouTube already shows the title under every Short, so it only crowded the opening.
     if hooking:
@@ -777,6 +814,55 @@ def pop_sound(rate: int) -> np.ndarray:
     return (np.sin(math.tau * np.cumsum(freq) / rate) * np.exp(-t * 30) * .7).astype(np.float32)
 
 
+@lru_cache(maxsize=4)
+def slam(rate: int) -> np.ndarray:
+    """A punchy 'thump-click' for the hook words and each pop-up keyword slamming onto the screen."""
+    t = np.arange(int(.24 * rate)) / rate
+    body = np.sin(math.tau * np.cumsum(45 + 150 * np.exp(-t * 18)) / rate) * np.exp(-t * 13)
+    click = np.random.default_rng(7).uniform(-1, 1, len(t)) * np.exp(-t * 140) * .55
+    return ((body + click) * .85).astype(np.float32)
+
+
+def sound_cues(story: dict, starts, durations, rate: int) -> list[tuple[float, np.ndarray]]:
+    """Every sound effect and when it plays. A study of a fast fact Short (Dec 2026) found a sound hit about every
+    1.8 s and never a quiet moment; ours had 3 to 6 quiet hits in 30 s. Now: a slam for the hook and each pop-up
+    keyword, a soft swish on every camera cut, a pop for reactions and cards, a boing for jumps, a whoosh between
+    places and a chime on the last line."""
+    effects, previous = [(0.0, slam(rate))], None  # the hook words slam in on frame one
+    soft_swish = whoosh(rate) * .45
+    for index, (scene, start) in enumerate(zip(story["scenes"], starts)):
+        duration = durations[index]
+        if scene["action"] in ("jump", "squash"):
+            effects.append((start, boing(rate)))
+        if previous is not None and previous["setting"] != scene["setting"]:
+            effects.append((start - .12, whoosh(rate)))
+        if scene["emotion"] in (*STRONG, "confused") or has_card(scene):
+            effects.append((start + .05, pop_sound(rate)))
+        if shows_sticker(scene, index == 0):
+            effects.append((start + .02, slam(rate)))
+        if has_card(scene):
+            # each later row of an info card pops in with its own sound
+            for row in card_rows(scene["card"], duration)[1:]:
+                effects.append((start + row["reveal"], pop_sound(rate) * .7))
+        elif scene["setting"] != "black":
+            cut = CUT_EVERY
+            while cut < duration - .35:
+                effects.append((start + cut - .06, soft_swish))
+                cut += CUT_EVERY
+        previous = scene
+    last = len(story["scenes"]) - 1  # the thank-you line, when there is one, comes after this
+    effects.append((starts[last] + durations[last] - .9, chime(rate)))
+    # Never more than about 2 s without a sound hit before the quiet black ending: fill longer gaps with a swish
+    ending = starts[last] if story["scenes"][last]["setting"] == "black" else starts[last] + durations[last]
+    times = sorted({0.0, *(at for at, _ in effects if at < ending), float(ending)})
+    for before, after in zip(times, times[1:]):
+        if after - before > 2.2:
+            count = int((after - before) // 1.8)
+            for step in range(1, count + 1):
+                effects.append((before + (after - before) * step / (count + 1), soft_swish))
+    return effects
+
+
 def mix_audio(clips: list[np.ndarray], story: dict, seed: int, rate: int):
     gap = np.zeros(int(GAP_SECONDS * rate), dtype=np.float32)
     parts, durations = [], []
@@ -788,27 +874,18 @@ def mix_audio(clips: list[np.ndarray], story: dict, seed: int, rate: int):
     # The music is built from a rounded duration and can be a sample short or long: match the speech exactly
     music = np.pad(music[:len(speech)], (0, max(0, len(speech) - len(music))))
     has_speech = np.max(np.abs(speech)) > 1e-4
-    mixed = speech * .92 + music * (.05 if has_speech else .1)
+    # A fuller music bed (it was 5%, so the gaps between lines felt empty); the voice stays clearly on top
+    mixed = speech * .9 + music * (.1 if has_speech else .14)
     starts = np.cumsum([0] + durations[:-1])
-    effects = []
-    previous = None
-    for scene, start in zip(story["scenes"], starts):
-        if scene["action"] in ("jump", "squash"):
-            effects.append((start, boing(rate)))
-        if previous is not None and previous["setting"] != scene["setting"]:
-            effects.append((start - .12, whoosh(rate)))
-        if scene["emotion"] in (*STRONG, "confused") or has_card(scene):
-            effects.append((start + .05, pop_sound(rate)))
-        previous = scene
-    last = len(story["scenes"]) - 1  # the thank-you line, when there is one, comes after this
-    effects.append((starts[last] + durations[last] - .9, chime(rate)))
+    effects = sound_cues(story, starts, durations, rate)
     if len(clips) > len(story["scenes"]):
         effects.append((starts[-1] + .05, pop_sound(rate)))  # the Subscribe button popping in
     for start, sound in effects:
         at = max(0, int(start * rate))
         end = min(len(mixed), at + len(sound))
-        mixed[at:end] += sound[:end - at] * .28
-    mixed = np.clip(mixed, -1, 1)
+        mixed[at:end] += sound[:end - at] * .4
+    # A soft limiter instead of a hard clip: the louder effects can land on a loud word without crackling
+    mixed = np.tanh(mixed * 1.05).astype(np.float32)
     fade = min(len(mixed), int(.2 * rate))
     mixed[-fade:] *= np.linspace(1, 0, fade)
     return (mixed * 32767).astype(np.int16), durations
