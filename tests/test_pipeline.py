@@ -669,6 +669,25 @@ class Tracking(unittest.TestCase):
         self.assertLessEqual(len(tags), 15)
         self.assertEqual(tags[:4], ["#One", "#Two", "#Three", "#Four"])
 
+    def test_glued_and_spammy_hashtags_are_cleaned(self):
+        tags = youtube.hashtags({"hashtags": ["#DesiComedy #GharKiKahani funny comedy", "#viral", "#Trending"]})
+        self.assertEqual(tags[:4], ["#DesiComedy", "#GharKiKahani", "#funny", "#comedy"])
+        self.assertFalse({"#viral", "#trending"} & {tag.lower() for tag in tags})
+
+    def test_search_tags_name_the_stars_and_fit_youtube_limit(self):
+        pillar = "family"
+        seed = config.RECURRING_CAST_SEEDS[pillar]
+        looks = cast.generate(seed, pillar)["looks"]
+        episode = {**SAMPLE, "pillar": pillar, "cast_seed": seed, "tags": ["word " * 20] * 30}
+        body = youtube.build_body({**episode, "sources": []})
+        keywords = body["snippet"]["tags"]
+        self.assertLessEqual(sum(len(tag) + 1 for tag in keywords), 500)
+        self.assertLessEqual(len(keywords), 15)
+        short = {**SAMPLE, "pillar": pillar, "cast_seed": seed}
+        self.assertIn(f"{looks['learner']['name']} {looks['guide']['name']}",
+                      youtube.build_body({**short, "sources": []})["snippet"]["tags"])
+        self.assertIn(looks["learner"]["name"], youtube.build_body({**short, "sources": []})["snippet"]["description"])
+
 
 class Upload(unittest.TestCase):
     def test_late_runs_go_public_in_the_next_viewing_window(self):
@@ -677,8 +696,9 @@ class Upload(unittest.TestCase):
             self.assertIsNone(youtube.go_live_time(at(7, 20, 5)))  # on time: public now
             self.assertIsNone(youtube.go_live_time(at(7, 12, 30)))  # lunch window: public now
             self.assertEqual(youtube.go_live_time(at(8, 2, 33)), at(8, 12))  # a 2:33 AM run waits for noon
-            self.assertEqual(youtube.go_live_time(at(8, 14, 30)), at(8, 16))
-            self.assertEqual(youtube.go_live_time(at(8, 18, 10)), at(8, 19))
+            self.assertEqual(youtube.go_live_time(at(8, 14, 30)), at(8, 17))  # waits for the after-work window
+            self.assertIsNone(youtube.go_live_time(at(8, 18, 10)))  # after-work window: public now
+            self.assertEqual(youtube.go_live_time(at(8, 19, 10)), at(8, 20))  # waits for prime time
             self.assertEqual(youtube.go_live_time(at(7, 23, 10)), at(8, 12))
         status = youtube.build_body({**SAMPLE, "sources": []}, at(8, 19))["status"]
         self.assertEqual((status["privacyStatus"], status["publishAt"]), ("private", "2026-12-08T13:30:00Z"))
@@ -688,7 +708,8 @@ class Upload(unittest.TestCase):
         self.assertFalse(body["status"]["selfDeclaredMadeForKids"])
         self.assertEqual(body["snippet"]["categoryId"], "1")
         description = body["snippet"]["description"]
-        self.assertTrue(description.startswith("#ReelAddiction #Day1 #Motivation"))
+        self.assertTrue(description.startswith(SAMPLE["description"].strip()))  # the story first, not hashtags
+        self.assertIn("#ReelAddiction #Day1 #Motivation", description)
         self.assertIn("#SelfImprovement", description)
         self.assertIn("AI tools", description)
         self.assertNotIn("Sources", description)
