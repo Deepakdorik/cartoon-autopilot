@@ -51,7 +51,7 @@ jobs:
           # Free Cloudflare Workers AI account for the Pixar-style 3D pictures (2D is used if these are missing)
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          ART_STYLE: ${{ vars.ART_STYLE || '3d' }}
+          ART_STYLE: ${{ vars.ART_STYLE || '2d' }}
           PRIVACY_STATUS: ${{ vars.PRIVACY_STATUS || 'public' }}
         run: python -m autopilot.run
 

@@ -46,7 +46,7 @@ jobs:
           YOUTUBE_TOKEN_JSON: ${{ inputs.mode == 'new' && secrets.YOUTUBE_TOKEN_JSON || '' }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          ART_STYLE: ${{ vars.ART_STYLE || '3d' }}
+          ART_STYLE: ${{ vars.ART_STYLE || '2d' }}
         run: |
           if [ "$MODE" = "new" ]; then
             time python -m autopilot.run --no-upload
