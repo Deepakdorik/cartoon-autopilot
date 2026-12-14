@@ -607,7 +607,7 @@
       "views": 11,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-14T04:24+05:30"
+      "checked": "2026-12-14T17:39+05:30"
     }
   },
   {
@@ -652,7 +652,7 @@
       "views": 784,
       "likes": 3,
       "comments": 0,
-      "checked": "2026-12-14T04:24+05:30"
+      "checked": "2026-12-14T17:39+05:30"
     }
   },
   {
@@ -692,7 +692,7 @@
       "views": 1212,
       "likes": 6,
       "comments": 0,
-      "checked": "2026-12-14T04:24+05:30"
+      "checked": "2026-12-14T17:39+05:30"
     }
   },
   {
@@ -727,7 +727,7 @@
       "views": 1484,
       "likes": 5,
       "comments": 0,
-      "checked": "2026-12-14T04:24+05:30"
+      "checked": "2026-12-14T17:39+05:30"
     }
   },
   {
@@ -748,16 +748,16 @@
         "comments": 0
       },
       "3": {
-        "views": 3,
+        "views": 5,
         "likes": 0,
         "comments": 0
       }
     },
     "stats": {
-      "views": 3,
+      "views": 5,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-14T04:24+05:30"
+      "checked": "2026-12-14T17:39+05:30"
     }
   },
   {
@@ -782,7 +782,7 @@
       "views": 0,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-14T04:24+05:30"
+      "checked": "2026-12-14T17:39+05:30"
     }
   },
   {
@@ -794,6 +794,31 @@
     "sequel_of": "",
     "title": "Jab phone lock ho gaya 😱 | Desi Comedy",
     "video_id": "dICOB2-hvqo",
+    "sources": [],
+    "news_url": "",
+    "daily": {
+      "1": {
+        "views": 1,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 1,
+      "likes": 0,
+      "comments": 0,
+      "checked": "2026-12-14T17:39+05:30"
+    }
+  },
+  {
+    "date": "2026-12-14",
+    "slot": "afternoon",
+    "topic": "Omkar hears his sister asking for water at 3 AM despite her being away in the village, only to find a twisted figure in the kitchen calling his mobile from the kitchen landline.",
+    "format": "first_person_horror",
+    "pillar": "horror",
+    "sequel_of": "",
+    "title": "Raat 3 baje behen ki awaaz... 😨 | Hindi Horror Story",
+    "video_id": "ECs-LHLCJ5Q",
     "sources": [],
     "news_url": ""
   }

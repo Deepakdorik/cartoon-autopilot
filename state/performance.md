@@ -1,15 +1,16 @@
 # 7-day performance
 
-Updated 14 Dec 2026, 04:24 AM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
+Updated 14 Dec 2026, 05:39 PM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
 
-**Last 7 days:** 6 Shorts, 3,494 views, 15 likes, 0 comments.
+**Last 7 days:** 7 Shorts, 3,497 views, 15 likes, 0 comments.
 
 **Best so far:** [Jab TV par saare photos chal gaye 😱 | Desi Comedy](https://www.youtube.com/shorts/qoFiIbqcFxU) with 1,484 views.
 
 | Uploaded | Title | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 | Day 6 | Day 7 | Likes | Comments |
 |---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-14 noon | [Jab phone lock ho gaya 😱 / Desi Comedy](https://www.youtube.com/shorts/dICOB2-hvqo) | 1 |  |  |  |  |  |  | 0 | 0 |
 | 2026-12-13 noon | [Jab presentation mein private tab khul gaya 😱 / Career Tips](https://www.youtube.com/shorts/d8K8Q98n8eM) |  | 0 |  |  |  |  |  | 0 | 0 |
-| 2026-12-12 noon | [Jab Aarav ne resume mein jhoot bol diya 😱](https://www.youtube.com/shorts/DeYlSlQbikM) |  | 3 | 3 |  |  |  |  | 0 | 0 |
+| 2026-12-12 noon | [Jab Aarav ne resume mein jhoot bol diya 😱](https://www.youtube.com/shorts/DeYlSlQbikM) |  | 3 | 5 |  |  |  |  | 0 | 0 |
 | 2026-12-11 noon | [Jab TV par saare photos chal gaye 😱 / Desi Comedy](https://www.youtube.com/shorts/qoFiIbqcFxU) |  | 1,483 | 1,484 | 1,484 |  |  |  | 5 | 0 |
 | 2026-12-10 noon | [Jab AI se leave letter likhwaya 😱](https://www.youtube.com/shorts/sDLFU9npKxg) |  | 1,073 | 1,118 | 1,212 | 1,212 |  |  | 6 | 0 |
 | 2026-12-09 noon | [Jab to-do list mein 20 kaam likh diye 😱](https://www.youtube.com/shorts/rIdWrdrShzk) |  | 702 | 739 | 780 | 780 | 784 |  | 3 | 0 |
