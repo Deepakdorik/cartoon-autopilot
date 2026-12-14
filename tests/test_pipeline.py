@@ -163,6 +163,18 @@ class Rules(unittest.TestCase):
         self.assertEqual(episode["scenes"][1]["voice_text"], "क्योंकि गलत है।")
         self.assertEqual(episode["scenes"][2]["caption"], "Yaad rakho: ye sahi hai.")  # not a name, kept
 
+    def test_focus_series_come_in_a_fixed_order_with_their_own_styles(self):
+        picks = []
+        for _ in range(6):
+            picks.append(history.next_pillar([{"pillar": "comedy"}, *({"pillar": p} for p in picks)]))
+        self.assertEqual(picks, list(config.FOCUS_PILLARS) * 2)
+        self.assertEqual(history.next_format([], {}, "horror_comedy"), "bhoot_comedy")
+        self.assertIn(history.next_format([], {}, "horror"), ("first_person_horror", "horror_twist"))
+        self.assertTrue(set(history.formats_for("comedy")).isdisjoint(config.HORROR_FORMATS))
+        looks = cast.generate(77, "horror")["looks"]
+        self.assertTrue(all(look["kind"] == "human" for look in looks.values()))  # no pandas in a ghost story
+
+    @mock.patch.object(config, "FOCUS_PILLARS", ())
     def test_series_and_styles_rotate(self):
         entries = [{"pillar": "english", "format": "mistake_fix"}]
         self.assertNotEqual(history.next_pillar(entries), "english")
@@ -170,7 +182,7 @@ class Rules(unittest.TestCase):
         used = [{"pillar": name, "format": "comedy_skit"} for name in config.PILLARS if name != "family"]
         self.assertEqual(history.next_pillar(used), "family")  # comedy is due; the unused comedy series comes first
         laughs = used + [{"pillar": "comedy"}, {"pillar": "family"}]
-        self.assertEqual(history.next_pillar(laughs), "self_growth")  # after two comedies, the others rotate
+        self.assertEqual(history.next_pillar(laughs), "horror")  # after two comedies, the others rotate (oldest first)
         self.assertEqual(history.next_pillar(laughs, {"favour_pillars": ["money"]}), "money")
         picks = []
         for _ in range(9):
@@ -204,6 +216,7 @@ class Rules(unittest.TestCase):
 
 
 @mock.patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"})
+@mock.patch.object(config, "FOCUS_PILLARS", ())  # these check the comedy flow (strategy, hits, stars)
 class Flow(unittest.TestCase):
     def chart(self):
         return fake_youtube([({"status": "200"}, CHART)] * len(config.TREND_CATEGORY_IDS))
@@ -471,6 +484,38 @@ class Video(unittest.TestCase):
         stickers = [i for i, scene in enumerate(story["scenes"]) if render.shows_sticker(scene, i == 0)]
         self.assertTrue(stickers)  # the saved script has pop-up keywords
         self.assertNotIn(0, stickers)  # the first scene shows the hook words instead
+
+    def test_horror_sample_passes_and_gets_its_own_look_and_sound(self):
+        from autopilot import art, series, voice
+
+        horror = json.loads((config.ROOT / "fixtures" / "sample-horror.json").read_text(encoding="utf-8"))
+        self.assertEqual(quality.problems(horror), [])
+        gory = {**horror, "scenes": [{**horror["scenes"][0], "caption": "Farsh par khoon tha"}, *horror["scenes"][1:]]}
+        self.assertTrue(any("gory" in issue for issue in quality.problems(gory)))
+        true_claim = {**horror, "title": "Yeh true story hai, raat 3 baje 😨"}
+        self.assertTrue(any("true" in issue for issue in quality.problems(true_claim)))
+        # dark horror art, a red accent, the horror narrator and the "agar himmat hai" outro
+        looks = cast.generate(horror["cast_seed"], "horror")["looks"]
+        self.assertIn("dark atmospheric", art.scene_prompt(horror, horror["scenes"][1], looks))
+        self.assertIn("Pixar", art.scene_prompt(SAMPLE, SAMPLE["scenes"][0],
+                                                cast.generate(SAMPLE["cast_seed"], SAMPLE["pillar"])["looks"]))
+        with mock.patch.dict(os.environ, {"CLOUDFLARE_ACCOUNT_ID": "a", "CLOUDFLARE_API_TOKEN": "t"}), \
+                mock.patch.object(config, "ART_STYLE", "2d"):
+            self.assertTrue(art.enabled("horror"))  # horror always gets pictures
+            self.assertFalse(art.enabled("comedy"))
+        self.assertEqual(voice.voice_for(horror)[0], config.HORROR_VOICE)
+        self.assertIn("himmat", series.outro_voice(horror))
+        stage = render.Stage(horror)
+        self.assertEqual(stage.accent, render.HORROR_RED)
+        frame = render.draw_scene(stage, horror["scenes"][2], 1.0, 3.0, 0, 5.0, 30.0, False)
+        self.assertLess(np.asarray(frame).mean(), np.asarray(render.draw_scene(
+            render.Stage(SAMPLE), SAMPLE["scenes"][2], 1.0, 3.0, 0, 5.0, 30.0, False)).mean())  # a night scene
+        rate = config.TTS_SAMPLE_RATE
+        durations = [3.0] * len(horror["scenes"])
+        cues = render.sound_cues(horror, np.cumsum([0] + durations[:-1]), durations, rate)
+        self.assertTrue(any(sound is render.boom(rate) for _, sound in cues))  # scares hit with a boom
+        audio, _ = render.mix_audio([np.zeros(rate * 3, dtype=np.float32) for _ in horror["scenes"]], horror, 1, rate)
+        self.assertGreater(np.abs(audio).max(), 1000)
 
     def test_pop_up_keyword_is_drawn_in_its_scene(self):
         story = full_story()
