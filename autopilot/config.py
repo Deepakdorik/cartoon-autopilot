@@ -72,7 +72,9 @@ TTS_SAMPLE_RATE = 24000
 # Look: "3d" paints every scene as a Pixar-style 3D picture with Cloudflare's free Workers AI (10,000 free units a
 # day, no card), when the CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN secrets are set. Without them, or if a
 # picture fails, the Short is drawn in the 2D style. "2d" always draws in 2D.
-ART_STYLE = os.getenv("ART_STYLE", "3d")
+# "2d" (the drawn characters) or "3d" (Pixar-style AI pictures). 2D is the default: in Dec 2026 five 3D Shorts in a
+# row got 0-3 views (YouTube never showed them in the Shorts feed) while the 2D Shorts got 1,000+ each.
+ART_STYLE = os.getenv("ART_STYLE", "2d")
 # flux-1-schnell (tested 10 Dec 2026): true Pixar-style pictures, 1024x1024, about 100 neurons each, so about
 # 100 free pictures a day. The FLUX.2 models refused even a harmless family scene ("output flagged"), so they are
 # only a backup.
