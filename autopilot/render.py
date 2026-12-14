@@ -26,7 +26,8 @@ GAP_SECONDS = 0.12
 INK = (28, 22, 30)
 SOFT_INK = (60, 56, 72)
 OUTLINE = (22, 16, 26)
-SERIES_NAME = "Toon Dhamaka"
+SERIES_NAME = config.CHANNEL_NAME
+HORROR_RED = (232, 36, 48)
 SHADE_TOP = 1390
 CUT_EVERY = 1.7  # seconds between hard cuts from the wide shot to a close-up of the speaker
 HOOK_SECONDS = 1.6  # how long the opening close-up and the big hook words last
@@ -381,9 +382,11 @@ def draw_sticker(image, stage, text: str, t: float):
     tile = Image.new("RGBA", (width + 24, height + 24), (0, 0, 0, 0))
     tile_draw = ImageDraw.Draw(tile)
     tile_draw.rounded_rectangle((16, 18, width + 16, height + 18), 28, fill=(0, 0, 0, 150))  # drop shadow
-    tile_draw.rounded_rectangle((4, 4, width + 4, height + 4), 28, fill=(*stage.accent[:3], 255), outline=INK,
+    # Horror: white words on a deep red plate; otherwise dark words on the bright accent colour
+    plate, ink = ((120, 0, 10), WHITE) if getattr(stage, "horror", False) else (stage.accent[:3], INK)
+    tile_draw.rounded_rectangle((4, 4, width + 4, height + 4), 28, fill=(*plate, 255), outline=(10, 6, 10),
                                 width=7)
-    tile_draw.text((width / 2 + 4, height / 2 + 4), text, font=font, fill=INK, anchor="mm")
+    tile_draw.text((width / 2 + 4, height / 2 + 4), text, font=font, fill=ink, anchor="mm")
     # Slams in: tiny to a little too big in 0.12 s, settles by 0.24 s, then breathes slightly
     if t < .12:
         size = .35 + .85 * (t / .12)
@@ -441,6 +444,9 @@ class Stage:
         drawn = casting.generate(story["cast_seed"], story.get("pillar", ""))
         self.looks, self.theme = drawn["looks"], drawn["theme"]
         self.accent = tuple(self.theme["accent"])
+        self.horror = story.get("pillar") in config.HORROR_PILLARS
+        if self.horror:
+            self.accent = HORROR_RED  # one fixed, recognisable colour for the horror series
         roles = [role for role in dict.fromkeys(story["cast"]) if role in self.looks][:3]
         self.cast = sorted(roles, key=ORDER.index)
         positions = {1: [500], 2: [300, 720], 3: [200, 530, 850]}[len(self.cast)]
@@ -550,6 +556,20 @@ def draw_black(stage: Stage, scene: dict, scene_time: float, duration: float, to
     return image
 
 
+def horror_grade(draw, scene: dict, scene_time: float, total_time: float, drawn_2d: bool) -> None:
+    """The horror look on top of each frame: a cold night tint (strong for the bright 2D fallback), a light that
+    flickers now and then, and a red flash plus a dark pulse on the scare."""
+    if drawn_2d:
+        draw.rectangle((0, 0, W, H), fill=(10, 20, 60, 120))  # the bright 2D puppets become a night scene
+    else:
+        draw.rectangle((0, 0, W, H), fill=(0, 18, 30, 40))
+    beat = int(total_time * 12)
+    if beat % 41 in (0, 2) or (beat % 67 == 5):
+        draw.rectangle((0, 0, W, H), fill=(0, 0, 0, 110))  # the bulb flickers
+    if scene["emotion"] == "shocked" and scene_time < .18:
+        draw.rectangle((0, 0, W, H), fill=(*HORROR_RED, int(150 * (1 - scene_time / .18))))
+
+
 def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, talk: float, total_time: float,
                total: float, first: bool, previous: dict | None = None, last: bool = False,
                picture: Image.Image | None = None) -> Image.Image:
@@ -627,8 +647,11 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
     def on_screen(point):
         return (point[0] - left) * zoom, (point[1] - top_edge) * zoom
 
-    # Big-moment effects, drawn on top of the moving camera (not while a card is being read)
-    if not card_on:
+    if stage.horror:
+        horror_grade(draw, scene, scene_time, total_time, picture is None)
+    # Big-moment effects, drawn on top of the moving camera (not while a card is being read). The comic "KYA?!"
+    # bursts and speed lines would kill the mood of a horror story, so it gets its own effects (horror_grade).
+    if not card_on and not stage.horror:
         face = on_screen(stage.face(_focus_key(stage, speaker)))
         punchline = last and scene_time > duration - .9
         if (scene["emotion"] in ("shocked", "angry") and scene_time < .5) or punchline:
@@ -777,6 +800,48 @@ def make_music(seed: int, seconds: float, rate: int) -> np.ndarray:
     return out / max(1e-6, float(np.abs(out).max()))
 
 
+def make_horror_music(seed: int, seconds: float, rate: int) -> np.ndarray:
+    """An original dread bed: a low detuned drone that slowly swells, a slow heartbeat, and a faint high,
+    out-of-tune shimmer. Made in code for each video, so there is no Content ID risk."""
+    rng = random.Random(seed)
+    samples = int(seconds * rate)
+    t = np.arange(samples) / rate
+    root = rng.choice([49.0, 55.0, 58.27, 61.74])  # very low notes
+    swell = .55 + .45 * np.sin(math.tau * t / rng.uniform(7, 11)) ** 2
+    drone = (np.sin(math.tau * root * t) + .7 * np.sin(math.tau * root * 1.007 * t)
+             + .35 * np.sin(math.tau * root * 1.5 * t + 1)) * swell
+    shimmer = .12 * np.sin(math.tau * root * 16.9 * t) * (.5 + .5 * np.sin(math.tau * t / 5.3))
+    out = drone + shimmer
+    beat = heartbeat(rate)
+    period = 60 / rng.choice([54, 60, 66])
+    start = 0.4
+    while start * rate < samples:
+        at = int(start * rate)
+        end = min(samples, at + len(beat))
+        out[at:end] += beat[:end - at] * 2.2
+        start += period
+    return (out / max(1e-6, float(np.abs(out).max()))).astype(np.float32)
+
+
+@lru_cache(maxsize=4)
+def heartbeat(rate: int) -> np.ndarray:
+    """Lub-dub: two low thumps."""
+    t = np.arange(int(.12 * rate)) / rate
+    thump = np.sin(math.tau * 52 * t) * np.exp(-t * 32)
+    gap = np.zeros(int(.16 * rate))
+    return np.concatenate([thump, gap, thump * .7]).astype(np.float32)
+
+
+@lru_cache(maxsize=4)
+def boom(rate: int) -> np.ndarray:
+    """The scare hit: a deep boom under a short, harsh, dissonant screech."""
+    t = np.arange(int(.9 * rate)) / rate
+    low = np.sin(math.tau * np.cumsum(30 + 90 * np.exp(-t * 6)) / rate) * np.exp(-t * 3.5)
+    screech = (np.sin(math.tau * 1480 * t) + np.sin(math.tau * 1567 * t)) * np.exp(-t * 9) * .25
+    noise = np.random.default_rng(11).uniform(-1, 1, len(t)) * np.exp(-t * 25) * .4
+    return ((low + screech + noise) * .8).astype(np.float32)
+
+
 def chime(rate: int) -> np.ndarray:
     """A bright two-note 'ding' under the takeaway line."""
     parts = []
@@ -828,16 +893,20 @@ def sound_cues(story: dict, starts, durations, rate: int) -> list[tuple[float, n
     1.8 s and never a quiet moment; ours had 3 to 6 quiet hits in 30 s. Now: a slam for the hook and each pop-up
     keyword, a soft swish on every camera cut, a pop for reactions and cards, a boing for jumps, a whoosh between
     places and a chime on the last line."""
-    effects, previous = [(0.0, slam(rate))], None  # the hook words slam in on frame one
+    # The horror series swaps the comic sounds: a boom with a screech on the scares and the twist, low thumps for
+    # the stickers and reactions, and no boings (a horror comedy keeps its boings for the funny half)
+    scary = story.get("pillar") in config.HORROR_PILLARS
+    effects, previous = [(0.0, boom(rate) if scary else slam(rate))], None  # the hook words hit on frame one
     soft_swish = whoosh(rate) * .45
     for index, (scene, start) in enumerate(zip(story["scenes"], starts)):
         duration = durations[index]
-        if scene["action"] in ("jump", "squash"):
+        if scene["action"] in ("jump", "squash") and story.get("pillar") != "horror":
             effects.append((start, boing(rate)))
         if previous is not None and previous["setting"] != scene["setting"]:
             effects.append((start - .12, whoosh(rate)))
         if scene["emotion"] in (*STRONG, "confused") or has_card(scene):
-            effects.append((start + .05, pop_sound(rate)))
+            reaction = (boom(rate) if scene["emotion"] == "shocked" else slam(rate)) if scary else pop_sound(rate)
+            effects.append((start + .05, reaction))
         if shows_sticker(scene, index == 0):
             effects.append((start + .02, slam(rate)))
         if has_card(scene):
@@ -851,7 +920,8 @@ def sound_cues(story: dict, starts, durations, rate: int) -> list[tuple[float, n
                 cut += CUT_EVERY
         previous = scene
     last = len(story["scenes"]) - 1  # the thank-you line, when there is one, comes after this
-    effects.append((starts[last] + durations[last] - .9, chime(rate)))
+    twist = starts[last] + (.05 if scary else durations[last] - .9)  # the twist line opens on a boom
+    effects.append((twist, boom(rate) if scary else chime(rate)))
     # Never more than about 2 s without a sound hit before the quiet black ending: fill longer gaps with a swish
     ending = starts[last] if story["scenes"][last]["setting"] == "black" else starts[last] + durations[last]
     times = sorted({0.0, *(at for at, _ in effects if at < ending), float(ending)})
@@ -870,12 +940,15 @@ def mix_audio(clips: list[np.ndarray], story: dict, seed: int, rate: int):
         parts.extend((clip, gap))
         durations.append((len(clip) + len(gap)) / rate)
     speech = np.concatenate(parts)
-    music = make_music(seed, len(speech) / rate, rate)
+    scary = story.get("pillar") in config.HORROR_PILLARS
+    music = (make_horror_music if scary else make_music)(seed, len(speech) / rate, rate)
     # The music is built from a rounded duration and can be a sample short or long: match the speech exactly
     music = np.pad(music[:len(speech)], (0, max(0, len(speech) - len(music))))
     has_speech = np.max(np.abs(speech)) > 1e-4
-    # A fuller music bed (it was 5%, so the gaps between lines felt empty); the voice stays clearly on top
-    mixed = speech * .9 + music * (.1 if has_speech else .14)
+    # A fuller music bed (it was 5%, so the gaps between lines felt empty); the voice stays clearly on top. The
+    # low horror drone needs a little more level to be felt on phone speakers.
+    level = (.18 if has_speech else .22) if scary else (.1 if has_speech else .14)
+    mixed = speech * .9 + music * level
     starts = np.cumsum([0] + durations[:-1])
     effects = sound_cues(story, starts, durations, rate)
     if len(clips) > len(story["scenes"]):

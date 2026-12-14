@@ -5,13 +5,16 @@ from . import cast as casting
 from . import config, gemini, trends
 from .gemini import BadAnswer  # noqa: F401  (run.py catches it from here)
 
-SYSTEM = f"""You write "Toon Dhamaka", a YouTube Shorts series of {config.NICHE}, in natural {config.LANGUAGE},
+SYSTEM = f"""You write "{config.CHANNEL_NAME}", a YouTube Shorts series of {config.NICHE}, in natural {config.LANGUAGE},
 for Hindi-speaking viewers aged 16 and older, from small towns and villages as much as big cities (and Hindi/Urdu
 speakers abroad). Every episode is a STORY first: one relatable
 character, a real struggle or a funny situation, a turn, and an ending that hits (a laugh, a twist or a feeling),
 with an honest life lesson inside it that is never preached. People share stories, not lectures.
 - Stories about habits, loneliness or anger stay hopeful and safe: never show or mention self-harm, never give
   medical or mental-health advice, and never shame anyone.
+- Horror stories are clearly fiction and stay spooky, never gory: suspense, shadows, voices and ghosts are fine;
+  blood, wounds, weapons, killing, suicide, black magic rituals and real religious figures are not. A horror story
+  needs no life lesson.
 
 Accuracy and safety come first:
 - State only facts you are certain are true and that stay true (evergreen). Never give current interest rates,
@@ -239,8 +242,62 @@ Rules:
 - tags: 8 to 12 search phrases people really type about THIS situation (for example "family group mein galat
   message", "whatsapp funny hindi"), mixing Hinglish and English, each 2 to 5 words.
 - hashtags: exactly 4, each ONE CamelCase word with no spaces: 2 specific ones about this exact topic and 2 popular
-  ones people follow for this kind of video. Never #Shorts, #Viral, #Trending, #FYP or #ForYou.""",
+  ones people follow for this kind of video. Never #Shorts, #Viral, #Trending, #FYP or #ForYou.
+{horror_rules(pillar)}""",
                STORY_SCHEMA)
+
+
+def horror_rules(pillar: str) -> str:
+    """The horror series' own rules. They come last and win wherever the comedy rules above disagree."""
+    if pillar not in config.HORROR_PILLARS:
+        return ""
+    funny = pillar == "horror_comedy"
+    return f"""
+HORROR SERIES RULES. This is a Hindi horror Short; these rules REPLACE any rule above that disagrees:
+- Model it on the Hindi horror Shorts getting millions of views right now ("Hindi horror shorts part 1", 5.6
+  million views in 11 days; "Mysterious Dhaba", "Aadhi raat ka mehmaan", "Bhutiya Chips"): one ordinary Indian
+  night, told like it really happened, with dread that builds, a scare, and a last line that flips everything.
+- The learner is the main character and tells the story in the FIRST PERSON as their own memory ("Us raat main
+  hostel mein akela tha..."). Their lines may narrate what they saw and heard; that is allowed here. The guide and
+  friend are the other people in the story (a mother, a roommate, a stranger, a chowkidar) or the bhoot/chudail
+  itself. Use the narrator only for an optional black last line.
+- Scene 1 (at most 9 words) is already creepy or wrong: "Raat ke 3 baje mummy ne darwaza khatkhataya... par mummy
+  toh gaon gayi thi." No greeting, no "aaj main aapko kahani sunata hoon". Emotion "shocked" or "neutral" with a
+  tense line; action "idle" or "shake".
+- {"Spooky build-up for the first half, one real jump-scare beat, then the bhoot or chudail turns out funny and very desi; end on a punchline people forward." if funny else "Every scene adds one creepier detail (a sound, a smell, a shadow, a voice from the wrong room). Halfway, a false calm. Then the scare. The last line is the twist that makes people replay it and comment their theory."}
+- voice_text: 60 to 85 words across all scenes (about 30 to 36 seconds). Short, simple, spoken sentences.
+- 6 to 8 scenes: a new picture every 3 to 5 seconds keeps people watching.
+- shot: describe ONE eerie frame like a horror-film director, 15 to 35 words: who is in it, what they do, their
+  frightened or creepy expression, the light (one bulb, moonlight, a phone torch), and the camera (close-up, low
+  angle, over the shoulder, a face half in shadow). A bhoot or chudail may appear: describe it as a pale figure with
+  long white hair, glowing eyes, backwards feet or a long shadow. NEVER blood, wounds, gore, weapons or anyone being
+  hurt (YouTube removes ads from gory videos). No text in the picture.
+- sticker: the creepy key word of the moment, like "3:00 AM", "DARWAZA", "PEECHE MAT DEKHNA", "WOH KAUN THA?".
+- Cards: none (kind "none" in every scene).
+- title: 25 to 60 characters, a first line that makes people need the ending, plus ONE emoji (😨 😱 👻 or 💀), and
+  you may add "| Hindi Horror Story" if it fits. Patterns that work: "Raat 3 baje mummy ki awaaz... 😨", "Us
+  train mein main akela nahi tha 👻", "Hostel ka Room 13 kabhi mat kholna 😱". No "true story" or "real" claims.
+- thumbnail_text: 2 to 4 creepy words, for example "PEECHE MAT DEKHNA", "ROOM NO. 13", "3 BAJE KI AWAAZ".
+- description: 2 lines that build dread without the ending, then a question like "Aap hote toh darwaza kholte?".
+- tags and hashtags: horror searches people type, like "hindi horror story", "bhoot ki kahani", "chudail wali
+  kahani", "horror cartoon hindi", "bhoot wala cartoon", #HindiHorror #BhootKiKahani #ChudailKiKahani."""
+
+
+NARRATION_RULE = """Score escalation and emotion at most 5 if any character line is narration ("Pooja boli...", "Tabhi
+light jali...") or a character speaks another character's thoughts: viewers feel that as a story being read out,
+not acted."""
+HORROR_JUDGING = """THIS IS A HORROR SHORT: judge it against the Hindi horror Shorts getting millions of views now
+("Hindi horror shorts part 1", "Mysterious Dhaba", "Aadhi raat ka mehmaan"), not against comedy. The main character
+telling the story in the first person as their own memory is RIGHT for horror; do not mark it down. "emotion" means
+how scary or creepy (or, in a bhoot comedy, how funny the scare turns); "escalation" means each scene creepier;
+"ending" means a twist that makes people replay it and comment their theory; "relatable" means an ordinary Indian
+night (a gaon house, hostel, train, lift) the viewer can picture themselves in."""
+
+
+HORROR_REVIEW = """For this HORROR series: a first-person story told by the main character is correct, and it needs
+no lesson. It must stay fiction-only and advertiser-friendly: spooky, never gory (no blood, wounds, weapons, anyone
+hurt, suicide or self-harm), no real place, person, religion or community shown as cursed or evil, and no claim that
+it really happened."""
 
 
 def viral_check(session, story: dict) -> dict:
@@ -268,8 +325,7 @@ Score each from 1 to 10, harshly; 8 means "as strong as those million-view Short
 - escalation: every scene bigger or funnier than the last, no slow or explaining lines.
 - ending: a payoff or twist in the last seconds that makes people replay it, comment or forward it.
 - title: would people tap and search for this title? Clear, emotional, not a lesson.
-Score escalation and emotion at most 5 if any character line is narration ("Pooja boli...", "Tabhi light jali...")
-or a character speaks another character's thoughts: viewers feel that as a story being read out, not acted.
+{HORROR_JUDGING if story.get("pillar") in config.HORROR_PILLARS else NARRATION_RULE}
 fixes: for every score under 8, one concrete rewrite instruction (what to change and how), most important first.
 """, VIRAL_SCHEMA)
     scores = [max(1, min(10, int(verdict[field]))) for field in VIRAL_FIELDS]
@@ -312,6 +368,7 @@ approved is true only if ALL of these hold:
   character, something happens, a surprise halfway keeps people watching, and the ending lands (a laugh, a twist
   or a real feeling). Any lesson is honest
   and shown more than told. The title reads like a story people need to finish, not a keyword list.
+{HORROR_REVIEW if story.get("pillar") in config.HORROR_PILLARS else ""}
 score: 1 to 10 for how much people would want to watch it to the end and send it to a friend, where 7 means most
 viewers would. Be tough: a plain lesson with no story scores at most 5.
 problems: each concrete issue and how to fix it, or empty.""", REVIEW_SCHEMA)

@@ -5,6 +5,8 @@ accessories, so every episode looks different. The same seed always draws the sa
 writer and the renderer agree on names and looks."""
 import random
 
+from . import config
+
 ROLES = ("learner", "guide", "friend")
 
 SKIN = [(246, 206, 168), (236, 188, 140), (222, 166, 112), (200, 142, 96), (176, 118, 78), (146, 96, 62),
@@ -134,6 +136,8 @@ def _member(rng, role, gender, pillar, used_names, used_tops):
     roll = rng.random()
     robot_chance = {"guide": .5 if pillar == "ai_tech" else .15, "friend": .12}.get(role, 0)
     animal_chance = {"learner": .3, "guide": .3, "friend": .45}[role]
+    if pillar in config.HORROR_PILLARS:
+        robot_chance = animal_chance = 0  # a horror story needs real people: a cartoon panda is not scary
     if roll < robot_chance:
         return _robot(rng, gender, used_names, used_tops)
     if roll < robot_chance + animal_chance:

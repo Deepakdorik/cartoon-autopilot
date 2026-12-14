@@ -50,15 +50,28 @@ def next_choice(entries: list[dict], field: str, options, favour=(), avoid=()) -
     return by_age[0]
 
 
-def next_format(entries: list[dict], strategy: dict | None = None) -> str:
+def formats_for(pillar: str = "") -> list[str]:
+    """The story styles a series may use: its own list, or every style except the horror ones."""
+    own = config.PILLARS.get(pillar, {}).get("formats")
+    return list(own) if own else [name for name in config.FORMATS if name not in config.HORROR_FORMATS]
+
+
+def next_format(entries: list[dict], strategy: dict | None = None, pillar: str = "") -> str:
     strategy = strategy or {}
-    return next_choice(entries, "format", config.FORMATS, strategy.get("favour_formats", []),
+    options = formats_for(pillar)
+    if len(options) == 1:
+        return options[0]
+    return next_choice(entries, "format", options, strategy.get("favour_formats", []),
                        set(strategy.get("avoid_formats", [])))
 
 
 def next_pillar(entries: list[dict], strategy: dict | None = None) -> str:
-    """Two of every three Shorts are mass-appeal series (our clear winners); the third rotates through the rest."""
+    """With a focus set, the focus series in their fixed repeating order (one clear niche). Otherwise two of every
+    three Shorts are mass-appeal series (our clear winners) and the third rotates through the rest."""
     strategy = strategy or {}
+    if config.FOCUS_PILLARS:
+        done = sum(1 for entry in entries if entry.get("pillar") in config.FOCUS_PILLARS)
+        return config.FOCUS_PILLARS[done % len(config.FOCUS_PILLARS)]
     recent = [e.get("pillar") for e in reversed(entries)][:2]
     laughs = len(recent) == 2 and all(p in config.MASS_PILLARS for p in recent)
     options = [p for p in config.PILLARS if (p in config.MASS_PILLARS) != laughs]

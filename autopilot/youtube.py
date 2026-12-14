@@ -93,7 +93,7 @@ def build_body(short: dict, publish_at: datetime | None = None) -> dict:
     follow = outro_line(short) if "cast_seed" in short else "Aisi aur kahaniyon ke liye"
     description = (
         f"{short['description'].strip()}\n\n"
-        f"{follow} Toon Dhamaka follow karo 🔔\n\n"
+        f"{follow} {config.CHANNEL_NAME} follow karo 🔔\n\n"
         + (f"{note}\n\n" if note else "")
         + f"{' '.join(tags)}\n\n"
         "Original animated characters. Script, voice and animation are made with AI tools.\n"

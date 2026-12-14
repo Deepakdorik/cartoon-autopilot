@@ -42,7 +42,11 @@ def create_story(session, youtube, entries: list[dict], strategy: dict | None = 
         sequel = None  # its Part 2 is already out
     pillar = sequel["pillar"] if sequel and sequel.get("pillar") in config.PILLARS else history.next_pillar(entries,
                                                                                                          strategy)
-    format_name = history.next_format(entries, strategy)
+    format_name = history.next_format(entries, strategy, pillar)
+    if pillar in config.HORROR_PILLARS and sum(e.get("pillar") in config.HORROR_PILLARS for e in entries) < 6:
+        # The daily strategy and its "recent hits" still come from the old comedy Shorts: they would pull a horror
+        # story back toward comedy. It is used again once the review has a few horror Shorts to learn from.
+        plan = ""
     # A Part 2 naturally repeats its original's topic, so only the original is left out of the repeat check
     others = [entry for entry in entries if not sequel or entry.get("title") != sequel["title"]]
     seed = config.RECURRING_CAST_SEEDS.get(pillar) or new_seed()  # the big series keep their recurring stars
@@ -112,8 +116,8 @@ def make_pictures(story: dict, folder: Path) -> dict:
     failed). Never stops the Short."""
     from . import art
 
-    if not art.enabled():
-        print("Look: 2D (3D pictures are off or the free Cloudflare account is not connected)")
+    if not art.enabled(story.get("pillar", "")):
+        print("Look: 2D (AI pictures are off or the free Cloudflare account is not connected)")
         return {}
     import requests
 
@@ -121,10 +125,11 @@ def make_pictures(story: dict, folder: Path) -> dict:
         looks = casting.generate(story["cast_seed"], story.get("pillar", ""))["looks"]
         with requests.Session() as session:
             pictures = art.paint_story(session, story, looks, folder)
-        print(f"Look: Pixar-style 3D ({sum(len(shots) for shots in pictures.values())} pictures)")
+        kind = "dark horror art" if story.get("pillar") in config.HORROR_PILLARS else "Pixar-style 3D"
+        print(f"Look: {kind} ({sum(len(shots) for shots in pictures.values())} pictures)")
         return pictures
     except Exception as error:  # noqa: BLE001
-        print(f"3D pictures failed, drawing this Short in 2D instead: {error}")
+        print(f"AI pictures failed, drawing this Short in 2D instead: {error}")
         return {}
 
 
@@ -179,7 +184,7 @@ def main(argv=None) -> int:
     stamp = moment.strftime("%Y%m%d-%H%M")
     video_path = config.OUTPUT_DIR / f"cartoon-{stamp}.mp4"
     pictures = make_pictures(story, video_path.with_name(video_path.stem + "-art"))
-    story["art_style"] = "3d" if pictures else "2d"
+    story["art_style"] = ("horror_art" if story.get("pillar") in config.HORROR_PILLARS else "3d") if pictures else "2d"
     clips = voice.synthesize(story)
     seconds = render.render(story, clips, video_path, pictures=pictures)
     video_path.with_suffix(".json").write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")

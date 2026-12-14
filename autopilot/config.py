@@ -10,10 +10,11 @@ STRATEGY_FILE = ROOT / "state" / "strategy.json"
 REPORT_FILE = ROOT / "state" / "weekly-report.md"
 
 # Channel: the cartoons have their own channel, separate from the science Shorts
-CHANNEL_NAME = "Toon Dhamaka"
+# Renamed from "Toon Dhamaka" on 14 Dec 2026 when the channel switched to Hindi horror stories (the handle stays)
+CHANNEL_NAME = "Bhootiya Dhamaka"
 CHANNEL_HANDLE = "@toondhamakaofficial"  # Uploads are refused on any other channel
-NICHE = ("original animated Hinglish short stories about everyday life: habits and discipline, desi comedy, "
-         "money, careers, English and tech")
+NICHE = ("original animated Hindi horror stories: bhootiya raat ki sacchi-si kahaniyan with a twist ending, "
+         "and funny bhoot comedy")
 LANGUAGE = "Hinglish"
 REGION = "IN"
 TIMEZONE = timezone(timedelta(hours=5, minutes=30))
@@ -35,13 +36,13 @@ SLOTS = (("noon", 15), ("afternoon", 20), ("evening", 24))  # slot name, ends be
 
 # Story hashtags come first (YouTube shows the first 3 above the title), then these. Keep the total under 10:
 # YouTube ignores every hashtag on a video that has more than 15.
-BASE_HASHTAGS = ("#Shorts", "#ToonDhamaka", "#HindiCartoon", "#Animation")
+BASE_HASHTAGS = ("#Shorts", "#BhootiyaDhamaka", "#HorrorStory", "#HindiCartoon")
 MAX_HASHTAGS = 10
 # Hashtags that say nothing about the video; YouTube treats them as spam and they waste the 3 shown above the title
 SPAM_HASHTAGS = {"viral", "viralvideo", "viralshorts", "trending", "trend", "fyp", "foryou", "foryoupage", "explore",
                  "explorepage", "shortsfeed", "youtubeshorts", "subscribe", "like"}
 # Always-on search phrases, added after the story's own tags while there is room
-BASE_TAGS = ("toon dhamaka", "hindi cartoon story", "desi cartoon comedy")
+BASE_TAGS = ("bhootiya dhamaka", "hindi horror story", "bhoot wala cartoon", "horror cartoon hindi")
 TRACK_DAYS = 7  # Each Short's views, likes and comments are recorded every day for its first 7 days
 REPEAT_SIMILARITY = 0.6
 # The review runs every day (the user does not want to wait a week): it judges every Short that is at least
@@ -107,6 +108,33 @@ CARD_KINDS = ("none", "tip", "steps", "number", "wrong_right", "word")
 # Every episode is a STORY first (our own numbers: comedy stories got ~1,000 views, plain lessons got under 60);
 # the series only decides what life problem the story is about.
 PILLARS = {
+    # The horror series (from 14 Dec 2026). A study of Hindi Shorts that day: comedy cartoons are crowded (RB toons,
+    # 53K subscribers, now 1-3K views a Short; our own comedy got 100-1,500), while AI-illustrated Hindi horror
+    # stories break out even on brand-new channels: "Hindi horror shorts part 1" (Clipnova, 6K subscribers) 5.6M
+    # views in 11 days, Darr With Harveer (252 subscribers) 84K-152K a Short, and "bhoot wala" horror-comedy Shorts
+    # 30-200M. The winners: a first-person "this happened to me" night story, dark moody pictures that change every
+    # 2-3 seconds, 2-3 word captions, a creepy sound bed and a twist in the last line.
+    "horror": {
+        "label": "Bhootiya Raat",
+        "about": "a first-person Indian night-time horror story that feels true: a house in the gaon or an old "
+                 "flat, a night train or highway dhaba, a hostel, a hospital night shift, a lift, a wedding house, "
+                 "a mirror, a phone call at 3 AM, a mother's voice from the wrong room. Slow dread, small creepy "
+                 "details, one scare, and a twist in the last line that changes everything (the helper was the "
+                 "ghost, the narrator was dead all along, 'woh dono main nahi thi'). Spooky, never gory.",
+        "hashtags": ("#HindiHorror", "#BhootKiKahani"),
+        "note": "Yeh ek kalpanik (fictional) kahani hai, sirf manoranjan ke liye.",
+        "formats": ("first_person_horror", "horror_twist"),
+    },
+    "horror_comedy": {
+        "label": "Bhoot Comedy",
+        "about": "funny desi horror: a chudail, bhoot or haunted house meets everyday Indian life and the scare "
+                 "turns into a laugh: the bhoot is scared of mummy's chappal, the chudail steals the chips, the "
+                 "ghost cannot find Wi-Fi in the haunted haveli, the hostel ghost does the night attendance. "
+                 "Spooky set-up, real jump-scare beat, then a punchline people send to friends. Never gory.",
+        "hashtags": ("#BhootComedy", "#HorrorComedy"),
+        "note": "Yeh ek kalpanik (fictional) kahani hai, sirf manoranjan ke liye.",
+        "formats": ("bhoot_comedy",),
+    },
     "self_growth": {
         "label": "Zindagi Ki Kahani",
         "about": "a young person's everyday struggle with discipline and habits: phone and reel addiction, "
@@ -182,6 +210,22 @@ PILLARS = {
 # twist-of-fate "garib vs ghamandi" stories. Two of every three Shorts come from these series; the third rotates
 # through the others so the channel stays varied.
 MASS_PILLARS = ("comedy", "family", "kismat")
+# The channel's focus: every Short now comes from these series in this repeating order (two horror stories, then a
+# horror comedy), so the channel has one clear niche the Shorts feed can learn. Empty () goes back to the mix above.
+FOCUS_PILLARS = ("horror", "horror_comedy", "horror")
+HORROR_PILLARS = ("horror", "horror_comedy")
+# These series are always painted as AI pictures (dark illustrated art), whatever ART_STYLE says: the bright 2D
+# puppets cannot be scary. Without the free Cloudflare account they fall back to 2D.
+PICTURE_PILLARS = HORROR_PILLARS
+# The horror narrator: a different voice and delivery from the comedy storyteller
+HORROR_VOICE = "Enceladus"  # Gemini's breathy voice: good for a near-whisper
+HORROR_TTS_STYLE = ("a gripping Indian horror storyteller telling a true night-time story in natural Hinglish: "
+                    "low, slow and close to the microphone, almost a whisper in tense moments, pauses that build "
+                    "dread, a sudden sharp gasp or louder line on the scare, the first line said with instant "
+                    "tension and no pause before it; in a funny horror story, switch to quick comic timing on the "
+                    "punchline")
+HORROR_OUTRO_VOICE = "Agli bhootiya raat ki kahani ke liye subscribe karo... agar himmat hai!"
+HORROR_OUTRO_LINE = "Agli bhootiya kahani ke liye"
 # Each series keeps the same characters (same names, faces and colours) in every episode, like the big Hindi
 # cartoon channels' recurring stars, so returning viewers recognise them. Changing a number gives a new cast.
 RECURRING_CAST_SEEDS = {"comedy": 1101, "family": 2202, "kismat": 3303}
@@ -211,7 +255,17 @@ FORMATS = {
                  "ends up.",
     "inner_voice": "The character argues with their own inner voice (the friend role plays the inner voice); "
                    "funny or emotional, it ends with the character choosing better.",
+    # Horror styles: only the horror series use them (see each series' "formats")
+    "first_person_horror": "The main character tells what happened to them one night, in the first person "
+                           "('Us raat main...'), as if it really happened: an ordinary start with one wrong detail "
+                           "in the first line, dread that builds scene by scene, the scare, and a last line that "
+                           "flips the whole story and makes people replay it.",
+    "horror_twist": "Everything looks normal and someone helps or talks to the main character; small clues are "
+                    "hidden in plain sight; the last line reveals who (or what) they really were.",
+    "bhoot_comedy": "A real spooky set-up and a jump-scare beat, then the bhoot or chudail turns out to be funny "
+                    "and very desi; the last line is a punchline people send to friends.",
 }
+HORROR_FORMATS = ("first_person_horror", "horror_twist", "bhoot_comedy")
 
 # Video
 WIDTH = 1080

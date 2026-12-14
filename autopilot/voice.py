@@ -32,7 +32,14 @@ def _audio_from(response: dict) -> bytes:
     raise RuntimeError("Gemini returned no voice audio")
 
 
-def _gemini(text: str) -> np.ndarray:
+def voice_for(short: dict) -> tuple[str, str]:
+    """(voice, delivery style): the horror series has its own low, tense narrator."""
+    if short.get("pillar") in config.HORROR_PILLARS:
+        return config.HORROR_VOICE, config.HORROR_TTS_STYLE
+    return config.TTS_VOICE, config.TTS_STYLE
+
+
+def _gemini(text: str, speaker: str = config.TTS_VOICE, style: str = config.TTS_STYLE) -> np.ndarray:
     headers = {"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"}
     response = errors.call_models(lambda model: requests.post(TTS_URL, headers=headers, timeout=240, json={
         "model": model,
@@ -41,11 +48,11 @@ def _gemini(text: str) -> np.ndarray:
             "content": [{
                 "type": "text",
                 "text": text,
-                "annotations": [{"type": "speech_metadata", "style": config.TTS_STYLE}],
+                "annotations": [{"type": "speech_metadata", "style": style}],
             }],
         }],
         "response_format": {"type": "audio", "sample_rate": config.TTS_SAMPLE_RATE},
-        "generation_config": {"speech_config": [{"voice": config.TTS_VOICE}]},
+        "generation_config": {"speech_config": [{"voice": speaker}]},
     }), config.TTS_MODELS, "Voice")
     return decode_audio(_audio_from(response.json()))
 
@@ -95,5 +102,5 @@ def synthesize(short: dict) -> list[np.ndarray]:
     if config.TTS_PROVIDER != "gemini":
         raise ValueError(f"Unknown TTS_PROVIDER: {config.TTS_PROVIDER}")
     # One request per video keeps daily use far inside the free limit
-    narration = trim_start(_gemini("\n".join(lines)))
+    narration = trim_start(_gemini("\n".join(lines), *voice_for(short)))
     return split_scenes(narration, [len(line) for line in lines])

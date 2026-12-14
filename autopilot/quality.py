@@ -52,8 +52,8 @@ def problems(story: dict) -> list[str]:
     title = story.get("title", "").strip()
     cast = story.get("cast", [])
 
-    if not 5 <= len(scenes) <= 8:
-        issues.append(f"needs 5 to 7 scenes, got {len(scenes)}")
+    if not 5 <= len(scenes) <= 9:
+        issues.append(f"needs 5 to 8 scenes, got {len(scenes)}")
     if not 20 <= len(title) <= 70:
         issues.append(f"title must be 30 to 60 characters, got {len(title)}")
     if CLICKBAIT.search(title) or "#" in title:
@@ -80,8 +80,11 @@ def problems(story: dict) -> list[str]:
             issues.append(f"{kind}: {found.group(0)}")
 
     words = sum(len(scene["voice_text"].split()) for scene in scenes)
-    if not 42 <= words <= 80:
-        issues.append(f"voice script should be 50 to 70 words (a 20 to 28 second Short), got {words}")
+    horror = story.get("pillar") in config.HORROR_PILLARS
+    low, high = (55, 95) if horror else (42, 80)  # a horror story needs a little longer to build dread
+    if not low <= words <= high:
+        wanted = "60 to 85 words (a 30 to 36 second Short)" if horror else "50 to 70 words (a 20 to 28 second Short)"
+        issues.append(f"voice script should be {wanted}, got {words}")
     if scenes and scenes[0]["speaker"] == "narrator":
         issues.append("scene 1 must be spoken by a character in action, not the narrator")
     if scenes and scenes[0]["setting"] == "black":
@@ -116,4 +119,20 @@ def problems(story: dict) -> list[str]:
         issues.append("use at most 2 cards: this is a story, not a lesson")
     if scenes and sum(scene["speaker"] != "narrator" for scene in scenes) < 2:
         issues.append("the characters need at least 2 lines of their own")
+    if horror:
+        everything = " ".join([title, story.get("description", "")] + [scene["caption"] for scene in scenes]
+                              + [scene.get("shot", "") for scene in scenes])
+        found = GORE.search(everything)
+        if found:
+            issues.append(f"horror must be spooky, never gory or violent (found '{found.group(0)}'): YouTube "
+                          f"removes ads from gory videos")
+        if TRUE_STORY.search(title + " " + story.get("description", "")):
+            issues.append("never claim the story is true or real: it is fiction")
     return issues
+
+
+# Gory or violent words that cost ads (YouTube's advertiser-friendly rules) and trip the picture safety filter
+GORE = re.compile(r"\b(blood|bloody|khoon|gore|wound|injur\w*|corpse|laash|dead body|kill\w*|murder\w*|katl|qatl|"
+                  r"knife|chaaku|stab\w*|behead\w*|severed|torture\w*|hanged|phansi|faansi)\b", re.IGNORECASE)
+TRUE_STORY = re.compile(r"\b(true story|real story|sacchi ghatna|real incident|sach mein hua|100% real)\b",
+                        re.IGNORECASE)

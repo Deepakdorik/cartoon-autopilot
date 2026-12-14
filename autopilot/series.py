@@ -32,6 +32,8 @@ def label(story: dict) -> str:
 
 
 def outro_voice(story: dict) -> str:
+    if story.get("pillar") in config.HORROR_PILLARS:
+        return config.HORROR_OUTRO_VOICE
     names = stars(story)
     if names:
         return f"Thank you! {names[0]} aur {names[1]} ki agli kahani ke liye, subscribe karo!"
@@ -39,6 +41,8 @@ def outro_voice(story: dict) -> str:
 
 
 def outro_line(story: dict) -> str:
+    if story.get("pillar") in config.HORROR_PILLARS:
+        return config.HORROR_OUTRO_LINE
     names = stars(story)
     return f"{names[0]} & {names[1]} ki agli kahani ke liye" if names else "Aisi aur kahaniyon ke liye"
 

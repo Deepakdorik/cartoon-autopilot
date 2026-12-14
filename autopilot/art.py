@@ -22,6 +22,26 @@ STYLE = ("3D animated movie still, Pixar and Disney style CGI render, stylized c
          "light, shallow depth of field, rich saturated colours, highly detailed, the main character large in the "
          "centre of the frame, shown from the waist up, any other character close beside them. Everyone is in their twenties or older. Not photorealistic. No text, no letters, "
          "no logos, no watermark.")
+# The horror series' look, modelled on the AI-illustrated Hindi horror Shorts getting millions of views (Dec 2026):
+# a dark, painterly 2D illustration with cold moonlight, deep shadows and one warm light source. Spooky, never gory
+# (blood and gore also lose ads and trip the safety filter).
+HORROR_STYLE = ("dark atmospheric 2D digital illustration, Indian horror comic art style, hand-painted look with "
+                "clean ink outlines, cold blue-green moonlight, deep black shadows, one warm flickering light "
+                "source, thin mist, eerie cinematic composition, strong readable facial expressions, the main "
+                "character large in the frame, shown from the waist up. Everyone is in their twenties or older. "
+                "Spooky and suspenseful, no blood, no gore, no injuries. Not photorealistic. No text, no letters, "
+                "no logos, no watermark.")
+HORROR_PLACES = {
+    "studio": "an empty, dark old TV studio at night with one flickering light",
+    "home": "an old Indian village house at night, dim yellow bulb, long shadows, a half-open wooden door",
+    "kitchen": "a dark Indian kitchen at midnight lit only by a small oil lamp, steel utensils glinting",
+    "street": "an empty narrow Indian gali at midnight, one flickering street light, fog, closed shutters",
+    "office": "a deserted Indian office at 3 AM, rows of dark desks, one monitor glowing",
+    "park": "a lonely banyan tree in a dark field at night, hanging roots, mist on the ground, full moon",
+    "night_terrace": "an Indian rooftop terrace at midnight, water tanks, drying clothes moving in the wind",
+    "market": "an abandoned night market with covered stalls and swinging lanterns",
+    "railway": "an empty small-town Indian railway platform at 2 AM, one dim lamp, fog over the tracks",
+}
 PLACES = {
     "studio": "a colourful modern YouTube studio room with neon lights",
     "home": "a cosy middle-class Indian home living room with a sofa, a ceiling fan and family photos",
@@ -110,9 +130,19 @@ def describe_look(look: dict, role: str = "") -> str:
             f"wearing a {outfit}" + (", " + ", ".join(extras) if extras else "") + always)
 
 
+def horror(story_or_pillar) -> bool:
+    pillar = story_or_pillar if isinstance(story_or_pillar, str) else story_or_pillar.get("pillar", "")
+    return pillar in config.HORROR_PILLARS
+
+
+def style_and_places(story: dict) -> tuple[str, dict]:
+    return (HORROR_STYLE, HORROR_PLACES) if horror(story) else (STYLE, PLACES)
+
+
 def scene_prompt(story: dict, scene: dict, looks: dict, reaction: bool = False) -> str:
     """The picture for a scene. reaction=True is the second shot the camera cuts to: a tight close-up of the other
     character reacting (or of the speaker's face, when nobody else is in the scene), for a real cut, not a zoom."""
+    STYLE, PLACES = style_and_places(story)  # noqa: N806  the horror series has its own look
     on_screen = [role for role in dict.fromkeys(story.get("cast", [])) if role in looks]
     speaker = scene["speaker"] if scene["speaker"] in looks else (on_screen[0] if on_screen else None)
     shot = (scene.get("shot") or "").strip()
@@ -134,24 +164,27 @@ def scene_prompt(story: dict, scene: dict, looks: dict, reaction: bool = False) 
     return f"{STYLE} Scene: {shot} {focus}Setting: {place}. Characters: {people}."[:1900]
 
 
-def safe_prompt(scene: dict, looks: dict) -> str:
+def safe_prompt(scene: dict, looks: dict, story: dict | None = None) -> str:
     """The plainest picture of a scene: the speaker (looks and signature only), the emotion and the place."""
+    STYLE, PLACES = style_and_places(story or {})  # noqa: N806
     speaker = scene["speaker"] if scene["speaker"] in looks else next(iter(looks), None)
     place = PLACES.get(scene["setting"], PLACES["home"])
     who = ""
     if speaker:
         look = looks[speaker]
         signature = _signature(speaker, look.get("gender", "male"))
-        who = (f"Character: {look['name']}, a friendly cartoon Indian character, "
+        who = (f"Character: {look['name']}, {'a frightened' if horror(story or {}) else 'a friendly'} "
+               f"cartoon Indian character, "
                f"{EMOTION_WORDS.get(scene['emotion'], 'smiling')}"
                + (f", wearing a {colour_name(look['top'])} top" if look.get("top") else "")
                + (f", with {signature}" if signature else "") + ". ")
     return f"{STYLE} {who}Setting: {place}."
 
 
-def enabled() -> bool:
-    return (config.ART_STYLE == "3d" and bool(os.getenv("CLOUDFLARE_ACCOUNT_ID"))
-            and bool(os.getenv("CLOUDFLARE_API_TOKEN")))
+def enabled(pillar: str = "") -> bool:
+    """AI pictures for this series: always for the horror series, otherwise only when ART_STYLE is "3d"."""
+    wanted = config.ART_STYLE == "3d" or pillar in config.PICTURE_PILLARS
+    return wanted and bool(os.getenv("CLOUDFLARE_ACCOUNT_ID")) and bool(os.getenv("CLOUDFLARE_API_TOKEN"))
 
 
 def _call(session, model: str, prompt: str, seed: int) -> bytes:
@@ -245,7 +278,7 @@ def paint_story(session, story: dict, looks: dict, folder: Path) -> dict[int, li
             # A safety filter can block one wording of a harmless scene: retry once with the plain, safe version
             # (the character and place only), so one blocked shot does not turn the whole Short back to 2D
             print(f"Scene {index + 1}: picture blocked, trying the plain version ({str(error)[:90]})")
-            main = paint(session, safe_prompt(scene, looks), seed + 2, folder / f"scene-{index}.jpg")
+            main = paint(session, safe_prompt(scene, looks, story), seed + 2, folder / f"scene-{index}.jpg")
         pictures[index] = [main]
         if config.ART_SHOTS_PER_SCENE > 1:
             try:
