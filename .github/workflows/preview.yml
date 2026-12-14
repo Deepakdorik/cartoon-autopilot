@@ -4,14 +4,15 @@ name: Preview cartoon
 #   sample: the saved sample script, silent (no AI used)
 #   voice:  the saved sample script with the real AI voice
 #   new:    a brand-new episode written, checked, voiced and animated exactly like the daily run
+#   horror: the saved horror sample script, silent (no Gemini; its pictures use the free Cloudflare account)
 # The video, its script and still frames are saved to the "preview-frames" branch.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "sample = saved script, silent; voice = saved script with voice; new = brand-new AI episode with voice"
+        description: "sample = saved script, silent; voice = saved script with voice; new = brand-new AI episode with voice; horror = saved horror script, silent"
         type: choice
-        options: [sample, voice, new]
+        options: [sample, voice, new, horror]
         default: sample
 
 permissions:
@@ -50,6 +51,8 @@ jobs:
         run: |
           if [ "$MODE" = "new" ]; then
             time python -m autopilot.run --no-upload
+          elif [ "$MODE" = "horror" ]; then
+            time python -m autopilot.run --fixture fixtures/sample-horror.json
           else
             time python -m autopilot.run --fixture fixtures/sample.json
           fi
