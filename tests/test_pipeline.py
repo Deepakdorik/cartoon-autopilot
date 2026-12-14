@@ -457,6 +457,33 @@ class Video(unittest.TestCase):
         audio, durations = render.mix_audio(clips, SAMPLE, 1, rate)
         self.assertEqual(len(durations), len(SAMPLE["scenes"]))
         self.assertGreater(np.abs(audio).max(), 1000)
+        self.assertLessEqual(np.abs(audio).max(), 32767)
+
+    def test_a_sound_hit_lands_at_least_every_two_and_a_half_seconds(self):
+        rate = config.TTS_SAMPLE_RATE
+        story = full_story()
+        durations = [3.0] * len(story["scenes"])
+        starts = np.cumsum([0] + durations[:-1])
+        times = sorted(start for start, _ in render.sound_cues(story, starts, durations, rate))
+        spoken = [t for t in times if t < starts[-1]]  # up to the black ending
+        gaps = np.diff([0.0, *spoken, starts[-1]])
+        self.assertLessEqual(max(gaps), 2.5)
+        stickers = [i for i, scene in enumerate(story["scenes"]) if render.shows_sticker(scene, i == 0)]
+        self.assertTrue(stickers)  # the saved script has pop-up keywords
+        self.assertNotIn(0, stickers)  # the first scene shows the hook words instead
+
+    def test_pop_up_keyword_is_drawn_in_its_scene(self):
+        story = full_story()
+        index = next(i for i, scene in enumerate(story["scenes"]) if render.shows_sticker(scene, i == 0))
+        scene = story["scenes"][index]
+        stage = render.Stage(story)
+        with_sticker = render.draw_scene(stage, scene, 1.0, 3.0, 0, 5.0, 30.0, False)
+        without = render.draw_scene(stage, {**scene, "sticker": ""}, 1.0, 3.0, 0, 5.0, 30.0, False)
+        y = render.STICKER_Y
+        band = lambda img: [img.getpixel((x, y)) for x in range(300, 780, 40)]  # noqa: E731
+        self.assertNotEqual(band(with_sticker), band(without))
+        self.assertTrue(quality.problems({**story, "scenes": [{**s, "sticker": "BAHUT LAMBA STICKER HAI"}
+                                                             for s in story["scenes"]]}))
 
 
 class Pixar3D(unittest.TestCase):
