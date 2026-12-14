@@ -7,13 +7,13 @@ on:
     # Noon slot: 12:07 PM and 12:47 PM India time (goes public 12 to 2 PM)
     - cron: "37 6 * * *"
     - cron: "17 7 * * *"
-    # Afternoon slot: 4:07 PM and 4:47 PM India time (goes public 4 to 6 PM)
-    - cron: "37 10 * * *"
-    - cron: "17 11 * * *"
-    # Evening slot: 6:37 PM, 7:07 PM and 8:00 PM India time (goes public 7 to 11 PM)
-    - cron: "7 13 * * *"
-    - cron: "37 13 * * *"
-    - cron: "30 14 * * *"
+    # After-work slot: 5:07 PM and 5:47 PM India time (goes public 5 to 7 PM)
+    - cron: "37 11 * * *"
+    - cron: "17 12 * * *"
+    # Prime-time slot: 8:07 PM, 8:37 PM and 9:15 PM India time (goes public 8 to 11 PM)
+    - cron: "37 14 * * *"
+    - cron: "7 15 * * *"
+    - cron: "45 15 * * *"
   workflow_dispatch:
 
 concurrency:
