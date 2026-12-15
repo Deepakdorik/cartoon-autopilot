@@ -657,7 +657,7 @@
       "views": 784,
       "likes": 3,
       "comments": 0,
-      "checked": "2026-12-15T08:08+05:30"
+      "checked": "2026-12-15T15:39+05:30"
     }
   },
   {
@@ -702,7 +702,7 @@
       "views": 1212,
       "likes": 6,
       "comments": 0,
-      "checked": "2026-12-15T08:08+05:30"
+      "checked": "2026-12-15T15:39+05:30"
     }
   },
   {
@@ -742,7 +742,7 @@
       "views": 1484,
       "likes": 5,
       "comments": 0,
-      "checked": "2026-12-15T08:08+05:30"
+      "checked": "2026-12-15T15:39+05:30"
     }
   },
   {
@@ -777,7 +777,7 @@
       "views": 5,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-15T08:08+05:30"
+      "checked": "2026-12-15T15:39+05:30"
     }
   },
   {
@@ -807,7 +807,7 @@
       "views": 0,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-15T08:08+05:30"
+      "checked": "2026-12-15T15:39+05:30"
     }
   },
   {
@@ -837,7 +837,7 @@
       "views": 1,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-15T08:08+05:30"
+      "checked": "2026-12-15T15:39+05:30"
     }
   },
   {
@@ -862,7 +862,7 @@
       "views": 12,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-15T08:08+05:30"
+      "checked": "2026-12-15T15:39+05:30"
     }
   },
   {
@@ -875,6 +875,19 @@
     "title": "Hostel ki purani almirah mein kaun tha? 😱",
     "video_id": "mfAgQfyp8UI",
     "sources": [],
-    "news_url": ""
+    "news_url": "",
+    "daily": {
+      "1": {
+        "views": 1,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 1,
+      "likes": 0,
+      "comments": 0,
+      "checked": "2026-12-15T15:39+05:30"
+    }
   }
 ]
