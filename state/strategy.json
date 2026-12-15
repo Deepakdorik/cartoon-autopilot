@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "diagnosis": [
-    "Relatable domestic and workplace panic moments framed around accidental blunders consistently lead the channel (TV photos with 1484 views, AI leave letter with 1212, interview freeze with 1193).",
-    "Story formats with immediate external drama—emotional_story (817 average views) and comedy_skit (668 average views)—heavily outperform introspective formats like inner_voice (11 views) and two_paths (44 views).",
-    "Sequels and 'Part 2' labels reliably kill momentum (e.g., interview Part 2 got only 44 views vs 1193 on the original standalone).",
-    "The money pillar continues to trail (161 average views across 3 uploads), showing viewers avoid financial topics unless tied to intense personal or domestic consequences. Single-upload data for kismat (3 views) is too sparse to evaluate conclusively."
+    "High-stakes relatable mishaps involving accidental public exposure (TV photos, boss leave letter, forgotten interview script) drove top viewership above 1,100 views.",
+    "The 'Jab [mishap] 😱' phrasing reliably pulled traffic, whereas didactic suffixes like 'Career Tips' or multi-part tags ('Part 2') flatlined under 50 views.",
+    "Narrative-first formats (emotional_story at 817 avg, twist_story at 519 avg) resonated significantly better than abstract structures like inner_voice (11 views) or two_paths (45 views).",
+    "Money-centric topics averaged just 161 views, consistently underperforming domestic and workplace embarrassing situations."
   ],
-  "plan": "Focus on high-stakes, relatable everyday predicaments in the family and ai_tech pillars, utilizing emotional_story and comedy_skit formats. Hook within the first 2 seconds right at the climax of an embarrassing misstep or sudden discovery with immediate character dialogue or gasps. End naturally on the organic fallout or humorous realization, never a direct moral lecture. Preserve the proven 'Jab [embarrassing mishap] 😱' title structure while strictly banning 'Part 2' tags. For the next upload, test a family-driven comedy_skit tackling a digital habit clash between siblings to see if domestic comedy can boost habit-related themes.",
+  "plan": "Lean heavily into character-driven domestic and workplace blunders across family and ai_tech pillars. Open the first 2 seconds immediately at the peak moment of accidental discovery or panic with expressive dialogue rather than build-up. Conclude cleanly on the humorous or ironic resolution without direct preaching. Keep titles strictly to the 'Jab [concrete relatable mistake] 😱' formula while dropping auxiliary tags. As a test for the next upload, introduce a horror_comedy format using a 'bhoot_comedy' style—focusing on a harmless, funny domestic misunderstanding mistaken for a ghost—to see if spooky humor can match the high engagement of family mishaps.",
   "favour_pillars": [
     "family",
     "ai_tech"
@@ -16,7 +16,7 @@
   ],
   "favour_formats": [
     "emotional_story",
-    "comedy_skit"
+    "twist_story"
   ],
   "avoid_formats": [
     "inner_voice",

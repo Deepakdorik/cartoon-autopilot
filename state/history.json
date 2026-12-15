@@ -44,7 +44,7 @@
       "views": 1074,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-14T03:43+05:30"
+      "checked": "2026-12-15T08:08+05:30"
     }
   },
   {
@@ -92,7 +92,7 @@
       "views": 1151,
       "likes": 4,
       "comments": 0,
-      "checked": "2026-12-14T03:43+05:30"
+      "checked": "2026-12-15T08:08+05:30"
     }
   },
   {
@@ -140,7 +140,7 @@
       "views": 8,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-14T03:43+05:30"
+      "checked": "2026-12-15T08:08+05:30"
     }
   },
   {
@@ -184,7 +184,7 @@
       "views": 5,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-14T03:43+05:30"
+      "checked": "2026-12-15T08:08+05:30"
     }
   },
   {
@@ -228,7 +228,7 @@
       "views": 62,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-14T03:43+05:30"
+      "checked": "2026-12-15T08:08+05:30"
     }
   },
   {
@@ -272,7 +272,7 @@
       "views": 120,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-14T03:43+05:30"
+      "checked": "2026-12-15T08:08+05:30"
     }
   },
   {
@@ -317,7 +317,7 @@
       "views": 125,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-14T03:43+05:30"
+      "checked": "2026-12-15T08:08+05:30"
     }
   },
   {
@@ -362,7 +362,7 @@
       "views": 150,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-14T03:43+05:30"
+      "checked": "2026-12-15T08:08+05:30"
     }
   },
   {
@@ -407,7 +407,7 @@
       "views": 1193,
       "likes": 9,
       "comments": 0,
-      "checked": "2026-12-14T03:43+05:30"
+      "checked": "2026-12-15T08:08+05:30"
     }
   },
   {
@@ -457,7 +457,7 @@
       "views": 409,
       "likes": 2,
       "comments": 0,
-      "checked": "2026-12-14T03:43+05:30"
+      "checked": "2026-12-15T08:08+05:30"
     }
   },
   {
@@ -504,10 +504,10 @@
       }
     },
     "stats": {
-      "views": 44,
+      "views": 45,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-14T03:43+05:30"
+      "checked": "2026-12-15T08:08+05:30"
     }
   },
   {
@@ -557,7 +557,7 @@
       "views": 358,
       "likes": 2,
       "comments": 0,
-      "checked": "2026-12-14T03:43+05:30"
+      "checked": "2026-12-15T08:08+05:30"
     }
   },
   {
@@ -607,7 +607,7 @@
       "views": 11,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-14T17:39+05:30"
+      "checked": "2026-12-15T08:08+05:30"
     }
   },
   {
@@ -646,13 +646,18 @@
         "views": 784,
         "likes": 3,
         "comments": 0
+      },
+      "7": {
+        "views": 784,
+        "likes": 3,
+        "comments": 0
       }
     },
     "stats": {
       "views": 784,
       "likes": 3,
       "comments": 0,
-      "checked": "2026-12-14T17:39+05:30"
+      "checked": "2026-12-15T08:08+05:30"
     }
   },
   {
@@ -686,13 +691,18 @@
         "views": 1212,
         "likes": 6,
         "comments": 0
+      },
+      "6": {
+        "views": 1212,
+        "likes": 6,
+        "comments": 0
       }
     },
     "stats": {
       "views": 1212,
       "likes": 6,
       "comments": 0,
-      "checked": "2026-12-14T17:39+05:30"
+      "checked": "2026-12-15T08:08+05:30"
     }
   },
   {
@@ -721,13 +731,18 @@
         "views": 1484,
         "likes": 5,
         "comments": 0
+      },
+      "5": {
+        "views": 1484,
+        "likes": 5,
+        "comments": 0
       }
     },
     "stats": {
       "views": 1484,
       "likes": 5,
       "comments": 0,
-      "checked": "2026-12-14T17:39+05:30"
+      "checked": "2026-12-15T08:08+05:30"
     }
   },
   {
@@ -751,13 +766,18 @@
         "views": 5,
         "likes": 0,
         "comments": 0
+      },
+      "4": {
+        "views": 5,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
       "views": 5,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-14T17:39+05:30"
+      "checked": "2026-12-15T08:08+05:30"
     }
   },
   {
@@ -776,13 +796,18 @@
         "views": 0,
         "likes": 0,
         "comments": 0
+      },
+      "3": {
+        "views": 0,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
       "views": 0,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-14T17:39+05:30"
+      "checked": "2026-12-15T08:08+05:30"
     }
   },
   {
@@ -801,13 +826,18 @@
         "views": 1,
         "likes": 0,
         "comments": 0
+      },
+      "2": {
+        "views": 1,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
       "views": 1,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-14T17:39+05:30"
+      "checked": "2026-12-15T08:08+05:30"
     }
   },
   {
@@ -819,6 +849,31 @@
     "sequel_of": "",
     "title": "Raat 3 baje behen ki awaaz... 😨 | Hindi Horror Story",
     "video_id": "ECs-LHLCJ5Q",
+    "sources": [],
+    "news_url": "",
+    "daily": {
+      "2": {
+        "views": 12,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 12,
+      "likes": 0,
+      "comments": 0,
+      "checked": "2026-12-15T08:08+05:30"
+    }
+  },
+  {
+    "date": "2026-12-15",
+    "slot": "noon",
+    "topic": "Faizan and Omkar freeze when their sealed hostel almirah unlocks at night, only to discover a terrifying ghost hiding inside from their strict warden.",
+    "format": "bhoot_comedy",
+    "pillar": "horror_comedy",
+    "sequel_of": "",
+    "title": "Hostel ki purani almirah mein kaun tha? 😱",
+    "video_id": "mfAgQfyp8UI",
     "sources": [],
     "news_url": ""
   }

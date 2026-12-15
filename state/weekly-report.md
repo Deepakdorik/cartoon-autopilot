@@ -1,19 +1,19 @@
-# Daily review: 2026-12-14
+# Daily review: 2026-12-15
 
 Made automatically from YouTube view counts, every day. The plan below steers the next Shorts.
 
 ## Why some Shorts did better
 
-- Relatable domestic and workplace panic moments framed around accidental blunders consistently lead the channel (TV photos with 1484 views, AI leave letter with 1212, interview freeze with 1193).
-- Story formats with immediate external drama—emotional_story (817 average views) and comedy_skit (668 average views)—heavily outperform introspective formats like inner_voice (11 views) and two_paths (44 views).
-- Sequels and 'Part 2' labels reliably kill momentum (e.g., interview Part 2 got only 44 views vs 1193 on the original standalone).
-- The money pillar continues to trail (161 average views across 3 uploads), showing viewers avoid financial topics unless tied to intense personal or domestic consequences. Single-upload data for kismat (3 views) is too sparse to evaluate conclusively.
+- High-stakes relatable mishaps involving accidental public exposure (TV photos, boss leave letter, forgotten interview script) drove top viewership above 1,100 views.
+- The 'Jab [mishap] 😱' phrasing reliably pulled traffic, whereas didactic suffixes like 'Career Tips' or multi-part tags ('Part 2') flatlined under 50 views.
+- Narrative-first formats (emotional_story at 817 avg, twist_story at 519 avg) resonated significantly better than abstract structures like inner_voice (11 views) or two_paths (45 views).
+- Money-centric topics averaged just 161 views, consistently underperforming domestic and workplace embarrassing situations.
 
 ## Plan for the next uploads
 
-Focus on high-stakes, relatable everyday predicaments in the family and ai_tech pillars, utilizing emotional_story and comedy_skit formats. Hook within the first 2 seconds right at the climax of an embarrassing misstep or sudden discovery with immediate character dialogue or gasps. End naturally on the organic fallout or humorous realization, never a direct moral lecture. Preserve the proven 'Jab [embarrassing mishap] 😱' title structure while strictly banning 'Part 2' tags. For the next upload, test a family-driven comedy_skit tackling a digital habit clash between siblings to see if domestic comedy can boost habit-related themes.
+Lean heavily into character-driven domestic and workplace blunders across family and ai_tech pillars. Open the first 2 seconds immediately at the peak moment of accidental discovery or panic with expressive dialogue rather than build-up. Conclude cleanly on the humorous or ironic resolution without direct preaching. Keep titles strictly to the 'Jab [concrete relatable mistake] 😱' formula while dropping auxiliary tags. As a test for the next upload, introduce a horror_comedy format using a 'bhoot_comedy' style—focusing on a harmless, funny domestic misunderstanding mistaken for a ghost—to see if spooky humor can match the high engagement of family mishaps.
 
-Shown more often: family, ai_tech, emotional_story, comedy_skit. Shown less often: money, inner_voice, two_paths.
+Shown more often: family, ai_tech, emotional_story, twist_story. Shown less often: money, inner_voice, two_paths.
 
 ## Series and styles
 
@@ -21,17 +21,17 @@ Shown more often: family, ai_tech, emotional_story, comedy_skit. Shown less ofte
 |---|---|---|
 | self_growth | 1 | 150 |
 | comedy | 2 | 454 |
-| family | 1 | 1484 |
-| kismat | 1 | 3 |
+| family | 2 | 742 |
+| kismat | 1 | 5 |
 | ai_tech | 2 | 608 |
 | money | 3 | 161 |
 | english | 2 | 239 |
-| career | 2 | 618 |
+| career | 3 | 413 |
 | emotional_story | 2 | 817 |
-| comedy_skit | 2 | 668 |
-| twist_story | 3 | 518 |
-| day_one | 2 | 596 |
-| two_paths | 1 | 44 |
+| comedy_skit | 3 | 446 |
+| twist_story | 3 | 519 |
+| day_one | 3 | 398 |
+| two_paths | 1 | 45 |
 | inner_voice | 1 | 11 |
 
 ## Every Short, best first
@@ -50,8 +50,10 @@ Shown more often: family, ai_tech, emotional_story, comedy_skit. Shown less ofte
 | 2026-12-01 | 125 | 1 | 0 | comedy | comedy_skit | Vivek ka smart home disaster / Part 2 😂 |
 | 2026-11-30 | 120 | 1 | 0 | english | myth_buster | Interview mein ye English galti mat karna ❌ |
 | 2026-11-29 | 62 | 1 | 0 | money | problem_solution | Salary aate hi khatam? Ye rule try karo 💸 |
-| 2026-12-06 | 44 | 0 | 0 | career | two_paths | Jab interview mein script chipka di / Part 2 😱 |
+| 2026-12-06 | 45 | 0 | 0 | career | two_paths | Jab interview mein script chipka di / Part 2 😱 |
 | 2026-12-08 | 11 | 1 | 0 | money | inner_voice | Jab discount dekh kar bank khali hua 😱 |
 | 2026-11-27 | 8 | 0 | 0 | old comedy | relatable_desi | Jab Bunty ne lagaya AC ka desi hack 😂 |
 | 2026-11-28 | 5 | 0 | 0 | ai_tech | mistake_fix | AI Se Sahi Answer Kaise Laye? 🤖 |
-| 2026-12-12 | 3 | 0 | 0 | kismat | twist_story | Jab Aarav ne resume mein jhoot bol diya 😱 |
+| 2026-12-12 | 5 | 0 | 0 | kismat | twist_story | Jab Aarav ne resume mein jhoot bol diya 😱 |
+| 2026-12-14 | 1 | 0 | 0 | family | comedy_skit | Jab phone lock ho gaya 😱 / Desi Comedy |
+| 2026-12-13 | 0 | 0 | 0 | career | day_one | Jab presentation mein private tab khul gaya 😱 / Career Tips |
