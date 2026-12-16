@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "diagnosis": [
-    "High-stakes relatable mishaps involving accidental public exposure (TV photos, boss leave letter, forgotten interview script) drove top viewership above 1,100 views.",
-    "The 'Jab [mishap] 😱' phrasing reliably pulled traffic, whereas didactic suffixes like 'Career Tips' or multi-part tags ('Part 2') flatlined under 50 views.",
-    "Narrative-first formats (emotional_story at 817 avg, twist_story at 519 avg) resonated significantly better than abstract structures like inner_voice (11 views) or two_paths (45 views).",
-    "Money-centric topics averaged just 161 views, consistently underperforming domestic and workplace embarrassing situations."
+    "Top performing videos belong to 'family' (avg 742 views) and 'ai_tech' (avg 608 views) pillars, driven by relatable everyday panic moments.",
+    "Narrative-driven formats like 'emotional_story' (avg 817 views) and 'twist_story' (avg 519 views) heavily outperform structural formats like 'two_paths' (avg 45 views) and 'inner_voice' (avg 11 views).",
+    "Titles using the concrete 'Jab [relatable mistake] 😱' pattern consistently capture the highest viewer attention.",
+    "Recent experimental uploads in horror and horror_comedy have low sample size (1 video each) and low views (12 and 3 views), showing weak early traction."
   ],
-  "plan": "Lean heavily into character-driven domestic and workplace blunders across family and ai_tech pillars. Open the first 2 seconds immediately at the peak moment of accidental discovery or panic with expressive dialogue rather than build-up. Conclude cleanly on the humorous or ironic resolution without direct preaching. Keep titles strictly to the 'Jab [concrete relatable mistake] 😱' formula while dropping auxiliary tags. As a test for the next upload, introduce a horror_comedy format using a 'bhoot_comedy' style—focusing on a harmless, funny domestic misunderstanding mistaken for a ghost—to see if spooky humor can match the high engagement of family mishaps.",
+  "plan": "Double down on family and AI tech blunders using narrative emotional_story and twist_story formats. Open within the first 2 seconds at the peak moment of panic or accidental exposure with vivid visual dialogue. Conclude with a warm family realization or a crisp, funny plot twist without preaching. Maintain the winning title structure 'Jab [concrete mistake/panic] 😱'. As a test for the next upload, combine a family relationship dynamic with a funny AI tech misunderstanding in a twist_story format to test cross-topic appeal.",
   "favour_pillars": [
     "family",
     "ai_tech"
