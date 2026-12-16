@@ -1,20 +1,21 @@
 # 7-day performance
 
-Updated 16 Dec 2026, 11:29 PM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
+Updated 17 Dec 2026, 01:56 AM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
 
-**Last 7 days:** 8 Shorts, 2,758 views, 11 likes, 0 comments.
+**Last 7 days:** 8 Shorts, 1,547 views, 5 likes, 0 comments.
 
 **Best so far:** [Jab TV par saare photos chal gaye 😱 | Desi Comedy](https://www.youtube.com/shorts/qoFiIbqcFxU) with 1,484 views.
 
 | Uploaded | Title | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 | Day 6 | Day 7 | Likes | Comments |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-16 noon | [Aadhi raat ki aakhri train... 😱 / Hindi Horror Story](https://www.youtube.com/shorts/r_Qgy8QZV1A) | 39 |  |  |  |  |  |  | 0 | 0 |
-| 2026-12-15 noon | [Hostel ki purani almirah mein kaun tha? 😱](https://www.youtube.com/shorts/mfAgQfyp8UI) | 1 | 3 |  |  |  |  |  | 0 | 0 |
-| 2026-12-14 noon | [Jab phone lock ho gaya 😱 / Desi Comedy](https://www.youtube.com/shorts/dICOB2-hvqo) | 1 | 1 | 1 |  |  |  |  | 0 | 0 |
-| 2026-12-14 afternoon | [Raat 3 baje behen ki awaaz... 😨 / Hindi Horror Story](https://www.youtube.com/shorts/ECs-LHLCJ5Q) |  | 12 | 14 |  |  |  |  | 0 | 0 |
-| 2026-12-13 noon | [Jab presentation mein private tab khul gaya 😱 / Career Tips](https://www.youtube.com/shorts/d8K8Q98n8eM) |  | 0 | 0 | 0 |  |  |  | 0 | 0 |
-| 2026-12-12 noon | [Jab Aarav ne resume mein jhoot bol diya 😱](https://www.youtube.com/shorts/DeYlSlQbikM) |  | 3 | 5 | 5 | 5 |  |  | 0 | 0 |
-| 2026-12-11 noon | [Jab TV par saare photos chal gaye 😱 / Desi Comedy](https://www.youtube.com/shorts/qoFiIbqcFxU) |  | 1,483 | 1,484 | 1,484 | 1,484 | 1,484 |  | 5 | 0 |
+| 2026-12-16 noon | [Aadhi raat ki aakhri train... 😱 / Hindi Horror Story](https://www.youtube.com/shorts/r_Qgy8QZV1A) | 39 | 40 |  |  |  |  |  | 0 | 0 |
+| 2026-12-16 evening | [Raat 2 baje basement lift mein mere aage kaun tha? 😱](https://www.youtube.com/shorts/gxILx7BTRvM) |  | 0 |  |  |  |  |  | 0 | 0 |
+| 2026-12-15 noon | [Hostel ki purani almirah mein kaun tha? 😱](https://www.youtube.com/shorts/mfAgQfyp8UI) | 1 | 3 | 3 |  |  |  |  | 0 | 0 |
+| 2026-12-14 noon | [Jab phone lock ho gaya 😱 / Desi Comedy](https://www.youtube.com/shorts/dICOB2-hvqo) | 1 | 1 | 1 | 1 |  |  |  | 0 | 0 |
+| 2026-12-14 afternoon | [Raat 3 baje behen ki awaaz... 😨 / Hindi Horror Story](https://www.youtube.com/shorts/ECs-LHLCJ5Q) |  | 12 | 14 | 14 |  |  |  | 0 | 0 |
+| 2026-12-13 noon | [Jab presentation mein private tab khul gaya 😱 / Career Tips](https://www.youtube.com/shorts/d8K8Q98n8eM) |  | 0 | 0 | 0 | 0 |  |  | 0 | 0 |
+| 2026-12-12 noon | [Jab Aarav ne resume mein jhoot bol diya 😱](https://www.youtube.com/shorts/DeYlSlQbikM) |  | 3 | 5 | 5 | 5 | 5 |  | 0 | 0 |
+| 2026-12-11 noon | [Jab TV par saare photos chal gaye 😱 / Desi Comedy](https://www.youtube.com/shorts/qoFiIbqcFxU) |  | 1,483 | 1,484 | 1,484 | 1,484 | 1,484 | 1,484 | 5 | 0 |
 | 2026-12-10 noon | [Jab AI se leave letter likhwaya 😱](https://www.youtube.com/shorts/sDLFU9npKxg) |  | 1,073 | 1,118 | 1,212 | 1,212 | 1,212 | 1,212 | 6 | 0 |
 | 2026-12-09 noon | [Jab to-do list mein 20 kaam likh diye 😱](https://www.youtube.com/shorts/rIdWrdrShzk) |  | 702 | 739 | 780 | 780 | 784 | 784 | 3 | 0 |
 | 2026-12-08 noon | [Jab discount dekh kar bank khali hua 😱](https://www.youtube.com/shorts/GoM2fC4vdhc) |  | 6 | 8 | 11 | 11 | 11 | 11 | 1 | 0 |

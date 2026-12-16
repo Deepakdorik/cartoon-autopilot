@@ -1,25 +1,25 @@
-# Daily review: 2026-12-16
+# Daily review: 2026-12-17
 
 Made automatically from YouTube view counts, every day. The plan below steers the next Shorts.
 
 ## Why some Shorts did better
 
-- Top performing videos belong to 'family' (avg 742 views) and 'ai_tech' (avg 608 views) pillars, driven by relatable everyday panic moments.
-- Narrative-driven formats like 'emotional_story' (avg 817 views) and 'twist_story' (avg 519 views) heavily outperform structural formats like 'two_paths' (avg 45 views) and 'inner_voice' (avg 11 views).
-- Titles using the concrete 'Jab [relatable mistake] 😱' pattern consistently capture the highest viewer attention.
-- Recent experimental uploads in horror and horror_comedy have low sample size (1 video each) and low views (12 and 3 views), showing weak early traction.
+- Top-performing videos are driven by relatable narrative setups in family and ai_tech pillars, averaging 742 and 608 views respectively.
+- The emotional_story (817 avg views) and twist_story (519 avg views) formats consistently generate higher engagement than experimental styles.
+- Titles using the high-stakes panic formula 'Jab [concrete blunder] 😱' (e.g., photos on TV, AI leave letter) capture significantly more audience interest.
+- Horror and horror_comedy formats (bhoot_comedy, first_person_horror) along with inner_voice format severely underperformed (14 views or fewer), though sample sizes remain low (1 video each).
 
 ## Plan for the next uploads
 
-Double down on family and AI tech blunders using narrative emotional_story and twist_story formats. Open within the first 2 seconds at the peak moment of panic or accidental exposure with vivid visual dialogue. Conclude with a warm family realization or a crisp, funny plot twist without preaching. Maintain the winning title structure 'Jab [concrete mistake/panic] 😱'. As a test for the next upload, combine a family relationship dynamic with a funny AI tech misunderstanding in a twist_story format to test cross-topic appeal.
+Double down on family and ai_tech pillars using emotional_story and twist_story formats. Hook viewers within the first 2 seconds directly at the peak moment of panic or situational blunder. Conclude with a crisp visual twist or warm resolution, keeping it entirely non-preachy. Retain the proven title pattern 'Jab [concrete mistake/panic] 😱'. As a single test for the next upload, pair a family relationship dynamic with a self_growth dilemma in a twist_story format to measure if self_growth can scale with family framing.
 
-Shown more often: family, ai_tech, emotional_story, twist_story. Shown less often: money, inner_voice, two_paths.
+Shown more often: family, ai_tech, emotional_story, twist_story. Shown less often: horror_comedy, bhoot_comedy, inner_voice.
 
 ## Series and styles
 
 | Series or style | Shorts | Average views |
 |---|---|---|
-| horror | 1 | 12 |
+| horror | 1 | 14 |
 | horror_comedy | 1 | 3 |
 | self_growth | 1 | 150 |
 | comedy | 2 | 454 |
@@ -35,7 +35,7 @@ Shown more often: family, ai_tech, emotional_story, twist_story. Shown less ofte
 | day_one | 3 | 398 |
 | two_paths | 1 | 45 |
 | inner_voice | 1 | 11 |
-| first_person_horror | 1 | 12 |
+| first_person_horror | 1 | 14 |
 | bhoot_comedy | 1 | 3 |
 
 ## Every Short, best first
@@ -55,7 +55,7 @@ Shown more often: family, ai_tech, emotional_story, twist_story. Shown less ofte
 | 2026-11-30 | 121 | 1 | 0 | english | myth_buster | Interview mein ye English galti mat karna ❌ |
 | 2026-11-29 | 62 | 1 | 0 | money | problem_solution | Salary aate hi khatam? Ye rule try karo 💸 |
 | 2026-12-06 | 45 | 0 | 0 | career | two_paths | Jab interview mein script chipka di / Part 2 😱 |
-| 2026-12-14 | 12 | 0 | 0 | horror | first_person_horror | Raat 3 baje behen ki awaaz... 😨 / Hindi Horror Story |
+| 2026-12-14 | 14 | 0 | 0 | horror | first_person_horror | Raat 3 baje behen ki awaaz... 😨 / Hindi Horror Story |
 | 2026-12-08 | 11 | 1 | 0 | money | inner_voice | Jab discount dekh kar bank khali hua 😱 |
 | 2026-11-27 | 8 | 0 | 0 | old comedy | relatable_desi | Jab Bunty ne lagaya AC ka desi hack 😂 |
 | 2026-11-28 | 5 | 0 | 0 | ai_tech | mistake_fix | AI Se Sahi Answer Kaise Laye? 🤖 |
