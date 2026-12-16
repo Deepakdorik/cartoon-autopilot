@@ -1,16 +1,17 @@
 # 7-day performance
 
-Updated 16 Dec 2026, 08:08 AM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
+Updated 16 Dec 2026, 11:03 PM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
 
-**Last 7 days:** 7 Shorts, 2,717 views, 11 likes, 0 comments.
+**Last 7 days:** 8 Shorts, 2,758 views, 11 likes, 0 comments.
 
 **Best so far:** [Jab TV par saare photos chal gaye 😱 | Desi Comedy](https://www.youtube.com/shorts/qoFiIbqcFxU) with 1,484 views.
 
 | Uploaded | Title | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 | Day 6 | Day 7 | Likes | Comments |
 |---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-16 noon | [Aadhi raat ki aakhri train... 😱 / Hindi Horror Story](https://www.youtube.com/shorts/r_Qgy8QZV1A) | 39 |  |  |  |  |  |  | 0 | 0 |
 | 2026-12-15 noon | [Hostel ki purani almirah mein kaun tha? 😱](https://www.youtube.com/shorts/mfAgQfyp8UI) | 1 | 3 |  |  |  |  |  | 0 | 0 |
 | 2026-12-14 noon | [Jab phone lock ho gaya 😱 / Desi Comedy](https://www.youtube.com/shorts/dICOB2-hvqo) | 1 | 1 | 1 |  |  |  |  | 0 | 0 |
-| 2026-12-14 afternoon | [Raat 3 baje behen ki awaaz... 😨 / Hindi Horror Story](https://www.youtube.com/shorts/ECs-LHLCJ5Q) |  | 12 | 12 |  |  |  |  | 0 | 0 |
+| 2026-12-14 afternoon | [Raat 3 baje behen ki awaaz... 😨 / Hindi Horror Story](https://www.youtube.com/shorts/ECs-LHLCJ5Q) |  | 12 | 14 |  |  |  |  | 0 | 0 |
 | 2026-12-13 noon | [Jab presentation mein private tab khul gaya 😱 / Career Tips](https://www.youtube.com/shorts/d8K8Q98n8eM) |  | 0 | 0 | 0 |  |  |  | 0 | 0 |
 | 2026-12-12 noon | [Jab Aarav ne resume mein jhoot bol diya 😱](https://www.youtube.com/shorts/DeYlSlQbikM) |  | 3 | 5 | 5 | 5 |  |  | 0 | 0 |
 | 2026-12-11 noon | [Jab TV par saare photos chal gaye 😱 / Desi Comedy](https://www.youtube.com/shorts/qoFiIbqcFxU) |  | 1,483 | 1,484 | 1,484 | 1,484 | 1,484 |  | 5 | 0 |

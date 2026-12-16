@@ -707,7 +707,7 @@
       "views": 1212,
       "likes": 6,
       "comments": 0,
-      "checked": "2026-12-16T08:08+05:30"
+      "checked": "2026-12-16T23:03+05:30"
     }
   },
   {
@@ -752,7 +752,7 @@
       "views": 1484,
       "likes": 5,
       "comments": 0,
-      "checked": "2026-12-16T08:08+05:30"
+      "checked": "2026-12-16T23:03+05:30"
     }
   },
   {
@@ -792,7 +792,7 @@
       "views": 5,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-16T08:08+05:30"
+      "checked": "2026-12-16T23:03+05:30"
     }
   },
   {
@@ -827,7 +827,7 @@
       "views": 0,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-16T08:08+05:30"
+      "checked": "2026-12-16T23:03+05:30"
     }
   },
   {
@@ -862,7 +862,7 @@
       "views": 1,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-16T08:08+05:30"
+      "checked": "2026-12-16T23:03+05:30"
     }
   },
   {
@@ -883,16 +883,16 @@
         "comments": 0
       },
       "3": {
-        "views": 12,
+        "views": 14,
         "likes": 0,
         "comments": 0
       }
     },
     "stats": {
-      "views": 12,
+      "views": 14,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-16T08:08+05:30"
+      "checked": "2026-12-16T23:03+05:30"
     }
   },
   {
@@ -922,7 +922,7 @@
       "views": 3,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-16T08:08+05:30"
+      "checked": "2026-12-16T23:03+05:30"
     }
   },
   {
@@ -935,6 +935,19 @@
     "title": "Aadhi raat ki aakhri train... 😱 | Hindi Horror Story",
     "video_id": "r_Qgy8QZV1A",
     "sources": [],
-    "news_url": ""
+    "news_url": "",
+    "daily": {
+      "1": {
+        "views": 39,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 39,
+      "likes": 0,
+      "comments": 0,
+      "checked": "2026-12-16T23:03+05:30"
+    }
   }
 ]
