@@ -485,6 +485,22 @@ class Video(unittest.TestCase):
         self.assertTrue(stickers)  # the saved script has pop-up keywords
         self.assertNotIn(0, stickers)  # the first scene shows the hook words instead
 
+    def test_horror_opens_on_a_one_second_flash_forward_of_the_scariest_picture(self):
+        from types import SimpleNamespace
+
+        stage = SimpleNamespace(horror=True, pictures={0: ["calm face"], 3: ["middle"], 6: ["ghost reveal"]})
+        self.assertEqual(render.tease_picture(stage, 0, 0.0), ["ghost reveal"])
+        self.assertEqual(render.tease_picture(stage, 0, render.TEASE_SECONDS - .05), ["ghost reveal"])
+        self.assertIsNone(render.tease_picture(stage, 0, render.TEASE_SECONDS))  # then the story starts
+        self.assertIsNone(render.tease_picture(stage, 1, 0.5))
+        self.assertIsNone(render.tease_picture(SimpleNamespace(horror=False, pictures=stage.pictures), 0, 0.0))
+        self.assertIsNone(render.tease_picture(SimpleNamespace(horror=True, pictures={}), 0, 0.0))  # 2D fallback
+        # horror scripts are now about 25-30 seconds: an old 90-word script is too long
+        horror = json.loads((config.ROOT / "fixtures" / "sample-horror.json").read_text(encoding="utf-8"))
+        long_one = {**horror, "scenes": [{**scene, "voice_text": scene["voice_text"] + " " + "डर " * 4}
+                                         for scene in horror["scenes"]]}
+        self.assertTrue(any("45 to 65 words" in issue for issue in quality.problems(long_one)))
+
     def test_horror_sample_passes_and_gets_its_own_look_and_sound(self):
         from autopilot import art, series, voice
 
