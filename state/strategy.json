@@ -1,26 +1,26 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "diagnosis": [
-    "Top-performing videos are driven by relatable narrative setups in family and ai_tech pillars, averaging 742 and 608 views respectively.",
-    "The emotional_story (817 avg views) and twist_story (519 avg views) formats consistently generate higher engagement than experimental styles.",
-    "Titles using the high-stakes panic formula 'Jab [concrete blunder] 😱' (e.g., photos on TV, AI leave letter) capture significantly more audience interest.",
-    "Horror and horror_comedy formats (bhoot_comedy, first_person_horror) along with inner_voice format severely underperformed (14 views or fewer), though sample sizes remain low (1 video each)."
+    "Relatable situational blunders in family, ai_tech, and career pillars achieved the highest views (1,100 to 1,484 views per video).",
+    "Story-driven formats (emotional_story, twist_story, comedy_skit) vastly outperformed direct tips, inner monologues, and split-path formats.",
+    "Titles using the 'Jab [concrete panic moment] 😱' formula consistently captured high view counts.",
+    "Horror and horror_comedy videos severely underperformed, averaging under 25 views per upload."
   ],
-  "plan": "Double down on family and ai_tech pillars using emotional_story and twist_story formats. Hook viewers within the first 2 seconds directly at the peak moment of panic or situational blunder. Conclude with a crisp visual twist or warm resolution, keeping it entirely non-preachy. Retain the proven title pattern 'Jab [concrete mistake/panic] 😱'. As a single test for the next upload, pair a family relationship dynamic with a self_growth dilemma in a twist_story format to measure if self_growth can scale with family framing.",
+  "plan": "Focus heavily on relatable family, ai_tech, and career situational stories using emotional_story and twist_story formats. Hook viewers in the first 2 seconds directly at the height of embarrassment or panic. End with a sharp comedic twist or heartwarming resolution without preaching. Continue using the high-performing title structure 'Jab [relatable blunder] 😱'. As a single test, upload an ai_tech situational blunder set within a family dynamic using a twist_story format to evaluate pillar synergy.",
   "favour_pillars": [
     "family",
     "ai_tech"
   ],
   "avoid_pillars": [
-    "horror_comedy"
+    "horror"
   ],
   "favour_formats": [
     "emotional_story",
     "twist_story"
   ],
   "avoid_formats": [
-    "bhoot_comedy",
-    "inner_voice"
+    "first_person_horror",
+    "bhoot_comedy"
   ],
   "sequel": null,
   "winners": [
@@ -28,11 +28,6 @@
       "title": "Jab TV par saare photos chal gaye 😱 | Desi Comedy",
       "topic": "Kabir accidentally casts his private funny phone photos onto the main living room Smart TV right when his family is around.",
       "views": 1484
-    },
-    {
-      "title": "Jab AI se leave letter likhwaya 😱",
-      "topic": "Karan blindly copy-pastes an AI-generated leave email without re-checking it, leaving standard placeholder bracket text inside the final message to his boss.",
-      "views": 1212
     }
   ]
 }
