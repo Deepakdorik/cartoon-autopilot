@@ -63,7 +63,9 @@ FOLLOW_DAYS = 7
 TEXT_MODELS = ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
 TTS_MODELS = ("gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts")
 RETRY_WAITS = (0, 60, 180, 420)
-MAX_ATTEMPTS = 5  # more rewrites, because the viral QC now rejects weak episodes
+# Shares one free Gemini key with the science channel (20 requests a day per model): 5 rewrites here ran out the
+# free requests for both channels (12-15 Dec 2026). The best attempt still posts if none reaches the viral bar.
+MAX_ATTEMPTS = 3
 
 # Voice: one lively storyteller who performs every character
 TTS_PROVIDER = os.getenv("TTS_PROVIDER", "gemini")
