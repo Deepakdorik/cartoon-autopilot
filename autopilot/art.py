@@ -30,7 +30,8 @@ HORROR_STYLE = ("dark atmospheric 2D digital illustration, Indian horror comic a
                 "source, thin mist, eerie cinematic composition, strong readable facial expressions, the main "
                 "character large in the frame, shown from the waist up. Everyone is in their twenties or older. "
                 "Spooky and suspenseful, no blood, no gore, no injuries. Every face has clean, smooth, unmarked "
-                "skin: no red marks, red spots, stains, scratches, bruises, scars or face paint, and no bindi "
+                "skin: no red marks, red spots, stains, scratches, bruises, scars, face paint, tattoos, tribal "
+                "markings or tilak, and no bindi "
                 "(the first demo drew a red mark on a cheek that looked like blood). Not photorealistic. No text, "
                 "no letters, no logos, no watermark.")
 HORROR_PLACES = {
