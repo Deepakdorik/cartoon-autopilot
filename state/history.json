@@ -757,7 +757,7 @@
       "views": 1484,
       "likes": 5,
       "comments": 0,
-      "checked": "2026-12-17T19:58+05:30"
+      "checked": "2026-12-17T22:51+05:30"
     }
   },
   {
@@ -802,7 +802,7 @@
       "views": 5,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-17T19:58+05:30"
+      "checked": "2026-12-17T22:51+05:30"
     }
   },
   {
@@ -842,7 +842,7 @@
       "views": 0,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-17T19:58+05:30"
+      "checked": "2026-12-17T22:51+05:30"
     }
   },
   {
@@ -882,7 +882,7 @@
       "views": 1,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-17T19:58+05:30"
+      "checked": "2026-12-17T22:51+05:30"
     }
   },
   {
@@ -917,7 +917,7 @@
       "views": 14,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-17T19:58+05:30"
+      "checked": "2026-12-17T22:51+05:30"
     }
   },
   {
@@ -943,16 +943,16 @@
         "comments": 0
       },
       "3": {
-        "views": 3,
+        "views": 2,
         "likes": 0,
         "comments": 0
       }
     },
     "stats": {
-      "views": 3,
+      "views": 2,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-17T19:58+05:30"
+      "checked": "2026-12-17T22:51+05:30"
     }
   },
   {
@@ -982,7 +982,7 @@
       "views": 42,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-17T19:58+05:30"
+      "checked": "2026-12-17T22:51+05:30"
     }
   },
   {
@@ -1007,7 +1007,7 @@
       "views": 8,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-17T19:58+05:30"
+      "checked": "2026-12-17T22:51+05:30"
     }
   },
   {
@@ -1023,16 +1023,28 @@
     "news_url": "",
     "daily": {
       "1": {
-        "views": 21,
+        "views": 22,
         "likes": 1,
         "comments": 0
       }
     },
     "stats": {
-      "views": 21,
+      "views": 22,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-17T19:58+05:30"
+      "checked": "2026-12-17T22:51+05:30"
     }
+  },
+  {
+    "date": "2026-12-17",
+    "slot": "evening",
+    "topic": "Simran studies late at night when her roommate Mahi enters and touches her freezing cold shoulder, only for the real Mahi to call her phone from outside.",
+    "format": "horror_twist",
+    "pillar": "horror",
+    "sequel_of": "",
+    "title": "Raat 2 baje roommate ka call aaya... 😨",
+    "video_id": "Gz_KEeYUBkE",
+    "sources": [],
+    "news_url": ""
   }
 ]
