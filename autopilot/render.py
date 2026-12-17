@@ -31,6 +31,9 @@ HORROR_RED = (232, 36, 48)
 SHADE_TOP = 1390
 CUT_EVERY = 1.7  # seconds between hard cuts from the wide shot to a close-up of the speaker
 HOOK_SECONDS = 1.6  # how long the opening close-up and the big hook words last
+# A horror Short opens on a flash-forward: the scariest picture (the last scene's reveal) for the first second, then
+# a hard cut into the story. The first horror Short opened on a calm face and 83% swiped away (15 Dec 2026).
+TEASE_SECONDS = 1.0
 CARD_TOP = 250
 CARD_SCALE = .8  # characters step back while an info card is on screen
 ORDER = ("learner", "friend", "guide")  # left to right on stage
@@ -570,6 +573,24 @@ def horror_grade(draw, scene: dict, scene_time: float, total_time: float, drawn_
         draw.rectangle((0, 0, W, H), fill=(*HORROR_RED, int(150 * (1 - scene_time / .18))))
 
 
+def tease_grade(draw, total_time: float) -> None:
+    """The flash-forward's look: a red flash on frame one, the light stuttering near the end, and a black blink
+    right before the hard cut into the story."""
+    if total_time < .15:
+        draw.rectangle((0, 0, W, H), fill=(*HORROR_RED, int(170 * (1 - total_time / .15))))
+    if TEASE_SECONDS - .3 < total_time < TEASE_SECONDS - .08 and int(total_time * 30) % 2 == 0:
+        draw.rectangle((0, 0, W, H), fill=(0, 0, 0, 200))
+    if total_time >= TEASE_SECONDS - .08:
+        draw.rectangle((0, 0, W, H), fill=(0, 0, 0, 255))
+
+
+def tease_picture(stage: "Stage", index: int, now: float):
+    """The scariest picture for the first second of a horror Short, or None (not horror, or no pictures)."""
+    if not (stage.horror and index == 0 and now < TEASE_SECONDS and stage.pictures):
+        return None
+    return stage.pictures[max(stage.pictures)]
+
+
 def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, talk: float, total_time: float,
                total: float, first: bool, previous: dict | None = None, last: bool = False,
                picture: Image.Image | None = None) -> Image.Image:
@@ -649,6 +670,8 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
 
     if stage.horror:
         horror_grade(draw, scene, scene_time, total_time, picture is None)
+        if first and total_time < TEASE_SECONDS and picture is not None:
+            tease_grade(draw, total_time)
     # Big-moment effects, drawn on top of the moving camera (not while a card is being read). The comic "KYA?!"
     # bursts and speed lines would kill the mood of a horror story, so it gets its own effects (horror_grade).
     if not card_on and not stage.horror:
@@ -1068,9 +1091,10 @@ def render(story: dict, clips: list[np.ndarray], out_path: Path, rate: int = con
                 image = draw_outro(stage, local, durations[index], talk, now, total)
                 ffmpeg.stdin.write(image.tobytes())
                 continue
+            tease = tease_picture(stage, index, now)
             image = draw_scene(stage, scenes[index], local, durations[index], talk, now, total, index == 0,
                                scenes[index - 1] if index else None, index == len(scenes) - 1,
-                               stage.pictures.get(index))
+                               stage.pictures.get(index) if tease is None else tease)
             ffmpeg.stdin.write(image.tobytes())
     finally:
         ffmpeg.stdin.close()

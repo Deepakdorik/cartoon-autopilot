@@ -265,8 +265,11 @@ HORROR SERIES RULES. This is a Hindi horror Short; these rules REPLACE any rule 
   toh gaon gayi thi." No greeting, no "aaj main aapko kahani sunata hoon". Emotion "shocked" or "neutral" with a
   tense line; action "idle" or "shake".
 - {"Spooky build-up for the first half, one real jump-scare beat, then the bhoot or chudail turns out funny and very desi; end on a punchline people forward." if funny else "Every scene adds one creepier detail (a sound, a smell, a shadow, a voice from the wrong room). Halfway, a false calm. Then the scare. The last line is the twist that makes people replay it and comment their theory."}
-- voice_text: 60 to 85 words across all scenes (about 30 to 36 seconds). Short, simple, spoken sentences.
-- 6 to 8 scenes: a new picture every 3 to 5 seconds keeps people watching.
+- voice_text: 45 to 65 words across all scenes (about 24 to 30 seconds). Short, simple, spoken sentences. Cut
+  every word that does not add fear; a tight 25-second scare gets watched to the end and replayed.
+- 5 to 7 scenes: a new picture every 3 to 4 seconds keeps people watching.
+- The LAST scene's shot is the scariest image of the story (the bhoot or chudail clearly in frame, close to the
+  main character): it is also flashed in the first second of the video as a teaser.
 - shot: describe ONE eerie frame like a horror-film director, 15 to 35 words: who is in it, what they do, their
   frightened or creepy expression, the light (one bulb, moonlight, a phone torch), and the camera (close-up, low
   angle, over the shoulder, a face half in shadow). A bhoot or chudail may appear: describe it as a pale figure with

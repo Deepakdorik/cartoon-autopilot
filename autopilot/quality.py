@@ -81,9 +81,10 @@ def problems(story: dict) -> list[str]:
 
     words = sum(len(scene["voice_text"].split()) for scene in scenes)
     horror = story.get("pillar") in config.HORROR_PILLARS
-    low, high = (55, 95) if horror else (42, 80)  # a horror story needs a little longer to build dread
+    # Horror was 55 to 95 words; the 35-second horror Shorts lost viewers early, so they are now about 25-30 seconds
+    low, high = (40, 75) if horror else (42, 80)
     if not low <= words <= high:
-        wanted = "60 to 85 words (a 30 to 36 second Short)" if horror else "50 to 70 words (a 20 to 28 second Short)"
+        wanted = "45 to 65 words (a 24 to 30 second Short)" if horror else "50 to 70 words (a 20 to 28 second Short)"
         issues.append(f"voice script should be {wanted}, got {words}")
     if scenes and scenes[0]["speaker"] == "narrator":
         issues.append("scene 1 must be spoken by a character in action, not the narrator")
