@@ -1,6 +1,6 @@
 # 7-day performance
 
-Updated 18 Dec 2026, 07:27 PM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
+Updated 18 Dec 2026, 10:25 PM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
 
 **Last 7 days:** 9 Shorts, 99 views, 1 likes, 0 comments.
 
@@ -11,8 +11,8 @@ Updated 18 Dec 2026, 07:27 PM India time. Views at the end of each day since upl
 | 2026-12-17 noon | [Hostel me Raat 2 Baje Bhoot ne Hotspot Maanga 👻](https://www.youtube.com/shorts/oqAIR0wYVw0) | 22 | 26 |  |  |  |  |  | 1 | 0 |
 | 2026-12-17 evening | [Raat 2 baje roommate ka call aaya... 😨](https://www.youtube.com/shorts/Gz_KEeYUBkE) |  | 0 |  |  |  |  |  | 0 | 0 |
 | 2026-12-16 noon | [Aadhi raat ki aakhri train... 😱 / Hindi Horror Story](https://www.youtube.com/shorts/r_Qgy8QZV1A) | 39 | 42 | 42 |  |  |  |  | 0 | 0 |
-| 2026-12-16 evening | [Raat 2 baje basement lift mein mere aage kaun tha? 😱](https://www.youtube.com/shorts/gxILx7BTRvM) |  | 8 | 8 |  |  |  |  | 0 | 0 |
-| 2026-12-15 noon | [Hostel ki purani almirah mein kaun tha? 😱](https://www.youtube.com/shorts/mfAgQfyp8UI) | 1 | 3 | 2 | 2 |  |  |  | 0 | 0 |
+| 2026-12-16 evening | [Raat 2 baje basement lift mein mere aage kaun tha? 😱](https://www.youtube.com/shorts/gxILx7BTRvM) |  | 8 | 7 |  |  |  |  | 0 | 0 |
+| 2026-12-15 noon | [Hostel ki purani almirah mein kaun tha? 😱](https://www.youtube.com/shorts/mfAgQfyp8UI) | 1 | 3 | 2 | 3 |  |  |  | 0 | 0 |
 | 2026-12-14 noon | [Jab phone lock ho gaya 😱 / Desi Comedy](https://www.youtube.com/shorts/dICOB2-hvqo) | 1 | 1 | 1 | 1 | 1 |  |  | 0 | 0 |
 | 2026-12-14 afternoon | [Raat 3 baje behen ki awaaz... 😨 / Hindi Horror Story](https://www.youtube.com/shorts/ECs-LHLCJ5Q) |  | 12 | 14 | 14 | 15 |  |  | 0 | 0 |
 | 2026-12-13 noon | [Jab presentation mein private tab khul gaya 😱 / Career Tips](https://www.youtube.com/shorts/d8K8Q98n8eM) |  | 0 | 0 | 0 | 0 | 0 |  | 0 | 0 |
