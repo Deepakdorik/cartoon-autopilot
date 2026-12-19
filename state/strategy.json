@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "diagnosis": [
-    "Relatable situational blunders framed with 'Jab [situation] 😱' continue to dominate the channel, capturing 1,193 to 1,484 views across family, ai_tech, and career pillars.",
-    "emotional_story (817 avg views) and twist_story (519 avg views) formats strongly outperform niche monologue or slice-of-life formats.",
-    "Horror and horror_comedy uploads have struggled to gain initial traction, averaging only 15 to 16 views across 6 recent videos.",
-    "Sequels and tip-style tags ('Part 2', 'Career Tips') consistently underperform, indicating audiences prefer self-contained narrative payoffs."
+    "High-performing videos are grounded in everyday situational panic within family, ai_tech, and career pillars, utilizing relatable blunders.",
+    "Formats like emotional_story (817 avg views), twist_story (519 avg views), and comedy_skit (446 avg views) drive significantly higher views than horror formats.",
+    "Titles using the 'Jab [relatable blunder] 😱' structure consistently attract higher views compared to scary or direct story hooks like 'Raat 2 baje...'",
+    "Horror and horror_comedy pillars (averaging 16 views) alongside formats like first_person_horror and bhoot_comedy underperform drastically across all metrics."
   ],
-  "plan": "Lean into relatable, situational embarrassment stories grounded in family and ai_tech pillars. Open the first 2 seconds immediately at the peak moment of panic or realization to secure retention. End with a crisp, humorous twist or heartwarming resolution without preaching. Continue using the proven title template 'Jab [relatable blunder] 😱'. As a single measurable test for the next upload, produce a horror_comedy short structured around a relatable domestic blunder (such as mistaking a family member for a bhoot during a late-night chore) using the twist_story format and 'Jab...' title style to test whether framing improves horror performance.",
+  "plan": "Focus on high-performing situational embarrassment and emotional stories in family, ai_tech, and career pillars using emotional_story and twist_story formats. Hook viewers in the first 2 seconds at the peak moment of realization or panic. End with a sharp comedic twist or heartwarming resolution without preaching. Continue using the successful 'Jab [relatable blunder] 😱' title structure. For the next upload test, create a family-tech crossover story in twist_story format titled with the 'Jab...' template to evaluate if combining top pillars boosts retention.",
   "favour_pillars": [
     "family",
     "ai_tech"

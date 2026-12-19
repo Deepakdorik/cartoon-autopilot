@@ -1,17 +1,17 @@
-# Daily review: 2026-12-19
+# Daily review: 2026-12-20
 
 Made automatically from YouTube view counts, every day. The plan below steers the next Shorts.
 
 ## Why some Shorts did better
 
-- Relatable situational blunders framed with 'Jab [situation] 😱' continue to dominate the channel, capturing 1,193 to 1,484 views across family, ai_tech, and career pillars.
-- emotional_story (817 avg views) and twist_story (519 avg views) formats strongly outperform niche monologue or slice-of-life formats.
-- Horror and horror_comedy uploads have struggled to gain initial traction, averaging only 15 to 16 views across 6 recent videos.
-- Sequels and tip-style tags ('Part 2', 'Career Tips') consistently underperform, indicating audiences prefer self-contained narrative payoffs.
+- High-performing videos are grounded in everyday situational panic within family, ai_tech, and career pillars, utilizing relatable blunders.
+- Formats like emotional_story (817 avg views), twist_story (519 avg views), and comedy_skit (446 avg views) drive significantly higher views than horror formats.
+- Titles using the 'Jab [relatable blunder] 😱' structure consistently attract higher views compared to scary or direct story hooks like 'Raat 2 baje...'
+- Horror and horror_comedy pillars (averaging 16 views) alongside formats like first_person_horror and bhoot_comedy underperform drastically across all metrics.
 
 ## Plan for the next uploads
 
-Lean into relatable, situational embarrassment stories grounded in family and ai_tech pillars. Open the first 2 seconds immediately at the peak moment of panic or realization to secure retention. End with a crisp, humorous twist or heartwarming resolution without preaching. Continue using the proven title template 'Jab [relatable blunder] 😱'. As a single measurable test for the next upload, produce a horror_comedy short structured around a relatable domestic blunder (such as mistaking a family member for a bhoot during a late-night chore) using the twist_story format and 'Jab...' title style to test whether framing improves horror performance.
+Focus on high-performing situational embarrassment and emotional stories in family, ai_tech, and career pillars using emotional_story and twist_story formats. Hook viewers in the first 2 seconds at the peak moment of realization or panic. End with a sharp comedic twist or heartwarming resolution without preaching. Continue using the successful 'Jab [relatable blunder] 😱' title structure. For the next upload test, create a family-tech crossover story in twist_story format titled with the 'Jab...' template to evaluate if combining top pillars boosts retention.
 
 Shown more often: family, ai_tech, emotional_story, twist_story. Shown less often: horror, first_person_horror, bhoot_comedy.
 
@@ -20,7 +20,7 @@ Shown more often: family, ai_tech, emotional_story, twist_story. Shown less ofte
 | Series or style | Shorts | Average views |
 |---|---|---|
 | horror | 4 | 16 |
-| horror_comedy | 2 | 15 |
+| horror_comedy | 2 | 16 |
 | self_growth | 1 | 150 |
 | comedy | 2 | 454 |
 | family | 2 | 742 |
@@ -37,7 +37,7 @@ Shown more often: family, ai_tech, emotional_story, twist_story. Shown less ofte
 | inner_voice | 1 | 11 |
 | first_person_horror | 2 | 11 |
 | horror_twist | 2 | 21 |
-| bhoot_comedy | 2 | 15 |
+| bhoot_comedy | 2 | 16 |
 
 ## Every Short, best first
 
@@ -57,7 +57,7 @@ Shown more often: family, ai_tech, emotional_story, twist_story. Shown less ofte
 | 2026-11-29 | 62 | 1 | 0 | money | problem_solution | Salary aate hi khatam? Ye rule try karo 💸 |
 | 2026-12-06 | 45 | 0 | 0 | career | two_paths | Jab interview mein script chipka di / Part 2 😱 |
 | 2026-12-16 | 42 | 0 | 0 | horror | horror_twist | Aadhi raat ki aakhri train... 😱 / Hindi Horror Story |
-| 2026-12-17 | 27 | 1 | 0 | horror_comedy | bhoot_comedy | Hostel me Raat 2 Baje Bhoot ne Hotspot Maanga 👻 |
+| 2026-12-17 | 30 | 1 | 0 | horror_comedy | bhoot_comedy | Hostel me Raat 2 Baje Bhoot ne Hotspot Maanga 👻 |
 | 2026-12-14 | 15 | 0 | 0 | horror | first_person_horror | Raat 3 baje behen ki awaaz... 😨 / Hindi Horror Story |
 | 2026-12-08 | 11 | 1 | 0 | money | inner_voice | Jab discount dekh kar bank khali hua 😱 |
 | 2026-11-27 | 8 | 0 | 0 | old comedy | relatable_desi | Jab Bunty ne lagaya AC ka desi hack 😂 |
