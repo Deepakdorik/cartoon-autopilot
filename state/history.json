@@ -857,7 +857,7 @@
       "views": 0,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-19T00:43+05:30"
+      "checked": "2026-12-19T18:14+05:30"
     }
   },
   {
@@ -907,7 +907,7 @@
       "views": 1,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-19T00:43+05:30"
+      "checked": "2026-12-19T18:14+05:30"
     }
   },
   {
@@ -952,7 +952,7 @@
       "views": 15,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-19T00:43+05:30"
+      "checked": "2026-12-19T18:14+05:30"
     }
   },
   {
@@ -997,7 +997,7 @@
       "views": 3,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-19T00:43+05:30"
+      "checked": "2026-12-19T18:14+05:30"
     }
   },
   {
@@ -1037,7 +1037,7 @@
       "views": 42,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-19T00:43+05:30"
+      "checked": "2026-12-19T18:14+05:30"
     }
   },
   {
@@ -1072,7 +1072,7 @@
       "views": 7,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-19T00:43+05:30"
+      "checked": "2026-12-19T18:14+05:30"
     }
   },
   {
@@ -1098,16 +1098,16 @@
         "comments": 0
       },
       "3": {
-        "views": 27,
+        "views": 28,
         "likes": 1,
         "comments": 0
       }
     },
     "stats": {
-      "views": 27,
+      "views": 28,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-19T00:43+05:30"
+      "checked": "2026-12-19T18:14+05:30"
     }
   },
   {
@@ -1137,7 +1137,7 @@
       "views": 0,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-19T00:43+05:30"
+      "checked": "2026-12-19T18:14+05:30"
     }
   },
   {
@@ -1149,6 +1149,31 @@
     "sequel_of": "",
     "title": "Jab raat 2 baje chhat par kapde lene gayi 😱",
     "video_id": "cFUGGjBM8Ew",
+    "sources": [],
+    "news_url": "",
+    "daily": {
+      "1": {
+        "views": 4,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 4,
+      "likes": 0,
+      "comments": 0,
+      "checked": "2026-12-19T18:14+05:30"
+    }
+  },
+  {
+    "date": "2026-12-19",
+    "slot": "afternoon",
+    "topic": "Vivek mistakes his Dadi eating rabdi late at night for a ghost and splashes water on her, only to discover a real chudail was also waiting for her share.",
+    "format": "bhoot_comedy",
+    "pillar": "horror_comedy",
+    "sequel_of": "",
+    "title": "Jab raat 3 baje kitchen mein bhoot dikha 😱",
+    "video_id": "SPZHgbC0SEA",
     "sources": [],
     "news_url": ""
   }
