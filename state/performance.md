@@ -1,15 +1,16 @@
 # 7-day performance
 
-Updated 19 Dec 2026, 06:14 PM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
+Updated 19 Dec 2026, 09:32 PM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
 
-**Last 7 days:** 9 Shorts, 100 views, 1 likes, 0 comments.
+**Last 7 days:** 10 Shorts, 114 views, 1 likes, 0 comments.
 
 **Best so far:** [Aadhi raat ki aakhri train... 😱 | Hindi Horror Story](https://www.youtube.com/shorts/r_Qgy8QZV1A) with 42 views.
 
 | Uploaded | Title | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 | Day 6 | Day 7 | Likes | Comments |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-19 noon | [Jab raat 2 baje chhat par kapde lene gayi 😱](https://www.youtube.com/shorts/cFUGGjBM8Ew) | 4 |  |  |  |  |  |  | 0 | 0 |
-| 2026-12-17 noon | [Hostel me Raat 2 Baje Bhoot ne Hotspot Maanga 👻](https://www.youtube.com/shorts/oqAIR0wYVw0) | 22 | 26 | 28 |  |  |  |  | 1 | 0 |
+| 2026-12-19 afternoon | [Jab raat 3 baje kitchen mein bhoot dikha 😱](https://www.youtube.com/shorts/SPZHgbC0SEA) | 12 |  |  |  |  |  |  | 0 | 0 |
+| 2026-12-17 noon | [Hostel me Raat 2 Baje Bhoot ne Hotspot Maanga 👻](https://www.youtube.com/shorts/oqAIR0wYVw0) | 22 | 26 | 30 |  |  |  |  | 1 | 0 |
 | 2026-12-17 evening | [Raat 2 baje roommate ka call aaya... 😨](https://www.youtube.com/shorts/Gz_KEeYUBkE) |  | 0 | 0 |  |  |  |  | 0 | 0 |
 | 2026-12-16 noon | [Aadhi raat ki aakhri train... 😱 / Hindi Horror Story](https://www.youtube.com/shorts/r_Qgy8QZV1A) | 39 | 42 | 42 | 42 |  |  |  | 0 | 0 |
 | 2026-12-16 evening | [Raat 2 baje basement lift mein mere aage kaun tha? 😱](https://www.youtube.com/shorts/gxILx7BTRvM) |  | 8 | 7 | 7 |  |  |  | 0 | 0 |
