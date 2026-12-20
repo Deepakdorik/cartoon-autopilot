@@ -1,14 +1,14 @@
 # 7-day performance
 
-Updated 20 Dec 2026, 06:20 PM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
+Updated 20 Dec 2026, 06:54 PM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
 
-**Last 7 days:** 11 Shorts, 149 views, 3 likes, 0 comments.
+**Last 7 days:** 11 Shorts, 148 views, 3 likes, 0 comments.
 
 **Best so far:** [Aadhi raat ki aakhri train... 😱 | Hindi Horror Story](https://www.youtube.com/shorts/r_Qgy8QZV1A) with 42 views.
 
 | Uploaded | Title | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 | Day 6 | Day 7 | Likes | Comments |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-20 noon | [Jab raat 2 baje bhai ne gate khulwaya 😱](https://www.youtube.com/shorts/yfdt3L2Xhh4) | 6 |  |  |  |  |  |  | 0 | 0 |
+| 2026-12-20 noon | [Jab raat 2 baje bhai ne gate khulwaya 😱](https://www.youtube.com/shorts/yfdt3L2Xhh4) | 5 |  |  |  |  |  |  | 0 | 0 |
 | 2026-12-19 noon | [Jab raat 2 baje chhat par kapde lene gayi 😱](https://www.youtube.com/shorts/cFUGGjBM8Ew) | 8 | 9 |  |  |  |  |  | 0 | 0 |
 | 2026-12-19 evening | [Jab aadhi raat ko TV band karne gayi 😱](https://www.youtube.com/shorts/fomaIhzN1vo) |  | 20 |  |  |  |  |  | 2 | 0 |
 | 2026-12-19 afternoon | [Jab raat 3 baje kitchen mein bhoot dikha 😱](https://www.youtube.com/shorts/SPZHgbC0SEA) | 12 | 15 |  |  |  |  |  | 0 | 0 |
