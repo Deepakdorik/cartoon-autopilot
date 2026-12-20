@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "diagnosis": [
-    "High-performing videos are grounded in everyday situational panic within family, ai_tech, and career pillars, utilizing relatable blunders.",
-    "Formats like emotional_story (817 avg views), twist_story (519 avg views), and comedy_skit (446 avg views) drive significantly higher views than horror formats.",
-    "Titles using the 'Jab [relatable blunder] 😱' structure consistently attract higher views compared to scary or direct story hooks like 'Raat 2 baje...'",
-    "Horror and horror_comedy pillars (averaging 16 views) alongside formats like first_person_horror and bhoot_comedy underperform drastically across all metrics."
+    "Top performers (1,193 to 1,484 views) are relatable blunders and situational panic in family, ai_tech, and career pillars.",
+    "The title template 'Jab [relatable blunder] 😱' consistently dominates our top 4 modern uploads.",
+    "Horror and horror_comedy formats (averaging 16-17 views across 9 videos) have struggled significantly compared to family and workplace comedy.",
+    "Self-contained narrative stories with high emotional stakes or comedic embarrassment heavily outperform lecture-style, multi-part, or advice formats."
   ],
-  "plan": "Focus on high-performing situational embarrassment and emotional stories in family, ai_tech, and career pillars using emotional_story and twist_story formats. Hook viewers in the first 2 seconds at the peak moment of realization or panic. End with a sharp comedic twist or heartwarming resolution without preaching. Continue using the successful 'Jab [relatable blunder] 😱' title structure. For the next upload test, create a family-tech crossover story in twist_story format titled with the 'Jab...' template to evaluate if combining top pillars boosts retention.",
+  "plan": "Lean heavily into family and ai_tech pillars using emotional_story and twist_story formats centred on relatable everyday embarrassments. Start within the first 2 seconds directly at the peak moment of realization or panic. End with a lighthearted, comedic twist or heartfelt relief that delivers a natural payoff without moralizing. Continue utilizing the proven 'Jab [relatable blunder] 😱' title formula. For the next upload test, produce an ai_tech twist_story featuring a family member accidentally triggering a funny voice assistant misunderstanding to measure if tech-family crossover stories maintain high retention.",
   "favour_pillars": [
     "family",
     "ai_tech"
@@ -20,7 +20,7 @@
   ],
   "avoid_formats": [
     "first_person_horror",
-    "bhoot_comedy"
+    "horror_twist"
   ],
   "sequel": null,
   "winners": []

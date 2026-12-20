@@ -1,22 +1,23 @@
 # 7-day performance
 
-Updated 20 Dec 2026, 10:54 PM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
+Updated 21 Dec 2026, 12:16 AM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
 
-**Last 7 days:** 11 Shorts, 154 views, 3 likes, 0 comments.
+**Last 7 days:** 10 Shorts, 139 views, 3 likes, 0 comments.
 
 **Best so far:** [Aadhi raat ki aakhri train... 😱 | Hindi Horror Story](https://www.youtube.com/shorts/r_Qgy8QZV1A) with 42 views.
 
 | Uploaded | Title | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 | Day 6 | Day 7 | Likes | Comments |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-20 noon | [Jab raat 2 baje bhai ne gate khulwaya 😱](https://www.youtube.com/shorts/yfdt3L2Xhh4) | 7 |  |  |  |  |  |  | 0 | 0 |
-| 2026-12-19 noon | [Jab raat 2 baje chhat par kapde lene gayi 😱](https://www.youtube.com/shorts/cFUGGjBM8Ew) | 8 | 9 |  |  |  |  |  | 0 | 0 |
-| 2026-12-19 evening | [Jab aadhi raat ko TV band karne gayi 😱](https://www.youtube.com/shorts/fomaIhzN1vo) |  | 23 |  |  |  |  |  | 2 | 0 |
-| 2026-12-19 afternoon | [Jab raat 3 baje kitchen mein bhoot dikha 😱](https://www.youtube.com/shorts/SPZHgbC0SEA) | 12 | 16 |  |  |  |  |  | 0 | 0 |
-| 2026-12-17 noon | [Hostel me Raat 2 Baje Bhoot ne Hotspot Maanga 👻](https://www.youtube.com/shorts/oqAIR0wYVw0) | 22 | 26 | 30 | 30 |  |  |  | 1 | 0 |
-| 2026-12-17 evening | [Raat 2 baje roommate ka call aaya... 😨](https://www.youtube.com/shorts/Gz_KEeYUBkE) |  | 0 | 0 | 0 |  |  |  | 0 | 0 |
-| 2026-12-16 noon | [Aadhi raat ki aakhri train... 😱 / Hindi Horror Story](https://www.youtube.com/shorts/r_Qgy8QZV1A) | 39 | 42 | 42 | 42 | 42 |  |  | 0 | 0 |
-| 2026-12-16 evening | [Raat 2 baje basement lift mein mere aage kaun tha? 😱](https://www.youtube.com/shorts/gxILx7BTRvM) |  | 8 | 7 | 7 | 7 |  |  | 0 | 0 |
-| 2026-12-15 noon | [Hostel ki purani almirah mein kaun tha? 😱](https://www.youtube.com/shorts/mfAgQfyp8UI) | 1 | 3 | 2 | 3 | 3 | 4 |  | 0 | 0 |
+| 2026-12-20 noon | [Jab raat 2 baje bhai ne gate khulwaya 😱](https://www.youtube.com/shorts/yfdt3L2Xhh4) | 7 | 6 |  |  |  |  |  | 0 | 0 |
+| 2026-12-20 evening | [Jab raat 3 baje chudail ne charger maanga 😱](https://www.youtube.com/shorts/_SsTI9xtDH8) |  | 0 |  |  |  |  |  | 0 | 0 |
+| 2026-12-19 noon | [Jab raat 2 baje chhat par kapde lene gayi 😱](https://www.youtube.com/shorts/cFUGGjBM8Ew) | 8 | 9 | 9 |  |  |  |  | 0 | 0 |
+| 2026-12-19 evening | [Jab aadhi raat ko TV band karne gayi 😱](https://www.youtube.com/shorts/fomaIhzN1vo) |  | 23 | 25 |  |  |  |  | 2 | 0 |
+| 2026-12-19 afternoon | [Jab raat 3 baje kitchen mein bhoot dikha 😱](https://www.youtube.com/shorts/SPZHgbC0SEA) | 12 | 16 | 16 |  |  |  |  | 0 | 0 |
+| 2026-12-17 noon | [Hostel me Raat 2 Baje Bhoot ne Hotspot Maanga 👻](https://www.youtube.com/shorts/oqAIR0wYVw0) | 22 | 26 | 30 | 30 | 30 |  |  | 1 | 0 |
+| 2026-12-17 evening | [Raat 2 baje roommate ka call aaya... 😨](https://www.youtube.com/shorts/Gz_KEeYUBkE) |  | 0 | 0 | 0 | 0 |  |  | 0 | 0 |
+| 2026-12-16 noon | [Aadhi raat ki aakhri train... 😱 / Hindi Horror Story](https://www.youtube.com/shorts/r_Qgy8QZV1A) | 39 | 42 | 42 | 42 | 42 | 42 |  | 0 | 0 |
+| 2026-12-16 evening | [Raat 2 baje basement lift mein mere aage kaun tha? 😱](https://www.youtube.com/shorts/gxILx7BTRvM) |  | 8 | 7 | 7 | 7 | 7 |  | 0 | 0 |
+| 2026-12-15 noon | [Hostel ki purani almirah mein kaun tha? 😱](https://www.youtube.com/shorts/mfAgQfyp8UI) | 1 | 3 | 2 | 3 | 3 | 4 | 4 | 0 | 0 |
 | 2026-12-14 noon | [Jab phone lock ho gaya 😱 / Desi Comedy](https://www.youtube.com/shorts/dICOB2-hvqo) | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 0 |
 | 2026-12-14 afternoon | [Raat 3 baje behen ki awaaz... 😨 / Hindi Horror Story](https://www.youtube.com/shorts/ECs-LHLCJ5Q) |  | 12 | 14 | 14 | 15 | 15 | 15 | 0 | 0 |
 | 2026-12-13 noon | [Jab presentation mein private tab khul gaya 😱 / Career Tips](https://www.youtube.com/shorts/d8K8Q98n8eM) |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
