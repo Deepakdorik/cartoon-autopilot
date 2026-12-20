@@ -1,8 +1,8 @@
 # 7-day performance
 
-Updated 21 Dec 2026, 12:16 AM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
+Updated 21 Dec 2026, 12:54 AM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
 
-**Last 7 days:** 10 Shorts, 139 views, 3 likes, 0 comments.
+**Last 7 days:** 10 Shorts, 137 views, 3 likes, 0 comments.
 
 **Best so far:** [Aadhi raat ki aakhri train... 😱 | Hindi Horror Story](https://www.youtube.com/shorts/r_Qgy8QZV1A) with 42 views.
 
@@ -11,7 +11,7 @@ Updated 21 Dec 2026, 12:16 AM India time. Views at the end of each day since upl
 | 2026-12-20 noon | [Jab raat 2 baje bhai ne gate khulwaya 😱](https://www.youtube.com/shorts/yfdt3L2Xhh4) | 7 | 6 |  |  |  |  |  | 0 | 0 |
 | 2026-12-20 evening | [Jab raat 3 baje chudail ne charger maanga 😱](https://www.youtube.com/shorts/_SsTI9xtDH8) |  | 0 |  |  |  |  |  | 0 | 0 |
 | 2026-12-19 noon | [Jab raat 2 baje chhat par kapde lene gayi 😱](https://www.youtube.com/shorts/cFUGGjBM8Ew) | 8 | 9 | 9 |  |  |  |  | 0 | 0 |
-| 2026-12-19 evening | [Jab aadhi raat ko TV band karne gayi 😱](https://www.youtube.com/shorts/fomaIhzN1vo) |  | 23 | 25 |  |  |  |  | 2 | 0 |
+| 2026-12-19 evening | [Jab aadhi raat ko TV band karne gayi 😱](https://www.youtube.com/shorts/fomaIhzN1vo) |  | 23 | 23 |  |  |  |  | 2 | 0 |
 | 2026-12-19 afternoon | [Jab raat 3 baje kitchen mein bhoot dikha 😱](https://www.youtube.com/shorts/SPZHgbC0SEA) | 12 | 16 | 16 |  |  |  |  | 0 | 0 |
 | 2026-12-17 noon | [Hostel me Raat 2 Baje Bhoot ne Hotspot Maanga 👻](https://www.youtube.com/shorts/oqAIR0wYVw0) | 22 | 26 | 30 | 30 | 30 |  |  | 1 | 0 |
 | 2026-12-17 evening | [Raat 2 baje roommate ka call aaya... 😨](https://www.youtube.com/shorts/Gz_KEeYUBkE) |  | 0 | 0 | 0 | 0 |  |  | 0 | 0 |
