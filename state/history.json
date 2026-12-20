@@ -912,7 +912,7 @@
       "views": 1,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-20T00:14+05:30"
+      "checked": "2026-12-20T18:20+05:30"
     }
   },
   {
@@ -962,7 +962,7 @@
       "views": 15,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-20T00:14+05:30"
+      "checked": "2026-12-20T18:20+05:30"
     }
   },
   {
@@ -1003,16 +1003,16 @@
         "comments": 0
       },
       "6": {
-        "views": 3,
+        "views": 4,
         "likes": 0,
         "comments": 0
       }
     },
     "stats": {
-      "views": 3,
+      "views": 4,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-20T00:14+05:30"
+      "checked": "2026-12-20T18:20+05:30"
     }
   },
   {
@@ -1057,7 +1057,7 @@
       "views": 42,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-20T00:14+05:30"
+      "checked": "2026-12-20T18:20+05:30"
     }
   },
   {
@@ -1097,7 +1097,7 @@
       "views": 7,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-20T00:14+05:30"
+      "checked": "2026-12-20T18:20+05:30"
     }
   },
   {
@@ -1137,7 +1137,7 @@
       "views": 30,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-20T00:14+05:30"
+      "checked": "2026-12-20T18:20+05:30"
     }
   },
   {
@@ -1172,7 +1172,7 @@
       "views": 0,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-20T00:14+05:30"
+      "checked": "2026-12-20T18:20+05:30"
     }
   },
   {
@@ -1202,7 +1202,7 @@
       "views": 9,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-20T00:14+05:30"
+      "checked": "2026-12-20T18:20+05:30"
     }
   },
   {
@@ -1223,16 +1223,16 @@
         "comments": 0
       },
       "2": {
-        "views": 12,
+        "views": 15,
         "likes": 0,
         "comments": 0
       }
     },
     "stats": {
-      "views": 12,
+      "views": 15,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-20T00:14+05:30"
+      "checked": "2026-12-20T18:20+05:30"
     }
   },
   {
@@ -1248,16 +1248,16 @@
     "news_url": "",
     "daily": {
       "2": {
-        "views": 2,
-        "likes": 0,
+        "views": 20,
+        "likes": 2,
         "comments": 0
       }
     },
     "stats": {
-      "views": 2,
-      "likes": 0,
+      "views": 20,
+      "likes": 2,
       "comments": 0,
-      "checked": "2026-12-20T00:14+05:30"
+      "checked": "2026-12-20T18:20+05:30"
     }
   },
   {
@@ -1270,6 +1270,19 @@
     "title": "Jab raat 2 baje bhai ne gate khulwaya 😱",
     "video_id": "yfdt3L2Xhh4",
     "sources": [],
-    "news_url": ""
+    "news_url": "",
+    "daily": {
+      "1": {
+        "views": 6,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 6,
+      "likes": 0,
+      "comments": 0,
+      "checked": "2026-12-20T18:20+05:30"
+    }
   }
 ]
