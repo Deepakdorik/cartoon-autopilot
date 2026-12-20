@@ -912,7 +912,7 @@
       "views": 1,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-20T18:54+05:30"
+      "checked": "2026-12-20T21:49+05:30"
     }
   },
   {
@@ -962,7 +962,7 @@
       "views": 15,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-20T18:54+05:30"
+      "checked": "2026-12-20T21:49+05:30"
     }
   },
   {
@@ -1012,7 +1012,7 @@
       "views": 4,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-20T18:54+05:30"
+      "checked": "2026-12-20T21:49+05:30"
     }
   },
   {
@@ -1057,7 +1057,7 @@
       "views": 42,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-20T18:54+05:30"
+      "checked": "2026-12-20T21:49+05:30"
     }
   },
   {
@@ -1097,7 +1097,7 @@
       "views": 7,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-20T18:54+05:30"
+      "checked": "2026-12-20T21:49+05:30"
     }
   },
   {
@@ -1137,7 +1137,7 @@
       "views": 30,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-20T18:54+05:30"
+      "checked": "2026-12-20T21:49+05:30"
     }
   },
   {
@@ -1172,7 +1172,7 @@
       "views": 0,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-20T18:54+05:30"
+      "checked": "2026-12-20T21:49+05:30"
     }
   },
   {
@@ -1202,7 +1202,7 @@
       "views": 9,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-20T18:54+05:30"
+      "checked": "2026-12-20T21:49+05:30"
     }
   },
   {
@@ -1223,16 +1223,16 @@
         "comments": 0
       },
       "2": {
-        "views": 15,
+        "views": 16,
         "likes": 0,
         "comments": 0
       }
     },
     "stats": {
-      "views": 15,
+      "views": 16,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-20T18:54+05:30"
+      "checked": "2026-12-20T21:49+05:30"
     }
   },
   {
@@ -1248,16 +1248,16 @@
     "news_url": "",
     "daily": {
       "2": {
-        "views": 20,
+        "views": 23,
         "likes": 2,
         "comments": 0
       }
     },
     "stats": {
-      "views": 20,
+      "views": 23,
       "likes": 2,
       "comments": 0,
-      "checked": "2026-12-20T18:54+05:30"
+      "checked": "2026-12-20T21:49+05:30"
     }
   },
   {
@@ -1273,16 +1273,16 @@
     "news_url": "",
     "daily": {
       "1": {
-        "views": 5,
+        "views": 7,
         "likes": 0,
         "comments": 0
       }
     },
     "stats": {
-      "views": 5,
+      "views": 7,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-20T18:54+05:30"
+      "checked": "2026-12-20T21:49+05:30"
     }
   }
 ]
