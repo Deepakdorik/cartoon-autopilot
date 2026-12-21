@@ -1072,7 +1072,7 @@
       "views": 42,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-22T02:40+05:30"
+      "checked": "2026-12-22T03:43+05:30"
     }
   },
   {
@@ -1122,7 +1122,7 @@
       "views": 7,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-22T02:40+05:30"
+      "checked": "2026-12-22T03:43+05:30"
     }
   },
   {
@@ -1172,7 +1172,7 @@
       "views": 30,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-22T02:40+05:30"
+      "checked": "2026-12-22T03:43+05:30"
     }
   },
   {
@@ -1217,7 +1217,7 @@
       "views": 0,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-22T02:40+05:30"
+      "checked": "2026-12-22T03:43+05:30"
     }
   },
   {
@@ -1257,7 +1257,7 @@
       "views": 9,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-22T02:40+05:30"
+      "checked": "2026-12-22T03:43+05:30"
     }
   },
   {
@@ -1297,7 +1297,7 @@
       "views": 19,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-22T02:40+05:30"
+      "checked": "2026-12-22T03:43+05:30"
     }
   },
   {
@@ -1332,7 +1332,7 @@
       "views": 29,
       "likes": 2,
       "comments": 0,
-      "checked": "2026-12-22T02:40+05:30"
+      "checked": "2026-12-22T03:43+05:30"
     }
   },
   {
@@ -1367,7 +1367,7 @@
       "views": 6,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-22T02:40+05:30"
+      "checked": "2026-12-22T03:43+05:30"
     }
   },
   {
@@ -1397,7 +1397,7 @@
       "views": 2,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-22T02:40+05:30"
+      "checked": "2026-12-22T03:43+05:30"
     }
   },
   {
@@ -1413,16 +1413,28 @@
     "news_url": "",
     "daily": {
       "2": {
-        "views": 198,
+        "views": 246,
         "likes": 1,
         "comments": 0
       }
     },
     "stats": {
-      "views": 198,
+      "views": 246,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-22T02:40+05:30"
+      "checked": "2026-12-22T03:43+05:30"
     }
+  },
+  {
+    "date": "2026-12-22",
+    "slot": "noon",
+    "topic": "Zoya accidentally sends a hilarious auto-reply to her strict manager during work hours, leading to a frantic scramble to fix it.",
+    "format": "emotional_story",
+    "pillar": "comedy",
+    "sequel_of": "",
+    "title": "Gusse wale boss ko galti se bhej diya funny auto-reply 😱",
+    "video_id": "0348uZdt6n8",
+    "sources": [],
+    "news_url": ""
   }
 ]
