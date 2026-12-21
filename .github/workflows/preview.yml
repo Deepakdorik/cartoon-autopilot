@@ -4,6 +4,7 @@ name: Preview cartoon
 #   sample: the saved sample script, silent (no AI used)
 #   voice:  the saved sample script with the real AI voice
 #   new:    a brand-new episode written, checked, voiced and animated exactly like the daily run
+#   gag:    the saved 10-15 second quick gag script with the real voice (one Gemini voice request)
 #   horror: the saved horror sample script with the real horror voice (one Gemini voice request; its pictures
 #           use the free Cloudflare account)
 # The video, its script and still frames are saved to the "preview-frames" branch.
@@ -13,7 +14,7 @@ on:
       mode:
         description: "sample = saved script, silent; voice = saved script with voice; new = brand-new AI episode with voice; horror = saved horror script with voice"
         type: choice
-        options: [sample, voice, new, horror]
+        options: [sample, voice, new, horror, gag]
         default: sample
 
 permissions:
@@ -43,7 +44,7 @@ jobs:
       - name: Make the preview video (never uploaded)
         env:
           MODE: ${{ inputs.mode || 'sample' }}
-          TTS_PROVIDER: ${{ (inputs.mode == 'voice' || inputs.mode == 'new' || inputs.mode == 'horror') && 'gemini' || 'dry' }}
+          TTS_PROVIDER: ${{ (inputs.mode == 'voice' || inputs.mode == 'new' || inputs.mode == 'horror' || inputs.mode == 'gag') && 'gemini' || 'dry' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YOUTUBE_TOKEN_JSON: ${{ inputs.mode == 'new' && secrets.YOUTUBE_TOKEN_JSON || '' }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -54,6 +55,8 @@ jobs:
             time python -m autopilot.run --no-upload
           elif [ "$MODE" = "horror" ]; then
             time python -m autopilot.run --fixture fixtures/sample-horror.json
+          elif [ "$MODE" = "gag" ]; then
+            time python -m autopilot.run --fixture fixtures/sample-gag.json
           else
             time python -m autopilot.run --fixture fixtures/sample.json
           fi
