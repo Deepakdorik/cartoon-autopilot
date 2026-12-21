@@ -765,8 +765,15 @@ def acting_pose(stage: "Stage", key: str, scene: dict, t: float, duration: float
         elif action == "run_away" and running:
             pose["gesture"] = "cheeks"  # frozen in panic before the escape
             pose["dx"] += math.sin(t * 40) * 6
-        if action == "run_in" and .7 <= t < 1.0:
-            pose["lean"] = -16 * (1 if home < W / 2 else -1) * (1 - (t - .7) / .3)  # skids, leaning back
+        if action == "run_in" and .7 <= t < 1.05:
+            # Skids to a stop: the legs wind down over a few frames while the body rocks from leaning into the run
+            # to leaning back, then straightens (it used to flip from one lean to the other in a single frame)
+            side = 1 if home < W / 2 else -1
+            brake = smooth((t - .7) / .15)
+            pose["lean"] = _lerp(13 * side, -16 * side * (1 - smooth((t - .85) / .2)), brake)
+            if running:
+                pose.update(stride=1 - brake, phase=t * RUN_SPEED, facing=side,
+                            dy=-abs(math.sin(t * RUN_SPEED)) * 22 * (1 - brake))
         if action == "run_in" and t >= .7:  # arrived: the arms go from running into the talking gesture
             pose.update(gesture=gesture_for("idle", emotion, True), was_gesture="run",
                         settle=min(1.0, (t - .7) / .3))
@@ -1406,13 +1413,16 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
         # glide on from where the last line's camera ended, blurred by the speed of the move (a whip pan when it
         # swings across the room)
         was_zoom, was_x, was_y = carry["camera"]
-        blur = abs(cx - was_x) * zoom * _smooth_speed(scene_time / SETTLE_SECONDS) / (SETTLE_SECONDS * config.FPS)
+        # half the distance moved on this frame, like a film camera's shutter: the move reads as motion while the
+        # faces stay readable (the full distance smeared them for the first third of a second)
+        blur = (.5 * abs(cx - was_x) * zoom * _smooth_speed(scene_time / SETTLE_SECONDS)
+                / (SETTLE_SECONDS * config.FPS))
         zoom, cx, cy = _lerp(was_zoom, zoom, settle), _lerp(was_x, cx, settle), _lerp(was_y, cy, settle)
     used = (zoom, cx, cy)
     frame, (left, top_edge, zoom) = _apply_camera(world, zoom, cx, cy)
     image = frame.convert("RGB")
     if blur >= 6:
-        image = _motion_blur(image, int(min(160, blur)))
+        image = _motion_blur(image, int(min(80, blur)))
     draw = ImageDraw.Draw(image, "RGBA")
 
     def on_screen(point):
@@ -1429,7 +1439,9 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
         face = on_screen(stage.face(_focus_key(stage, speaker)))
         punchline = last and scene_time > duration - .9
         if (scene["emotion"] in ("shocked", "angry") and scene_time < .5) or punchline:
-            strength = 1 - scene_time / .5 if not punchline else min(1.0, (scene_time - (duration - .9)) / .2)
+            # the lines rush in over two frames instead of popping on
+            strength = (min(1.0, scene_time / .07) * (1 - scene_time / .5) if not punchline
+                        else min(1.0, (scene_time - (duration - .9)) / .2))
             _speed_lines(draw, face[0], face[1], max(0.0, strength), int(total_time * 15))
         for spot, emotion in heads:
             if not (gag != "none" and after >= 0):
