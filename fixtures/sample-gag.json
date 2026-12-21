@@ -1,19 +1,19 @@
 {
-  "topic": "A boy brags about passing with 35 marks while his friend sees mummy standing right behind him",
+  "topic": "A boy celebrates a holiday of games until his friend reminds him the exam is tomorrow, and he swears he knows everything",
   "pillar": "comedy",
   "format": "quick_gag",
   "cast_seed": 20261221,
   "episode": 1,
-  "title": "35 number aaye... party toh banti hai 😂",
-  "thumbnail_text": "35 NUMBER PARTY!",
-  "description": "35 number aaye, toh party toh banti hai na?\nBas ek chhoti si problem thi...\nAapke ghar mein result wale din kya hota tha?",
-  "tags": ["mummy ki chappal", "result day comedy", "35 marks pass", "desi mummy comedy", "hindi funny cartoon", "exam result funny", "indian mom chappal", "desi comedy cartoon"],
-  "hashtags": ["#MummyKiChappal", "#ResultDay", "#DesiComedy", "#HindiCartoon"],
+  "title": "Exam se ek din pehle wala confidence 😂",
+  "thumbnail_text": "KAL EXAM HAI?!",
+  "description": "Chhutti ka plan ekdum set tha...\nBas ek chhoti si baat bhool gaye.\nAapne bhi kabhi exam se pehle 'sab aata hai' bola hai?",
+  "tags": ["exam se pehle", "kal exam hai comedy", "student life comedy", "exam funny hindi", "hindi funny cartoon", "desi comedy cartoon", "mummy kasam", "exam ki taiyari funny"],
+  "hashtags": ["#ExamKalHai", "#StudentLife", "#DesiComedy", "#HindiCartoon"],
   "cast": ["learner", "guide"],
   "scenes": [
-    {"speaker": "learner", "voice_text": "हाहाहा! पैंतीस नंबर! पार्टी करो!", "caption": "Hahaha! 35 number! Party karo!", "emotion": "laughing", "action": "dance", "reaction": "happy", "setting": "home", "shot": "Close-up: the boy dances wildly waving his report card, laughing, while his friend claps along.", "sticker": "PARTY!", "gag": "none", "card": {"kind": "none", "heading": "", "lines": []}},
-    {"speaker": "guide", "voice_text": "भाई... मम्मी पीछे खड़ी हैं!", "caption": "Bhai... mummy peeche khadi hain!", "emotion": "shocked", "action": "point", "reaction": "laughing", "setting": "home", "shot": "Extreme close-up: the friend freezes in horror, pointing a trembling finger behind the boy, who is still laughing.", "sticker": "", "gag": "dramatic_zoom", "card": {"kind": "none", "heading": "", "lines": []}},
-    {"speaker": "learner", "voice_text": "हेहे, मम्मी तो बाज़ार गई है, डरता कौन है?", "caption": "Hehe, mummy toh bazaar gayi hai, darta kaun hai?", "emotion": "smug", "action": "idle", "reaction": "shocked", "setting": "home", "shot": "Medium shot: the boy leans back smugly with his arms crossed while his friend holds his cheeks in horror.", "sticker": "DARTA KAUN?", "gag": "none", "card": {"kind": "none", "heading": "", "lines": []}},
-    {"speaker": "learner", "voice_text": "मम्मी! सॉरी! अगली बार पचास लाऊँगा!", "caption": "Mummy! Sorry! Agli baar 50 laaunga!", "emotion": "shocked", "action": "run_around", "reaction": "laughing", "setting": "home", "shot": "Wide shot: the boy runs around the room screaming as a flying slipper chases him; his friend laughs.", "sticker": "SORRY MUMMY!", "gag": "chappal", "card": {"kind": "none", "heading": "", "lines": []}}
+    {"speaker": "learner", "voice_text": "हाहाहा! छुट्टी! आज पूरा दिन गेम खेलूँगा!", "caption": "Hahaha! Chhutti! Aaj poora din game khelunga!", "emotion": "laughing", "action": "run_in", "reaction": "happy", "setting": "home", "shot": "Wide shot: the boy sprints into the room laughing, arms pumping, and skids to a stop while his friend claps along.", "sticker": "CHHUTTI!", "gag": "none", "card": {"kind": "none", "heading": "", "lines": []}},
+    {"speaker": "guide", "voice_text": "भाई... कल तो एग्ज़ाम है!", "caption": "Bhai... kal toh exam hai!", "emotion": "shocked", "action": "point", "reaction": "laughing", "setting": "home", "shot": "Close-up: the friend points a trembling finger at the boy, eyes wide, while the boy is still laughing.", "sticker": "", "gag": "none", "card": {"kind": "none", "heading": "", "lines": []}},
+    {"speaker": "learner", "voice_text": "क्या?! कल एग्ज़ाम?!", "caption": "Kya?! Kal exam?!", "emotion": "shocked", "action": "shake", "reaction": "shocked", "setting": "home", "shot": "Close-up: the boy freezes in horror, pale, as a see-through copy of him floats up out of his body.", "sticker": "AATMA GAYI!", "gag": "soul_out", "card": {"kind": "none", "heading": "", "lines": []}},
+    {"speaker": "learner", "voice_text": "कोई नहीं! मम्मी कसम, मुझे सब आता है!", "caption": "Koi nahi! Mummy kasam, mujhe sab aata hai!", "emotion": "smug", "action": "dance", "reaction": "confused", "setting": "home", "shot": "Medium shot: the boy dances smugly in pixel sunglasses as a storm cloud gathers over his head; his friend scratches his head.", "sticker": "SAB AATA HAI", "gag": "lightning", "card": {"kind": "none", "heading": "", "lines": []}}
   ]
 }
