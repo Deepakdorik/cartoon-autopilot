@@ -631,6 +631,16 @@ class Video(unittest.TestCase):
         render._place(leaning, layer, 1.0, 15, 500)
         self.assertGreater(leaning.getbbox()[2], straight.getbbox()[2] + 60)  # the head leans right
         self.assertLess(abs(leaning.getbbox()[3] - straight.getbbox()[3]), 45)  # the feet stay on the floor
+        # the runner is drawn last, so it passes in FRONT of the friend instead of vanishing behind him
+        order, real = [], render.draw_person
+
+        def spy(layer, who, *args, **kwargs):
+            order.append(who["name"])
+            return real(layer, who, *args, **kwargs)
+
+        with mock.patch.object(render, "draw_person", spy):
+            render.draw_scene(stage, chase, .5, 3.0, 0, .5, 20.0, False)
+        self.assertEqual(order[-1], stage.looks["learner"]["name"])
         # every new action draws, and has its own sounds
         for action in ("dance", "point", "run_in", "run_away", "run_around", "celebrate"):
             for t in (.1, .8, 1.7):
