@@ -539,6 +539,34 @@ class Video(unittest.TestCase):
         self.assertIn("office mein boss", tags)
         self.assertFalse({"viral", "shorts feed", "ytshorts", "trending"} & {t.lower() for t in tags})
 
+    def test_slapstick_gags_draw_and_sound(self):
+        rate = config.TTS_SAMPLE_RATE
+        demo = json.loads((config.ROOT / "fixtures" / "sample-gag.json").read_text(encoding="utf-8"))
+        voice = np.sin(np.arange(rate) * .2).astype(np.float32) * .5
+        plain = {**demo, "scenes": [{**s, "gag": "none"} for s in demo["scenes"]]}
+        _, without = render.mix_audio([voice] * 3, plain, 1, rate)
+        _, durations = render.mix_audio([voice] * 3, demo, 1, rate)
+        self.assertAlmostEqual(durations[2], without[2] + render.GAG_HOLD, places=2)  # time for the slapstick
+        starts = np.cumsum([0] + durations[:-1])
+        sounds = [sound for _, sound in render.sound_cues(demo, starts, durations, rate)]
+        for comic in (render.thwack(rate), render.dun_dun_dun(rate)):
+            self.assertTrue(any(sound.shape == comic.shape for sound in sounds))
+        self.assertFalse(any(sound is render.rimshot(rate) for sound in sounds))  # the chappal is the punchline
+        stage = render.Stage(demo)
+        for gag in ("chappal", "dramatic_zoom", "launch"):
+            scene = {**demo["scenes"][2], "gag": gag}
+            beat = render.gag_beat(durations[2])
+            for moment in (beat - .2, beat + .03, beat + .4, beat + 1.0):
+                frame = render.draw_scene(stage, scene, moment, durations[2], 0, 8.0, 12.0, False, last=True)
+                self.assertEqual(frame.size, (render.W, render.H))
+        hit = render.draw_scene(stage, demo["scenes"][2], render.gag_beat(durations[2]) + .2, durations[2], 0, 8.0,
+                                12.0, False, last=True)
+        calm = render.draw_scene(stage, plain["scenes"][2], render.gag_beat(durations[2]) + .2, durations[2], 0,
+                                 8.0, 12.0, False, last=True)
+        self.assertNotEqual(hit.tobytes(), calm.tobytes())  # the chappal, stars and DHAPP! are on screen
+        too_many = {**demo, "scenes": [{**s, "gag": "chappal"} for s in demo["scenes"]]}
+        self.assertIn("use at most 2 slapstick gags", quality.problems(too_many))
+
     def test_horror_opens_on_a_one_second_flash_forward_of_the_scariest_picture(self):
         from types import SimpleNamespace
 
