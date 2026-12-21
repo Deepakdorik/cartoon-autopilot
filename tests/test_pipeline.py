@@ -225,6 +225,8 @@ class Rules(unittest.TestCase):
                          if "quick gag" in issue])  # 7 scenes, a card and a black ending: not a gag
         from autopilot import series
         self.assertEqual(series.outro_voice(short), config.GAG_OUTRO_VOICE)  # a short subscribe line, not a speech
+        demo = json.loads((config.ROOT / "fixtures" / "sample-gag.json").read_text(encoding="utf-8"))
+        self.assertEqual(quality.problems(demo), [])  # the preview's gag demo passes the same checks
 
     def test_fixture_is_never_uploaded(self):
         with tempfile.TemporaryDirectory() as folder, \
