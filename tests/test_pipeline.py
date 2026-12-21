@@ -485,6 +485,37 @@ class Video(unittest.TestCase):
         self.assertTrue(stickers)  # the saved script has pop-up keywords
         self.assertNotIn(0, stickers)  # the first scene shows the hook words instead
 
+    def test_comedy_moments_headline_and_clean_tags(self):
+        rate = config.TTS_SAMPLE_RATE
+        story = full_story()
+        story["scenes"][1].update(emotion="shocked", setting="home")
+        story["scenes"][2].update(emotion="sad", action="idle")
+        durations = [3.0] * len(story["scenes"])
+        starts = np.cumsum([0] + durations[:-1])
+        sounds = [sound for _, sound in render.sound_cues(story, starts, durations, rate)]
+        for comic in (render.rimshot(rate), render.record_scratch(rate)):
+            self.assertTrue(any(sound is comic for sound in sounds))
+        self.assertEqual(render.shock_scene(story), 1)
+        # the shocked line's last word echoes, and the scene grows to make room for it
+        voice = np.sin(np.arange(rate) * .2).astype(np.float32) * .5
+        clips = [voice.copy() for _ in story["scenes"]]
+        _, plain = render.mix_audio(clips, {**story, "scenes": [{**s, "emotion": "happy"} for s in story["scenes"]]},
+                                    1, rate)
+        _, echoed = render.mix_audio(clips, story, 1, rate)
+        self.assertGreater(echoed[1], plain[1] + .5)
+        self.assertAlmostEqual(echoed[2], plain[2])
+        # the joke's headline stays on top through the whole video, not only the opening
+        stage = render.Stage(story)
+        scene = {**story["scenes"][1], "card": {"kind": "none", "heading": "", "lines": []}}
+        frame = render.draw_scene(stage, scene, 1.0, 3.0, 0, 8.0, 30.0, False)
+        band = frame.crop((render.SAFE_LEFT, render.HEADLINE_TOP + 10, render.SAFE_RIGHT,
+                           render.HEADLINE_TOP + 140)).convert("L")
+        self.assertGreater(band.getextrema()[1], 200)  # bright headline words on the dark plate
+        tags = youtube.search_tags({**SAMPLE, "tags": ["viral", "shorts feed", "ytshorts", "Trending",
+                                                       "office mein boss"]}, [])
+        self.assertIn("office mein boss", tags)
+        self.assertFalse({"viral", "shorts feed", "ytshorts", "trending"} & {t.lower() for t in tags})
+
     def test_horror_opens_on_a_one_second_flash_forward_of_the_scariest_picture(self):
         from types import SimpleNamespace
 
@@ -805,7 +836,7 @@ class Upload(unittest.TestCase):
     def test_metadata_is_honest_and_not_for_kids(self):
         body = youtube.build_body({**SAMPLE, "sources": []})
         self.assertFalse(body["status"]["selfDeclaredMadeForKids"])
-        self.assertEqual(body["snippet"]["categoryId"], "1")
+        self.assertEqual(body["snippet"]["categoryId"], "23")  # Comedy
         description = body["snippet"]["description"]
         self.assertTrue(description.startswith(SAMPLE["description"].strip()))  # the story first, not hashtags
         self.assertIn("#ReelAddiction #Day1 #Motivation", description)
