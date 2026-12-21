@@ -198,6 +198,9 @@ Rules:
   ("Mummy! Main toh bas paani peene aaya tha!"). Never narration inside a character's line ("Pooja boli...",
   "Tabhi light jali..."), never one character speaking another character's thoughts. Only the narrator narrates.
   The million-view cartoons are almost all dialogue and reactions.
+  Give the voice 2 or 3 fun MOMENTS to perform: a big reaction word that opens a line ("अरे बाप रे!", "ओये!",
+  "हाय राम!"), a real laugh ("हाहाहा!") or a dramatic "नहीं!" on the big shock, a smug "हेहे" from the winner.
+  Make the shocked scene in the middle (emotion "shocked") end on one strong word: it echoes like a meme.
 - caption: the same words in Roman-script Hinglish (no Devanagari). Never start voice_text or caption with the
   speaker's name and a colon: the screen already shows who is talking.
 - emotion: one of {emotions}. action: one of {actions}. Match both to the line; use big reactions on turning points.
@@ -227,8 +230,9 @@ Rules:
   screen time dekh li", "Day 1 phir se", "Salary aayi... aur 5 din mein gayab", "POV: ...", "Ghamandi chacha ki
   akad ek din mein tooti". A short, plain, human sentence beats a keyword list; never stuff numbers or units.
   Then ONE emoji that fits this exact story (😂 funny fail, 🤦 facepalm, 😭 sad or relatable pain, 🙈 caught or
-  embarrassed, 🤯 twist, 😳 awkward, 😱 real shock); do not default to 😱. You may add a short search tail people
-  type, like "| Hindi Cartoon Story" or "| Desi Comedy", if the whole title stays under 65 characters.
+  embarrassed, 🤯 twist, 😳 awkward, 😱 real shock); do not default to 😱 (most past titles used it). You may
+  add a short search tail people type, like "| Hindi Cartoon" or "| Office Comedy", if the whole title stays
+  under 65 characters, but not on every Short: the past titles all ended "😱 | Desi Comedy" and looked alike.
   Titles that start with "Jab ..." (when something happened) have done best on this channel, but a feed full of
   look-alike titles reads as mass-produced: start this title with different words from the last 10 titles in
   past_topics (the part in brackets), and use "Jab ..." for at most one Short in three.

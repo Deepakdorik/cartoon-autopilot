@@ -36,7 +36,8 @@ def outro_voice(story: dict) -> str:
         return config.HORROR_OUTRO_VOICE
     names = stars(story)
     if names:
-        return f"Thank you! {names[0]} aur {names[1]} ki agli kahani ke liye, subscribe karo!"
+        return (f"Thank you dosto! {names[0]} aur {names[1]} ki agli comedy ke liye, {config.CHANNEL_NAME} ko "
+                "subscribe karo!")
     return config.OUTRO_VOICE
 
 

@@ -75,6 +75,10 @@ def search_tags(short: dict, hashtag_list: list[str]) -> list[str]:
     kept, seen, used = [], set(), 0
     for phrase in phrases:
         phrase = re.sub(r"[<>#]", "", phrase).strip()
+        # "viral", "trending", "shorts feed", "ytshorts"...: the uploaded Shorts carried up to 6 of these empty
+        # tags (checked 21 Dec 2026); they say nothing about the video and crowd out real search phrases
+        if re.sub(r"[^a-z0-9]", "", phrase.lower()) in config.SPAM_TAGS:
+            continue
         if not phrase or phrase.lower() in seen or used + len(phrase) + 1 > 480:
             continue
         seen.add(phrase.lower())

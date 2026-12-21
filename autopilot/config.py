@@ -21,7 +21,9 @@ LANGUAGE = "Hinglish"
 REGION = "IN"
 TIMEZONE = timezone(timedelta(hours=5, minutes=30))
 PRIVACY_STATUS = os.getenv("PRIVACY_STATUS", "public")
-YOUTUBE_CATEGORY_ID = "1"  # Film & Animation: these are short animated stories
+# Comedy (since 21 Dec 2026, when the channel went back to desi comedy): tells YouTube which viewers to test each
+# Short on. It was Film & Animation (1).
+YOUTUBE_CATEGORY_ID = "23"
 TREND_CATEGORY_IDS = ("1", "23", "27")  # Film & Animation, Comedy, Education
 
 # Three cartoons a day (raised from 1 on 10 Dec 2026 at the owner's request, after the long videos were paused).
@@ -42,7 +44,10 @@ BASE_HASHTAGS = ("#Shorts", "#ToonDhamaka", "#DesiComedy", "#HindiCartoon")
 MAX_HASHTAGS = 10
 # Hashtags that say nothing about the video; YouTube treats them as spam and they waste the 3 shown above the title
 SPAM_HASHTAGS = {"viral", "viralvideo", "viralshorts", "trending", "trend", "fyp", "foryou", "foryoupage", "explore",
-                 "explorepage", "shortsfeed", "youtubeshorts", "subscribe", "like"}
+                 "explorepage", "shortsfeed", "youtubeshorts", "subscribe", "like", "ytshorts", "shortsvideo",
+                 "shortvideo", "viralshorts", "trendingshorts", "shortsviral", "viralvideos", "trendingvideo"}
+# Search tags that say nothing about the video (compared without spaces): the spam hashtags plus "shorts" itself
+SPAM_TAGS = SPAM_HASHTAGS | {"shorts", "short", "entertainment", "video", "funnyvideo", "comedyshorts"}
 # Always-on search phrases, added after the story's own tags while there is room
 BASE_TAGS = ("toon dhamaka", "desi comedy cartoon", "hindi funny cartoon", "office comedy hindi")
 TRACK_DAYS = 7  # Each Short's views, likes and comments are recorded every day for its first 7 days
@@ -72,13 +77,18 @@ MAX_ATTEMPTS = 3
 # Voice: one lively storyteller who performs every character
 TTS_PROVIDER = os.getenv("TTS_PROVIDER", "gemini")
 TTS_VOICE = "Puck"
-TTS_STYLE = ("an expressive Indian storyteller speaking natural Hinglish like a short-film narrator: calm and "
-             "emotional in serious moments, quick comic timing in funny ones, a clearly different voice for each "
-             "character, a brisk pace, the very first line said with full energy and no pause before it, and a short "
-             "pause only before the last line")
+# Big cartoon voices (21 Dec 2026): the Hindi cartoon Shorts with millions of views sound like a cartoon dub, every
+# character a clearly different, exaggerated voice, with real laughs, gasps and "arre!" reactions
+TTS_STYLE = ("a fun Indian cartoon dubbing artist performing natural Hinglish comedy: every character gets a big, "
+             "clearly different cartoon voice (a squeaky nervous young guy, a bossy deep-voiced dad or boss, a sharp "
+             "fast-talking mummy, a sweet sing-song friend), with over-the-top reactions: a real gasp on a shock, a "
+             "proper belly laugh on 'hahaha', a dramatic wail on 'nahiiin', a smug chuckle on 'hehe'. Quick comic "
+             "timing and a brisk pace; the very first line said with full energy and no pause before it; a short "
+             "pause before the punchline, which lands loud and clear. The closing thank-you is warm, cheerful and "
+             "excited.")
 # Said by the main character at the very end of every Short, over a big Subscribe button (kept short: every extra
 # second at the end lowers the share of viewers who watch to the end)
-OUTRO_VOICE = "Thank you! Aisi aur kahaniyon ke liye, subscribe karo!"
+OUTRO_VOICE = f"Thank you dosto! Aisi aur comedy ke liye, {CHANNEL_NAME} ko subscribe karo!"
 TTS_SAMPLE_RATE = 24000
 
 # Look: "3d" paints every scene as a Pixar-style 3D picture with Cloudflare's free Workers AI (10,000 free units a

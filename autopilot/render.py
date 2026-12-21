@@ -705,10 +705,13 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
     # first second shows one face and one big line, not a wall of text)
     chip = bold(38)
     chip_width = chip.getlength(SERIES_NAME) + 48
-    if not hooking:
+    if not stage.horror:
+        if not hooking and not has_card(scene) and scene["setting"] != "black":
+            draw_headline(image, draw, stage)
+    elif not hooking:
         rrect(image, SAFE_LEFT, 150, chip_width, 62, 31, (20, 18, 30), 200)
         label(draw, SAFE_LEFT + 24, 181, SERIES_NAME, chip, stage.accent, "lm")
-    if stage.series_label and not hooking:
+    if stage.series_label and not hooking and stage.horror:
         small = bold(32)
         x2 = SAFE_LEFT + chip_width + 14
         rrect(image, x2, 156, small.getlength(stage.series_label) + 40, 50, 25, stage.accent)
@@ -730,6 +733,22 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
                   stage.accent if number == 0 else WHITE)
     rrect(image, 0, 0, max(2, W * total_time / total), 8, 0, stage.accent)
     return image
+
+
+HEADLINE_TOP = 128
+WAIT_LINE = "WAIT FOR THE END..."
+
+
+def draw_headline(image, draw, stage: Stage) -> None:
+    """The joke's headline stays at the top for the whole video, with a 'wait for the end' line under it. Studied
+    21 Dec 2026: the Hindi cartoon Shorts with 1-10M views (RB toons-style dialogue comedy) all keep one hook line
+    on screen from start to end, so a viewer who lands mid-video still gets the setup and waits for the punchline.
+    It replaces the channel and series chips: YouTube already shows the channel name under every Short."""
+    text = hook_words(stage.story)
+    font = fit(text, SAFE_RIGHT - SAFE_LEFT - 60, 74, heavy, 40)
+    rrect(image, SAFE_LEFT - 10, HEADLINE_TOP, SAFE_RIGHT - SAFE_LEFT + 20, 150, 28, (20, 18, 30), 215)
+    label(draw, (SAFE_LEFT + SAFE_RIGHT) / 2, HEADLINE_TOP + 52, text, font, stage.accent)
+    label(draw, (SAFE_LEFT + SAFE_RIGHT) / 2, HEADLINE_TOP + 113, WAIT_LINE, bold(38))
 
 
 SUBSCRIBE_RED = (230, 33, 23)
@@ -961,6 +980,109 @@ def slam(rate: int) -> np.ndarray:
     return ((body + click) * .85).astype(np.float32)
 
 
+# Comedy "moments" (21 Dec 2026): the desi cartoon Shorts with millions of views punch their big beats with famous
+# comic sounds. These are our own synthesized versions (no Content ID risk): a ba-dum-tss on the punchline, a
+# record scratch when the story suddenly turns, a sad "wah wah waaah" when someone fails, a bell on Subscribe.
+
+def _drum(freq: float, seconds: float, rate: int, drop: float = 1.6) -> np.ndarray:
+    t = np.arange(int(seconds * rate)) / rate
+    pitch = freq * (1 + drop * np.exp(-t * 40))
+    return np.sin(math.tau * np.cumsum(pitch) / rate) * np.exp(-t * 14)
+
+
+@lru_cache(maxsize=4)
+def rimshot(rate: int) -> np.ndarray:
+    """Ba-dum-tss: two tom hits and a splashy cymbal."""
+    out = np.zeros(int(1.1 * rate))
+    for at, freq in ((0.0, 190.0), (.16, 130.0)):
+        hit = _drum(freq, .3, rate)
+        out[int(at * rate):int(at * rate) + len(hit)] += hit * .8
+    t = np.arange(int(.8 * rate)) / rate
+    rng = np.random.default_rng(5)
+    noise = rng.uniform(-1, 1, len(t))
+    hiss = noise - np.concatenate([[0], noise[:-1]])  # brighter, like metal
+    cymbal = hiss * np.exp(-t * 5) * .45
+    start = int(.32 * rate)
+    out[start:start + len(cymbal)] += cymbal[:len(out) - start]
+    return (out / max(1e-6, float(np.abs(out).max())) * .9).astype(np.float32)
+
+
+@lru_cache(maxsize=4)
+def record_scratch(rate: int) -> np.ndarray:
+    """The 'wait, what?' scratch: gritty noise swept down then up in pitch."""
+    t = np.arange(int(.45 * rate)) / rate
+    rng = np.random.default_rng(9)
+    grit = rng.uniform(-1, 1, len(t))
+    sweep = 220 + 900 * np.abs(np.sin(t * math.pi / .45 * 1.5))
+    tone = np.sign(np.sin(math.tau * np.cumsum(sweep) / rate))
+    out = (tone * .5 + grit * .5) * np.minimum(1, t * 60) * np.exp(-t * 3)
+    return (out * .6).astype(np.float32)
+
+
+@lru_cache(maxsize=4)
+def sad_trombone(rate: int) -> np.ndarray:
+    """Wah, wah, wah, waaah: four falling brassy notes, the last one long and wobbling."""
+    parts = []
+    for freq, length in ((293.7, .26), (277.2, .26), (261.6, .26), (246.9, .85)):
+        t = np.arange(int(length * rate)) / rate
+        wobble = 1 + (.025 * np.sin(math.tau * 6 * t) * (t > .2) if length > .5 else 0)
+        phase = math.tau * np.cumsum(freq * wobble) / rate
+        brass = sum(np.sin(phase * k) / k for k in (1, 2, 3, 4, 5))  # buzzy harmonics like a trombone
+        envelope = np.minimum(1, t * 25) * np.minimum(1, (length - t) * 12)
+        parts.append(brass * envelope * .45)
+    return np.concatenate(parts).astype(np.float32)
+
+
+@lru_cache(maxsize=4)
+def bell(rate: int) -> np.ndarray:
+    """A bright notification 'ding' for the Subscribe button and its bell."""
+    t = np.arange(int(1.0 * rate)) / rate
+    out = sum(np.sin(math.tau * f * t) * g for f, g in ((1568.0, 1), (3136.0, .4), (4186.0, .25)))
+    return (out * np.exp(-t * 5) * .5).astype(np.float32)
+
+
+def echo_tail(clip: np.ndarray, rate: int, seconds: float = .45) -> np.ndarray:
+    """The dramatic meme echo on a shocked line: its last word repeats twice, quieter each time ('...gaya! gaya..
+    gaya.'). Returned as a separate sound that starts where the clip ends."""
+    voiced = np.flatnonzero(np.abs(clip) > max(1e-4, float(np.abs(clip).max()) * .08))
+    if len(voiced) == 0:
+        return np.zeros(0, dtype=np.float32)
+    end = int(voiced[-1]) + 1
+    word = clip[max(0, end - int(seconds * rate)):end].copy()
+    fade = min(len(word), int(.03 * rate))
+    if fade:
+        word[:fade] *= np.linspace(0, 1, fade)
+    tail = np.zeros(int(len(word) * 2.2), dtype=np.float32)
+    for number, gain in enumerate((.5, .25)):
+        at = int(number * len(word) * 1.05)
+        tail[at:at + len(word)] += word[:len(tail) - at] * gain
+    return tail
+
+
+def shock_scene(story: dict) -> int | None:
+    """The first big shock after the opening (not the punchline): it gets the record scratch and the voice echo."""
+    if story.get("pillar") in config.HORROR_PILLARS:
+        return None
+    scenes = story["scenes"]
+    return next((i for i, s in enumerate(scenes)
+                 if 0 < i < len(scenes) - 1 and s["emotion"] in ("shocked", "angry")
+                 and s["setting"] != "black"), None)
+
+
+def comedy_moments(story: dict, starts, durations, rate: int) -> list[tuple[float, np.ndarray]]:
+    """At most one of each comic sound, on the beats that matter: the scratch on the first big shock after the
+    opening and the trombone on the first sad or facepalm moment (the rimshot on the punchline is in sound_cues)."""
+    scenes, moments = story["scenes"], []
+    shock = shock_scene(story)
+    if shock is not None:
+        moments.append((starts[shock] - .05, record_scratch(rate)))
+    fail = next((i for i, s in enumerate(scenes)
+                 if 0 < i and i != shock and (s["emotion"] == "sad" or s["action"] == "facepalm")), None)
+    if fail is not None:
+        moments.append((starts[fail] + durations[fail] - .25, sad_trombone(rate) * .6))
+    return moments
+
+
 def sound_cues(story: dict, starts, durations, rate: int) -> list[tuple[float, np.ndarray]]:
     """Every sound effect and when it plays. A study of a fast fact Short (Dec 2026) found a sound hit about every
     1.8 s and never a quiet moment; ours had 3 to 6 quiet hits in 30 s. Now: a slam for the hook and each pop-up
@@ -993,8 +1115,12 @@ def sound_cues(story: dict, starts, durations, rate: int) -> list[tuple[float, n
                 cut += CUT_EVERY
         previous = scene
     last = len(story["scenes"]) - 1  # the thank-you line, when there is one, comes after this
-    twist = starts[last] + (.05 if scary else durations[last] - .9)  # the twist line opens on a boom
-    effects.append((twist, boom(rate) if scary else chime(rate)))
+    if scary:
+        effects.append((starts[last] + .05, boom(rate)))  # the twist line opens on a boom
+    else:
+        # the punchline lands, then ba-dum-tss
+        effects.append((starts[last] + max(.3, durations[last] - .3), rimshot(rate)))
+        effects.extend(comedy_moments(story, starts, durations, rate))
     # Never more than about 2 s without a sound hit before the quiet black ending: fill longer gaps with a swish
     ending = starts[last] if story["scenes"][last]["setting"] == "black" else starts[last] + durations[last]
     times = sorted({0.0, *(at for at, _ in effects if at < ending), float(ending)})
@@ -1009,9 +1135,12 @@ def sound_cues(story: dict, starts, durations, rate: int) -> list[tuple[float, n
 def mix_audio(clips: list[np.ndarray], story: dict, seed: int, rate: int):
     gap = np.zeros(int(GAP_SECONDS * rate), dtype=np.float32)
     parts, durations = [], []
-    for clip in clips:
-        parts.extend((clip, gap))
-        durations.append((len(clip) + len(gap)) / rate)
+    shock = shock_scene(story)
+    for index, clip in enumerate(clips):
+        # The big shocked line gets the dramatic meme echo, with room made for it before the next line
+        tail = echo_tail(clip, rate) if index == shock else np.zeros(0, dtype=np.float32)
+        parts.extend((clip, tail, gap))
+        durations.append((len(clip) + len(tail) + len(gap)) / rate)
     speech = np.concatenate(parts)
     scary = story.get("pillar") in config.HORROR_PILLARS
     music = (make_horror_music if scary else make_music)(seed, len(speech) / rate, rate)
@@ -1026,6 +1155,8 @@ def mix_audio(clips: list[np.ndarray], story: dict, seed: int, rate: int):
     effects = sound_cues(story, starts, durations, rate)
     if len(clips) > len(story["scenes"]):
         effects.append((starts[-1] + .05, pop_sound(rate)))  # the Subscribe button popping in
+        if not scary:
+            effects.append((starts[-1] + .3, bell(rate)))  # ...and its bell ringing
     for start, sound in effects:
         at = max(0, int(start * rate))
         end = min(len(mixed), at + len(sound))
