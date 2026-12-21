@@ -1017,7 +1017,7 @@
       "views": 4,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T00:54+05:30"
+      "checked": "2026-12-21T21:39+05:30"
     }
   },
   {
@@ -1067,7 +1067,7 @@
       "views": 42,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T00:54+05:30"
+      "checked": "2026-12-21T21:39+05:30"
     }
   },
   {
@@ -1112,7 +1112,7 @@
       "views": 7,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T00:54+05:30"
+      "checked": "2026-12-21T21:39+05:30"
     }
   },
   {
@@ -1157,7 +1157,7 @@
       "views": 30,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-21T00:54+05:30"
+      "checked": "2026-12-21T21:39+05:30"
     }
   },
   {
@@ -1197,7 +1197,7 @@
       "views": 0,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T00:54+05:30"
+      "checked": "2026-12-21T21:39+05:30"
     }
   },
   {
@@ -1232,7 +1232,7 @@
       "views": 9,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T00:54+05:30"
+      "checked": "2026-12-21T21:39+05:30"
     }
   },
   {
@@ -1258,16 +1258,16 @@
         "comments": 0
       },
       "3": {
-        "views": 16,
+        "views": 19,
         "likes": 0,
         "comments": 0
       }
     },
     "stats": {
-      "views": 16,
+      "views": 19,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T00:54+05:30"
+      "checked": "2026-12-21T21:39+05:30"
     }
   },
   {
@@ -1288,16 +1288,16 @@
         "comments": 0
       },
       "3": {
-        "views": 23,
+        "views": 29,
         "likes": 2,
         "comments": 0
       }
     },
     "stats": {
-      "views": 23,
+      "views": 29,
       "likes": 2,
       "comments": 0,
-      "checked": "2026-12-21T00:54+05:30"
+      "checked": "2026-12-21T21:39+05:30"
     }
   },
   {
@@ -1327,7 +1327,7 @@
       "views": 6,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T00:54+05:30"
+      "checked": "2026-12-21T21:39+05:30"
     }
   },
   {
@@ -1343,16 +1343,28 @@
     "news_url": "",
     "daily": {
       "2": {
-        "views": 0,
+        "views": 2,
         "likes": 0,
         "comments": 0
       }
     },
     "stats": {
-      "views": 0,
+      "views": 2,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T00:54+05:30"
+      "checked": "2026-12-21T21:39+05:30"
     }
+  },
+  {
+    "date": "2026-12-21",
+    "slot": "evening",
+    "topic": "Kabir boasts about his parents being out of town just as his mother steps right behind him.",
+    "format": "quick_gag",
+    "pillar": "family",
+    "sequel_of": "",
+    "title": "Jab Kabir ne socha mummy ghar par nahi hain 😱",
+    "video_id": "5mJjL38ObEY",
+    "sources": [],
+    "news_url": ""
   }
 ]
