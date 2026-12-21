@@ -229,8 +229,9 @@ Rules:
   Then ONE emoji that fits this exact story (😂 funny fail, 🤦 facepalm, 😭 sad or relatable pain, 🙈 caught or
   embarrassed, 🤯 twist, 😳 awkward, 😱 real shock); do not default to 😱. You may add a short search tail people
   type, like "| Hindi Cartoon Story" or "| Desi Comedy", if the whole title stays under 65 characters.
-  Titles that start with "Jab ..." (when something happened) have done best on this channel; use them often but
-  not always.
+  Titles that start with "Jab ..." (when something happened) have done best on this channel, but a feed full of
+  look-alike titles reads as mass-produced: start this title with different words from the last 10 titles in
+  past_topics (the part in brackets), and use "Jab ..." for at most one Short in three.
   No ALL CAPS words, no hashtags, no made-up statistics, no "shocking", "100%", "guaranteed" or promises the video
   does not keep.
 - thumbnail_text: 2 to 4 words (at most 22 characters) in Roman Hinglish, shown huge on the thumbnail next to the

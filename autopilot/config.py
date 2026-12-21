@@ -10,11 +10,13 @@ STRATEGY_FILE = ROOT / "state" / "strategy.json"
 REPORT_FILE = ROOT / "state" / "weekly-report.md"
 
 # Channel: the cartoons have their own channel, separate from the science Shorts
-# Renamed from "Toon Dhamaka" on 14 Dec 2026 when the channel switched to Hindi horror stories (the handle stays)
-CHANNEL_NAME = "Bhootiya Dhamaka"
+# Back to "Toon Dhamaka" and desi comedy on 21 Dec 2026: the horror week (14-20 Dec, as "Bhootiya Dhamaka") got
+# 2-42 views a Short, because YouTube kept testing the horror on the channel's comedy audience, while the comedy
+# Shorts before it got 359-1,484. The handle never changed.
+CHANNEL_NAME = "Toon Dhamaka"
 CHANNEL_HANDLE = "@toondhamakaofficial"  # Uploads are refused on any other channel
-NICHE = ("original animated Hindi horror stories: bhootiya raat ki sacchi-si kahaniyan with a twist ending, "
-         "and funny bhoot comedy")
+NICHE = ("original animated desi comedy stories: funny everyday Indian office, family, hostel and phone life "
+         "with big reactions and a twist punchline")
 LANGUAGE = "Hinglish"
 REGION = "IN"
 TIMEZONE = timezone(timedelta(hours=5, minutes=30))
@@ -36,13 +38,13 @@ SLOTS = (("noon", 15), ("afternoon", 20), ("evening", 24))  # slot name, ends be
 
 # Story hashtags come first (YouTube shows the first 3 above the title), then these. Keep the total under 10:
 # YouTube ignores every hashtag on a video that has more than 15.
-BASE_HASHTAGS = ("#Shorts", "#BhootiyaDhamaka", "#HorrorStory", "#HindiCartoon")
+BASE_HASHTAGS = ("#Shorts", "#ToonDhamaka", "#DesiComedy", "#HindiCartoon")
 MAX_HASHTAGS = 10
 # Hashtags that say nothing about the video; YouTube treats them as spam and they waste the 3 shown above the title
 SPAM_HASHTAGS = {"viral", "viralvideo", "viralshorts", "trending", "trend", "fyp", "foryou", "foryoupage", "explore",
                  "explorepage", "shortsfeed", "youtubeshorts", "subscribe", "like"}
 # Always-on search phrases, added after the story's own tags while there is room
-BASE_TAGS = ("bhootiya dhamaka", "hindi horror story", "bhoot wala cartoon", "horror cartoon hindi")
+BASE_TAGS = ("toon dhamaka", "desi comedy cartoon", "hindi funny cartoon", "office comedy hindi")
 TRACK_DAYS = 7  # Each Short's views, likes and comments are recorded every day for its first 7 days
 REPEAT_SIMILARITY = 0.6
 # The review runs every day (the user does not want to wait a week): it judges every Short that is at least
@@ -212,9 +214,11 @@ PILLARS = {
 # twist-of-fate "garib vs ghamandi" stories. Two of every three Shorts come from these series; the third rotates
 # through the others so the channel stays varied.
 MASS_PILLARS = ("comedy", "family", "kismat")
-# The channel's focus: every Short now comes from these series in this repeating order (two horror stories, then a
-# horror comedy), so the channel has one clear niche the Shorts feed can learn. Empty () goes back to the mix above.
-FOCUS_PILLARS = ("horror", "horror_comedy", "horror")
+# The channel's focus: every Short comes from these series in this repeating order, so the channel has one clear
+# niche the Shorts feed can learn. Desi comedy since 21 Dec 2026: the channel's hits (TV photos 1,484, AI leave
+# letter 1,212, interview script 1,193, smart home 1,155) were all everyday desi comedy. The horror series stay
+# below, unused: ("horror", "horror_comedy", "horror") switches them back on. Empty () goes back to the mix above.
+FOCUS_PILLARS = ("comedy", "family", "comedy")
 HORROR_PILLARS = ("horror", "horror_comedy")
 # These series are always painted as AI pictures (dark illustrated art), whatever ART_STYLE says: the bright 2D
 # puppets cannot be scary. Without the free Cloudflare account they fall back to 2D.
