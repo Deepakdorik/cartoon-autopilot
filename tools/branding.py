@@ -1,4 +1,5 @@
-"""Paints the horror channel picture and banner for Bhootiya Dhamaka with the free Cloudflare image models.
+"""Paints the channel picture and banner for Toon Dhamaka (desi comedy cartoons) with the free Cloudflare image
+models. (14-20 Dec 2026 it painted horror art for "Bhootiya Dhamaka"; the channel went back to comedy on 21 Dec.)
 Never uploads anything to YouTube: the owner (or Claude, with the owner's go-ahead) puts them up in Studio.
 
 Writes to branding/:
@@ -20,25 +21,26 @@ from autopilot import art, config, drawing  # noqa: E402
 OUT = Path("branding")
 MODELS = ("@cf/black-forest-labs/flux-2-klein-4b", "@cf/black-forest-labs/flux-2-klein-9b",
           "@cf/black-forest-labs/flux-1-schnell")
-LOOK = ("dark atmospheric 2D digital illustration, Indian horror comic art style, hand-painted look with clean ink "
-        "outlines, cold blue-green moonlight, deep black shadows, thin mist, eerie and cinematic. Spooky, not gory: no "
-        "blood, no injuries, no red marks on faces. No text, no letters, no logos, no watermark.")
+LOOK = ("bright colourful flat 2D cartoon illustration, bold clean black outlines, simple shapes, cheerful saturated "
+        "colours (sunny yellow, orange, sky blue), big expressive faces, funny and friendly, Indian animated "
+        "comedy style. Clean, unmarked skin, no bindi or face marks. No text, no letters, no logos, no watermark.")
 AVATARS = (
-    "Centered close-up portrait of a pale Indian chudail ghost woman with long messy black hair and glowing white "
-    "eyes, peeking out from darkness, a full moon behind her head, simple bold shapes that read clearly at small size.",
-    "A spooky old haveli with one glowing window under a huge full moon, a lonely banyan tree with hanging roots, "
-    "bats in the sky, simple bold centered composition that reads clearly at small size.",
-    "Close-up of a pair of glowing eyes and long black hair in a dark doorway, an oil lamp flickering below, "
-    "centered, bold simple composition that reads clearly at small size.",
+    "Centered close-up of a young Indian cartoon man in an office shirt laughing out loud with his eyes squeezed "
+    "shut and mouth wide open, holding a smartphone, plain sunny yellow background, bold simple shapes that read "
+    "clearly at small size.",
+    "Centered close-up of a young Indian cartoon man with a hilariously shocked face, eyes popping and jaw dropped, "
+    "both hands on his cheeks, plain bright orange background, bold simple shapes that read clearly at small size.",
+    "Two young Indian cartoon friends, a man and a woman, side by side laughing together, centered, plain sky blue "
+    "background, bold simple shapes that read clearly at small size.",
 )
 BANNERS = (
-    "Wide panoramic night scene of an Indian village: an old haunted haveli on the left, a giant banyan tree with "
-    "hanging roots on the right, a pale ghost woman in a white saree standing far away on an empty dirt road in the "
-    "middle, a huge full moon, fog over the ground, dark empty sky in the centre.",
-    "Wide panoramic view of an empty small-town Indian railway platform at 2 AM, one dim lamp, fog over the tracks, "
-    "a ghostly silhouette at the far end of the platform, a full moon, dark open sky in the centre.",
+    "Wide panoramic cartoon scene of a lively Indian middle-class living room: on the left a shocked young man "
+    "dropping his phone, on the right a mother holding a slipper and a father with the TV remote, all with big funny "
+    "expressions, a plain bright wall across the middle.",
+    "Wide panoramic cartoon scene of a funny Indian office: on the left a young man hiding behind his laptop, on the "
+    "right a surprised boss holding a coffee mug, colleagues laughing, a plain bright wall across the middle.",
 )
-RED = (232, 36, 48)
+RED = (255, 196, 0)  # the avatar ring: Toon Dhamaka yellow
 WHITE = (255, 255, 255)
 
 
@@ -97,27 +99,26 @@ def fit(text: str, max_width: int, start: int, maker):
 
 def avatar(picture: Image.Image) -> Image.Image:
     image = fill(picture, 800, 800)
-    image = ImageEnhance.Contrast(image).enhance(1.15)
+    image = ImageEnhance.Contrast(image).enhance(1.1)
     draw = ImageDraw.Draw(image)
-    draw.ellipse((14, 14, 786, 786), outline=RED, width=16)  # a red ring shows on the round crop
+    draw.ellipse((14, 14, 786, 786), outline=RED, width=16)  # a yellow ring shows on the round crop
     return image
 
 
 def banner(picture: Image.Image) -> Image.Image:
     image = fill(picture, 2560, 1440)
-    image = ImageEnhance.Brightness(image).enhance(.9)
-    # darken the middle strip so the title reads on every device
+    # soften the middle strip so the title reads on every device
     shade = Image.new("L", image.size, 0)
-    ImageDraw.Draw(shade).rectangle((0, 470, 2560, 970), fill=150)
+    ImageDraw.Draw(shade).rectangle((0, 470, 2560, 970), fill=110)
     shade = shade.filter(ImageFilter.GaussianBlur(70))
-    image = Image.composite(Image.new("RGB", image.size, (0, 0, 0)), image, shade)
+    image = Image.composite(Image.new("RGB", image.size, (20, 20, 40)), image, shade)
     draw = ImageDraw.Draw(image)
-    title = fit("BHOOTIYA DHAMAKA", 1480, 210, drawing.heavy)
-    outlined(draw, (1280, 655), "BHOOTIYA DHAMAKA", title, RED, 10)
-    line = fit("Har roz nayi bhootiya kahani  •  Hindi Horror Shorts", 1300, 70, drawing.bold)
-    outlined(draw, (1280, 800), "Har roz nayi bhootiya kahani  •  Hindi Horror Shorts", line, WHITE, 5)
-    small = drawing.bold(52)
-    outlined(draw, (1280, 885), "Subscribe karo... agar himmat hai!", small, (255, 214, 92), 4)
+    title = fit("TOON DHAMAKA", 1480, 230, drawing.heavy)
+    outlined(draw, (1280, 655), "TOON DHAMAKA", title, RED, 12)
+    line = fit("Roz ki desi comedy  •  Hindi Cartoon Shorts", 1300, 74, drawing.bold)
+    outlined(draw, (1280, 805), "Roz ki desi comedy  •  Hindi Cartoon Shorts", line, WHITE, 5)
+    small = drawing.bold(54)
+    outlined(draw, (1280, 890), "Har din naya dhamaka!", small, (255, 240, 200), 4)
     return image
 
 
