@@ -1,0 +1,18 @@
+{
+  "topic": "A boy melting in the heat finds the AC switched off, and mummy holds the remote like a queen",
+  "pillar": "comedy",
+  "format": "quick_gag",
+  "cast_seed": 20261221,
+  "episode": 1,
+  "title": "Jab AC ka remote mummy ke paas ho 🙈",
+  "thumbnail_text": "AC KISNE BAND KIYA?",
+  "description": "Garmi 40 degree, aur AC band.\nRemote kiske paas hai? Bas wahi baat.\nAapke ghar mein AC ka remote kiske paas rehta hai?",
+  "tags": ["ac remote mummy", "desi mummy comedy", "garmi mein ac band", "bijli ka bill comedy", "hindi funny cartoon", "desi family comedy", "indian mom funny", "ghar ki comedy"],
+  "hashtags": ["#ACRemote", "#DesiMummy", "#DesiComedy", "#HindiCartoon"],
+  "cast": ["learner", "guide"],
+  "scenes": [
+    {"speaker": "learner", "voice_text": "अरे बाप रे! AC किसने बंद किया?", "caption": "Arre baap re! AC kisne band kiya?", "emotion": "shocked", "action": "jump", "setting": "home", "shot": "Close-up: the boy jumps off the sofa drenched in sweat, shocked face, pointing at the silent AC on the wall.", "sticker": "40 DEGREE!", "card": {"kind": "none", "heading": "", "lines": []}},
+    {"speaker": "guide", "voice_text": "बिजली का बिल तेरे पापा भरेंगे या तू?", "caption": "Bijli ka bill tere papa bharenge ya tu?", "emotion": "angry", "action": "shake", "setting": "home", "shot": "Close-up: mummy waves the electricity bill in his face, furious, the AC remote held tight in her other hand.", "sticker": "BIJLI KA BILL", "card": {"kind": "none", "heading": "", "lines": []}},
+    {"speaker": "guide", "voice_text": "रिमोट मेरे पास, नियम मेरे। हेहे!", "caption": "Remote mere paas, niyam mere. Hehe!", "emotion": "smug", "action": "idle", "setting": "home", "shot": "Medium shot: mummy sits on the sofa like a queen with the remote, smug grin, the boy fanning himself with a newspaper.", "sticker": "REMOTE QUEEN", "card": {"kind": "none", "heading": "", "lines": []}}
+  ]
+}
