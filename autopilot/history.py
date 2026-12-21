@@ -53,11 +53,26 @@ def next_choice(entries: list[dict], field: str, options, favour=(), avoid=()) -
 def formats_for(pillar: str = "") -> list[str]:
     """The story styles a series may use: its own list, or every style except the horror ones."""
     own = config.PILLARS.get(pillar, {}).get("formats")
-    return list(own) if own else [name for name in config.FORMATS if name not in config.HORROR_FORMATS]
+    return list(own) if own else [name for name in config.FORMATS
+                                  if name not in config.HORROR_FORMATS and name != config.GAG_FORMAT]
+
+
+def gag_due(entries: list[dict], pillar: str) -> bool:
+    """A quick gag every GAG_EVERY-th Short of the comedy series: after GAG_EVERY - 1 Shorts without one."""
+    if pillar not in config.GAG_PILLARS or not config.GAG_EVERY:
+        return False
+    since = 0
+    for entry in reversed(entries):
+        if entry.get("format") == config.GAG_FORMAT:
+            break
+        since += 1
+    return since >= config.GAG_EVERY - 1
 
 
 def next_format(entries: list[dict], strategy: dict | None = None, pillar: str = "") -> str:
     strategy = strategy or {}
+    if gag_due(entries, pillar):
+        return config.GAG_FORMAT
     options = formats_for(pillar)
     if len(options) == 1:
         return options[0]

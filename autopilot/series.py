@@ -34,6 +34,8 @@ def label(story: dict) -> str:
 def outro_voice(story: dict) -> str:
     if story.get("pillar") in config.HORROR_PILLARS:
         return config.HORROR_OUTRO_VOICE
+    if story.get("format") == config.GAG_FORMAT:
+        return config.GAG_OUTRO_VOICE
     names = stars(story)
     if names:
         return (f"Thank you dosto! {names[0]} aur {names[1]} ki agli comedy ke liye, {config.CHANNEL_NAME} ko "

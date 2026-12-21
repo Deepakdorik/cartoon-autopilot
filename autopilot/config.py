@@ -289,6 +289,18 @@ FORMATS = {
 }
 HORROR_FORMATS = ("first_person_horror", "horror_twist", "bhoot_comedy")
 
+# Quick gags (from 21 Dec 2026): 10-15 second one-joke Shorts. Many of the biggest desi cartoon Shorts are this
+# short ("Indian Local Train Mein Jagah Hai", 10 s, 66K views; "Bihar Ka Desi Geyser Jugaad", 8.8M): people
+# watch them to the end and replay them, which is what makes YouTube push a Short. Every GAG_EVERY-th comedy
+# Short is one; the others stay 25-30 second stories.
+GAG_FORMAT = "quick_gag"
+FORMATS[GAG_FORMAT] = ("A 10 to 15 second quick gag: ONE instantly relatable desi situation, set up in the first "
+                       "second, one escalation at most, and a punchline (a line or a big visual reaction) by "
+                       "second 10. No lesson, no backstory, nothing to explain.")
+GAG_EVERY = 3
+GAG_PILLARS = ("comedy", "family")
+GAG_OUTRO_VOICE = f"{CHANNEL_NAME} ko subscribe karo!"  # a long thank-you would be a third of a 12-second gag
+
 # Video
 WIDTH = 1080
 HEIGHT = 1920
@@ -296,5 +308,5 @@ FPS = 30
 # Big captions, 2 words at a time: easy to read on a phone with the sound off
 CAPTION_WORDS = 2
 CAPTION_SIZE = 96
-MIN_SECONDS = 15  # a slightly short finished story is still posted, never thrown away
+MIN_SECONDS = 8  # quick gags run 10-15 s; a slightly short finished story is still posted, never thrown away
 MAX_SECONDS = 58

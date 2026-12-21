@@ -52,7 +52,14 @@ def problems(story: dict) -> list[str]:
     title = story.get("title", "").strip()
     cast = story.get("cast", [])
 
-    if not 5 <= len(scenes) <= 9:
+    gag = story.get("format") == config.GAG_FORMAT
+    if gag:
+        if not 2 <= len(scenes) <= 3:
+            issues.append(f"a quick gag needs 2 or 3 scenes, got {len(scenes)}")
+        if any(s.get("setting") == "black" or s.get("speaker") == "narrator"
+               or (s.get("card") or {}).get("kind", "none") != "none" for s in scenes):
+            issues.append("a quick gag has no black scene, no narrator and no cards")
+    elif not 5 <= len(scenes) <= 9:
         issues.append(f"needs 5 to 8 scenes, got {len(scenes)}")
     if not 20 <= len(title) <= 70:
         issues.append(f"title must be 30 to 60 characters, got {len(title)}")
@@ -82,9 +89,10 @@ def problems(story: dict) -> list[str]:
     words = sum(len(scene["voice_text"].split()) for scene in scenes)
     horror = story.get("pillar") in config.HORROR_PILLARS
     # Horror was 55 to 95 words; the 35-second horror Shorts lost viewers early, so they are now about 25-30 seconds
-    low, high = (40, 75) if horror else (42, 80)
+    low, high = (12, 32) if gag else (40, 75) if horror else (42, 80)
     if not low <= words <= high:
-        wanted = "45 to 65 words (a 24 to 30 second Short)" if horror else "50 to 70 words (a 20 to 28 second Short)"
+        wanted = ("15 to 28 words (a 10 to 15 second quick gag)" if gag else
+                  "45 to 65 words (a 24 to 30 second Short)" if horror else "50 to 70 words (a 20 to 28 second Short)")
         issues.append(f"voice script should be {wanted}, got {words}")
     if scenes and scenes[0]["speaker"] == "narrator":
         issues.append("scene 1 must be spoken by a character in action, not the narrator")

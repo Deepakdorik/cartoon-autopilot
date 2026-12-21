@@ -248,8 +248,28 @@ Rules:
   message", "whatsapp funny hindi"), mixing Hinglish and English, each 2 to 5 words.
 - hashtags: exactly 4, each ONE CamelCase word with no spaces: 2 specific ones about this exact topic and 2 popular
   ones people follow for this kind of video. Never #Shorts, #Viral, #Trending, #FYP or #ForYou.
-{horror_rules(pillar)}""",
+{horror_rules(pillar)}{gag_rules(format_name)}""",
                STORY_SCHEMA)
+
+
+def gag_rules(format_name: str) -> str:
+    """The quick gag's own rules. They come last and win wherever the story rules above disagree."""
+    if format_name != config.GAG_FORMAT:
+        return ""
+    return """
+QUICK GAG RULES. This is a 10 to 15 second one-joke Short, not a story; these rules REPLACE any rule above that
+disagrees (scene count, word count, re-hook, cards, black ending):
+- Model it on the desi cartoon gags with millions of views: one situation every Indian knows (the local train
+  door, mummy and the AC remote, the WhatsApp "seen", the relative asking about marks, the last samosa), the
+  setup said in the first second, and a punchline people replay and send to a friend.
+- 2 or 3 scenes, all in ONE place. 15 to 28 words of voice_text in total: about 8 to 11 seconds of speech.
+- Scene 1: the setup in at most 7 words, with a big reaction. Scene 2 (optional): one escalation. Last scene: the
+  punchline, a short line (at most 8 words) with the biggest reaction of the Short (emotion "shocked",
+  "laughing" or "smug").
+- The last line should make the first line funnier on a replay (the Short loops on its own).
+- No cards (kind "none" everywhere), no "black" scene, no narrator lines, no lesson, no re-hook.
+- Stickers only where they add to the joke; thumbnail_text names the situation ("TRAIN MEIN JAGAH?").
+"""
 
 
 def horror_rules(pillar: str) -> str:
@@ -309,6 +329,15 @@ hurt, suicide or self-harm), no real place, person, religion or community shown 
 it really happened."""
 
 
+GAG_REVIEW = """This is a 10 to 15 second QUICK GAG, not a story: 2 or 3 lines in one place, with no arc, lesson
+or halfway surprise needed. Judge it as a gag: is the situation instantly recognisable, is the setup clear in the
+first second, and is the punchline funny enough to replay and send to a friend? Its shortness is correct."""
+
+
+def _gag_note(story: dict) -> str:
+    return GAG_REVIEW if story.get("format") == config.GAG_FORMAT else ""
+
+
 def viral_check(session, story: dict) -> dict:
     """A second, harsher judge: would this Short really get views? Returns 1-10 scores, their average and fixes."""
     script = json.dumps({
@@ -335,6 +364,7 @@ Score each from 1 to 10, harshly; 8 means "as strong as those million-view Short
 - ending: a payoff or twist in the last seconds that makes people replay it, comment or forward it.
 - title: would people tap and search for this title? Clear, emotional, not a lesson.
 {HORROR_JUDGING if story.get("pillar") in config.HORROR_PILLARS else NARRATION_RULE}
+{_gag_note(story)}
 fixes: for every score under 8, one concrete rewrite instruction (what to change and how), most important first.
 """, VIRAL_SCHEMA)
     scores = [max(1, min(10, int(verdict[field]))) for field in VIRAL_FIELDS]
@@ -378,6 +408,7 @@ approved is true only if ALL of these hold:
   or a real feeling). Any lesson is honest
   and shown more than told. The title reads like a story people need to finish, not a keyword list.
 {HORROR_REVIEW if story.get("pillar") in config.HORROR_PILLARS else ""}
+{_gag_note(story)}
 score: 1 to 10 for how much people would want to watch it to the end and send it to a friend, where 7 means most
 viewers would. Be tough: a plain lesson with no story scores at most 5.
 problems: each concrete issue and how to fix it, or empty.""", REVIEW_SCHEMA)
