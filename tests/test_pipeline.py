@@ -636,6 +636,10 @@ class Video(unittest.TestCase):
                   for t in (0.0, 1.2)]
         self.assertGreater(run_in[0]["dx"], 300)  # starts off-screen on the right...
         self.assertEqual(run_in[1]["dx"], 0)  # ...and skids to a stop on its spot
+        skid = [render.acting_pose(stage, "learner", {**chase, "action": "run_in"}, f / config.FPS, 3.0, .5, 1.0)
+                for f in range(15, 40)]
+        self.assertLess(max(abs(b["lean"] - a["lean"]) for a, b in zip(skid, skid[1:])), 14)  # rocks back, no snap
+        self.assertLess(max(abs(b["stride"] - a["stride"]) for a, b in zip(skid, skid[1:])), .5)  # legs wind down
         away = render.acting_pose(stage, "learner", {**chase, "action": "run_away"}, 2.9, 3.0, .5, 3.0)
         self.assertLess(stage.home["learner"] + away["dx"], 0)  # bolted off the left edge
         # the listener reacts with the body; without a reaction it follows the line
