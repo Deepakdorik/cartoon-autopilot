@@ -106,6 +106,14 @@ def problems(story: dict) -> list[str]:
     if scenes and all(scene["setting"] == "black" for scene in scenes):
         issues.append("the characters must appear: only the opening or ending can be black")
 
+    gags = [scene.get("gag", "none") for scene in scenes]
+    if any(gag not in config.GAGS for gag in gags):
+        issues.append(f"gag must be one of {', '.join(config.GAGS)}")
+    if sum(gag != "none" for gag in gags) > 2:
+        issues.append("use at most 2 slapstick gags")
+    if any(gag != "none" and (horror or scene["setting"] == "black" or scene["speaker"] not in cast)
+           for gag, scene in zip(gags, scenes)):
+        issues.append("a gag needs a character on screen (no horror, black scene or narrator)")
     for number, scene in enumerate(scenes, 1):
         if not scene["voice_text"].strip() or not scene["caption"].strip():
             issues.append(f"scene {number} has no speech or caption")

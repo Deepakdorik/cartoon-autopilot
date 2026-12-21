@@ -116,6 +116,12 @@ SPEAKERS = (*ROLES, "narrator")
 SETTINGS = ("studio", "home", "kitchen", "street", "office", "park", "night_terrace", "market", "railway", "black")
 EMOTIONS = ("happy", "smug", "angry", "shocked", "sad", "laughing", "confused", "neutral")
 ACTIONS = ("idle", "jump", "shake", "walk_in", "squash", "facepalm", "wave")
+# Slapstick "gags" (21 Dec 2026): the comedy beat that makes desi cartoon Shorts get replayed is visual and over
+# the top, not a clever line. Each one fires right after the speaker's line, with its own sounds:
+#   chappal: mummy's chappal flies in from off-screen and smacks the speaker (DHAPP!, birds, dizzy stars)
+#   dramatic_zoom: a crash zoom on the speaker's horrified face, red tint, "dun dun DUNNN"
+#   launch: an explosion blasts the speaker off into the sky, spinning, with a twinkle where they vanish
+GAGS = ("none", "chappal", "dramatic_zoom", "launch")
 CARD_KINDS = ("none", "tip", "steps", "number", "wrong_right", "word")
 
 # The series. They rotate, and the daily review shows the ones that work more often.

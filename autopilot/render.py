@@ -35,6 +35,8 @@ HOOK_SECONDS = 1.6  # how long the opening close-up and the big hook words last
 # a hard cut into the story. The first horror Short opened on a calm face and 83% swiped away (15 Dec 2026).
 TEASE_SECONDS = 1.0
 CARD_TOP = 250
+GAG_HOLD = 1.15  # seconds of slapstick after a gag scene's line
+GAG_FLIGHT = .45  # how long the chappal is in the air before it lands
 CARD_SCALE = .8  # characters step back while an info card is on screen
 ORDER = ("learner", "friend", "guide")  # left to right on stage
 # Comic pop-up words for strong reactions, in the style of modern animated Shorts
@@ -591,6 +593,85 @@ def tease_picture(stage: "Stage", index: int, now: float):
     return stage.pictures[max(stage.pictures)]
 
 
+@lru_cache(maxsize=2)
+def chappal_sprite() -> Image.Image:
+    """A blue-and-white hawai chappal, the most feared object in an Indian home."""
+    image = Image.new("RGBA", (230, 120), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((4, 8, 226, 112), radius=52, fill=(40, 110, 220), outline=OUTLINE, width=7)
+    draw.rounded_rectangle((20, 22, 212, 96), radius=40, fill=(248, 248, 242))
+    draw.line((72, 59, 156, 26), fill=(40, 110, 220), width=15)
+    draw.line((72, 59, 156, 92), fill=(40, 110, 220), width=15)
+    draw.ellipse((60, 47, 84, 71), fill=(25, 75, 170))
+    return image
+
+
+def _star(cx, cy, radius, spin=0.0, points=5, inner=.45):
+    return [(cx + math.cos(spin + i * math.pi / points) * radius * (1 if i % 2 == 0 else inner),
+             cy + math.sin(spin + i * math.pi / points) * radius * (1 if i % 2 == 0 else inner))
+            for i in range(points * 2)]
+
+
+def _bezier(p0, p1, p2, t):
+    return tuple((1 - t) ** 2 * a + 2 * (1 - t) * t * b + t * t * c for a, b, c in zip(p0, p1, p2))
+
+
+def draw_gag_world(world, world_draw, gag: str, after: float, head, ground_x: float, size: float) -> None:
+    """The slapstick drawn into the scene (it moves with the camera): the flying chappal, dizzy stars, and the
+    blast-off smoke."""
+    hx, hy = head
+    if gag == "chappal":
+        target = (hx, hy + 30)
+        if -GAG_FLIGHT <= after < 0:
+            # It comes in from off-screen on a swooping, heat-seeking curve, spinning
+            p = (after + GAG_FLIGHT) / GAG_FLIGHT
+            x, y = _bezier((-260, hy - 560), (W * .95, hy - 1050), target, p)
+            angle = -p * 1080
+        elif 0 <= after < 1.0:
+            x, y = target[0] + 260 * after, target[1] - 520 * after + 1900 * after * after  # bounces off, falls
+            angle = -1080 - after * 900
+        else:
+            x = None
+        if x is not None:
+            sprite = chappal_sprite()
+            sprite = sprite.resize((int(sprite.width * size * .95), int(sprite.height * size * .95)), Image.BILINEAR)
+            sprite = sprite.rotate(angle, expand=True, resample=Image.BICUBIC)
+            _paste_clipped(world, sprite, int(x - sprite.width / 2), int(y - sprite.height / 2))
+        if after >= .05:
+            for k in range(3):  # dizzy stars circling the head
+                a = after * 7 + k * math.tau / 3
+                world_draw.polygon(_star(hx + math.cos(a) * 120 * size, hy - 30 + math.sin(a) * 34 * size,
+                                         30 * size, a), fill=(255, 214, 40), outline=OUTLINE, width=5)
+    elif gag == "launch" and after >= 0:
+        for k in range(5):  # a puff of smoke where they stood
+            grow = ease(after / .6)
+            radius = (60 + 150 * grow) * size * (1 - k * .1)
+            x = ground_x + (k - 2) * 90 * size * (.5 + grow)
+            y = GROUND - 40 - k % 2 * 50 - 60 * grow
+            alpha = int(230 * max(0.0, 1 - after / 1.0))
+            world_draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=(205, 200, 195, alpha))
+        if after < .25:
+            radius = 260 * pop(after / .12) * size
+            world_draw.ellipse((ground_x - radius, GROUND - 120 - radius, ground_x + radius, GROUND - 120 + radius),
+                               fill=(255, 150, 30, int(220 * (1 - after / .25))))
+
+
+def draw_impact(draw, x, y, text: str, after: float) -> None:
+    """A comic-book impact word (DHAPP!) bursting out where the gag hits."""
+    if not 0 <= after < .75:
+        return
+    k = pop(after / .16)
+    fade = 1 - max(0.0, after - .55) / .2
+    radius = 170 * k
+    if radius < 4:
+        return
+    draw.polygon(_star(x, y, radius * 1.35, .2, 12, .66), fill=(255, 226, 40, int(255 * fade)), outline=OUTLINE,
+                 width=6)
+    draw.polygon(_star(x, y, radius * 1.05, .2, 12, .7), fill=(235, 45, 40, int(255 * fade)))
+    font = heavy(max(10, int(84 * k)))
+    label(draw, x, y, text, font, (255, 255, 255))
+
+
 def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, talk: float, total_time: float,
                total: float, first: bool, previous: dict | None = None, last: bool = False,
                picture: Image.Image | None = None) -> Image.Image:
@@ -613,6 +694,9 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
         world = background(scene["setting"], stage.theme["name"]).copy()
     world_draw = ImageDraw.Draw(world, "RGBA")
     scale = stage.scale * (CARD_SCALE if card_on else 1)
+    gag = "none" if stage.horror else gag_of(scene)
+    after = scene_time - gag_beat(duration) if gag != "none" else -99.0  # seconds since the gag fired
+    victim_head = None
     for key in (stage.cast if picture is None else ()):
         who = stage.looks[key]
         x = stage.home[key]
@@ -638,6 +722,16 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
                 squash -= .14 * math.sin(min(scene_time, .6) / .6 * math.pi)
             elif scene["action"] == "jump" and dy < -15:
                 squash += .07
+            if gag == "chappal" and after >= 0:  # smacked: squashed flat, wobbling, dazed
+                emotion = "confused"
+                squash -= .24 * math.exp(-after * 6)
+                dx += math.sin(after * 38) * 24 * math.exp(-after * 3)
+            elif gag == "launch" and after >= 0:  # blasted up and out of the frame
+                emotion = "shocked"
+                dy -= 1500 * after + 2800 * after * after
+                ground = GROUND + dy
+            elif gag == "dramatic_zoom" and after >= 0:
+                emotion = "shocked"
 
         # A soft shadow that shrinks when the character jumps
         lift = min(1.0, max(0.0, -dy) / 90)
@@ -648,13 +742,27 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
         layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         top = draw_person(layer, who, x + dx, ground, scale, emotion, mouth, look, blink,
                           scene["action"] if acting else "idle", total_time)
+        if acting and gag == "launch" and after >= 0:
+            layer = layer.rotate(after * 900, center=(x + dx, ground - 250 * scale), resample=Image.BILINEAR)
         _place(world, layer, squash)
         if acting:
+            victim_head = top
             heads.append((top, emotion))
             if emotion in ("angry", "sad"):
                 draw_effect(world, world_draw, emotion, top[0], top[1], scene_time)
 
+    head = victim_head or stage.face(_focus_key(stage, speaker))
+    home_x = stage.home.get(speaker, W / 2)
+    if gag != "none":
+        draw_gag_world(world, world_draw, gag, after, head, home_x, scale)
     zoom, cx, cy = camera(stage, scene, scene_time, duration, first, last, shots)
+    if gag == "dramatic_zoom" and after >= 0:
+        zoom, cx, cy = 1.3 + .85 * pop(after / .2), head[0], head[1] + 70  # crash zoom onto the horrified face
+    elif gag == "launch" and after >= 0:
+        zoom, cx, cy = 1.0, W / 2, H / 2  # cut wide to watch them fly
+    if gag in ("chappal", "launch") and 0 <= after < .4:
+        cx += math.sin(after * 80) * 30 * (1 - after / .4)
+        cy += math.cos(after * 65) * 22 * (1 - after / .4)
     if picture is not None:
         # The still picture pulses with the voice (a little push on every loud syllable) and sways slowly,
         # so the frame is never frozen
@@ -680,10 +788,28 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
         if (scene["emotion"] in ("shocked", "angry") and scene_time < .5) or punchline:
             strength = 1 - scene_time / .5 if not punchline else min(1.0, (scene_time - (duration - .9)) / .2)
             _speed_lines(draw, face[0], face[1], max(0.0, strength), int(total_time * 15))
-        for head, emotion in heads:
-            if emotion in BURSTS:
-                sx, sy = on_screen(head)
+        for spot, emotion in heads:
+            if emotion in BURSTS and not (gag != "none" and after >= 0):
+                sx, sy = on_screen(spot)
                 _burst(draw, sx, sy, emotion, scene_time)
+        if gag == "dramatic_zoom" and after >= 0:
+            draw.rectangle((0, 0, W, H), fill=(150, 0, 20, int(85 * min(1.0, after / .15))))
+            sx, sy = on_screen(head)
+            _speed_lines(draw, sx, sy, .9, int(total_time * 15))
+        elif gag == "chappal":
+            if 0 <= after < .08:
+                draw.rectangle((0, 0, W, H), fill=(255, 255, 255, 170))
+            sx, sy = on_screen(head)
+            draw_impact(draw, min(max(sx + 150, 330), W - 330), max(sy - 60, 520), "DHAPP!", after)
+        elif gag == "launch":
+            if 0 <= after < .08:
+                draw.rectangle((0, 0, W, H), fill=(255, 240, 200, 190))
+            sx, sy = on_screen((home_x, GROUND - 200))
+            draw_impact(draw, min(max(sx, 340), W - 340), min(sy, H - 700), "DHADAAM!", after)
+            if .55 <= after < 1.1:  # the twinkle in the sky where they vanished
+                k = math.sin((after - .55) / .55 * math.pi)
+                draw.polygon(_star(min(max(sx, 200), W - 200), 340, 70 * k + 2, after * 6, 4, .3),
+                             fill=(255, 255, 255))
     if (previous is not None and previous["setting"] not in (scene["setting"], "black")
             and scene_time < .16):
         draw.rectangle((0, 0, W, H), fill=(255, 255, 255, int(255 * (1 - scene_time / .16))))
@@ -1041,6 +1167,95 @@ def bell(rate: int) -> np.ndarray:
     return (out * np.exp(-t * 5) * .5).astype(np.float32)
 
 
+@lru_cache(maxsize=4)
+def whistle_in(rate: int) -> np.ndarray:
+    """A falling cartoon whistle while something flies in."""
+    t = np.arange(int(GAG_FLIGHT * rate)) / rate
+    freq = 2400 - 1300 * t / GAG_FLIGHT + 40 * np.sin(math.tau * 9 * t)
+    return (np.sin(math.tau * np.cumsum(freq) / rate) * np.minimum(1, t * 20) * .45).astype(np.float32)
+
+
+@lru_cache(maxsize=4)
+def thwack(rate: int) -> np.ndarray:
+    """DHAPP!: a slap crack on a hollow knock."""
+    t = np.arange(int(.35 * rate)) / rate
+    crack = np.random.default_rng(13).uniform(-1, 1, len(t)) * np.exp(-t * 55)
+    knock = _drum(330, .35, rate, drop=2.2)
+    return ((crack * .8 + knock) / 1.6).astype(np.float32)
+
+
+@lru_cache(maxsize=4)
+def dizzy_birds(rate: int) -> np.ndarray:
+    """Tweet-tweet: little chirps circling a dazed head."""
+    out = np.zeros(int(1.0 * rate))
+    for number in range(4):
+        t = np.arange(int(.09 * rate)) / rate
+        chirp = np.sin(math.tau * np.cumsum(2600 + 9000 * t) / rate) * np.sin(math.pi * t / .09)
+        at = int(number * .22 * rate)
+        out[at:at + len(chirp)] += chirp * .35
+    return out.astype(np.float32)
+
+
+@lru_cache(maxsize=4)
+def dun_dun_dun(rate: int) -> np.ndarray:
+    """Dun, dun, DUNNN: three dramatic brass stabs, the last long, over a timpani boom."""
+    parts = []
+    for freq, length in ((392.0, .2), (369.99, .2), (311.13, 1.0)):
+        t = np.arange(int(length * rate)) / rate
+        tremolo = 1 + (.06 * np.sin(math.tau * 7 * t) if length > .5 else 0)
+        phase = math.tau * np.cumsum(freq * tremolo) / rate
+        brass = sum(np.sin(phase * k) / k for k in (1, 2, 3, 4, 5, 6))
+        envelope = np.minimum(1, t * 40) * np.minimum(1, (length - t) * 10)
+        parts.append(brass * envelope * .42)
+    out = np.concatenate(parts)
+    timpani = _drum(70, 1.0, rate, drop=.6) * .9
+    start = int(.4 * rate)
+    out[start:start + len(timpani)] += timpani[:len(out) - start]
+    return out.astype(np.float32)
+
+
+@lru_cache(maxsize=4)
+def blast_off(rate: int) -> np.ndarray:
+    """KA-BOOM, a rising whistle into the sky, and a 'ting' where the character vanishes."""
+    out = np.zeros(int(1.3 * rate))
+    t = np.arange(int(.7 * rate)) / rate
+    rumble = np.random.default_rng(17).uniform(-1, 1, len(t))
+    for i in range(1, len(rumble)):
+        rumble[i] = rumble[i - 1] + .08 * (rumble[i] - rumble[i - 1])  # dark, low noise
+    boom_part = (rumble / max(1e-6, float(np.abs(rumble).max())) + np.sin(math.tau * np.cumsum(
+        40 + 120 * np.exp(-t * 8)) / rate)) * np.exp(-t * 5) * .7
+    out[:len(boom_part)] += boom_part
+    t = np.arange(int(.6 * rate)) / rate
+    rise = np.sin(math.tau * np.cumsum(700 + 2600 * t / .6) / rate) * np.sin(math.pi * t / .6) * .3
+    at = int(.08 * rate)
+    out[at:at + len(rise)] += rise
+    ting = bell(rate)[:int(.5 * rate)] * .8
+    at = int(.75 * rate)
+    out[at:at + len(ting)] += ting[:len(out) - at]
+    return out.astype(np.float32)
+
+
+def gag_of(scene: dict) -> str:
+    gag = scene.get("gag", "none")
+    return gag if gag in config.GAGS and gag != "none" and scene.get("setting") != "black" else "none"
+
+
+def gag_beat(duration: float) -> float:
+    """When a scene's gag fires: right after its line, in the extra hold time made for it."""
+    return max(0.0, duration - GAP_SECONDS - GAG_HOLD)
+
+
+def gag_sounds(gag: str, at: float, rate: int) -> list[tuple[float, np.ndarray]]:
+    if gag == "chappal":
+        return [(at - GAG_FLIGHT, whistle_in(rate)), (at, thwack(rate) * 1.8), (at + .1, boing(rate)),
+                (at + .35, dizzy_birds(rate))]
+    if gag == "dramatic_zoom":
+        return [(at, dun_dun_dun(rate) * 1.5)]
+    if gag == "launch":
+        return [(at, blast_off(rate) * 1.6)]
+    return []
+
+
 def echo_tail(clip: np.ndarray, rate: int, seconds: float = .45) -> np.ndarray:
     """The dramatic meme echo on a shocked line: its last word repeats twice, quieter each time ('...gaya! gaya..
     gaya.'). Returned as a separate sound that starts where the clip ends."""
@@ -1066,7 +1281,7 @@ def shock_scene(story: dict) -> int | None:
     scenes = story["scenes"]
     return next((i for i, s in enumerate(scenes)
                  if 0 < i < len(scenes) - 1 and s["emotion"] in ("shocked", "angry")
-                 and s["setting"] != "black"), None)
+                 and s["setting"] != "black" and gag_of(s) == "none"), None)  # a gag brings its own sound
 
 
 def comedy_moments(story: dict, starts, durations, rate: int) -> list[tuple[float, np.ndarray]]:
@@ -1104,6 +1319,8 @@ def sound_cues(story: dict, starts, durations, rate: int) -> list[tuple[float, n
             effects.append((start + .05, reaction))
         if shows_sticker(scene, index == 0):
             effects.append((start + .02, slam(rate)))
+        if not scary:
+            effects.extend(gag_sounds(gag_of(scene), start + gag_beat(duration), rate))
         if has_card(scene):
             # each later row of an info card pops in with its own sound
             for row in card_rows(scene["card"], duration)[1:]:
@@ -1118,8 +1335,9 @@ def sound_cues(story: dict, starts, durations, rate: int) -> list[tuple[float, n
     if scary:
         effects.append((starts[last] + .05, boom(rate)))  # the twist line opens on a boom
     else:
-        # the punchline lands, then ba-dum-tss
-        effects.append((starts[last] + max(.3, durations[last] - .3), rimshot(rate)))
+        # the punchline lands, then ba-dum-tss (unless a slapstick gag is the punchline: it has its own sounds)
+        if gag_of(story["scenes"][last]) == "none":
+            effects.append((starts[last] + max(.3, durations[last] - .3), rimshot(rate)))
         effects.extend(comedy_moments(story, starts, durations, rate))
     # Never more than about 2 s without a sound hit before the quiet black ending: fill longer gaps with a swish
     ending = starts[last] if story["scenes"][last]["setting"] == "black" else starts[last] + durations[last]
@@ -1139,6 +1357,8 @@ def mix_audio(clips: list[np.ndarray], story: dict, seed: int, rate: int):
     for index, clip in enumerate(clips):
         # The big shocked line gets the dramatic meme echo, with room made for it before the next line
         tail = echo_tail(clip, rate) if index == shock else np.zeros(0, dtype=np.float32)
+        if index < len(story["scenes"]) and gag_of(story["scenes"][index]) != "none":
+            tail = np.zeros(int(GAG_HOLD * rate), dtype=np.float32)  # time for the slapstick after the line
         parts.extend((clip, tail, gap))
         durations.append((len(clip) + len(tail) + len(gap)) / rate)
     speech = np.concatenate(parts)

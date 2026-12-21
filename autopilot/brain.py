@@ -68,6 +68,7 @@ STORY_SCHEMA = {
                     "emotion": {"type": "string", "enum": list(config.EMOTIONS)},
                     "action": {"type": "string", "enum": list(config.ACTIONS)},
                     "setting": {"type": "string", "enum": list(config.SETTINGS)},
+                    "gag": {"type": "string", "enum": list(config.GAGS)},
                     "card": CARD,
                 },
             },
@@ -201,6 +202,14 @@ Rules:
   Give the voice 2 or 3 fun MOMENTS to perform: a big reaction word that opens a line ("अरे बाप रे!", "ओये!",
   "हाय राम!"), a real laugh ("हाहाहा!") or a dramatic "नहीं!" on the big shock, a smug "हेहे" from the winner.
   Make the shocked scene in the middle (emotion "shocked") end on one strong word: it echoes like a meme.
+- gag: a slapstick moment that fires right AFTER this scene's line, or "none". Use 1 or 2 in a comedy Short, on
+  the beats that deserve it; the million-view desi cartoons are funny because of moments like these, not clever
+  lines. "chappal": mummy's chappal flies in from off-screen and smacks the speaker on the head (DHAPP!, birds,
+  dizzy stars): perfect when the speaker is cheeky, lazy, lying or over-confident, ideally cut off mid-brag.
+  "dramatic_zoom": a crash zoom on the speaker's horrified face with "dun dun DUNNN": for the moment they realise
+  they are doomed. "launch": an explosion blasts the speaker into the sky: for an over-the-top consequence (papa
+  sees the bill, the pressure cooker blows). Write the line so the gag is its punchline. Never in horror, and
+  never on a "black" scene.
 - caption: the same words in Roman-script Hinglish (no Devanagari). Never start voice_text or caption with the
   speaker's name and a colon: the screen already shows who is talking.
 - emotion: one of {emotions}. action: one of {actions}. Match both to the line; use big reactions on turning points.
@@ -267,6 +276,12 @@ disagrees (scene count, word count, re-hook, cards, black ending):
   punchline, a short line (at most 8 words) with the biggest reaction of the Short (emotion "shocked",
   "laughing" or "smug").
 - The last line should make the first line funnier on a replay (the Short loops on its own).
+- Make it CRAZY, not polite: a normal situation that turns absurd in one step. The punchline is a visual
+  slapstick gag (the "gag" field): end on "chappal" or "launch", and you may put a "dramatic_zoom" on the middle
+  scene when someone realises the danger. Dramatic irony works best: the viewer sees the doom coming before the
+  bragging character does (example: "हाहाहा! पैंतीस नंबर, पार्टी करो!" / "भाई... मम्मी पीछे खड़ी हैं।" with a
+  dramatic_zoom / "हेहे, मम्मी तो बाज़ार गई है, डरता कौन है..." with the chappal).
+- Big, loud emotions in every scene (laughing, shocked, smug, angry); never "neutral" or "happy" and calm.
 - No cards (kind "none" everywhere), no "black" scene, no narrator lines, no lesson, no re-hook.
 - Stickers only where they add to the joke; thumbnail_text names the situation ("TRAIN MEIN JAGAH?").
 """
