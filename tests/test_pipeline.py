@@ -465,20 +465,37 @@ class Video(unittest.TestCase):
         self.assertEqual(render.screen_text("Bachat ₹500 \U0001F4B8"), "Bachat Rs 500")
 
     def test_transition_and_punchline_frames(self):
+        from PIL import Image
+
         stage = render.Stage(full_story())
         before = {"speaker": "learner", "caption": "Pehle", "emotion": "happy", "action": "idle", "setting": "home"}
         scene = {"speaker": "guide", "caption": "Ab samjhe", "emotion": "shocked", "action": "shake",
                  "setting": "park"}
-        flash = render.draw_scene(stage, scene, .02, 2.0, .5, 10.0, 30.0, False, before, False)
-        self.assertGreater(sum(flash.getpixel((540, 700))), 600)  # white flash on a change of place
+        # a change of place is a whip pan: the last shot (plain red here) rushes off as the new place rushes in
+        old = Image.new("RGB", (config.WIDTH, config.HEIGHT), (250, 20, 20))
+        handoff = {"view": old, "camera": (1.0, 540.0, 960.0), "drawn": {}, "effects": {}}
+
+        def whip(t):
+            return render.draw_scene(stage, scene, t, 2.0, .5, 10.0, 30.0, False, before, False, None, handoff)
+
+        r, g, _ = whip(.01).getpixel((300, 700))
+        self.assertTrue(r > 200 and g < 80)  # it starts on the old place...
+        middle = whip(render.WHIP_SECONDS / 2)
+        r, g, _ = middle.getpixel((150, 700))
+        self.assertTrue(r > 200 and g < 80)  # ...half way, the old place is leaving on the left...
+        self.assertNotEqual(middle.getpixel((930, 700)), middle.getpixel((150, 700)))  # ...the new one coming in
+        self.assertNotEqual(whip(render.WHIP_SECONDS + .05).getpixel((300, 700)), (250, 20, 20))  # then only new
         punch = render.draw_scene(stage, scene, 1.9, 2.0, .5, 29.9, 30.0, False, scene, True)
         self.assertEqual(punch.size, (config.WIDTH, config.HEIGHT))
         zoom, *_ = render.camera(stage, scene, 1.9, 2.0, False, True)
-        self.assertGreater(zoom, 1.3)  # hard zoom on the punchline
+        self.assertGreater(zoom, 1.3)  # a zoom onto the face for the punchline
         calm = {**scene, "emotion": "neutral", "action": "idle"}
         wide, *_ = render.camera(stage, calm, .5, 4.0, False, False)
-        close, *_ = render.camera(stage, calm, 2.0, 4.0, False, False)
-        self.assertGreater(close - wide, .15)  # a hard cut to a close-up
+        close, *_ = render.camera(stage, calm, 2.4, 4.0, False, False)
+        self.assertGreater(close - wide, .15)  # the close-up...
+        shots = [render.camera(stage, calm, frame / config.FPS, 6.0, False, False) for frame in range(180)]
+        jumps = [max(abs(b[0] - a[0]) * 300, abs(b[1] - a[1]), abs(b[2] - a[2])) for a, b in zip(shots, shots[1:])]
+        self.assertLess(max(jumps), 25)  # ...is reached by gliding there, never by a hard cut
 
     def test_mouth_follows_speech_loudness(self):
         rate = config.TTS_SAMPLE_RATE
@@ -544,7 +561,7 @@ class Video(unittest.TestCase):
         demo = json.loads((config.ROOT / "fixtures" / "sample-gag.json").read_text(encoding="utf-8"))
         count = len(demo["scenes"])
         last = count - 1
-        self.assertEqual(demo["scenes"][last]["gag"], "chappal")
+        self.assertEqual(demo["scenes"][last]["gag"], "lightning")  # the liar is struck on his last word
         voice = np.sin(np.arange(rate) * .2).astype(np.float32) * .5
         plain = {**demo, "scenes": [{**s, "gag": "none"} for s in demo["scenes"]]}
         _, without = render.mix_audio([voice] * count, plain, 1, rate)
@@ -552,26 +569,31 @@ class Video(unittest.TestCase):
         self.assertAlmostEqual(durations[last], without[last] + render.GAG_HOLD, places=2)  # time for the slapstick
         starts = np.cumsum([0] + durations[:-1])
         sounds = [sound for _, sound in render.sound_cues(demo, starts, durations, rate)]
-        for comic in (render.thwack(rate), render.dun_dun_dun(rate)):
+        for comic in (render.zap(rate), render.soul_rise(rate), render.shades_whoosh(rate)):
             self.assertTrue(any(sound.shape == comic.shape for sound in sounds))
-        self.assertFalse(any(sound is render.rimshot(rate) for sound in sounds))  # the chappal is the punchline
+        self.assertFalse(any(sound is render.rimshot(rate) for sound in sounds))  # the lightning is the punchline
+        for gag in config.GAGS[1:]:
+            self.assertTrue(render.gag_sounds(gag, 2.0, rate))  # every gag has its own sounds
         stage = render.Stage(demo)
         beat = render.gag_beat(durations[last])
-        for gag in ("chappal", "dramatic_zoom", "launch"):
+        for gag in config.GAGS[1:]:
             scene = {**demo["scenes"][last], "gag": gag}
-            for moment in (beat - .2, beat + .03, beat + .4, beat + 1.0):
+            for moment in (beat - .3, beat + .03, beat + .2, beat + .6, beat + 1.0):
                 frame = render.draw_scene(stage, scene, moment, durations[last], 0, 8.0, 12.0, False, last=True)
                 self.assertEqual(frame.size, (render.W, render.H))
-        hit = render.draw_scene(stage, demo["scenes"][last], beat + .2, durations[last], 0, 8.0, 12.0, False,
-                                last=True)
-        calm = render.draw_scene(stage, plain["scenes"][last], beat + .2, durations[last], 0, 8.0, 12.0, False,
-                                 last=True)
-        self.assertNotEqual(hit.tobytes(), calm.tobytes())  # the chappal, stars and DHAPP! are on screen
-        # the chappal stops the chase where it lands: the runner no longer moves after the hit
-        stopped = [render.acting_pose(stage, "learner", demo["scenes"][last], beat + k, durations[last], 0, 9.0, beat)
-                   for k in (.1, .5)]
-        self.assertEqual(stopped[0]["dx"], stopped[1]["dx"])
-        self.assertEqual(stopped[0]["stride"], 0.0)
+        for moment in (beat - .2, beat + .2, beat + .8):  # the storm gathers, the bolt strikes, the liar smokes
+            hit = render.draw_scene(stage, demo["scenes"][last], moment, durations[last], 0, 8.0, 12.0, False,
+                                    last=True)
+            calm = render.draw_scene(stage, plain["scenes"][last], moment, durations[last], 0, 8.0, 12.0, False,
+                                     last=True)
+            self.assertNotEqual(hit.tobytes(), calm.tobytes())
+        # a gag stops the move where it lands: a chased runner, or a dancer, no longer moves after the hit
+        chase = {**demo["scenes"][last], "action": "run_around", "gag": "chappal"}
+        for scene in (chase, demo["scenes"][last]):
+            stopped = [render.acting_pose(stage, "learner", scene, beat + k, durations[last], 0, 9.0, beat)
+                       for k in (.1, .5)]
+            self.assertEqual(stopped[0]["dx"], stopped[1]["dx"])
+            self.assertEqual(stopped[0]["stride"], 0.0)
         too_many = {**demo, "scenes": [{**s, "gag": "chappal"} for s in demo["scenes"]]}
         self.assertIn("use at most 2 slapstick gags", quality.problems(too_many))
 
@@ -606,7 +628,7 @@ class Video(unittest.TestCase):
             legs.add(fingerprint(layer.crop((0, 1150, render.W, 1400))))
         self.assertEqual(len(legs), 4)
         # the chase: really crosses the room, leaning into the run, legs going
-        chase = {**demo["scenes"][-1], "gag": "none"}
+        chase = {**demo["scenes"][-1], "emotion": "shocked", "action": "run_around", "gag": "none"}
         poses = [render.acting_pose(stage, "learner", chase, t, 3.0, .5, 10 + t) for t in (0.0, .4, .8, 1.2)]
         self.assertTrue(all(p["stride"] > .9 and abs(p["lean"]) > 10 for p in poses))
         self.assertGreater(max(p["dx"] for p in poses) - min(p["dx"] for p in poses), 300)
@@ -617,7 +639,7 @@ class Video(unittest.TestCase):
         away = render.acting_pose(stage, "learner", {**chase, "action": "run_away"}, 2.9, 3.0, .5, 3.0)
         self.assertLess(stage.home["learner"] + away["dx"], 0)  # bolted off the left edge
         # the listener reacts with the body; without a reaction it follows the line
-        brag = demo["scenes"][2]
+        brag = {**demo["scenes"][-1], "emotion": "smug", "action": "idle", "reaction": "shocked", "gag": "none"}
         listener = render.acting_pose(stage, "guide", brag, .5, 2.0, 0, 5.0)
         self.assertEqual((listener["emotion"], listener["gesture"]), ("shocked", "cheeks"))
         quiet = {key: value for key, value in brag.items() if key != "reaction"}
@@ -646,13 +668,105 @@ class Video(unittest.TestCase):
             for t in (.1, .8, 1.7):
                 frame = render.draw_scene(stage, {**brag, "action": action}, t, 2.0, .5, 3.0 + t, 20.0, False)
                 self.assertEqual(frame.size, (render.W, render.H))
-        dance = render.action_sounds(demo["scenes"][0], 0.0, 2.0, rate)
+        dancing = next(scene for scene in demo["scenes"] if scene["action"] == "dance")
+        dance = render.action_sounds(dancing, 0.0, 2.0, rate)
         self.assertTrue(any(sound is render.dhol_hit(rate, True) for _, sound in dance))
         steps = render.action_sounds(chase, 0.0, 2.0, rate)
         self.assertGreater(sum(sound is render.footstep(rate) for _, sound in steps), 8)
         skids = render.action_sounds({**chase, "action": "run_in"}, 0.0, 2.0, rate)
         self.assertTrue(any(sound is render.skid(rate) for _, sound in skids))
-        self.assertEqual(quality.problems(demo), [])  # the 4-scene chase is a valid quick gag
+        self.assertEqual(quality.problems(demo), [])  # the 4-scene demo is a valid quick gag
+
+    def test_new_effects_and_lines_that_flow_into_each_other(self):
+        from PIL import Image, ImageDraw
+
+        rate = config.TTS_SAMPLE_RATE
+        demo = json.loads((config.ROOT / "fixtures" / "sample-gag.json").read_text(encoding="utf-8"))
+        stage = render.Stage(demo)
+        # each emotion puts its own effect on the face: sunglasses drop onto a smug one
+        pose = {"gesture": "rest", "facing": 1}
+        layer = Image.new("RGBA", (render.W, render.H), (0, 0, 0, 0))
+        render.draw_person(layer, stage.looks["learner"], 500, 1350, 1.3, "smug", 0, 0, False, "idle", 1.0, pose)
+        face, plain = pose["face"], layer.copy()
+        render.draw_face_fx(layer, face, "smug", 1.0, render.shades_drop(1.0))
+        spot = (int(face["x"] - face["eye_dx"] - 14 * face["es"]), int(face["eye_y"] - 18 * face["es"]))
+        self.assertEqual(layer.getpixel(spot)[:3], (14, 12, 18))  # the dark lens is over the eye
+        self.assertEqual(render.shades_drop(0.0), 0.0)  # they start above the head
+        faces = {plain.tobytes()}
+        for emotion in ("laughing", "angry", "shocked", "confused"):  # tears, anger vein, flying sweat, one drop
+            marked = plain.copy()
+            render.draw_face_fx(marked, face, emotion, .3)
+            faces.add(marked.tobytes())
+        self.assertEqual(len(faces), 5)
+        # ...and its own symbol over the head: "!", "?", HA letters, hearts, a rain cloud, sparkles
+        blank = Image.new("RGB", (render.W, render.H), (40, 40, 40))
+        shown = set()
+        for emotion in config.EMOTIONS:
+            canvas = blank.copy()
+            render.draw_reaction(ImageDraw.Draw(canvas, "RGBA"), 400, 700, emotion, .6, 1.0)
+            if canvas.tobytes() != blank.tobytes():
+                shown.add(emotion)
+        self.assertEqual(shown, {"shocked", "confused", "laughing", "happy", "sad", "smug"})
+        # a new line carries on from the last: the runner starts where he was and walks back to his spot, and the
+        # camera starts exactly where it stopped
+        chase = {**demo["scenes"][-1], "emotion": "shocked", "action": "run_around", "gag": "none", "sticker": ""}
+        warning = {**demo["scenes"][1], "sticker": ""}  # Foxy speaks, Tanmay listens
+        ended = {}
+        render.draw_scene(stage, chase, 1.2, 3.0, 0, 5.0, 20.0, False, None, False, None, None, ended)
+        ran_to = ended["drawn"]["learner"]["dx"]
+        self.assertGreater(abs(ran_to), 150)
+        start, settled = {}, {}
+        render.draw_scene(stage, warning, 0.0, 2.0, 0, 5.1, 20.0, False, chase, False, None, ended, start)
+        render.draw_scene(stage, warning, render.SETTLE_SECONDS, 2.0, 0, 5.5, 20.0, False, chase, False, None, ended,
+                          settled)
+        self.assertAlmostEqual(start["drawn"]["learner"]["dx"], ran_to, delta=1)
+        self.assertEqual(settled["drawn"]["learner"]["dx"], 0)
+        self.assertEqual(start["camera"], ended["camera"])
+        # the soul floats out after "Kya?! Kal exam?!", then sinks back in as the next line starts
+        shocked = demo["scenes"][2]
+        out, back, gone = {}, {}, {}
+        render.draw_scene(stage, shocked, 2.03, 2.5, 0, 6.0, 20.0, False, demo["scenes"][1], False, None, None, out)
+        self.assertGreater(out["effects"]["learner"]["soul"], 200)
+        for t, memo in ((.2, back), (render.SETTLE_SECONDS, gone)):
+            render.draw_scene(stage, demo["scenes"][3], t, 3.0, .5, 6.2 + t, 20.0, False, shocked, True, None, out,
+                              memo)
+        self.assertTrue(0 < back["effects"]["learner"]["soul"] < out["effects"]["learner"]["soul"])
+        self.assertEqual(gone["effects"]["learner"]["soul"], 0)
+        # the whole video: every line after the first is handed the last frame of the line before, and the story
+        # dissolves into the thank-you card instead of cutting to it
+        clips = [np.zeros(int(rate * .35), dtype=np.float32) for _ in range(len(demo["scenes"]) + 1)]
+        frames, handoffs, real = [], [], render.draw_scene
+
+        def spy(*args):
+            handoffs.append(args[11])
+            return real(*args)
+
+        class Encoder:
+            def __init__(self, *_, **__):
+                self.stdin = self
+
+            def write(self, data):
+                frames.append(np.frombuffer(data, np.uint8).reshape(render.H, render.W, 3)[::8, ::8].astype(np.int16))
+
+            def close(self):
+                pass
+
+            def wait(self):
+                return 0
+
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(render.subprocess, "Popen", Encoder), \
+                mock.patch.object(render, "draw_scene", spy), mock.patch.object(config, "MIN_SECONDS", 0):
+            total = render.render(demo, clips, Path(folder) / "gag.mp4", rate)
+        self.assertEqual(len(frames), int(total * config.FPS))
+        passed = {id(h): h for h in handoffs if h is not None}
+        self.assertEqual(len(passed), len(demo["scenes"]) - 1)
+        self.assertTrue(all(h.get("view") is not None for h in passed.values()))
+        _, durations = render.mix_audio(clips, demo, 1, rate)
+        starts = list(np.cumsum([0] + durations[:-1]))
+        outro = next(f for f in range(len(frames)) if f / config.FPS >= starts[-1])
+        card = np.asarray(render.draw_outro(stage, 0.0, durations[-1], 0.0, outro / config.FPS, total))[::8, ::8]
+        cut = np.abs(card.astype(int) - frames[outro - 1]).mean()
+        self.assertLess(np.abs(frames[outro] - frames[outro - 1]).mean(), cut / 3)
 
     def test_horror_opens_on_a_one_second_flash_forward_of_the_scariest_picture(self):
         from types import SimpleNamespace
