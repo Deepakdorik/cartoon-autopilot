@@ -209,7 +209,8 @@ class Rules(unittest.TestCase):
     def test_every_third_comedy_short_is_a_quick_gag(self):
         gag = config.GAG_FORMAT
         self.assertNotEqual(history.next_format([{"format": gag}], {}, "comedy"), gag)  # just had one
-        self.assertEqual(history.next_format([{"format": gag}, {"format": "comedy_skit"}], {}, "family"), gag)
+        self.assertNotEqual(history.next_format([{"format": gag}, {"format": "comedy_skit"}], {}, "family"), gag)
+        self.assertEqual(history.next_format([{"format": gag}] + [{"format": "comedy_skit"}] * 2, {}, "family"), gag)
         self.assertNotEqual(history.next_format([{"format": "comedy_skit"}] * 5, {}, "kismat"), gag)  # not a gag series
         self.assertNotIn(gag, history.formats_for("comedy"))  # never picked by the normal rotation
         self.assertIn("QUICK GAG RULES", brain.gag_rules(gag))
