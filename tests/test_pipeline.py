@@ -166,7 +166,7 @@ class Rules(unittest.TestCase):
     def test_focus_series_come_in_a_fixed_order_with_their_own_styles(self):
         picks = []
         for _ in range(6):
-            picks.append(history.next_pillar([{"pillar": "comedy"}, *({"pillar": p} for p in picks)]))
+            picks.append(history.next_pillar([{"pillar": "english"}, *({"pillar": p} for p in picks)]))
         self.assertEqual(picks, list(config.FOCUS_PILLARS) * 2)
         self.assertEqual(history.next_format([], {}, "horror_comedy"), "bhoot_comedy")
         self.assertIn(history.next_format([], {}, "horror"), ("first_person_horror", "horror_twist"))
