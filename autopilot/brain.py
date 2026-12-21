@@ -209,11 +209,18 @@ Rules:
   dizzy stars): perfect when the speaker is cheeky, lazy, lying or over-confident, ideally cut off mid-brag.
   "dramatic_zoom": a crash zoom on the speaker's horrified face with "dun dun DUNNN": for the moment they realise
   they are doomed. "launch": an explosion blasts the speaker into the sky: for an over-the-top consequence (papa
-  sees the bill, the pressure cooker blows). Write the line so the gag is its punchline. Never in horror, and
-  never on a "black" scene.
+  sees the bill, the pressure cooker blows). "lightning": a storm cloud gathers over the speaker and a bolt
+  strikes (ZAAP!), leaving them charred and smoking: perfect right after a big lie or a too-confident promise
+  ("Mummy kasam, sab aata hai!"). "soul_out": the speaker freezes and their soul floats out of the body ("meri
+  toh aatma nikal gayi"): for the moment they hear the terrible news (exam kal hai, result aa gaya, papa ne dekh
+  liya). Do not always reach for the chappal: pick the gag that fits this joke best. Write the line so the gag
+  is its punchline. Never in horror, and never on a "black" scene.
 - caption: the same words in Roman-script Hinglish (no Devanagari). Never start voice_text or caption with the
   speaker's name and a colon: the screen already shows who is talking.
 - emotion: one of {emotions}. action: one of {actions}. Match both to the line; use big reactions on turning points.
+  Every emotion shows a cartoon effect of its own: "smug" drops cool pixel sunglasses onto the face (perfect for
+  a brag), "laughing" squirts tears of joy, "shocked" pops a big red "!" with flying sweat, "confused" bobs "?"
+  marks, "angry" throbs an anger vein with steam, "happy" floats hearts and "sad" gets its own little rain cloud.
   Nobody just stands and talks in a cartoon people replay: pick the action that ACTS the line with the body, and
   use "idle" at most once. "dance": a happy little dance on a dhol beat (showing off, celebrating). "celebrate":
   fist pumps and hops (winning). "point": points hard at the other character (accusing, warning, "woh dekho!").
@@ -292,10 +299,12 @@ disagrees (scene count, word count, re-hook, cards, black ending):
   Give each line a "reaction" for the other character (laughing at the victim, hands on the cheeks in horror).
 - The last line should make the first line funnier on a replay (the Short loops on its own).
 - Make it CRAZY, not polite: a normal situation that turns absurd in one step. The punchline is a visual
-  slapstick gag (the "gag" field): end on "chappal" or "launch", and you may put a "dramatic_zoom" on the middle
-  scene when someone realises the danger. Dramatic irony works best: the viewer sees the doom coming before the
-  bragging character does (example: "हाहाहा! पैंतीस नंबर, पार्टी करो!" / "भाई... मम्मी पीछे खड़ी हैं।" with a
-  dramatic_zoom / "हेहे, मम्मी तो बाज़ार गई है, डरता कौन है..." with the chappal).
+  slapstick gag (the "gag" field): end on "lightning", "chappal" or "launch", whichever fits the joke (a lie or
+  a cocky promise gets the lightning, cheek or laziness the chappal, a disaster the launch), and you may put a
+  "soul_out" or "dramatic_zoom" on a middle scene when someone realises the danger. Dramatic irony works best:
+  the viewer sees the doom coming before the bragging character does. An example of the beats only (never reuse
+  its joke): "हाहाहा! छुट्टी! आज पूरा दिन गेम!" / "भाई... कल तो एग्ज़ाम है!" / "क्या?! कल?!" with a soul_out /
+  "कोई नहीं! मम्मी कसम, मुझे सब आता है!" said smug while dancing, with the lightning.
 - Big, loud emotions in every scene (laughing, shocked, smug, angry); never "neutral" or "happy" and calm.
 - No cards (kind "none" everywhere), no "black" scene, no narrator lines, no lesson, no re-hook.
 - Stickers only where they add to the joke; thumbnail_text names the situation ("TRAIN MEIN JAGAH?").

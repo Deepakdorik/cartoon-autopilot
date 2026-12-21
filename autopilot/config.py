@@ -125,7 +125,11 @@ ACTIONS = ("idle", "jump", "shake", "walk_in", "squash", "facepalm", "wave", "da
 #   chappal: mummy's chappal flies in from off-screen and smacks the speaker (DHAPP!, birds, dizzy stars)
 #   dramatic_zoom: a crash zoom on the speaker's horrified face, red tint, "dun dun DUNNN"
 #   launch: an explosion blasts the speaker off into the sky, spinning, with a twinkle where they vanish
-GAGS = ("none", "chappal", "dramatic_zoom", "launch")
+#   lightning: a storm cloud gathers over a liar and a bolt strikes (ZAAP!): left charred, hair frizzled, smoking
+#   soul_out: the speaker freezes, goes pale with blank eyes, and their soul floats out of the body with a halo
+# The user found the chappal and the comic "KYA?!" stars old and repetitive (21 Dec 2026), so the last two were
+# added, and each emotion got a modern effect of its own (render.draw_face_fx and draw_reaction).
+GAGS = ("none", "chappal", "dramatic_zoom", "launch", "lightning", "soul_out")
 CARD_KINDS = ("none", "tip", "steps", "number", "wrong_right", "word")
 
 # The series. They rotate, and the daily review shows the ones that work more often.

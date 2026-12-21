@@ -1,5 +1,5 @@
 """Draws an animated explainer for each episode: a new cast and colour theme, lip-synced characters,
-info cards and quick cuts. Then it encodes the video with ffmpeg."""
+info cards and a camera that glides from shot to shot. Then it encodes the video with ffmpeg."""
 import hashlib
 import math
 import random
@@ -39,17 +39,18 @@ GAG_HOLD = 1.15  # seconds of slapstick after a gag scene's line
 GAG_FLIGHT = .45  # how long the chappal is in the air before it lands
 CARD_SCALE = .8  # characters step back while an info card is on screen
 ORDER = ("learner", "friend", "guide")  # left to right on stage
-# Comic pop-up words for strong reactions, in the style of modern animated Shorts
-BURSTS = {
-    "shocked": ("KYA?!", (255, 214, 40)),
-    "angry": ("GRRR!", (255, 96, 64)),
-    "laughing": ("HAHA!", (255, 214, 40)),
-    "confused": ("HUH?", (110, 214, 255)),
-    "smug": ("HEHE", (255, 160, 214)),
-    "happy": ("YAY!", (140, 236, 120)),
-    "sad": ("UFF...", (150, 196, 255)),
-}
+# Smooth transitions (21 Dec 2026): the user found the hard cuts and the characters jumping back to their spots at
+# every new line old-fashioned. Now the camera glides between its framings and on from the last scene's shot,
+# everyone moves on from where they were, and a change of place is a motion-blurred whip pan.
+GLIDE_SECONDS = .55  # the camera glides between its wide shot and the speaker's close-up (it used to hard-cut)
+SETTLE_SECONDS = .45  # after a new line starts: the camera glides on from the last shot, everyone settles in place
+WHIP_SECONDS = .34  # a change of place: the old shot whips off to the left as the new one rushes in
+OUTRO_BLEND = .3  # the last story frame dissolves into the thank-you card
+ZAP_SECONDS = .4  # how long the lightning's electric shock lasts before the victim is left charred
+ENTRANCES = ("run_in", "walk_in")  # actions that bring the speaker in from the side by themselves
 STRONG = ("shocked", "angry", "laughing")
+SWEAT = (150, 215, 255)
+TEAR = (120, 205, 255)
 _RING = [min(255, v * 6) for v in range(256)]
 _OFF_FONT = re.compile(r"[^\x20-\x7E -ɏ–—‘-‟•…]")
 
@@ -72,6 +73,50 @@ def has_card(scene: dict) -> bool:
 
 def _mix(a, b, t):
     return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+
+def _lerp(a: float, b: float, k: float) -> float:
+    return a + (b - a) * k
+
+
+def smooth(t: float) -> float:
+    """Eases in and out (smootherstep): starts and stops gently, for camera glides and scene changes."""
+    t = max(0.0, min(1.0, t))
+    return t * t * t * (t * (t * 6 - 15) + 10)
+
+
+def _smooth_speed(t: float) -> float:
+    """How fast `smooth` moves at t (its slope): the motion blur of a glide follows it."""
+    t = max(0.0, min(1.0, t))
+    return 30 * t * t * (1 - t) * (1 - t)
+
+
+def _motion_blur(image: Image.Image, length: int) -> Image.Image:
+    """A sideways motion blur about `length` pixels long, like a fast camera pan."""
+    if length < 3:
+        return image
+    small = length >= 24  # a long smear does not need full detail: blur at half size, 4 times faster
+    work = image.resize((W // 2, H // 2), Image.BILINEAR) if small else image
+    length = max(2, length // 2) if small else length
+    pixels = np.asarray(work, dtype=np.int32)
+    half = length // 2
+    padded = np.pad(pixels, ((0, 0), (half, length - half), (0, 0)), mode="edge")
+    total = np.concatenate([np.zeros_like(padded[:, :1]), np.cumsum(padded, axis=1)], axis=1)
+    width = pixels.shape[1]
+    blurred = (total[:, length:length + width] - total[:, :width]) // length
+    out = Image.fromarray(blurred.astype(np.uint8))
+    return out.resize((W, H), Image.BILINEAR) if small else out
+
+
+def whip_pan(old: Image.Image, new: Image.Image, progress: float) -> Image.Image:
+    """A whip pan to a new place: the old shot rushes off to the left and the new one in from the right, smeared
+    by the speed of the move."""
+    shift = int(W * smooth(progress))
+    frame = Image.new("RGB", (W, H))
+    frame.paste(old, (-shift, 0))
+    frame.paste(new, (W - shift, 0))
+    speed = _smooth_speed(progress) * W / (WHIP_SECONDS * config.FPS)  # pixels moved on this frame
+    return _motion_blur(frame, int(min(220, speed * .9)))
 
 
 # ---------- backgrounds ----------
@@ -232,26 +277,172 @@ def draw_effect(img, draw, emotion, x, top, t, accent=None):
         circle(img, x - 40, top + 150 + drop, 12, (120, 200, 255))
 
 
-def _burst(draw, x, y, emotion, t):
-    """A comic star with a reaction word that pops in, wobbles and pops out."""
-    text, color = BURSTS[emotion]
-    size = pop(t / .3)
-    if t > 1.6:
-        size *= 1 - ease((t - 1.6) / .25)
-    if size <= .06:
-        return
-    r = 120 * size
-    x = min(max(x + 170, SAFE_LEFT + 150), SAFE_RIGHT - 150)
-    y = min(max(y - 30, 320), 980)
-    spin = math.sin(t * 6) * .08
-    points = []
-    for i in range(24):
-        angle = spin + i / 24 * math.tau
-        reach = r if i % 2 == 0 else r * .74
-        points.append((x + math.cos(angle) * reach * 1.3, y + math.sin(angle) * reach))
-    draw.polygon(points, fill=color, outline=OUTLINE, width=max(2, int(8 * size)))
-    font = fit(text, int(r * 2.1), max(12, int(r * .62)), heavy, 10)
-    label(draw, x, y, text, font, WHITE)
+@lru_cache(maxsize=64)
+def _font(size: int):
+    return heavy(max(10, size))
+
+
+def _drop(draw, x, y, radius, color=SWEAT):
+    """A cartoon sweat drop, point up, with a shine."""
+    draw.polygon([(x - radius * .9, y - radius * .4), (x + radius * .9, y - radius * .4), (x, y - radius * 2.2)],
+                 fill=color)
+    draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=color)
+    shine = radius * .3
+    draw.ellipse((x - radius * .45 - shine, y - radius * .2 - shine, x - radius * .45 + shine,
+                  y - radius * .2 + shine), fill=WHITE)
+
+
+def _anger_vein(draw, cx, cy, size):
+    """The throbbing red cross of a cartoon temper: four curved strokes bulging towards the middle."""
+    width = max(2, int(size * .42))
+    for qx, qy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        ox, oy = cx + qx * size, cy + qy * size
+        toward = math.atan2(-qy, -qx)
+        points = [(ox + math.cos(toward + a) * size * .8, oy + math.sin(toward + a) * size * .8)
+                  for a in (math.radians(v) for v in range(-60, 61, 20))]
+        draw.line(points, fill=(140, 16, 28), width=width + 5, joint="curve")
+        draw.line(points, fill=(240, 54, 64), width=width, joint="curve")
+
+
+def shades_drop(t: float) -> float:
+    """How far the smug sunglasses have come down: 0 is high above the head, 1 is on the eyes. They start falling
+    at 0.1 s and land with a small bounce at 0.45 s (in time with the shades_whoosh sound)."""
+    if t < .1:
+        return 0.0
+    k = (t - .1) / .35
+    if k < 1:
+        return k * k
+    landed = t - .45
+    return 1 - .05 * abs(math.sin(landed * 18)) * math.exp(-landed * 9)
+
+
+def _shades(draw, face, drop, t):
+    """Black pixel sunglasses ('deal with it') sliding down onto the eyes; once on, a shine sweeps across them."""
+    x, es, dx = face["x"], face["es"], face["eye_dx"]
+    y = face["eye_y"] - (1 - drop) * face["r"] * 3.4
+    ink, w = (14, 12, 18), 36 * es
+    draw.rectangle((x - dx - w, y - 36 * es, x + dx + w, y - 18 * es), fill=ink)  # the bar across the top
+    for side in (-1, 1):
+        cx = x + side * dx
+        draw.rectangle((cx - w, y - 18 * es, cx + w, y + 14 * es), fill=ink)
+        draw.rectangle((cx - w + 8 * es, y + 14 * es, cx + w - 4 * es, y + 27 * es), fill=ink)
+        draw.rectangle((cx - w + 18 * es, y + 27 * es, cx + w - 12 * es, y + 38 * es), fill=ink)
+        draw.rectangle((cx - 28 * es, y - 12 * es, cx - 18 * es, y - 2 * es), fill=WHITE)  # pixel glints
+        draw.rectangle((cx - 18 * es, y - 2 * es, cx - 8 * es, y + 8 * es), fill=WHITE)
+        draw.line((cx + side * w, y - 27 * es, x + side * face["r"] * .97, y - 34 * es), fill=ink,
+                  width=max(2, int(9 * es)))
+    if drop > .97 and .5 < t < .8:
+        sweep = x - dx - w + (t - .5) / .3 * (2 * dx + 2 * w)
+        draw.line((sweep, y - 30 * es, sweep - 16 * es, y + 30 * es), fill=WHITE, width=max(2, int(8 * es)))
+
+
+def draw_face_fx(layer, face: dict, emotion: str, t: float, shades: float = 0.0) -> None:
+    """Cartoon effects on a character's own face, drawn into its layer so they move, lean and squash with it:
+    tears of joy squirting out of a laugh, a throbbing anger vein, sweat flying off a shock, one big nervous sweat
+    drop when confused, and pixel sunglasses dropping onto a smug face. They replaced the comic 'KYA?!' stars,
+    which looked dated (21 Dec 2026)."""
+    draw = ImageDraw.Draw(layer)
+    x, y, r = face["x"], face["y"], face["r"]
+    ex, ey, er = face["eye_dx"], face["eye_y"], face["eye_r"]
+    if emotion == "laughing":
+        for side in (-1, 1):
+            ox, oy = x + side * (ex + er * .9), ey + er * .2
+            for k in range(5):
+                age = (t * 2.4 + k / 5) % 1.0
+                px, py = ox + side * age * r * 1.15, oy - r * .5 * age + r * 1.6 * age * age
+                radius = er * .3 * (1 - .35 * age)
+                draw.ellipse((px - radius, py - radius, px + radius, py + radius), fill=TEAR)
+    elif emotion == "angry":
+        _anger_vein(draw, x + r * .5, y - r * .58, r * .19 * (1 + .18 * math.sin(t * 14)))
+    elif emotion == "shocked" and t < .8:
+        age = t / .8
+        for side in (-1, 1):
+            _drop(draw, x + side * (r * .8 + r * .75 * age), y - r * .75 - r * .9 * age + r * 1.7 * age * age,
+                  er * .4)
+    elif emotion == "confused":
+        _drop(draw, x + r * .86, y - r * .5 + r * .28 * min(1.0, t / 1.6), er * .55)
+    if shades > .01:
+        _shades(draw, face, shades, t)
+
+
+def _exclaim(draw, x, y, height, tilt):
+    """A big red '!' (a tapered bar and a dot) with a black outline, tilted by `tilt` radians."""
+    def at(u, v):
+        return (x + (u * math.cos(tilt) - v * math.sin(tilt)) * height,
+                y + (u * math.sin(tilt) + v * math.cos(tilt)) * height)
+
+    line = max(2, int(height * .06))
+    draw.polygon([at(-.17, -.5), at(.17, -.5), at(.09, .22), at(-.09, .22)], fill=(240, 48, 48), outline=OUTLINE,
+                 width=line)
+    cx, cy = at(0, .42)
+    r = height * .11
+    draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(240, 48, 48), outline=OUTLINE, width=line)
+
+
+def _heart(draw, x, y, r, fill=(255, 84, 140)):
+    for grow, color in ((1.18, OUTLINE), (1.0, fill)):
+        rr = r * grow
+        for side in (-1, 1):
+            draw.ellipse((x + side * r * .5 - rr * .58, y - r * .2 - rr * .58, x + side * r * .5 + rr * .58,
+                          y - r * .2 + rr * .58), fill=color)
+        draw.polygon([(x - rr * 1.04, y), (x + rr * 1.04, y), (x, y + rr * 1.12)], fill=color)
+
+
+def draw_reaction(draw, x, y, emotion: str, t: float, size: float) -> None:
+    """The speaker's cartoon reaction beside the top of their head (x, y on screen): a red '!' and shock lines on
+    a shock, '?' marks bobbing when confused, 'HA' letters bubbling up from a laugh, hearts floating up when happy,
+    a little rain cloud when sad and sparkles round a smug grin."""
+    side = 1 if x < W / 2 else -1  # towards the middle of the frame, where there is room
+    if emotion == "shocked":
+        grow = pop(t / .22) * (1 - ease(max(0.0, t - 1.5) / .25))
+        if grow > .05:
+            tilt = side * .14 + math.sin(t * 9) * .1 * max(0.0, 1 - t)
+            _exclaim(draw, x + side * 125 * size, y - 20 * size, 140 * size * grow, tilt)
+        if t < .5:
+            reach = 30 + 70 * ease(t / .2)
+            for k in range(3):
+                a = math.radians(-90 - side * (40 + 30 * k))
+                draw.line((x + math.cos(a) * 40 * size, y + math.sin(a) * 40 * size,
+                           x + math.cos(a) * (40 + reach) * size, y + math.sin(a) * (40 + reach) * size),
+                          fill=OUTLINE, width=max(2, int(8 * size)))
+    elif emotion == "confused":
+        for k, (offset, big) in enumerate(((110, 100), (-70, 76))):
+            grow = pop((t - k * .3) / .25)
+            if grow > .05:
+                bob = math.sin(t * 4 + k * 1.7) * 10 * size
+                label(draw, x + side * offset * size, y - (50 + 40 * k) * size + bob, "?",
+                      _font(int(big * size * grow)), (120, 214, 255))
+    elif emotion == "laughing":
+        for k in range(3):
+            age = (t * .95 + k / 3) % 1.0
+            grow = min(1.0, age / .15) * (1 - max(0.0, age - .75) / .25)
+            if grow > .05:
+                px = x + side * (90 + 50 * age) * size * (1 if k % 2 == 0 else -.6)
+                label(draw, px, y - (10 + 230 * age) * size, "HA", _font(int(66 * size * grow)), (255, 214, 40))
+    elif emotion == "happy":
+        for k in range(3):
+            age = (t * .7 + k / 3) % 1.0
+            grow = min(1.0, age / .2) * (1 - max(0.0, age - .7) / .3)
+            if grow > .05:
+                _heart(draw, x + (k - 1) * 80 * size + math.sin(age * 6 + k) * 24 * size, y - (20 + 220 * age) * size,
+                       26 * size * grow)
+    elif emotion == "sad":
+        cy = y - 120 * size + math.sin(t * 2) * 6 * size
+        for k in range(5):
+            age = (t * 2.6 + k / 5) % 1.0
+            rx, ry = x + (k - 2) * 34 * size, cy + (30 + 150 * age) * size
+            draw.line((rx, ry, rx - 6 * size, ry + 26 * size), fill=(110, 170, 255), width=max(2, int(6 * size)))
+        puffs = ((-62, 8, 46), (0, -14, 60), (64, 6, 48), (0, 22, 50))
+        for grow, color in ((6, OUTLINE), (0, (128, 136, 156))):
+            for dx, dy, radius in puffs:
+                rr = radius * size + grow
+                draw.ellipse((x + dx * size - rr, cy + dy * size - rr, x + dx * size + rr, cy + dy * size + rr),
+                             fill=color)
+    elif emotion == "smug" and t > .42:
+        for k, (dx, dy) in enumerate(((115, 30), (-100, -25))):
+            twinkle = abs(math.sin(t * 5 + k * 1.3))
+            draw.polygon(_star(x + side * dx * size, y + dy * size, (14 + 22 * twinkle) * size, 0.0, 4, .3),
+                         fill=(255, 250, 200), outline=OUTLINE, width=max(2, int(3 * size)))
 
 
 def _speed_lines(draw, cx, cy, strength, seed):
@@ -558,14 +749,15 @@ def acting_pose(stage: "Stage", key: str, scene: dict, t: float, duration: float
             pose["head"] = (0.0, 9.0)
         return pose
     running = beat is None or t < beat
-    dx, dy = _offset(action, t)
+    moment = t if running else beat  # a gag freezes the move where it lands
+    dx, dy = _offset(action, moment)
     if action == "walk_in":
         dx = -dx if home < W / 2 else dx  # characters on the left walk in from the left edge
-        if t < .7:
+        if running and t < .7:
             pose.update(stride=.75, phase=t * 12, facing=1 if dx < 0 else -1)
     pose["dx"], pose["dy"] = dx, dy
     if action in RUNS:
-        x, travel, stride = run_path(action, t if running else beat, duration, home)
+        x, travel, stride = run_path(action, moment, duration, home)
         pose["dx"] = x - home
         if stride and running:
             pose.update(stride=stride, phase=t * RUN_SPEED, facing=travel, lean=13 * travel,
@@ -575,12 +767,15 @@ def acting_pose(stage: "Stage", key: str, scene: dict, t: float, duration: float
             pose["dx"] += math.sin(t * 40) * 6
         if action == "run_in" and .7 <= t < 1.0:
             pose["lean"] = -16 * (1 if home < W / 2 else -1) * (1 - (t - .7) / .3)  # skids, leaning back
+        if action == "run_in" and t >= .7:  # arrived: the arms go from running into the talking gesture
+            pose.update(gesture=gesture_for("idle", emotion, True), was_gesture="run",
+                        settle=min(1.0, (t - .7) / .3))
     elif action == "dance":
-        step = t * 7.5
+        step = moment * 7.5
         pose.update(dx=math.sin(step / 2) * 34, dy=-abs(math.sin(step)) * 28, lean=math.sin(step / 2) * 10,
-                    stride=.35, phase=step, facing=1 if math.cos(step / 2) > 0 else -1)
+                    stride=.35 if running else 0.0, phase=step, facing=1 if math.cos(step / 2) > 0 else -1)
     elif action == "celebrate":
-        pose["dy"] = -abs(math.sin(t * 6)) * 40
+        pose["dy"] = -abs(math.sin(moment * 6)) * 40
     elif action == "point":
         pose["lean"] = 6 * lead
     if action not in RUNS:
@@ -673,33 +868,41 @@ def _focus_key(stage, speaker):
     return speaker if speaker in stage.home else None
 
 
+def _framing(scene: dict, shot: int, since: float, first: bool, shots: int) -> tuple[float, float]:
+    """(zoom, how far the camera leans towards the speaker's face) for one shot of a scene, `since` seconds in."""
+    if shot == 0 and first:
+        # Open close on the main character's reaction, then settle: Studio showed 50-75% of viewers swiping away
+        # in the first second of the old slow pull-out from a wide shot
+        return 1.36 - .22 * ease(since / HOOK_SECONDS), .85
+    if shot == 0 and (scene["emotion"] in STRONG or scene["action"] in ("jump", "shake", "squash")):
+        return 1.06 + .2 * pop(since / .28), .75  # a punch-in on a big reaction
+    if shot % 2:
+        # the close-up: a 3D scene cuts to its own close-up picture, so it needs only a little zoom
+        return (1.1, .5) if shots > 1 else (1.3, .95)
+    return 1.06 + .05 * ease(since / CUT_EVERY), .4  # the wide shot, creeping in
+
+
 def camera(stage: Stage, scene: dict, t: float, duration: float, first: bool, last: bool, shots: int = 1):
-    """Zoom and centre for this frame. A pull-out reveal on the opening hook, quick hard cuts between a wide shot
-    and a close-up of the speaker, a punch-in on big reactions, a hard zoom on the final line,
-    and a steady wide shot while an info card is on screen."""
+    """Zoom and centre for this frame: a close-up opening on the hook, the camera gliding between a wide shot and a
+    close-up of the speaker every CUT_EVERY seconds, a punch-in on big reactions, a zoom onto the face for the
+    final line, and a steady wide shot while an info card is on screen. A 3D scene hard-cuts between its two
+    pictures instead (a glide cannot move from one picture to another)."""
     if has_card(scene):
         return 1.0 + .04 * ease(t / max(.1, duration)), W / 2, H / 2
     fx, fy = stage.face(_focus_key(stage, scene["speaker"]))
     mx, my = (W / 2, H / 2) if stage.pictures else (W / 2, GROUND - 380 * stage.scale)
-    strong = scene["emotion"] in STRONG or scene["action"] in ("jump", "shake", "squash")
-    if first and t < HOOK_SECONDS:
-        # Open close on the main character's reaction, then settle: Studio showed 50-75% of viewers swiping away
-        # in the first second of the old slow pull-out from a wide shot
-        zoom, blend = 1.36 - .22 * ease(t / HOOK_SECONDS), .85
-    elif last and t > duration - .9:
+    shot = int(t / CUT_EVERY)
+    since = t - shot * CUT_EVERY
+    zoom, blend = _framing(scene, shot, since, first, shots)
+    if shots > 1:
+        zoom *= 1 + .05 * (1 - ease(since / .18))  # a small punch on every hard cut between the pictures
+    elif shot and since < GLIDE_SECONDS:
+        was_zoom, was_blend = _framing(scene, shot - 1, CUT_EVERY, first, shots)
+        k = smooth(since / GLIDE_SECONDS)
+        zoom, blend = _lerp(was_zoom, zoom, k), _lerp(was_blend, blend, k)
+    if last and t > duration - .9:
         k = pop((t - (duration - .9)) / .3)
-        zoom, blend = 1.12 + .28 * k, .35 + .6 * min(1.0, k)
-    elif strong and t < CUT_EVERY:
-        zoom, blend = 1.06 + .2 * pop(t / .28), .75
-    else:
-        shot = int(t / CUT_EVERY)
-        since = t - shot * CUT_EVERY
-        if shot % 2:
-            # hard cut to a close-up: a 3D scene cuts to its own close-up picture, so it needs only a little zoom
-            zoom, blend = (1.1, .5) if shots > 1 else (1.3, .95)
-        else:
-            zoom, blend = 1.06 + .05 * ease(since / CUT_EVERY), .4
-        zoom *= 1 + .05 * (1 - ease(since / .18))  # a small punch on every cut
+        zoom, blend = _lerp(zoom, 1.4, k), _lerp(blend, .95, min(1.0, k))
     cx, cy = mx + (fx - mx) * blend, my + (fy - my) * blend
     if (scene["emotion"] in ("shocked", "angry") or scene["action"] == "shake") and t < .45:
         fade = 1 - t / .45
@@ -838,27 +1041,178 @@ def draw_gag_world(world, world_draw, gag: str, after: float, head, ground_x: fl
             radius = 260 * pop(after / .12) * size
             world_draw.ellipse((ground_x - radius, GROUND - 120 - radius, ground_x + radius, GROUND - 120 + radius),
                                fill=(255, 150, 30, int(220 * (1 - after / .25))))
+    elif gag == "lightning" and after >= -.45:
+        # A storm cloud gathers over the head while the lie is still being told, then the bolt strikes
+        cloud_x, cloud_y = hx, hy - 290 * size
+        grow = ease((after + .45) / .3) * (1 - max(0.0, min(1.0, (after - .7) / .4)))
+        if grow > .02:
+            flicker = -.2 < after < 0 and int(after * 30) % 3 == 0
+            _storm_cloud(world_draw, cloud_x, cloud_y + math.sin(after * 3) * 6, size * grow, flicker)
+        if 0 <= after < .3 and int(after * 30) % 3 != 2:
+            _bolt(world_draw, cloud_x, cloud_y + 40 * size, hx, hy + 10, size, int(after * 15))
+        if after >= ZAP_SECONDS:
+            for k in range(3):  # smoke curling up off the charred head
+                age = ((after - ZAP_SECONDS) * .8 + k / 3) % 1.0
+                radius = (18 + 40 * age) * size
+                px = hx + (k - 1) * 40 * size + math.sin(age * 5 + k) * 20 * size
+                py = hy - 20 - 260 * age * size
+                world_draw.ellipse((px - radius, py - radius, px + radius, py + radius),
+                                   fill=(90, 86, 96, int(200 * (1 - age))))
 
 
-def draw_impact(draw, x, y, text: str, after: float) -> None:
-    """A comic-book impact word (DHAPP!) bursting out where the gag hits."""
-    if not 0 <= after < .75:
+def _storm_cloud(draw, x, y, size, flicker=False):
+    """A small dark cartoon storm cloud."""
+    color = (150, 150, 175) if flicker else (70, 70, 92)
+    puffs = ((-78, 12, 56), (0, -18, 74), (80, 8, 58), (0, 30, 62))
+    for grow, fill in ((7, OUTLINE), (0, color)):
+        for dx, dy, radius in puffs:
+            r = radius * size + grow
+            draw.ellipse((x + dx * size - r, y + dy * size - r, x + dx * size + r, y + dy * size + r), fill=fill)
+
+
+def _bolt(draw, x0, y0, x1, y1, size, seed):
+    """A jagged lightning bolt from (x0, y0) down to (x1, y1), with a glow and a white-hot core. A new shape every
+    couple of frames, so it crackles."""
+    rng = random.Random(seed)
+    points = [(x0, y0)]
+    for k in range(1, 7):
+        p = k / 7
+        points.append((_lerp(x0, x1, p) + rng.uniform(-46, 46) * size, _lerp(y0, y1, p)))
+    points.append((x1, y1))
+    fork_at = points[3]
+    fork = [fork_at, (fork_at[0] + rng.choice((-1, 1)) * 90 * size, fork_at[1] + 70 * size)]
+    for width, color in ((34, (255, 240, 120, 120)), (16, (255, 236, 80, 255)), (6, (255, 255, 255, 255))):
+        draw.line(points, fill=color, width=max(2, int(width * size)), joint="curve")
+        draw.line(fork, fill=color, width=max(2, int(width * size * .6)), joint="curve")
+
+
+def _tint(layer: Image.Image, color, amount: float) -> Image.Image:
+    """A copy of a character layer washed with one colour (charred black, ghostly pale, an electric flash), keeping
+    its shape."""
+    box = layer.getbbox()
+    if not box or amount <= .01:
+        return layer
+    part = layer.crop(box)
+    wash = Image.new("RGBA", part.size, (*color, 255))
+    wash.putalpha(part.getchannel("A"))
+    out = layer.copy()
+    out.paste(Image.blend(part, wash, min(1.0, amount)), box[:2])
+    return out
+
+
+def _blank_eyes(layer, face: dict) -> None:
+    """Big empty white eyes: nobody is home any more (the soul has left)."""
+    draw = ImageDraw.Draw(layer)
+    for side in (-1, 1):
+        x, r = face["x"] + side * face["eye_dx"], face["eye_r"]
+        draw.ellipse((x - r, face["eye_y"] - r * 1.15, x + r, face["eye_y"] + r * 1.15), fill=WHITE, outline=INK,
+                     width=max(2, int(r * .14)))
+
+
+def _charred_face(layer, face: dict, t: float) -> None:
+    """After the lightning: hair frizzled straight up, and two white eyes blinking slowly out of the soot."""
+    draw = ImageDraw.Draw(layer)
+    x, y, r = face["x"], face["y"], face["r"]
+    for k in range(9):
+        a = math.radians(-160 + k * 17.5)
+        bx, by = x + math.cos(a) * r * .9, y + math.sin(a) * r * .9
+        tip = r * (.45 + .15 * (k % 2))
+        bend = bx + math.cos(a + .35) * tip * .5, by + math.sin(a + .35) * tip * .5
+        draw.line((bx, by, bend[0], bend[1], bx + math.cos(a) * tip, by + math.sin(a) * tip), fill=(34, 30, 36),
+                  width=max(2, int(r * .09)), joint="curve")
+    shut = .85 < t % 2.2 < .97  # a slow, stunned blink
+    for side in (-1, 1):
+        ex, er = x + side * face["eye_dx"], face["eye_r"] * .8
+        if shut:
+            draw.line((ex - er, face["eye_y"], ex + er, face["eye_y"]), fill=WHITE, width=max(2, int(er * .3)))
+        else:
+            draw.ellipse((ex - er, face["eye_y"] - er, ex + er, face["eye_y"] + er), fill=WHITE)
+            pupil = er * .32
+            draw.ellipse((ex - pupil, face["eye_y"] - pupil, ex + pupil, face["eye_y"] + pupil), fill=INK)
+
+
+def soul_height(after: float) -> float:
+    """How far the soul has floated up out of the body, in pixels, `after` seconds into the gag."""
+    return 360 * smooth(after / 1.05)
+
+
+def draw_soul(world, source, top, rise: float, t: float, strength: float, size: float, halo: bool) -> None:
+    """The character's soul leaving the body: a see-through white copy of them floating up and swaying, with a
+    halo. `source` is the character's own layer, `top` the top of its head."""
+    box = source.getbbox()
+    if not box or strength <= .02 or rise < 2:
         return
-    k = pop(after / .16)
-    fade = 1 - max(0.0, after - .55) / .2
-    radius = 170 * k
-    if radius < 4:
+    part = source.crop(box)
+    ghost = Image.blend(part, Image.new("RGBA", part.size, (232, 246, 255, 255)), .7)
+    ghost.putalpha(part.getchannel("A").point(lambda v: int(v * .62 * strength)))
+    sway = math.sin(t * 4.2) * 34 * min(1.0, rise / 120)
+    _paste_clipped(world, ghost, int(box[0] + sway), int(box[1] - rise))
+    if halo:
+        hx, hy = top[0] + sway, top[1] - rise - 26 * size
+        ImageDraw.Draw(world, "RGBA").ellipse((hx - 52 * size, hy - 14 * size, hx + 52 * size, hy + 14 * size),
+                                              outline=(255, 214, 60, int(255 * strength)), width=max(2, int(9 * size)))
+
+
+def lightning_grade(draw, after: float) -> None:
+    """The sky goes dark as the storm gathers, and two white flashes on the strike."""
+    if after < -.45:
         return
-    draw.polygon(_star(x, y, radius * 1.35, .2, 12, .66), fill=(255, 226, 40, int(255 * fade)), outline=OUTLINE,
-                 width=6)
-    draw.polygon(_star(x, y, radius * 1.05, .2, 12, .7), fill=(235, 45, 40, int(255 * fade)))
-    font = heavy(max(10, int(84 * k)))
-    label(draw, x, y, text, font, (255, 255, 255))
+    dark = min(1.0, (after + .45) / .45) * (1 - max(0.0, min(1.0, (after - .7) / .4)))
+    if dark > .01:
+        draw.rectangle((0, 0, W, H), fill=(14, 12, 40, int(110 * dark)))
+    if 0 <= after < .05 or .1 <= after < .15:
+        draw.rectangle((0, 0, W, H), fill=(255, 255, 255, 200))
+
+
+def draw_impact(image, x, y, text: str, after: float, fill=(255, 226, 40)) -> None:
+    """The impact word where a gag hits (DHAPP!, ZAAP!): huge bold letters with a thick black outline and a red
+    shadow that punch in tilted, shake for a moment, then fade. It replaced the comic-book starburst (21 Dec
+    2026)."""
+    if not 0 <= after < .8:
+        return
+    grow = pop(after / .14)
+    fade = 1 - max(0.0, after - .6) / .2
+    if grow < .05 or fade <= 0:
+        return
+    font = _font(118)
+    width = int(font.getlength(text)) + 70
+    tile = Image.new("RGBA", (width + 30, 210), (0, 0, 0, 0))
+    tile_draw = ImageDraw.Draw(tile)
+    tile_draw.text((width / 2 + 26, 116), text, font=font, fill=(225, 40, 40), anchor="mm", stroke_width=12,
+                   stroke_fill=OUTLINE)
+    tile_draw.text((width / 2 + 8, 98), text, font=font, fill=fill, anchor="mm", stroke_width=12,
+                   stroke_fill=OUTLINE)
+    tile = tile.resize((max(1, int(tile.width * grow)), max(1, int(tile.height * grow))), Image.BILINEAR)
+    shake = math.sin(after * 60) * 6 * max(0.0, 1 - after / .3)
+    tile = tile.rotate(-8 + shake, resample=Image.BICUBIC, expand=True)
+    if fade < 1:
+        tile.putalpha(tile.getchannel("A").point(lambda v: int(v * fade)))
+    image.paste(tile, (int(x - tile.width / 2), int(y - tile.height / 2)), tile)
+
+
+def settle_pose(pose: dict, was: dict | None, k: float, t: float, entering: bool = False) -> None:
+    """Right after a new line starts, a character carries on from where the last line left them instead of
+    jumping: back to their spot (walking, or running if it is far), easing into the new lean and gesture. `was` is
+    how they were drawn on the last frame of the line before; `k` how far the settle has gone (0 to 1)."""
+    if not was or k >= 1:
+        return
+    if not entering:  # someone running or walking in brings themselves on
+        gap = was["dx"] - pose["dx"]
+        pose["dx"] = _lerp(was["dx"], pose["dx"], k)
+        pose["dy"] = _lerp(was["dy"], pose["dy"], k)
+        pose["lean"] = _lerp(was["lean"], pose["lean"], k)
+        if abs(gap) > 80:
+            pose.update(stride=max(pose["stride"], (1.0 if abs(gap) > 300 else .8) * min(1.0, (1 - k) * 3)),
+                        phase=t * RUN_SPEED, facing=-1 if gap > 0 else 1)
+    pose["was_gesture"], pose["settle"] = was["gesture"], min(1.0, t / .3)
 
 
 def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, talk: float, total_time: float,
                total: float, first: bool, previous: dict | None = None, last: bool = False,
-               picture: Image.Image | None = None) -> Image.Image:
+               picture: Image.Image | None = None, handoff: dict | None = None,
+               memo: dict | None = None) -> Image.Image:
+    """One frame of a scene. `handoff` is what the last frame of the line before left in its `memo` (the camera,
+    where everyone stood, the effects on them, the picture), so a new line glides on from the last one."""
     if scene["setting"] == "black":
         return draw_black(stage, scene, scene_time, duration, total_time, total)
     speaker = scene["speaker"]
@@ -886,13 +1240,23 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
     victim_head = None
     poses = {key: acting_pose(stage, key, scene, scene_time, duration, talk, total_time, beat)
              for key in (stage.cast if picture is None else ())}
+    # A new line in the same place carries on from the last one: the camera, positions and effects settle smoothly
+    new_place = previous is not None and previous["setting"] != scene["setting"]
+    carry = handoff if (handoff and picture is None and not new_place and scene_time < SETTLE_SECONDS) else {}
+    settle = smooth(scene_time / SETTLE_SECONDS) if carry else 1.0
+    left_over = 1 - settle  # how much of the last line's effects is still fading away
+    for key, pose in poses.items():
+        settle_pose(pose, carry.get("drawn", {}).get(key), settle, scene_time,
+                    entering=key == speaker and scene["action"] in ENTRANCES)
     speaker_x = stage.home.get(speaker, W / 2) + (poses[speaker]["dx"] if speaker in poses else 0)
     # The speaker is drawn last, in front: a runner passes in front of the others, a pointing hand is never hidden
     in_front = [key for key in stage.cast if key != speaker] + [key for key in stage.cast if key == speaker]
+    drawn, effects = {}, {}
     for key in (in_front if picture is None else ()):
         who = stage.looks[key]
         x = stage.home[key]
         acting = key == speaker
+        hit = acting and gag != "none" and after >= 0  # this is the gag's victim, and the gag has fired
         pose = poses[key]
         emotion = pose["emotion"]
         dx, dy = pose["dx"], pose["dy"]
@@ -902,7 +1266,8 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
             look = pose["facing"]  # talks to the other character, not to a wall
         else:
             look = 1 if speaker_x > x + 20 else -1 if speaker_x < x - 20 else 0  # follows the speaker, even running
-            pose["facing"] = look or pose["facing"]
+            if not pose["stride"]:  # (someone walking back to their spot keeps facing the way they walk)
+                pose["facing"] = look or pose["facing"]
         blink = (total_time + x / 300) % 3.4 < .12
         mouth = talk if key == speaker else 0
         ground = GROUND + dy + breathe + bounce
@@ -925,9 +1290,22 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
                 ground = GROUND + dy
             elif gag == "dramatic_zoom" and after >= 0:
                 emotion = "shocked"
+            elif gag == "lightning" and after >= 0:
+                if after < ZAP_SECONDS:  # the shock: stiff, juddering, flashing
+                    emotion = "shocked"
+                    dx += math.sin(after * 90) * 12
+                    dy -= abs(math.sin(after * 70)) * 18
+                    ground = GROUND + dy + breathe
+                else:  # charred and dazed, sagging
+                    emotion = "confused"
+                    squash -= .07 * math.exp(-(after - ZAP_SECONDS) * 5)
+            elif gag == "soul_out" and after >= 0:
+                emotion, mouth = "shocked", .55  # frozen, mouth hanging open, while the soul floats out
         if gag != "none" and after >= 0:
             if acting:  # rubbing the head after the chappal, hands on the cheeks in horror, arms flailing in the air
-                pose["gesture"] = {"chappal": "scratch", "dramatic_zoom": "cheeks", "launch": "hands_up"}[gag]
+                pose["gesture"] = {"chappal": "scratch", "dramatic_zoom": "cheeks", "launch": "hands_up",
+                                   "lightning": "hands_up" if after < ZAP_SECONDS else "droop",
+                                   "soul_out": "droop"}[gag]
             elif gag != "dramatic_zoom":
                 emotion, pose["gesture"] = "laughing", "belly"  # the other one cracks up at the victim
 
@@ -942,11 +1320,44 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
         layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         top = draw_person(layer, who, x + dx, ground, scale, emotion, mouth, look, blink,
                           scene["action"] if acting else "idle", total_time, pose)
+        # The effects on this character: on the face (sunglasses, tears, sweat), and a gag's charred or ghostly
+        # look; what the last line left on them fades away while they settle
+        was = carry.get("effects", {}).get(key, {})
+        state = {"shades": 0.0, "char": was.get("char", 0.0) * left_over, "pale": was.get("pale", 0.0) * left_over,
+                 "soul": was.get("soul", 0.0) * left_over}
+        face = pose.get("face")
+        source = layer  # the character in full colour, for its soul
+        if face and not stage.horror:
+            if emotion == "smug":  # the sunglasses drop on (or stay on, when the last line was smug too)
+                state["shades"] = 1.0 if was.get("shades", 0.0) > .97 else shades_drop(scene_time)
+            else:  # they float back up and away
+                state["shades"] = was.get("shades", 0.0) * left_over
+            draw_face_fx(layer, face, emotion, scene_time, state["shades"])
+            source = layer
+            if hit and gag == "lightning":
+                if after >= ZAP_SECONDS:
+                    state["char"] = 1.0
+                elif int(after * 15) % 2 == 0:
+                    layer = _tint(layer, (255, 248, 160), .75)  # flashing with electricity
+            elif hit and gag == "soul_out":
+                state["pale"], state["soul"] = min(1.0, after / .25), soul_height(after)
+            if state["char"] > .01:
+                layer = _tint(layer, (40, 34, 42), .92 * state["char"])
+                if state["char"] > .4:
+                    _charred_face(layer, face, after if hit else scene_time)
+            if state["pale"] > .01:
+                layer = _tint(layer, (200, 212, 232), .55 * state["pale"])
+                if state["pale"] > .5:
+                    _blank_eyes(layer, face)
         lean = pose["lean"]
         if acting and gag == "launch" and after >= 0:
             layer = layer.rotate(after * 900, center=(x + dx, ground - 250 * scale), resample=Image.BILINEAR)
             lean = 0.0
         _place(world, layer, squash, lean, x + dx)
+        if state["soul"] > 2:  # floating out of the body, or (on the next line) sinking back in
+            draw_soul(world, source, top, state["soul"], total_time, 1.0 if hit else left_over, scale, hit)
+        drawn[key] = {"dx": dx, "dy": dy, "lean": lean, "gesture": pose["gesture"]}
+        effects[key] = state
         if abs(lean) > .5:  # the head leans with the body (the chappal and the reaction words find it there)
             a = math.radians(lean)
             ox, oy = top[0] - (x + dx), top[1] - ground
@@ -964,15 +1375,24 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
     zoom, cx, cy = camera(stage, scene, scene_time, duration, first, last, shots)
     if picture is None:
         moving = poses.get(speaker)
-        if moving and victim_head and (scene["action"] in RUNS or abs(moving["dx"]) > 60):
-            zoom, cx = min(zoom, 1.12), cx * .3 + victim_head[0] * .7  # the camera follows a runner
+        if moving and victim_head:
+            follow = min(1.0, abs(moving["dx"]) / 160)  # the camera follows a runner, easing in and out
+            zoom, cx = _lerp(zoom, min(zoom, 1.12), follow), _lerp(cx, victim_head[0], .7 * follow)
         cx += math.sin(total_time * 1.3) * 7  # a gentle handheld drift: the frame is never frozen
         cy += math.cos(total_time * 1.1) * 5
     if gag == "dramatic_zoom" and after >= 0:
-        zoom, cx, cy = 1.3 + .85 * pop(after / .2), head[0], head[1] + 70  # crash zoom onto the horrified face
+        k = pop(after / .2)  # crash zoom onto the horrified face
+        zoom, cx, cy = _lerp(zoom, 2.15, k), _lerp(cx, head[0], min(1.0, k)), _lerp(cy, head[1] + 70, min(1.0, k))
     elif gag == "launch" and after >= 0:
-        zoom, cx, cy = 1.0, W / 2, H / 2  # cut wide to watch them fly
-    if gag in ("chappal", "launch") and 0 <= after < .4:
+        k = smooth(after / .3)  # pull out wide to watch them fly
+        zoom, cx, cy = _lerp(zoom, 1.0, k), _lerp(cx, W / 2, k), _lerp(cy, H / 2, k)
+    elif gag == "lightning" and after >= -.45:
+        k = smooth((after + .45) / .6)  # push in on the liar as the storm gathers over them
+        zoom, cx, cy = _lerp(zoom, max(zoom, 1.18), k), _lerp(cx, head[0], .5 * k), _lerp(cy, head[1] + 120, .5 * k)
+    elif gag == "soul_out" and after >= 0:
+        k = smooth(after / .9)  # ease back and tilt up to watch the soul float away
+        zoom, cx, cy = _lerp(zoom, 1.06, k), _lerp(cx, head[0], .4 * k), _lerp(cy, head[1] - 150, .6 * k)
+    if gag in ("chappal", "launch", "lightning") and 0 <= after < .4:
         cx += math.sin(after * 80) * 30 * (1 - after / .4)
         cy += math.cos(after * 65) * 22 * (1 - after / .4)
     if picture is not None:
@@ -981,8 +1401,18 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
         zoom *= 1 + .022 * talk
         cx += math.sin(total_time * .9) * 10
         cy += math.cos(total_time * .7) * 8 - 6 * talk
+    blur = 0.0
+    if carry.get("camera"):
+        # glide on from where the last line's camera ended, blurred by the speed of the move (a whip pan when it
+        # swings across the room)
+        was_zoom, was_x, was_y = carry["camera"]
+        blur = abs(cx - was_x) * zoom * _smooth_speed(scene_time / SETTLE_SECONDS) / (SETTLE_SECONDS * config.FPS)
+        zoom, cx, cy = _lerp(was_zoom, zoom, settle), _lerp(was_x, cx, settle), _lerp(was_y, cy, settle)
+    used = (zoom, cx, cy)
     frame, (left, top_edge, zoom) = _apply_camera(world, zoom, cx, cy)
     image = frame.convert("RGB")
+    if blur >= 6:
+        image = _motion_blur(image, int(min(160, blur)))
     draw = ImageDraw.Draw(image, "RGBA")
 
     def on_screen(point):
@@ -992,8 +1422,9 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
         horror_grade(draw, scene, scene_time, total_time, picture is None)
         if first and total_time < TEASE_SECONDS and picture is not None:
             tease_grade(draw, total_time)
-    # Big-moment effects, drawn on top of the moving camera (not while a card is being read). The comic "KYA?!"
-    # bursts and speed lines would kill the mood of a horror story, so it gets its own effects (horror_grade).
+    # Big-moment effects, drawn on top of the moving camera (not while a card is being read). The comic reactions
+    # and speed lines would kill the mood of a horror story, so it gets its own effects (horror_grade).
+    tint = None
     if not card_on and not stage.horror:
         face = on_screen(stage.face(_focus_key(stage, speaker)))
         punchline = last and scene_time > duration - .9
@@ -1001,30 +1432,44 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
             strength = 1 - scene_time / .5 if not punchline else min(1.0, (scene_time - (duration - .9)) / .2)
             _speed_lines(draw, face[0], face[1], max(0.0, strength), int(total_time * 15))
         for spot, emotion in heads:
-            if emotion in BURSTS and not (gag != "none" and after >= 0):
+            if not (gag != "none" and after >= 0):
                 sx, sy = on_screen(spot)
-                _burst(draw, sx, sy, emotion, scene_time)
+                draw_reaction(draw, sx, sy, emotion, scene_time, zoom * scale / 1.35)
         if gag == "dramatic_zoom" and after >= 0:
-            draw.rectangle((0, 0, W, H), fill=(150, 0, 20, int(85 * min(1.0, after / .15))))
+            tint = (150, 0, 20, int(85 * min(1.0, after / .15)))
+            draw.rectangle((0, 0, W, H), fill=tint)
             sx, sy = on_screen(head)
             _speed_lines(draw, sx, sy, .9, int(total_time * 15))
         elif gag == "chappal":
             if 0 <= after < .08:
                 draw.rectangle((0, 0, W, H), fill=(255, 255, 255, 170))
             sx, sy = on_screen(head)
-            draw_impact(draw, min(max(sx + 150, 330), W - 330), max(sy - 60, 520), "DHAPP!", after)
+            draw_impact(image, min(max(sx + 150, 330), W - 330), max(sy - 60, 520), "DHAPP!", after)
         elif gag == "launch":
             if 0 <= after < .08:
                 draw.rectangle((0, 0, W, H), fill=(255, 240, 200, 190))
             sx, sy = on_screen((home_x, GROUND - 200))
-            draw_impact(draw, min(max(sx, 340), W - 340), min(sy, H - 700), "DHADAAM!", after)
+            draw_impact(image, min(max(sx, 340), W - 340), min(sy, H - 700), "DHADAAM!", after)
             if .55 <= after < 1.1:  # the twinkle in the sky where they vanished
                 k = math.sin((after - .55) / .55 * math.pi)
                 draw.polygon(_star(min(max(sx, 200), W - 200), 340, 70 * k + 2, after * 6, 4, .3),
                              fill=(255, 255, 255))
-    if (previous is not None and previous["setting"] not in (scene["setting"], "black")
-            and scene_time < .16):
-        draw.rectangle((0, 0, W, H), fill=(255, 255, 255, int(255 * (1 - scene_time / .16))))
+        elif gag == "lightning":
+            lightning_grade(draw, after)
+            sx, sy = on_screen(head)
+            draw_impact(image, min(max(sx + 170, 330), W - 330), max(sy - 40, 560), "ZAAP!", after, (255, 240, 70))
+        if carry.get("tint"):  # the last line's red crash-zoom tint fades out instead of switching off
+            color = carry["tint"]
+            draw.rectangle((0, 0, W, H), fill=(*color[:3], int(color[3] * left_over)))
+    # A change of place is a whip pan: the last shot rushes off and this one in, smeared by the speed
+    if (new_place and handoff and handoff.get("view") is not None and picture is None
+            and scene_time < WHIP_SECONDS):
+        image = whip_pan(handoff["view"], image, scene_time / WHIP_SECONDS)
+        draw = ImageDraw.Draw(image, "RGBA")
+    if memo is not None:  # what the next line needs to carry on smoothly from this frame
+        memo.update(camera=used, drawn=drawn, effects=effects, tint=tint)
+        if scene_time > duration - .12:
+            memo["view"] = image.copy()
 
     image.paste((12, 10, 20), (0, SHADE_TOP, W, H), _bottom_shade())
     # Speaker name chip slides in, in the character's own colour, then the karaoke caption
@@ -1447,6 +1892,62 @@ def blast_off(rate: int) -> np.ndarray:
     return out.astype(np.float32)
 
 
+@lru_cache(maxsize=4)
+def shades_whoosh(rate: int) -> np.ndarray:
+    """The smug sunglasses coming down: a falling 'vwoom', a deep thump as they land on the nose (0.35 s in) and
+    a sparkle."""
+    out = np.zeros(int(.95 * rate))
+    t = np.arange(int(.35 * rate)) / rate
+    sweep = np.sin(math.tau * np.cumsum(900 - 720 * t / .35) / rate) * np.minimum(1, t * 30) * .3
+    out[:len(sweep)] += sweep
+    thump = _drum(55, .45, rate, drop=1.2) * .9
+    at = int(.35 * rate)
+    out[at:at + len(thump)] += thump[:len(out) - at]
+    ting = bell(rate)[:int(.4 * rate)] * .5
+    at = int(.5 * rate)
+    out[at:at + len(ting)] += ting[:len(out) - at]
+    return out.astype(np.float32)
+
+
+@lru_cache(maxsize=4)
+def zap(rate: int) -> np.ndarray:
+    """ZAAP!: the crack of the strike and a buzzing electric shock."""
+    t = np.arange(int(.5 * rate)) / rate
+    crack = np.random.default_rng(31).uniform(-1, 1, len(t)) * np.exp(-t * 30)
+    saw = 2 * ((110 * t) % 1.0) - 1
+    buzz = saw * (.6 + .4 * np.sign(np.sin(math.tau * 31 * t))) * np.exp(-t * 2.5)
+    return ((crack * .8 + buzz * .55) * .8).astype(np.float32)
+
+
+@lru_cache(maxsize=4)
+def thunder(rate: int) -> np.ndarray:
+    """A low, rolling thunder rumble."""
+    n = int(1.3 * rate)
+    noise = np.random.default_rng(37).uniform(-1, 1, n)
+    out, level = np.empty(n), 0.0
+    for i in range(n):
+        level += .02 * (noise[i] - level)
+        out[i] = level
+    t = np.arange(n) / rate
+    out = out / max(1e-6, float(np.abs(out).max())) * np.minimum(1, t * 8) * np.exp(-t * 2.2)
+    return (out * .9).astype(np.float32)
+
+
+@lru_cache(maxsize=4)
+def soul_rise(rate: int) -> np.ndarray:
+    """The soul floating out of the body: a ghostly 'wooo' sliding up with a wobble, and a rising shimmer."""
+    t = np.arange(int(1.15 * rate)) / rate
+    freq = 320 + 520 * (t / 1.15) ** 1.5 + 14 * np.sin(math.tau * 6 * t)
+    phase = math.tau * np.cumsum(freq) / rate
+    voice = np.sin(phase) + .35 * np.sin(2 * phase) + .15 * np.sin(3 * phase)
+    out = voice * np.minimum(1, t * 6) * np.minimum(1, (1.15 - t) * 5) * .32
+    for k, note in enumerate((1046.5, 1318.5, 1568.0, 2093.0)):
+        at = int((.15 + k * .12) * rate)
+        tt = np.arange(int(.35 * rate)) / rate
+        out[at:at + len(tt)] += np.sin(math.tau * note * tt) * np.exp(-tt * 9) * .18
+    return out.astype(np.float32)
+
+
 def gag_of(scene: dict) -> str:
     gag = scene.get("gag", "none")
     return gag if gag in config.GAGS and gag != "none" and scene.get("setting") != "black" else "none"
@@ -1524,6 +2025,10 @@ def gag_sounds(gag: str, at: float, rate: int) -> list[tuple[float, np.ndarray]]
         return [(at, dun_dun_dun(rate) * 1.5)]
     if gag == "launch":
         return [(at, blast_off(rate) * 1.6)]
+    if gag == "lightning":  # a rumble as the cloud gathers, then the crack and the buzz of the shock
+        return [(at - .4, thunder(rate) * .6), (at, zap(rate) * 1.7), (at + .05, thunder(rate))]
+    if gag == "soul_out":
+        return [(at, soul_rise(rate) * 1.5)]
     return []
 
 
@@ -1593,6 +2098,10 @@ def sound_cues(story: dict, starts, durations, rate: int) -> list[tuple[float, n
         if not scary:
             effects.extend(gag_sounds(gag_of(scene), start + gag_beat(duration), rate))
             effects.extend(action_sounds(scene, start, duration, rate))
+            if scene["emotion"] == "smug" and scene["setting"] != "black":
+                effects.append((start + .1, shades_whoosh(rate)))  # the sunglasses drop onto a smug face
+            if previous is not None and gag_of(previous) == "soul_out":
+                effects.append((start + .3, pop_sound(rate)))  # the soul pops back into the body
         if has_card(scene):
             # each later row of an info card pops in with its own sound
             for row in card_rows(scene["card"], duration)[1:]:
@@ -1701,23 +2210,31 @@ def render(story: dict, clips: list[np.ndarray], out_path: Path, rate: int = con
     tracks = [mouth_track(clip, rate, int(d * config.FPS) + 2) for clip, d in zip(clips, durations)]
     frames = int(total * config.FPS)
     index = 0
+    # Each scene's last frame hands its camera, positions, effects and picture to the next scene (`memo` becomes
+    # the next `handoff`), so lines flow into each other instead of cutting
+    shown, handoff, memo, story_frame = -1, None, {}, None
     try:
         for frame in range(frames):
             now = frame / config.FPS
             while index < len(durations) - 1 and now >= starts[index + 1]:
                 index += 1
+            if index != shown:
+                handoff, memo, shown = memo or None, {}, index
             local = now - starts[index]
             track = tracks[index]
             talk = float(track[min(len(track) - 1, int(local * config.FPS))])
             scenes = story["scenes"]
             if index >= len(scenes):  # the thank-you-and-subscribe line after the story
                 image = draw_outro(stage, local, durations[index], talk, now, total)
+                if story_frame is not None and local < OUTRO_BLEND:
+                    image = Image.blend(story_frame, image, smooth(local / OUTRO_BLEND))
                 ffmpeg.stdin.write(image.tobytes())
                 continue
             tease = tease_picture(stage, index, now)
             image = draw_scene(stage, scenes[index], local, durations[index], talk, now, total, index == 0,
                                scenes[index - 1] if index else None, index == len(scenes) - 1,
-                               stage.pictures.get(index) if tease is None else tease)
+                               stage.pictures.get(index) if tease is None else tease, handoff, memo)
+            story_frame = image
             ffmpeg.stdin.write(image.tobytes())
     finally:
         ffmpeg.stdin.close()

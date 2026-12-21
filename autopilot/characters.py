@@ -402,6 +402,18 @@ def _hand_target(gesture, side, sx, sy, x, shoulder, hip, head, r, s, bw, t, tal
     return rest
 
 
+def _eased_target(pose, gesture, side, sx, sy, x, shoulder, hip, head, r, s, bw, t, talk, facing, phase):
+    """The hand target, easing in from the previous gesture (`was_gesture`, `settle` 0 to 1) right after a scene
+    change or a run, so the arms move into the new pose instead of jumping."""
+    target = _hand_target(gesture, side, sx, sy, x, shoulder, hip, head, r, s, bw, t, talk, facing, phase)
+    was, settle = pose.get("was_gesture"), pose.get("settle", 1.0)
+    if not was or was == gesture or settle >= 1:
+        return target
+    before = _hand_target(was, side, sx, sy, x, shoulder, hip, head, r, s, bw, t, talk, facing, phase)
+    k = max(0.0, settle) ** 2 * (3 - 2 * max(0.0, settle))
+    return before[0] + (target[0] - before[0]) * k, before[1] + (target[1] - before[1]) * k
+
+
 def _joint(sx, sy, ex, ey, first, second, outward):
     """Two-bone reach (an arm or a leg): returns the elbow or knee and the reachable end point. The joint bends
     towards `outward` (-1 or 1 on the x axis), and downward on a tie."""
@@ -532,14 +544,16 @@ def _robot(img, draw, who, x, ground, s, es, emotion, talk, look, blink, action,
     gesture = pose.get("gesture") or gesture_for(action, emotion)
     for side in (-1, 1):
         sx, sy = x + side * bw * .48, shoulder + 40 * s
-        target = _hand_target(gesture, side, sx, sy, x, shoulder, hip, (x + head_dx, shoulder - r * .82 + head_dy),
-                              r, s, bw, t, talk, facing, phase)
+        target = _eased_target(pose, gesture, side, sx, sy, x, shoulder, hip,
+                               (x + head_dx, shoulder - r * .82 + head_dy), r, s, bw, t, talk, facing, phase)
         elbow, (hx, hy) = _joint(sx, sy, target[0], target[1], 100 * s, 98 * s, side)
         draw.line((sx, sy, elbow[0], elbow[1]), fill=steel, width=_w(22 * s))
         draw.line((elbow[0], elbow[1], hx, hy), fill=steel, width=_w(22 * s))
         circle(img, elbow[0], elbow[1], 16 * s, dark(steel, .8))
         circle(img, hx, hy, 26 * s, metal)
     hx, hy = x + head_dx, shoulder - r * .82 + head_dy
+    # where the face is, for the effects drawn on it (sunglasses, tears, sweat): see render.draw_face_fx
+    pose["face"] = {"x": hx, "y": hy, "r": r, "es": es, "eye_dx": r * .36, "eye_y": hy - r * .14, "eye_r": 22 * es}
     rrect(img, hx - 14 * es, hy + r * .6, 28 * es, r * .5, 8 * es, steel)
     draw.line((hx, hy - r * .85, hx, hy - r * 1.3), fill=steel, width=_w(8 * es))
     circle(img, hx, hy - r * 1.36, (14 + 4 * math.sin(t * 6)) * es, glow)
@@ -617,11 +631,14 @@ def draw_person(img, who, x, ground, scale, emotion, talk, look, blink, action, 
     r = 104 * es
     head_dx, head_dy = pose.get("head", (0.0, 0.0))
     hx, hy = x + head_dx, shoulder - r * .8 + head_dy
+    # where the face is, for the effects drawn on it (sunglasses, tears, sweat): see render.draw_face_fx
+    pose["face"] = {"x": hx, "y": hy, "r": r, "es": es, "eye_dx": 40 * es, "eye_y": hy - 6 * es, "eye_r": 30 * es}
     front = gesture in FRONT_GESTURES
     arms = []
     for side in (-1, 1):
         sx, sy = x + side * bw * .46, shoulder + 40 * s
-        target = _hand_target(gesture, side, sx, sy, x, shoulder, hip, (hx, hy), r, s, bw, t, talk, facing, phase)
+        target = _eased_target(pose, gesture, side, sx, sy, x, shoulder, hip, (hx, hy), r, s, bw, t, talk, facing,
+                               phase)
         point = gesture == "point" and side == (facing or 1)
         arms.append(((sx, sy), target, side, point))
         _arm(img, draw, sleeve, skin, (sx, sy), target, side, s, hand, point, "upper" if front else "all")
