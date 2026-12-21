@@ -542,30 +542,107 @@ class Video(unittest.TestCase):
     def test_slapstick_gags_draw_and_sound(self):
         rate = config.TTS_SAMPLE_RATE
         demo = json.loads((config.ROOT / "fixtures" / "sample-gag.json").read_text(encoding="utf-8"))
+        count = len(demo["scenes"])
+        last = count - 1
+        self.assertEqual(demo["scenes"][last]["gag"], "chappal")
         voice = np.sin(np.arange(rate) * .2).astype(np.float32) * .5
         plain = {**demo, "scenes": [{**s, "gag": "none"} for s in demo["scenes"]]}
-        _, without = render.mix_audio([voice] * 3, plain, 1, rate)
-        _, durations = render.mix_audio([voice] * 3, demo, 1, rate)
-        self.assertAlmostEqual(durations[2], without[2] + render.GAG_HOLD, places=2)  # time for the slapstick
+        _, without = render.mix_audio([voice] * count, plain, 1, rate)
+        _, durations = render.mix_audio([voice] * count, demo, 1, rate)
+        self.assertAlmostEqual(durations[last], without[last] + render.GAG_HOLD, places=2)  # time for the slapstick
         starts = np.cumsum([0] + durations[:-1])
         sounds = [sound for _, sound in render.sound_cues(demo, starts, durations, rate)]
         for comic in (render.thwack(rate), render.dun_dun_dun(rate)):
             self.assertTrue(any(sound.shape == comic.shape for sound in sounds))
         self.assertFalse(any(sound is render.rimshot(rate) for sound in sounds))  # the chappal is the punchline
         stage = render.Stage(demo)
+        beat = render.gag_beat(durations[last])
         for gag in ("chappal", "dramatic_zoom", "launch"):
-            scene = {**demo["scenes"][2], "gag": gag}
-            beat = render.gag_beat(durations[2])
+            scene = {**demo["scenes"][last], "gag": gag}
             for moment in (beat - .2, beat + .03, beat + .4, beat + 1.0):
-                frame = render.draw_scene(stage, scene, moment, durations[2], 0, 8.0, 12.0, False, last=True)
+                frame = render.draw_scene(stage, scene, moment, durations[last], 0, 8.0, 12.0, False, last=True)
                 self.assertEqual(frame.size, (render.W, render.H))
-        hit = render.draw_scene(stage, demo["scenes"][2], render.gag_beat(durations[2]) + .2, durations[2], 0, 8.0,
-                                12.0, False, last=True)
-        calm = render.draw_scene(stage, plain["scenes"][2], render.gag_beat(durations[2]) + .2, durations[2], 0,
-                                 8.0, 12.0, False, last=True)
+        hit = render.draw_scene(stage, demo["scenes"][last], beat + .2, durations[last], 0, 8.0, 12.0, False,
+                                last=True)
+        calm = render.draw_scene(stage, plain["scenes"][last], beat + .2, durations[last], 0, 8.0, 12.0, False,
+                                 last=True)
         self.assertNotEqual(hit.tobytes(), calm.tobytes())  # the chappal, stars and DHAPP! are on screen
+        # the chappal stops the chase where it lands: the runner no longer moves after the hit
+        stopped = [render.acting_pose(stage, "learner", demo["scenes"][last], beat + k, durations[last], 0, 9.0, beat)
+                   for k in (.1, .5)]
+        self.assertEqual(stopped[0]["dx"], stopped[1]["dx"])
+        self.assertEqual(stopped[0]["stride"], 0.0)
         too_many = {**demo, "scenes": [{**s, "gag": "chappal"} for s in demo["scenes"]]}
         self.assertIn("use at most 2 slapstick gags", quality.problems(too_many))
+
+    def test_characters_act_with_their_whole_body(self):
+        import hashlib
+
+        from PIL import Image
+
+        def fingerprint(image):
+            return hashlib.md5(image.tobytes()).hexdigest()
+
+        rate = config.TTS_SAMPLE_RATE
+        demo = json.loads((config.ROOT / "fixtures" / "sample-gag.json").read_text(encoding="utf-8"))
+        stage = render.Stage(demo)
+        who = stage.looks["learner"]
+        # every gesture is its own pose: arms bend at the elbow to reach it
+        gestures = ("rest", "explain", "point", "hips", "cross", "cheeks", "hands_up", "belly", "scratch", "shrug",
+                    "fist", "dance", "run", "clap", "wave", "facepalm", "droop")
+        drawn = set()
+        for gesture in gestures:
+            layer = Image.new("RGBA", (render.W, render.H), (0, 0, 0, 0))
+            render.draw_person(layer, who, 500, 1350, 1.3, "happy", .5, 0, False, "idle", 1.0,
+                               {"gesture": gesture, "facing": 1})
+            drawn.add(fingerprint(layer))
+        self.assertEqual(len(drawn), len(gestures))
+        # running legs: every step of the cycle is a different leg pose
+        legs = set()
+        for phase in (0.0, 1.5, 3.0, 4.5):
+            layer = Image.new("RGBA", (render.W, render.H), (0, 0, 0, 0))
+            render.draw_person(layer, who, 500, 1350, 1.3, "shocked", .5, 1, False, "run_around", 1.0,
+                               {"gesture": "run", "stride": 1.0, "phase": phase, "facing": 1})
+            legs.add(fingerprint(layer.crop((0, 1150, render.W, 1400))))
+        self.assertEqual(len(legs), 4)
+        # the chase: really crosses the room, leaning into the run, legs going
+        chase = {**demo["scenes"][-1], "gag": "none"}
+        poses = [render.acting_pose(stage, "learner", chase, t, 3.0, .5, 10 + t) for t in (0.0, .4, .8, 1.2)]
+        self.assertTrue(all(p["stride"] > .9 and abs(p["lean"]) > 10 for p in poses))
+        self.assertGreater(max(p["dx"] for p in poses) - min(p["dx"] for p in poses), 300)
+        run_in = [render.acting_pose(stage, "guide", {**chase, "speaker": "guide", "action": "run_in"}, t, 3.0, .5, t)
+                  for t in (0.0, 1.2)]
+        self.assertGreater(run_in[0]["dx"], 300)  # starts off-screen on the right...
+        self.assertEqual(run_in[1]["dx"], 0)  # ...and skids to a stop on its spot
+        away = render.acting_pose(stage, "learner", {**chase, "action": "run_away"}, 2.9, 3.0, .5, 3.0)
+        self.assertLess(stage.home["learner"] + away["dx"], 0)  # bolted off the left edge
+        # the listener reacts with the body; without a reaction it follows the line
+        brag = demo["scenes"][2]
+        listener = render.acting_pose(stage, "guide", brag, .5, 2.0, 0, 5.0)
+        self.assertEqual((listener["emotion"], listener["gesture"]), ("shocked", "cheeks"))
+        quiet = {key: value for key, value in brag.items() if key != "reaction"}
+        self.assertEqual(render.acting_pose(stage, "guide", quiet, .5, 2.0, 0, 5.0)["gesture"], "shrug")
+        self.assertEqual(render.acting_pose(stage, "learner", brag, .5, 2.0, .5, 5.0)["gesture"], "cross")
+        # leaning pivots on the feet
+        layer = Image.new("RGBA", (render.W, render.H), (0, 0, 0, 0))
+        render.draw_person(layer, who, 500, 1350, 1.3, "happy", 0, 0, False, "idle", 1.0)
+        straight, leaning = (Image.new("RGBA", (render.W, render.H), (0, 0, 0, 0)) for _ in range(2))
+        render._place(straight, layer, 1.0)
+        render._place(leaning, layer, 1.0, 15, 500)
+        self.assertGreater(leaning.getbbox()[2], straight.getbbox()[2] + 60)  # the head leans right
+        self.assertLess(abs(leaning.getbbox()[3] - straight.getbbox()[3]), 45)  # the feet stay on the floor
+        # every new action draws, and has its own sounds
+        for action in ("dance", "point", "run_in", "run_away", "run_around", "celebrate"):
+            for t in (.1, .8, 1.7):
+                frame = render.draw_scene(stage, {**brag, "action": action}, t, 2.0, .5, 3.0 + t, 20.0, False)
+                self.assertEqual(frame.size, (render.W, render.H))
+        dance = render.action_sounds(demo["scenes"][0], 0.0, 2.0, rate)
+        self.assertTrue(any(sound is render.dhol_hit(rate, True) for _, sound in dance))
+        steps = render.action_sounds(chase, 0.0, 2.0, rate)
+        self.assertGreater(sum(sound is render.footstep(rate) for _, sound in steps), 8)
+        skids = render.action_sounds({**chase, "action": "run_in"}, 0.0, 2.0, rate)
+        self.assertTrue(any(sound is render.skid(rate) for _, sound in skids))
+        self.assertEqual(quality.problems(demo), [])  # the 4-scene chase is a valid quick gag
 
     def test_horror_opens_on_a_one_second_flash_forward_of_the_scariest_picture(self):
         from types import SimpleNamespace
