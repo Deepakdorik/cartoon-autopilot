@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "diagnosis": [
-    "Top performers (1,193 to 1,484 views) are relatable blunders and situational panic in family, ai_tech, and career pillars.",
-    "The title template 'Jab [relatable blunder] 😱' consistently dominates our top 4 modern uploads.",
-    "Horror and horror_comedy formats (averaging 16-17 views across 9 videos) have struggled significantly compared to family and workplace comedy.",
-    "Self-contained narrative stories with high emotional stakes or comedic embarrassment heavily outperform lecture-style, multi-part, or advice formats."
+    "Top videos consistently achieve 1,190 to 1,480+ views by focusing on relatable everyday desi panic situations in family, ai_tech, and career pillars.",
+    "The emotional_story (817 avg views) and twist_story (520 avg views) formats strongly outperform conceptual or slice-of-life formats.",
+    "Horror and horror_comedy titles consistently fall flat across 11 recent uploads, averaging under 16 views each.",
+    "Titles using the specific panic-inducing format 'Jab [relatable blunder] 😱' consistently capture the highest view counts."
   ],
-  "plan": "Lean heavily into family and ai_tech pillars using emotional_story and twist_story formats centred on relatable everyday embarrassments. Start within the first 2 seconds directly at the peak moment of realization or panic. End with a lighthearted, comedic twist or heartfelt relief that delivers a natural payoff without moralizing. Continue utilizing the proven 'Jab [relatable blunder] 😱' title formula. For the next upload test, produce an ai_tech twist_story featuring a family member accidentally triggering a funny voice assistant misunderstanding to measure if tech-family crossover stories maintain high retention.",
+  "plan": "Focus upcoming uploads on relatable family and career blunders using emotional_story and twist_story formats. Start within the first 2 seconds directly at the height of embarrassment or realization (such as an accidental text sent to the wrong person). Conclude with a grounded, humorous twist or facepalm moment where the protagonist is caught red-handed. Continue relying on the proven title framework: 'Jab [awkward desi blunder] 😱'. As a test for the next upload, produce a career twist_story about an accidental auto-reply sent to a strict manager during work hours to see if workplace communication blunders can match the ai_tech leave letter numbers.",
   "favour_pillars": [
     "family",
     "ai_tech"
@@ -19,8 +19,8 @@
     "twist_story"
   ],
   "avoid_formats": [
-    "first_person_horror",
-    "horror_twist"
+    "horror_twist",
+    "bhoot_comedy"
   ],
   "sequel": null,
   "winners": []

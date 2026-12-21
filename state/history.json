@@ -41,10 +41,10 @@
       }
     },
     "stats": {
-      "views": 1075,
+      "views": 1077,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -92,7 +92,7 @@
       "views": 1155,
       "likes": 4,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -140,7 +140,7 @@
       "views": 8,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -184,7 +184,7 @@
       "views": 5,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -228,7 +228,7 @@
       "views": 62,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -272,7 +272,7 @@
       "views": 121,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -317,7 +317,7 @@
       "views": 125,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -362,7 +362,7 @@
       "views": 150,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -404,10 +404,10 @@
       }
     },
     "stats": {
-      "views": 1193,
+      "views": 1195,
       "likes": 9,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -457,7 +457,7 @@
       "views": 411,
       "likes": 2,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -507,7 +507,7 @@
       "views": 45,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -557,7 +557,7 @@
       "views": 359,
       "likes": 2,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -607,7 +607,7 @@
       "views": 11,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -657,7 +657,7 @@
       "views": 784,
       "likes": 3,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -707,7 +707,7 @@
       "views": 1212,
       "likes": 6,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -757,7 +757,7 @@
       "views": 1484,
       "likes": 5,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -807,7 +807,7 @@
       "views": 5,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -857,7 +857,7 @@
       "views": 0,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -912,7 +912,7 @@
       "views": 1,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -962,7 +962,7 @@
       "views": 15,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T00:16+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -1017,7 +1017,7 @@
       "views": 4,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T21:39+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -1061,13 +1061,18 @@
         "views": 42,
         "likes": 0,
         "comments": 0
+      },
+      "7": {
+        "views": 42,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
       "views": 42,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T21:39+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -1106,13 +1111,18 @@
         "views": 7,
         "likes": 0,
         "comments": 0
+      },
+      "7": {
+        "views": 7,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
       "views": 7,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T21:39+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -1151,13 +1161,18 @@
         "views": 30,
         "likes": 1,
         "comments": 0
+      },
+      "6": {
+        "views": 30,
+        "likes": 1,
+        "comments": 0
       }
     },
     "stats": {
       "views": 30,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-21T21:39+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -1191,13 +1206,18 @@
         "views": 0,
         "likes": 0,
         "comments": 0
+      },
+      "6": {
+        "views": 0,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
       "views": 0,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T21:39+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -1226,13 +1246,18 @@
         "views": 9,
         "likes": 0,
         "comments": 0
+      },
+      "4": {
+        "views": 9,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
       "views": 9,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T21:39+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -1261,13 +1286,18 @@
         "views": 19,
         "likes": 0,
         "comments": 0
+      },
+      "4": {
+        "views": 19,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
       "views": 19,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T21:39+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -1291,13 +1321,18 @@
         "views": 29,
         "likes": 2,
         "comments": 0
+      },
+      "4": {
+        "views": 29,
+        "likes": 2,
+        "comments": 0
       }
     },
     "stats": {
       "views": 29,
       "likes": 2,
       "comments": 0,
-      "checked": "2026-12-21T21:39+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -1321,13 +1356,18 @@
         "views": 6,
         "likes": 0,
         "comments": 0
+      },
+      "3": {
+        "views": 6,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
       "views": 6,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T21:39+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -1346,13 +1386,18 @@
         "views": 2,
         "likes": 0,
         "comments": 0
+      },
+      "3": {
+        "views": 2,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
       "views": 2,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-21T21:39+05:30"
+      "checked": "2026-12-22T02:09+05:30"
     }
   },
   {
@@ -1365,6 +1410,19 @@
     "title": "Jab Kabir ne socha mummy ghar par nahi hain 😱",
     "video_id": "5mJjL38ObEY",
     "sources": [],
-    "news_url": ""
+    "news_url": "",
+    "daily": {
+      "2": {
+        "views": 194,
+        "likes": 1,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 194,
+      "likes": 1,
+      "comments": 0,
+      "checked": "2026-12-22T02:09+05:30"
+    }
   }
 ]
