@@ -887,7 +887,9 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
     poses = {key: acting_pose(stage, key, scene, scene_time, duration, talk, total_time, beat)
              for key in (stage.cast if picture is None else ())}
     speaker_x = stage.home.get(speaker, W / 2) + (poses[speaker]["dx"] if speaker in poses else 0)
-    for key in (stage.cast if picture is None else ()):
+    # The speaker is drawn last, in front: a runner passes in front of the others, a pointing hand is never hidden
+    in_front = [key for key in stage.cast if key != speaker] + [key for key in stage.cast if key == speaker]
+    for key in (in_front if picture is None else ()):
         who = stage.looks[key]
         x = stage.home[key]
         acting = key == speaker
