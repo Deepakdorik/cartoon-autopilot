@@ -338,15 +338,126 @@ def _animal_head(img, draw, who, hx, hy, r, es, emotion, talk, look, blink):
 
 # ---------- bodies ----------
 
-def _arm_end(action, emotion, talk, side, sx, sy, x, shoulder, hip, s, t):
-    if action == "facepalm" and side == 1:
-        return x + 30 * s, shoulder - 120 * s
-    if action == "wave" and side == 1:
-        return sx + 70 * s + math.sin(t * 14) * 26 * s, sy - 150 * s
-    if emotion in ("angry", "shocked") and talk > .1:
-        return sx + side * 90 * s, sy - 60 * s + math.sin(t * 9 + side) * 20 * s
-    swing = math.sin(t * 6 + side) * 12 * s if talk > .1 else 0
-    return sx + side * 34 * s + swing, hip + 20 * s
+# Acting (21 Dec 2026): in the desi cartoons that get replayed nobody just stands and talks. Every line comes with a
+# body move (pointing, hands on hips, arms crossed, hands on the cheeks, a belly laugh), the listeners react with
+# their own bodies, and the big moments are physical (running, a chase, dancing). Arms and legs bend at the elbow
+# and knee, so these read as real poses instead of a puppet's sticks.
+TALK_GESTURES = {"happy": "explain", "neutral": "explain", "laughing": "belly", "angry": "point",
+                 "shocked": "cheeks", "sad": "droop", "smug": "cross", "confused": "scratch"}
+LISTEN_GESTURES = {"happy": "clap", "laughing": "belly", "angry": "hips", "shocked": "cheeks", "sad": "droop",
+                   "smug": "cross", "confused": "shrug", "neutral": "rest"}
+ACTION_GESTURES = {"wave": "wave", "facepalm": "facepalm", "dance": "dance", "point": "point", "celebrate": "fist",
+                   "run_in": "run", "run_away": "run", "run_around": "run"}
+FRONT_GESTURES = ("cheeks", "scratch", "facepalm")  # the hands are drawn over the face
+
+
+def gesture_for(action: str, emotion: str, speaking: bool = True) -> str:
+    return ACTION_GESTURES.get(action) or (TALK_GESTURES if speaking else LISTEN_GESTURES).get(emotion, "rest")
+
+
+def _hand_target(gesture, side, sx, sy, x, shoulder, hip, head, r, s, bw, t, talk, facing, phase):
+    """Where this hand goes for the gesture. side -1 is the screen-left arm; facing is towards the other
+    character (or the direction of a run); the hand on that side does the talking."""
+    hx, hy = head
+    rest = sx + side * 34 * s + math.sin(t * 2.2 + side) * 5 * s, hip + 20 * s
+    on_hip = x + side * bw * .4, hip - 18 * s
+    lead = side == (facing or 1)
+    if gesture == "explain":
+        if lead:
+            return sx + side * 92 * s + math.sin(t * 5) * 8 * s, sy + 50 * s - 85 * s * min(1.0, talk * 1.4)
+        return on_hip
+    if gesture == "point":
+        if lead:
+            return sx + side * 178 * s, sy - 12 * s + math.sin(t * 9) * 8 * s * talk
+        return on_hip
+    if gesture == "hips":
+        return on_hip
+    if gesture == "cross":
+        return x - side * 34 * s, shoulder + 104 * s
+    if gesture == "cheeks":
+        return hx + side * r * .92, hy + r * .3 + math.sin(t * 30) * 3 * s
+    if gesture == "hands_up":
+        return sx + side * 72 * s, sy - 178 * s + math.sin(t * 26 + side) * 8 * s
+    if gesture == "belly":
+        return x + side * 40 * s, hip - 34 * s + math.sin(t * 22) * 9 * s
+    if gesture == "scratch":
+        return (hx + r * .72 + math.sin(t * 24) * 7 * s, hy - r * .8) if side == 1 else rest
+    if gesture == "shrug":
+        return sx + side * 112 * s, sy + 52 * s - 26 * s * abs(math.sin(t * 2.5))
+    if gesture == "fist":
+        return (sx + side * 36 * s, sy - 175 * s + 48 * s * abs(math.sin(t * 8))) if lead else on_hip
+    if gesture == "dance":
+        return sx + side * 84 * s, sy - 50 * s - 120 * s * (.5 + .5 * math.sin(t * 7.5 + (side > 0) * math.pi))
+    if gesture == "run":
+        swing = math.sin(phase + (0 if side > 0 else math.pi))  # each arm swings with the opposite leg
+        return sx + side * 44 * s + (facing or side) * 34 * s * swing, sy + 64 * s - 64 * s * max(0.0, swing)
+    if gesture == "clap":
+        return x + side * (16 * s + 64 * s * abs(math.sin(t * 7))), shoulder + 74 * s
+    if gesture == "wave":
+        return (sx + 70 * s + math.sin(t * 14) * 26 * s, sy - 150 * s) if side == 1 else rest
+    if gesture == "facepalm":
+        return (hx + 30 * s, hy + r * .1) if side == 1 else rest
+    if gesture == "droop":
+        return sx + side * 22 * s, hip + 34 * s
+    return rest
+
+
+def _joint(sx, sy, ex, ey, first, second, outward):
+    """Two-bone reach (an arm or a leg): returns the elbow or knee and the reachable end point. The joint bends
+    towards `outward` (-1 or 1 on the x axis), and downward on a tie."""
+    dx, dy = ex - sx, ey - sy
+    distance = math.hypot(dx, dy) or 1e-6
+    reach = first + second - 1e-3
+    if distance > reach:
+        ex, ey = sx + dx / distance * reach, sy + dy / distance * reach
+        dx, dy, distance = ex - sx, ey - sy, reach
+    along = (first * first - second * second + distance * distance) / (2 * distance)
+    height = math.sqrt(max(0.0, first * first - along * along))
+    mx, my = sx + along * dx / distance, sy + along * dy / distance
+    px, py = -dy / distance, dx / distance
+    one, two = (mx + height * px, my + height * py), (mx - height * px, my - height * py)
+    pick = one if (one[0] - two[0]) * outward + (one[1] - two[1]) * .2 > 0 else two
+    return pick, (ex, ey)
+
+
+def _arm(img, draw, sleeve, skin, shoulder_point, hand, side, s, hand_r, point=False, parts="all"):
+    sx, sy = shoulder_point
+    elbow, (hx, hy) = _joint(sx, sy, hand[0], hand[1], 100 * s, 98 * s, side)
+    if parts in ("all", "upper"):
+        circle(img, sx, sy, 17 * s, sleeve)
+        draw.line((sx, sy, elbow[0], elbow[1]), fill=sleeve, width=_w(33 * s))
+        circle(img, elbow[0], elbow[1], 16 * s, sleeve)
+    if parts in ("all", "lower"):
+        draw.line((elbow[0], elbow[1], hx, hy), fill=sleeve, width=_w(30 * s))
+        circle(img, elbow[0], elbow[1], 15 * s, sleeve)
+        circle(img, hx, hy, hand_r, skin)
+        if point:  # a pointing finger, along the forearm
+            length = math.hypot(hx - elbow[0], hy - elbow[1]) or 1
+            fx, fy = (hx - elbow[0]) / length, (hy - elbow[1]) / length
+            draw.line((hx, hy, hx + fx * 46 * s, hy + fy * 46 * s), fill=skin, width=_w(15 * s))
+            circle(img, hx + fx * 46 * s, hy + fy * 46 * s, 7.5 * s, skin)
+
+
+def _legs(img, draw, who, x, hip, ground, s, bw, stride, phase, facing, shoes_only=False):
+    """Legs that walk, run and dance: each foot swings towards the direction of travel and lifts, and the knee
+    bends forward."""
+    leg_color, shoe = tuple(who.get("legs", INK)), tuple(who.get("shoes", INK))
+    thigh = shin = (ground - 16 * s - (hip - 4 * s)) / 2 + 1 * s  # a hint of a bend even when standing
+    for side in (-1, 1):
+        lx = x + side * bw * .22
+        top = lx, hip - 4 * s
+        cycle = phase + (0 if side < 0 else math.pi)
+        swing, lift = (math.sin(cycle), max(0.0, math.cos(cycle))) if stride else (0.0, 0.0)
+        ax = lx + (facing or side) * stride * 52 * s * swing
+        ay = ground - 16 * s - stride * 50 * s * lift
+        knee, (ax, ay) = _joint(top[0], top[1], ax, ay, thigh, shin, facing or side)
+        if not shoes_only:
+            width = _w(48 * s)
+            circle(img, top[0], top[1], 24 * s, leg_color)
+            draw.line((top[0], top[1], knee[0], knee[1]), fill=leg_color, width=width)
+            draw.line((knee[0], knee[1], ax, ay), fill=leg_color, width=width)
+            circle(img, knee[0], knee[1], 24 * s, leg_color)
+        rrect(img, ax - 43 * s + (facing or 0) * 12 * s, ay - 12 * s, 86 * s, 36 * s, 17 * s, shoe)
 
 
 def _outfit(img, draw, who, x, shoulder, bottom, hip, s, bw):
@@ -402,30 +513,33 @@ def _tail(img, draw, who, x, hip, s):
                   fill=fur, width=_w(24 * s), joint="curve")
 
 
-def _robot(img, draw, who, x, ground, s, es, emotion, talk, look, blink, action, t):
+def _robot(img, draw, who, x, ground, s, es, emotion, talk, look, blink, action, t, pose):
     metal, glow = tuple(who["top"]), tuple(who.get("glow", (80, 240, 255)))
     steel = (150, 156, 170)
     bw = 210 * s * who["width"]
     hip = ground - 150 * s
     shoulder = hip - 215 * s
-    for side in (-1, 1):
-        lx = x + side * bw * .22
-        rrect(img, lx - 22 * s, hip - 10 * s, 44 * s, ground - hip, 16 * s, steel)
-        rrect(img, lx - 44 * s, ground - 30 * s, 88 * s, 36 * s, 12 * s, (50, 54, 66))
+    stride, phase, facing = pose.get("stride", 0.0), pose.get("phase", 0.0), pose.get("facing", 0)
+    _legs(img, draw, {"legs": steel, "shoes": (50, 54, 66)}, x, hip, ground, s, bw, stride, phase, facing)
     rrect(img, x - bw / 2, shoulder, bw, hip - shoulder + 30 * s, 40 * s, dark(metal, .8))
     rrect(img, x - bw / 2, shoulder, bw * .9, hip - shoulder + 24 * s, 36 * s, metal)
     rrect(img, x - bw * .3, shoulder + 50 * s, bw * .6, 90 * s, 18 * s, (30, 36, 52))
     for k, color in enumerate(((255, 80, 100), (255, 210, 60), glow)):
         on = (int(t * 3) + k) % 3 != 0
         circle(img, x - bw * .17 + k * bw * .17, shoulder + 95 * s, 13 * s, color if on else dark(color, .4))
+    r = 104 * es
+    head_dx, head_dy = pose.get("head", (0.0, 0.0))
+    gesture = pose.get("gesture") or gesture_for(action, emotion)
     for side in (-1, 1):
         sx, sy = x + side * bw * .48, shoulder + 40 * s
-        hx, hy = _arm_end(action, emotion, talk, side, sx, sy, x, shoulder, hip, s, t)
-        draw.line((sx, sy, hx, hy), fill=steel, width=_w(22 * s))
-        circle(img, (sx + hx) / 2, (sy + hy) / 2, 16 * s, dark(steel, .8))
+        target = _hand_target(gesture, side, sx, sy, x, shoulder, hip, (x + head_dx, shoulder - r * .82 + head_dy),
+                              r, s, bw, t, talk, facing, phase)
+        elbow, (hx, hy) = _joint(sx, sy, target[0], target[1], 100 * s, 98 * s, side)
+        draw.line((sx, sy, elbow[0], elbow[1]), fill=steel, width=_w(22 * s))
+        draw.line((elbow[0], elbow[1], hx, hy), fill=steel, width=_w(22 * s))
+        circle(img, elbow[0], elbow[1], 16 * s, dark(steel, .8))
         circle(img, hx, hy, 26 * s, metal)
-    r = 104 * es
-    hx, hy = x, shoulder - r * .82
+    hx, hy = x + head_dx, shoulder - r * .82 + head_dy
     rrect(img, hx - 14 * es, hy + r * .6, 28 * es, r * .5, 8 * es, steel)
     draw.line((hx, hy - r * .85, hx, hy - r * 1.3), fill=steel, width=_w(8 * es))
     circle(img, hx, hy - r * 1.36, (14 + 4 * math.sin(t * 6)) * es, glow)
@@ -465,32 +579,33 @@ def _robot(img, draw, who, x, ground, s, es, emotion, talk, look, blink, action,
     return hx, hy - r * 1.36
 
 
-def draw_person(img, who, x, ground, scale, emotion, talk, look, blink, action, t):
-    """Draws one character from its generated look (see cast.py). Returns the top of the head."""
+def draw_person(img, who, x, ground, scale, emotion, talk, look, blink, action, t, pose=None):
+    """Draws one character from its generated look (see cast.py). Returns the top of the head. `pose` (from
+    render.acting_pose) sets the gesture, the walk or run cycle (stride, phase), the facing and a head offset;
+    without it the gesture comes from the action and emotion."""
+    pose = pose or {}
     draw = ImageDraw.Draw(img)
     s = scale * who["height"]
     es = s * who.get("head_size", 1.0)
     kind = who.get("kind", "human")
     if kind == "robot":
-        return _robot(img, draw, who, x, ground, s, es, emotion, talk, look, blink, action, t)
+        return _robot(img, draw, who, x, ground, s, es, emotion, talk, look, blink, action, t, pose)
     skin = tuple(who["fur"] if kind == "animal" else who["skin"])
     bw = 190 * scale * who["width"]
     hip = ground - 150 * s
     shoulder = hip - 215 * s
     outfit = who.get("outfit", "tee")
+    stride, phase, facing = pose.get("stride", 0.0), pose.get("phase", 0.0), pose.get("facing", 0)
+    gesture = pose.get("gesture") or gesture_for(action, emotion)
     if kind == "animal" and who["species"] in TAILS:
         _tail(img, draw, who, x, hip, s)
     if outfit != "saree":
-        for side in (-1, 1):
-            lx = x + side * bw * .22
-            rrect(img, lx - 26 * s, hip - 10 * s, 52 * s, ground - hip, 20 * s, tuple(who["legs"]))
-            rrect(img, lx - 42 * s, ground - 28 * s, 86 * s, 36 * s, 17 * s, tuple(who.get("shoes", INK)))
+        _legs(img, draw, who, x, hip, ground, s, bw, stride, phase, facing)
         bottom = hip + (110 if outfit == "kurta" else 30) * s
         sleeve = _outfit(img, draw, who, x, shoulder, bottom, hip, s, bw)
     else:
         top = tuple(who["top"])
-        for side in (-1, 1):
-            rrect(img, x + side * bw * .22 - 42 * s, ground - 28 * s, 86 * s, 36 * s, 17 * s, INK)
+        _legs(img, draw, {**who, "shoes": INK}, x, hip, ground, s, bw, stride, phase, facing, shoes_only=True)
         draw.polygon([(x - bw * .42, shoulder + 40 * s), (x + bw * .42, shoulder + 40 * s),
                       (x + bw * .64, ground - 20 * s), (x - bw * .64, ground - 20 * s)], fill=top)
         draw.line((x - bw * .64, ground - 34 * s, x + bw * .64, ground - 34 * s), fill=(255, 200, 60), width=_w(16 * s))
@@ -499,19 +614,25 @@ def draw_person(img, who, x, ground, scale, emotion, talk, look, blink, action, 
         draw.line((x - bw * .3, shoulder + 20 * s, x + bw * .5, hip + 60 * s), fill=(255, 200, 60), width=_w(8 * s))
         sleeve = light(tuple(who.get("top2", top)), .2)
     hand = 27 * s
+    r = 104 * es
+    head_dx, head_dy = pose.get("head", (0.0, 0.0))
+    hx, hy = x + head_dx, shoulder - r * .8 + head_dy
+    front = gesture in FRONT_GESTURES
+    arms = []
     for side in (-1, 1):
         sx, sy = x + side * bw * .46, shoulder + 40 * s
-        hx, hy = _arm_end(action, emotion, talk, side, sx, sy, x, shoulder, hip, s, t)
-        draw.line((sx, sy, hx, hy), fill=sleeve, width=_w(32 * s))
-        circle(img, hx, hy, hand, skin)
-    r = 104 * es
-    hx, hy = x, shoulder - r * .8
+        target = _hand_target(gesture, side, sx, sy, x, shoulder, hip, (hx, hy), r, s, bw, t, talk, facing, phase)
+        point = gesture == "point" and side == (facing or 1)
+        arms.append(((sx, sy), target, side, point))
+        _arm(img, draw, sleeve, skin, (sx, sy), target, side, s, hand, point, "upper" if front else "all")
     circle(img, hx, hy + r * .9, 30 * s, dark(skin, .9))  # neck
     if kind == "animal":
         _animal_head(img, draw, who, hx, hy, r, es, emotion, talk, look, blink)
     else:
         _human_head(img, draw, who, hx, hy, r, es, emotion, talk, look, blink)
-    if action == "facepalm":
-        circle(img, hx + 30 * es, hy + 10 * es, hand * 1.5, skin)
+    if front:  # hands on the cheeks, scratching the head or a facepalm: forearms and hands over the face
+        for shoulder_point, target, side, point in arms:
+            _arm(img, draw, sleeve, skin, shoulder_point, target, side, s, hand * (1.3 if gesture == "facepalm" else 1),
+                 point, "lower")
     top_extra = {"bunny": 2.05, "fox": 1.45, "cat": 1.25}.get(who.get("species"), 1.0)
     return hx, hy - r * top_extra

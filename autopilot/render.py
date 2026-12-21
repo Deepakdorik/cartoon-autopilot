@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from . import cast as casting
 from . import config
-from .characters import draw_person  # people, dressed-up animals and robots
+from .characters import draw_person, gesture_for  # people, dressed-up animals and robots
 from .drawing import (CAPTION_Y, SAFE_LEFT, SAFE_RIGHT, WHITE, bold, circle, draw_caption, ease, fit, heavy,
                       label, pop, rrect, wrap)
 
@@ -415,8 +415,9 @@ def _paste_clipped(dest, sprite, x, y):
     dest.alpha_composite(sprite, (x + left, y + top))
 
 
-def _place(world, layer, squash):
-    """Adds a bold cartoon outline around a character, squashes or stretches it, and puts it in the scene."""
+def _place(world, layer, squash, lean: float = 0.0, pivot_x: float | None = None):
+    """Adds a bold cartoon outline around a character, squashes or stretches it, leans it (degrees, pivoting on
+    the feet at pivot_x; + leans right) and puts it in the scene."""
     box = layer.getbbox()
     if not box:
         return
@@ -433,6 +434,16 @@ def _place(world, layer, squash):
     if abs(squash - 1) > .004:
         outlined = outlined.resize((max(1, round(width / squash)), max(1, round(height * squash))), Image.BILINEAR)
     middle = (left + right) / 2
+    if abs(lean) > .5:
+        # Put the feet at the centre of a bigger canvas, so rotating about its centre pivots on the feet
+        centre = middle if pivot_x is None else pivot_x
+        foot = centre - (middle - outlined.width / 2)
+        half = int(max(foot, outlined.width - foot)) + 1
+        canvas = Image.new("RGBA", (half * 2, outlined.height * 2), (0, 0, 0, 0))
+        canvas.paste(outlined, (int(half - foot), 0))
+        turned = canvas.rotate(-lean, resample=Image.BILINEAR, expand=True)
+        _paste_clipped(world, turned, int(centre - turned.width / 2), int(bottom - turned.height / 2))
+        return
     _paste_clipped(world, outlined, int(middle - outlined.width / 2), int(bottom - outlined.height))
 
 
@@ -483,6 +494,179 @@ def _offset(action, t):
     if action == "squash":
         return 0, 30 * math.sin(min(t, .6) / .6 * math.pi)
     return 0, 0
+
+
+RUNS = ("run_in", "run_away", "run_around")
+RUN_SPEED = 17  # leg cycle in radians a second: a footstep about every 0.18 s
+# How the listeners feel while a line is said, when the writer did not say: they react, never just stand there
+REACTIONS = {"laughing": "laughing", "happy": "happy", "angry": "shocked", "shocked": "confused", "sad": "sad",
+             "smug": "confused", "confused": "confused", "neutral": "neutral"}
+
+
+def reaction_of(scene: dict) -> str:
+    reaction = scene.get("reaction")
+    return reaction if reaction in config.EMOTIONS else REACTIONS.get(scene["emotion"], "neutral")
+
+
+def run_path(action: str, t: float, duration: float, home: float) -> tuple[float, int, float]:
+    """(x, direction of travel, stride) of a running character t seconds into the line."""
+    from_left = home < W / 2
+    if action == "run_in":  # sprints in from the nearest edge and skids to a stop on its spot
+        start = -260.0 if from_left else W + 260.0
+        k = min(1.0, t / .7)
+        return start + (home - start) * ease(k), (1 if from_left else -1), (1.0 if k < 1 else 0.0)
+    if action == "run_away":  # says the line in panic, then bolts off the nearest edge
+        leave = max(.4, duration - .8)
+        if t < leave:
+            return home, 0, 0.0
+        k = min(1.0, (t - leave) / .75)
+        end = -320.0 if from_left else W + 320.0
+        return home + (end - home) * k * k, (-1 if from_left else 1), 1.0
+    centre, span = W / 2, W / 2 - 170  # run_around: back and forth across the whole stage, panicking
+    angle = t * 2.7 + math.asin(max(-1.0, min(1.0, (home - centre) / span)))
+    return centre + span * math.sin(angle), (1 if math.cos(angle) >= 0 else -1), 1.0
+
+
+def acting_pose(stage: "Stage", key: str, scene: dict, t: float, duration: float, talk: float, total_time: float,
+                beat: float | None = None) -> dict:
+    """How one character moves on this frame: offset, lean (degrees, + leans right), walk or run cycle, gesture,
+    facing, head bob and emotion. The speaker acts the line with their whole body; the others react to it. A gag
+    (`beat`) stops a run where it lands."""
+    speaker = scene["speaker"]
+    speaking = key == speaker
+    narrated = speaker not in stage.home
+    action = scene["action"] if speaking else "idle"
+    emotion = scene["emotion"] if speaking or narrated else reaction_of(scene)
+    home = stage.home[key]
+    if speaking:
+        others = [stage.home[k] for k in stage.cast if k != key]
+        target = min(others, key=lambda other: abs(other - home)) if others else W / 2
+    else:
+        target = stage.home.get(speaker, W / 2)
+    facing = 1 if target > home else -1 if target < home else 0
+    lead = facing or 1
+    pose = {"dx": 0.0, "dy": 0.0, "lean": 0.0, "stride": 0.0, "phase": 0.0, "facing": facing,
+            "gesture": gesture_for(action, emotion, speaking), "head": (0.0, 0.0), "emotion": emotion}
+    if not speaking:
+        if emotion in ("happy", "laughing"):
+            pose["head"] = (0.0, math.sin(total_time * 5 + home) * 4)
+        if emotion == "laughing":
+            pose["lean"] = -5 * lead + math.sin(total_time * 15) * 3
+        elif emotion == "shocked":
+            pose["lean"] = -7 * lead * max(0.0, 1 - t / .5)
+        elif emotion == "sad":
+            pose["head"] = (0.0, 9.0)
+        return pose
+    running = beat is None or t < beat
+    dx, dy = _offset(action, t)
+    if action == "walk_in":
+        dx = -dx if home < W / 2 else dx  # characters on the left walk in from the left edge
+        if t < .7:
+            pose.update(stride=.75, phase=t * 12, facing=1 if dx < 0 else -1)
+    pose["dx"], pose["dy"] = dx, dy
+    if action in RUNS:
+        x, travel, stride = run_path(action, t if running else beat, duration, home)
+        pose["dx"] = x - home
+        if stride and running:
+            pose.update(stride=stride, phase=t * RUN_SPEED, facing=travel, lean=13 * travel,
+                        dy=-abs(math.sin(t * RUN_SPEED)) * 22)
+        elif action == "run_away" and running:
+            pose["gesture"] = "cheeks"  # frozen in panic before the escape
+            pose["dx"] += math.sin(t * 40) * 6
+        if action == "run_in" and .7 <= t < 1.0:
+            pose["lean"] = -16 * (1 if home < W / 2 else -1) * (1 - (t - .7) / .3)  # skids, leaning back
+    elif action == "dance":
+        step = t * 7.5
+        pose.update(dx=math.sin(step / 2) * 34, dy=-abs(math.sin(step)) * 28, lean=math.sin(step / 2) * 10,
+                    stride=.35, phase=step, facing=1 if math.cos(step / 2) > 0 else -1)
+    elif action == "celebrate":
+        pose["dy"] = -abs(math.sin(t * 6)) * 40
+    elif action == "point":
+        pose["lean"] = 6 * lead
+    if action not in RUNS:
+        if emotion == "angry":
+            pose["lean"] += 5 * lead
+        elif emotion == "laughing":
+            pose["lean"] += -6 * lead + math.sin(total_time * 16) * 3
+        elif emotion == "smug" and action == "idle":
+            pose["lean"] -= 4 * lead
+        elif emotion == "shocked" and t < .4:
+            pose["lean"] -= 9 * lead * (1 - t / .4)
+    head_dy = -abs(math.sin(total_time * 9)) * 5 * talk
+    if emotion == "laughing":
+        head_dy += math.sin(total_time * 16) * 6
+    elif emotion == "sad":
+        head_dy += 10
+    pose["head"] = (0.0, head_dy)
+    return pose
+
+
+def draw_run_trail(world_draw, x: float, facing: int, t: float) -> None:
+    """Dust kicked up behind a runner's feet, and speed lines streaming off the body."""
+    for k in range(4):
+        age = (t * 3 + k / 4) % 1.0
+        px, py = x - facing * (70 + 160 * age + k * 18), GROUND - 14 - 50 * age
+        radius = 16 + 46 * age
+        world_draw.ellipse((px - radius, py - radius, px + radius, py + radius),
+                           fill=(232, 222, 205, int(180 * (1 - age))))
+    for k in range(5):
+        y = GROUND - 560 + k * 92 + math.sin(t * 20 + k) * 10
+        start = x - facing * (150 + (k % 2) * 40)
+        length = 140 + (k * 37 + int(t * 30)) % 90
+        world_draw.line((start, y, start - facing * length, y), fill=(40, 30, 50, 120), width=6)
+
+
+def animate_scenery(world_draw, setting: str, t: float) -> None:
+    """Small moving things in the scenery, so no frame is a still picture: a cartoon on the TV, a ticking office
+    clock and a flickering screen, steam from the cooker, clouds and birds outside, twinkling night stars."""
+    lift = SCENE_SHIFT
+    if setting == "home":
+        colors = ((110, 180, 230), (250, 150, 90), (140, 220, 120), (240, 200, 80))
+        world_draw.rounded_rectangle((620, 400 + lift, 860, 540 + lift), 6, fill=colors[int(t / 1.2) % 4])
+        bx = 650 + (t * 190) % 180
+        by = 515 + lift - abs(math.sin(t * 6)) * 80
+        world_draw.ellipse((bx - 18, by - 18, bx + 18, by + 18), fill=(255, 255, 255), outline=INK, width=4)
+        world_draw.rectangle((620, 528 + lift, 860, 540 + lift), fill=(60, 150, 60))
+    elif setting == "office":
+        angle = t * 2.2
+        world_draw.line((240, 420 + lift, 240 + math.sin(angle) * 70, 420 + lift - math.cos(angle) * 70),
+                        fill=(220, 40, 40), width=5)
+        for k in range(4):  # lines of text scrolling on the monitor
+            y = 672 + lift + ((t * 40 + k * 34) % 132)
+            world_draw.rectangle((680, y, 680 + 110 + (k * 23) % 70, y + 10), fill=(230, 250, 255, 200))
+    elif setting == "kitchen":
+        for k in range(4):
+            age = (t * .9 + k / 4) % 1.0
+            radius = 14 + 30 * age
+            px, py = 780 + math.sin(t * 3 + k) * 16 * age, 720 + lift - 220 * age
+            world_draw.ellipse((px - radius, py - radius, px + radius, py + radius),
+                               fill=(255, 255, 255, int(170 * (1 - age))))
+    elif setting == "night_terrace":
+        rng = random.Random(7)
+        for k in range(12):
+            x, y = rng.uniform(60, W - 60), rng.uniform(150, 700) + lift
+            glow = int(255 * (.5 + .5 * math.sin(t * 3 + k * 1.7)))
+            world_draw.line((x - 9, y, x + 9, y), fill=(255, 250, 220, glow), width=3)
+            world_draw.line((x, y - 9, x, y + 9), fill=(255, 250, 220, glow), width=3)
+    elif setting in ("street", "market", "park", "railway"):
+        for k in range(3):
+            cx = (t * 28 + k * 420) % (W + 360) - 180
+            cy = 330 + lift + k * 60
+            for ox, oy, radius in ((0, 0, 46), (44, -16, 56), (92, 0, 44)):
+                world_draw.ellipse((cx + ox - radius, cy + oy - radius, cx + ox + radius, cy + oy + radius),
+                                   fill=(255, 255, 255, 225))
+        if setting == "park":
+            for k in range(2):
+                bx = (t * 120 + k * 300) % (W + 200) - 100
+                by = 520 + lift + k * 50 + math.sin(t * 3 + k) * 20
+                flap = 12 * math.sin(t * 14 + k)
+                world_draw.line((bx - 22, by - flap, bx, by, bx + 22, by - flap), fill=INK, width=5)
+    elif setting == "studio":
+        for k in range(8):
+            age = (t * .35 + k / 8) % 1.0
+            x = 80 + (k * 131) % (W - 160)
+            y = 1100 + lift - 800 * age
+            world_draw.ellipse((x - 6, y - 6, x + 6, y + 6), fill=(255, 255, 255, int(200 * (1 - age))))
 
 
 def _focus_key(stage, speaker):
@@ -693,23 +877,30 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
     else:
         world = background(scene["setting"], stage.theme["name"]).copy()
     world_draw = ImageDraw.Draw(world, "RGBA")
+    if picture is None and not stage.horror:
+        animate_scenery(world_draw, scene["setting"], total_time)
     scale = stage.scale * (CARD_SCALE if card_on else 1)
     gag = "none" if stage.horror else gag_of(scene)
-    after = scene_time - gag_beat(duration) if gag != "none" else -99.0  # seconds since the gag fired
+    beat = gag_beat(duration) if gag != "none" else None
+    after = scene_time - beat if beat is not None else -99.0  # seconds since the gag fired
     victim_head = None
+    poses = {key: acting_pose(stage, key, scene, scene_time, duration, talk, total_time, beat)
+             for key in (stage.cast if picture is None else ())}
+    speaker_x = stage.home.get(speaker, W / 2) + (poses[speaker]["dx"] if speaker in poses else 0)
     for key in (stage.cast if picture is None else ()):
         who = stage.looks[key]
         x = stage.home[key]
         acting = key == speaker
-        emotion = scene["emotion"] if acting or speaker == "narrator" else (
-            "confused" if scene["emotion"] == "confused" else "neutral")
-        dx, dy = _offset(scene["action"], scene_time) if acting else (0, 0)
-        if acting and scene["action"] == "walk_in" and x < W / 2:
-            dx = -dx  # characters on the left walk in from the left edge
+        pose = poses[key]
+        emotion = pose["emotion"]
+        dx, dy = pose["dx"], pose["dy"]
         breathe = math.sin(total_time * 2.4 + x) * 4
         bounce = -abs(math.sin(total_time * 9)) * 10 * talk if acting else 0
-        target = stage.home.get(speaker, W / 2)
-        look = 0 if key == speaker else (1 if target > x else -1 if target < x else 0)
+        if acting:
+            look = pose["facing"]  # talks to the other character, not to a wall
+        else:
+            look = 1 if speaker_x > x + 20 else -1 if speaker_x < x - 20 else 0  # follows the speaker, even running
+            pose["facing"] = look or pose["facing"]
         blink = (total_time + x / 300) % 3.4 < .12
         mouth = talk if key == speaker else 0
         ground = GROUND + dy + breathe + bounce
@@ -732,19 +923,32 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
                 ground = GROUND + dy
             elif gag == "dramatic_zoom" and after >= 0:
                 emotion = "shocked"
+        if gag != "none" and after >= 0:
+            if acting:  # rubbing the head after the chappal, hands on the cheeks in horror, arms flailing in the air
+                pose["gesture"] = {"chappal": "scratch", "dramatic_zoom": "cheeks", "launch": "hands_up"}[gag]
+            elif gag != "dramatic_zoom":
+                emotion, pose["gesture"] = "laughing", "belly"  # the other one cracks up at the victim
 
         # A soft shadow that shrinks when the character jumps
         lift = min(1.0, max(0.0, -dy) / 90)
         spread = 150 * scale * (1 - .35 * lift)
         world_draw.ellipse((x + dx - spread, GROUND - 16, x + dx + spread, GROUND + 22),
                            fill=(0, 0, 0, int(80 * (1 - .4 * lift))))
+        if pose["stride"] >= .9:  # running: dust and speed lines behind them
+            draw_run_trail(world_draw, x + dx, pose["facing"] or 1, total_time)
 
         layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         top = draw_person(layer, who, x + dx, ground, scale, emotion, mouth, look, blink,
-                          scene["action"] if acting else "idle", total_time)
+                          scene["action"] if acting else "idle", total_time, pose)
+        lean = pose["lean"]
         if acting and gag == "launch" and after >= 0:
             layer = layer.rotate(after * 900, center=(x + dx, ground - 250 * scale), resample=Image.BILINEAR)
-        _place(world, layer, squash)
+            lean = 0.0
+        _place(world, layer, squash, lean, x + dx)
+        if abs(lean) > .5:  # the head leans with the body (the chappal and the reaction words find it there)
+            a = math.radians(lean)
+            ox, oy = top[0] - (x + dx), top[1] - ground
+            top = (x + dx + ox * math.cos(a) - oy * math.sin(a), ground + ox * math.sin(a) + oy * math.cos(a))
         if acting:
             victim_head = top
             heads.append((top, emotion))
@@ -752,10 +956,16 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
                 draw_effect(world, world_draw, emotion, top[0], top[1], scene_time)
 
     head = victim_head or stage.face(_focus_key(stage, speaker))
-    home_x = stage.home.get(speaker, W / 2)
+    home_x = speaker_x  # where the speaker really is (they may have run across the stage)
     if gag != "none":
         draw_gag_world(world, world_draw, gag, after, head, home_x, scale)
     zoom, cx, cy = camera(stage, scene, scene_time, duration, first, last, shots)
+    if picture is None:
+        moving = poses.get(speaker)
+        if moving and victim_head and (scene["action"] in RUNS or abs(moving["dx"]) > 60):
+            zoom, cx = min(zoom, 1.12), cx * .3 + victim_head[0] * .7  # the camera follows a runner
+        cx += math.sin(total_time * 1.3) * 7  # a gentle handheld drift: the frame is never frozen
+        cy += math.cos(total_time * 1.1) * 5
     if gag == "dramatic_zoom" and after >= 0:
         zoom, cx, cy = 1.3 + .85 * pop(after / .2), head[0], head[1] + 70  # crash zoom onto the horrified face
     elif gag == "launch" and after >= 0:
@@ -1245,6 +1455,65 @@ def gag_beat(duration: float) -> float:
     return max(0.0, duration - GAP_SECONDS - GAG_HOLD)
 
 
+@lru_cache(maxsize=4)
+def footstep(rate: int) -> np.ndarray:
+    """One quick cartoon footstep: a tap on a soft thump."""
+    t = np.arange(int(.07 * rate)) / rate
+    tap = np.random.default_rng(19).uniform(-1, 1, len(t)) * np.exp(-t * 110) * .5
+    thump = np.sin(math.tau * 140 * t) * np.exp(-t * 60) * .7
+    return ((tap + thump) * .6).astype(np.float32)
+
+
+@lru_cache(maxsize=4)
+def skid(rate: int) -> np.ndarray:
+    """Screeching to a stop."""
+    t = np.arange(int(.4 * rate)) / rate
+    noise = np.random.default_rng(23).uniform(-1, 1, len(t)) * .35
+    squeal = np.sign(np.sin(math.tau * np.cumsum(900 - 500 * t / .4) / rate)) * .25
+    return ((noise + squeal) * np.exp(-t * 4) * np.minimum(1, t * 50)).astype(np.float32)
+
+
+@lru_cache(maxsize=8)
+def dhol_hit(rate: int, low: bool) -> np.ndarray:
+    """A dhol stroke: the deep 'dha' or the sharp 'na'."""
+    if low:
+        return (_drum(80, .35, rate, drop=.9) * .75).astype(np.float32)
+    t = np.arange(int(.16 * rate)) / rate
+    slap = np.random.default_rng(29).uniform(-1, 1, len(t)) * np.exp(-t * 70) * .4
+    return (_drum(240, .16, rate, drop=.5) * .6 + slap).astype(np.float32)
+
+
+DHOL = "B.HB.HBH"  # a bhangra beat, one step every 0.2 s: B the deep stroke, H the sharp one, . a rest
+
+
+def action_sounds(scene: dict, start: float, duration: float, rate: int) -> list[tuple[float, np.ndarray]]:
+    """Sounds for the body moves: footsteps while running (with a skid or a whoosh) and a dhol beat under a
+    dance."""
+    action, cues = scene["action"], []
+    stop = gag_beat(duration) if gag_of(scene) != "none" else duration
+    if action in RUNS:
+        if action == "run_in":
+            window = 0.0, .7
+        elif action == "run_away":
+            window = max(.4, duration - .8), duration
+        else:
+            window = 0.0, min(duration - .1, stop)
+        at = window[0]
+        while at < window[1]:
+            cues.append((start + at, footstep(rate)))
+            at += math.pi / RUN_SPEED
+        if action == "run_in":
+            cues.append((start + .66, skid(rate)))
+        elif action == "run_away":
+            cues.append((start + window[0], whoosh(rate)))
+    elif action == "dance":
+        for step in range(int((duration - .1) / .2) + 1):
+            stroke = DHOL[step % len(DHOL)]
+            if stroke != ".":
+                cues.append((start + step * .2, dhol_hit(rate, stroke == "B")))
+    return cues
+
+
 def gag_sounds(gag: str, at: float, rate: int) -> list[tuple[float, np.ndarray]]:
     if gag == "chappal":
         return [(at - GAG_FLIGHT, whistle_in(rate)), (at, thwack(rate) * 1.8), (at + .1, boing(rate)),
@@ -1321,6 +1590,7 @@ def sound_cues(story: dict, starts, durations, rate: int) -> list[tuple[float, n
             effects.append((start + .02, slam(rate)))
         if not scary:
             effects.extend(gag_sounds(gag_of(scene), start + gag_beat(duration), rate))
+            effects.extend(action_sounds(scene, start, duration, rate))
         if has_card(scene):
             # each later row of an info card pops in with its own sound
             for row in card_rows(scene["card"], duration)[1:]:

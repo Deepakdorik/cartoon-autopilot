@@ -54,8 +54,8 @@ def problems(story: dict) -> list[str]:
 
     gag = story.get("format") == config.GAG_FORMAT
     if gag:
-        if not 2 <= len(scenes) <= 3:
-            issues.append(f"a quick gag needs 2 or 3 scenes, got {len(scenes)}")
+        if not 2 <= len(scenes) <= 4:
+            issues.append(f"a quick gag needs 2 to 4 scenes, got {len(scenes)}")
         if any(s.get("setting") == "black" or s.get("speaker") == "narrator"
                or (s.get("card") or {}).get("kind", "none") != "none" for s in scenes):
             issues.append("a quick gag has no black scene, no narrator and no cards")

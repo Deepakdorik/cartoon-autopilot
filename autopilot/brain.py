@@ -69,6 +69,7 @@ STORY_SCHEMA = {
                     "action": {"type": "string", "enum": list(config.ACTIONS)},
                     "setting": {"type": "string", "enum": list(config.SETTINGS)},
                     "gag": {"type": "string", "enum": list(config.GAGS)},
+                    "reaction": {"type": "string", "enum": list(config.EMOTIONS)},
                     "card": CARD,
                 },
             },
@@ -213,6 +214,17 @@ Rules:
 - caption: the same words in Roman-script Hinglish (no Devanagari). Never start voice_text or caption with the
   speaker's name and a colon: the screen already shows who is talking.
 - emotion: one of {emotions}. action: one of {actions}. Match both to the line; use big reactions on turning points.
+  Nobody just stands and talks in a cartoon people replay: pick the action that ACTS the line with the body, and
+  use "idle" at most once. "dance": a happy little dance on a dhol beat (showing off, celebrating). "celebrate":
+  fist pumps and hops (winning). "point": points hard at the other character (accusing, warning, "woh dekho!").
+  "run_in": sprints in from the side and skids to a stop (bursting in with news). "run_away": says the line frozen
+  in panic, then bolts off the screen (escaping trouble). "run_around": runs back and forth across the screen in
+  panic while talking (being chased, total chaos). "walk_in": walks in from the side. "jump", "shake", "squash",
+  "facepalm" and "wave" as their names say. Every character also gestures as they talk (hands on hips, arms
+  crossed, hands on the cheeks, a belly laugh) from their emotion.
+- reaction (optional): how the OTHER characters on screen react while this line is said, one of {emotions}. They
+  act it out with their bodies (clapping, laughing, hands on the cheeks, arms crossed, a shrug), so every frame has
+  two performances. Leave it out to match the line.
 - setting: one of {settings}. Use one or two places in total (plus "black" scenes, which do not count). "black" is
   a plain black screen with only the narrator's line in big white text: use it only for the LAST scene, never
   for scene 1.
@@ -271,10 +283,13 @@ disagrees (scene count, word count, re-hook, cards, black ending):
 - Model it on the desi cartoon gags with millions of views: one situation every Indian knows (the local train
   door, mummy and the AC remote, the WhatsApp "seen", the relative asking about marks, the last samosa), the
   setup said in the first second, and a punchline people replay and send to a friend.
-- 2 or 3 scenes, all in ONE place. 15 to 28 words of voice_text in total: about 8 to 11 seconds of speech.
-- Scene 1: the setup in at most 7 words, with a big reaction. Scene 2 (optional): one escalation. Last scene: the
-  punchline, a short line (at most 8 words) with the biggest reaction of the Short (emotion "shocked",
+- 2 to 4 scenes, all in ONE place. 15 to 28 words of voice_text in total: about 8 to 11 seconds of speech.
+- Scene 1: the setup in at most 7 words, with a big reaction. Scenes 2 and 3 (optional): escalation. Last scene:
+  the punchline, a short line (at most 8 words) with the biggest reaction of the Short (emotion "shocked",
   "laughing" or "smug").
+- Keep the bodies moving: a "dance" or "celebrate" for the bragging, a "point" for the warning, and a
+  "run_around" or "run_away" when doom arrives (the chappal chases the runner down and lands on the last word).
+  Give each line a "reaction" for the other character (laughing at the victim, hands on the cheeks in horror).
 - The last line should make the first line funnier on a replay (the Short loops on its own).
 - Make it CRAZY, not polite: a normal situation that turns absurd in one step. The punchline is a visual
   slapstick gag (the "gag" field): end on "chappal" or "launch", and you may put a "dramatic_zoom" on the middle
@@ -344,7 +359,7 @@ hurt, suicide or self-harm), no real place, person, religion or community shown 
 it really happened."""
 
 
-GAG_REVIEW = """This is a 10 to 15 second QUICK GAG, not a story: 2 or 3 lines in one place, with no arc, lesson
+GAG_REVIEW = """This is a 10 to 15 second QUICK GAG, not a story: 2 to 4 lines in one place, with no arc, lesson
 or halfway surprise needed. Judge it as a gag: is the situation instantly recognisable, is the setup clear in the
 first second, and is the punchline funny enough to replay and send to a friend? Its shortness is correct."""
 

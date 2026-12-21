@@ -84,8 +84,9 @@ TTS_STYLE = ("a fun Indian cartoon dubbing artist performing natural Hinglish co
              "fast-talking mummy, a sweet sing-song friend), with over-the-top reactions: a real gasp on a shock, a "
              "proper belly laugh on 'hahaha', a dramatic wail on 'nahiiin', a smug chuckle on 'hehe'. Quick comic "
              "timing and a brisk pace; the very first line said with full energy and no pause before it; a short "
-             "pause before the punchline, which lands loud and clear. The closing thank-you is warm, cheerful and "
-             "excited.")
+             "pause before the punchline, which lands loud and clear. The voice acts the body too: a line said while "
+             "running or panicking is breathless and shouted, a celebrating or dancing line is sing-song and bouncy, "
+             "a line said while pointing is sharp and urgent. The closing thank-you is warm, cheerful and excited.")
 # Said by the main character at the very end of every Short, over a big Subscribe button (kept short: every extra
 # second at the end lowers the share of viewers who watch to the end)
 OUTRO_VOICE = f"Thank you dosto! Aisi aur comedy ke liye, {CHANNEL_NAME} ko subscribe karo!"
@@ -115,7 +116,10 @@ SPEAKERS = (*ROLES, "narrator")
 # closing line (never the opening: viewers swipe away from a black first frame)
 SETTINGS = ("studio", "home", "kitchen", "street", "office", "park", "night_terrace", "market", "railway", "black")
 EMOTIONS = ("happy", "smug", "angry", "shocked", "sad", "laughing", "confused", "neutral")
-ACTIONS = ("idle", "jump", "shake", "walk_in", "squash", "facepalm", "wave")
+# Body acting (21 Dec 2026): characters never just stand and talk. Every action is drawn with bending arms and legs;
+# the running ones have footsteps, dust and a camera that follows, the dance has a dhol beat.
+ACTIONS = ("idle", "jump", "shake", "walk_in", "squash", "facepalm", "wave", "dance", "point", "run_in", "run_away",
+           "run_around", "celebrate")
 # Slapstick "gags" (21 Dec 2026): the comedy beat that makes desi cartoon Shorts get replayed is visual and over
 # the top, not a clever line. Each one fires right after the speaker's line, with its own sounds:
 #   chappal: mummy's chappal flies in from off-screen and smacks the speaker (DHAPP!, birds, dizzy stars)
