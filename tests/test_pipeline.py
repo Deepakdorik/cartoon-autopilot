@@ -206,6 +206,25 @@ class Rules(unittest.TestCase):
         self.assertEqual({look["species"] for look in many if look["kind"] == "animal"}, set(cast.SPECIES))
         self.assertGreater(len({(look.get("hair"), look.get("outfit")) for look in many}), 25)
 
+    def test_every_third_comedy_short_is_a_quick_gag(self):
+        gag = config.GAG_FORMAT
+        self.assertNotEqual(history.next_format([{"format": gag}], {}, "comedy"), gag)  # just had one
+        self.assertEqual(history.next_format([{"format": gag}, {"format": "comedy_skit"}], {}, "family"), gag)
+        self.assertNotEqual(history.next_format([{"format": "comedy_skit"}] * 5, {}, "kismat"), gag)  # not a gag series
+        self.assertNotIn(gag, history.formats_for("comedy"))  # never picked by the normal rotation
+        self.assertIn("QUICK GAG RULES", brain.gag_rules(gag))
+        self.assertEqual(brain.gag_rules("comedy_skit"), "")
+        sample = full_story()
+        scenes = [{**sample["scenes"][0], "voice_text": "अरे! ट्रेन में जगह है क्या भैया?", "card": {"kind": "none"}},
+                  {**sample["scenes"][2], "voice_text": "जगह? भैया, यहाँ तो साँस लेने की भी जगह नहीं है, हाहाहा!",
+                   "card": {"kind": "none"}}]
+        short = {**sample, "pillar": "comedy", "format": gag, "scenes": scenes}
+        self.assertFalse([issue for issue in quality.problems(short) if "gag" in issue or "voice script" in issue])
+        self.assertTrue([issue for issue in quality.problems({**short, "scenes": sample["scenes"]})
+                         if "quick gag" in issue])  # 7 scenes, a card and a black ending: not a gag
+        from autopilot import series
+        self.assertEqual(series.outro_voice(short), config.GAG_OUTRO_VOICE)  # a short subscribe line, not a speech
+
     def test_fixture_is_never_uploaded(self):
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.object(config, "OUTPUT_DIR", Path(folder)), \
@@ -217,6 +236,7 @@ class Rules(unittest.TestCase):
 
 @mock.patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"})
 @mock.patch.object(config, "FOCUS_PILLARS", ())  # these check the comedy flow (strategy, hits, stars)
+@mock.patch.object(config, "GAG_EVERY", 0)  # with the full-length sample story, not a quick gag
 class Flow(unittest.TestCase):
     def chart(self):
         return fake_youtube([({"status": "200"}, CHART)] * len(config.TREND_CATEGORY_IDS))
