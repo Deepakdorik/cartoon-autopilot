@@ -357,6 +357,13 @@ class Video(unittest.TestCase):
         hooked = render.draw_scene(stage, first, .1, 2.0, .5, .1, 25.0, True).crop(box)
         later = render.draw_scene(stage, first, .1, 2.0, .5, 3.0, 25.0, True).crop(box)
         self.assertNotEqual(list(hooked.getdata()), list(later.getdata()))  # big hook words only on the opening
+        # A long hook shrinks to fit 2 lines instead of losing its last word
+        for hook in ("COOKER KYUN CHILLATA?", "MUMMY NE PAKDA PHONE", "1000 REELS, 0 KITAAB"):
+            font, lines = render.hook_lines({**full_story(), "thumbnail_text": hook})
+            self.assertEqual(" ".join(lines), hook)
+            self.assertLessEqual(len(lines), 2)
+            self.assertGreaterEqual(font.size, 72)
+        self.assertEqual(render.hook_lines({**full_story(), "thumbnail_text": "FAN ULTA?"})[0].size, 118)  # short: full size
 
     def test_every_short_ends_with_thank_you_and_subscribe(self):
         from autopilot import voice
