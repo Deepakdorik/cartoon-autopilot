@@ -173,19 +173,28 @@ PILLARS = {
     },
     "comedy": {
         "label": "Desi Comedy",
-        "about": "funny everyday Indian situations: relatives, hostel and office life, bargaining, exams, family "
-                 "WhatsApp groups, traffic, Wi-Fi, festivals at home (no religion jokes). Big reactions and a twist "
-                 "punchline; a small honest life lesson may hide inside the joke.",
+        # Our biggest hits were phone, AI and office panics: "Jab AI se leave letter likhwaya" 1,212 views, "Jab
+        # interview mein script hi bhool gaya" 1,195 (vs 15 for a horror Short). Lean on them (22 Dec 2026).
+        "about": "funny everyday Indian situations, above all phone, AI and office panics (the kind of situation "
+                 "behind our biggest hits, never the same story): a message sent to the wrong person or group, an "
+                 "AI answer trusted blindly, autocorrect, a screen shared at the wrong moment, the boss calling "
+                 "mid-excuse. Also relatives, hostel life, bargaining, exams, traffic, Wi-Fi, festivals at home (no "
+                 "religion jokes). Big reactions and a twist punchline; a small honest life lesson may hide inside "
+                 "the joke.",
         "hashtags": ("#DesiComedy", "#FunnyCartoon"),
         "note": "",
     },
     "family": {
         "label": "Ghar Ki Comedy",
-        "about": "funny desi family and school life that every Indian viewer has lived: mummy's chappal and "
-                 "'sharma ji ka beta' comparisons, papa and the TV remote or AC temperature, sibling fights, exam "
-                 "results day, homework excuses, the teacher who catches everything, guests at home, phone "
-                 "battery at 1%. Big reactions, fast escalation and a twist punchline people forward to family "
-                 "and friends (no religion, caste or region jokes; nobody is hurt).",
+        # Our top Short ever is a family phone panic: "Jab TV par saare photos chal gaye" (1,484 views, 22 Dec 2026)
+        "about": "funny desi family and school life that every Indian viewer has lived, above all phone panics at "
+                 "home (the kind of situation behind our top Short, never the same story): something private ending "
+                 "up in front of the whole family, papa's first week with a smartphone, a sibling who sees a private "
+                 "chat. Also 'sharma ji ka beta' "
+                 "comparisons, papa and the TV remote or AC temperature, sibling fights, exam results day, homework "
+                 "excuses, the teacher who catches everything, guests at home, phone battery at 1%. Big reactions, "
+                 "fast escalation and a twist punchline people forward to family and friends (no religion, caste or "
+                 "region jokes; nobody is hurt).",
         "hashtags": ("#DesiFamily", "#IndianParents"),
         "note": "",
     },
