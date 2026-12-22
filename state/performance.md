@@ -1,22 +1,23 @@
 # 7-day performance
 
-Updated 22 Dec 2026, 08:05 PM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
+Updated 23 Dec 2026, 12:58 AM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
 
-**Last 7 days:** 11 Shorts, 1,467 views, 7 likes, 0 comments.
+**Last 7 days:** 10 Shorts, 1,838 views, 9 likes, 0 comments.
 
-**Best so far:** [Gusse wale boss ko galti se bhej diya funny auto-reply 😱](https://www.youtube.com/shorts/0348uZdt6n8) with 1,054 views.
+**Best so far:** [Gusse wale boss ko galti se bhej diya funny auto-reply 😱](https://www.youtube.com/shorts/0348uZdt6n8) with 1,068 views.
 
 | Uploaded | Title | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 | Day 6 | Day 7 | Likes | Comments |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-22 noon | [Gusse wale boss ko galti se bhej diya funny auto-reply 😱](https://www.youtube.com/shorts/0348uZdt6n8) | 1,054 |  |  |  |  |  |  | 3 | 0 |
-| 2026-12-21 evening | [Jab Kabir ne socha mummy ghar par nahi hain 😱](https://www.youtube.com/shorts/5mJjL38ObEY) |  | 269 |  |  |  |  |  | 1 | 0 |
-| 2026-12-20 noon | [Jab raat 2 baje bhai ne gate khulwaya 😱](https://www.youtube.com/shorts/yfdt3L2Xhh4) | 7 | 6 | 6 |  |  |  |  | 0 | 0 |
-| 2026-12-20 evening | [Jab raat 3 baje chudail ne charger maanga 😱](https://www.youtube.com/shorts/_SsTI9xtDH8) |  | 2 | 2 |  |  |  |  | 0 | 0 |
-| 2026-12-19 noon | [Jab raat 2 baje chhat par kapde lene gayi 😱](https://www.youtube.com/shorts/cFUGGjBM8Ew) | 8 | 9 | 9 | 9 |  |  |  | 0 | 0 |
-| 2026-12-19 evening | [Jab aadhi raat ko TV band karne gayi 😱](https://www.youtube.com/shorts/fomaIhzN1vo) |  | 23 | 29 | 29 |  |  |  | 2 | 0 |
-| 2026-12-19 afternoon | [Jab raat 3 baje kitchen mein bhoot dikha 😱](https://www.youtube.com/shorts/SPZHgbC0SEA) | 12 | 16 | 19 | 19 |  |  |  | 0 | 0 |
-| 2026-12-17 noon | [Hostel me Raat 2 Baje Bhoot ne Hotspot Maanga 👻](https://www.youtube.com/shorts/oqAIR0wYVw0) | 22 | 26 | 30 | 30 | 30 | 30 |  | 1 | 0 |
-| 2026-12-17 evening | [Raat 2 baje roommate ka call aaya... 😨](https://www.youtube.com/shorts/Gz_KEeYUBkE) |  | 0 | 0 | 0 | 0 | 0 |  | 0 | 0 |
+| 2026-12-22 noon | [Gusse wale boss ko galti se bhej diya funny auto-reply 😱](https://www.youtube.com/shorts/0348uZdt6n8) | 1,054 | 1,068 |  |  |  |  |  | 3 | 0 |
+| 2026-12-22 evening | [Bina padhe Boss ko Done bol diya 🙈 / Office Comedy](https://www.youtube.com/shorts/XpzMemfjn2s) |  | 404 |  |  |  |  |  | 2 | 0 |
+| 2026-12-21 evening | [Jab Kabir ne socha mummy ghar par nahi hain 😱](https://www.youtube.com/shorts/5mJjL38ObEY) |  | 269 | 271 |  |  |  |  | 1 | 0 |
+| 2026-12-20 noon | [Jab raat 2 baje bhai ne gate khulwaya 😱](https://www.youtube.com/shorts/yfdt3L2Xhh4) | 7 | 6 | 6 | 6 |  |  |  | 0 | 0 |
+| 2026-12-20 evening | [Jab raat 3 baje chudail ne charger maanga 😱](https://www.youtube.com/shorts/_SsTI9xtDH8) |  | 2 | 2 | 2 |  |  |  | 0 | 0 |
+| 2026-12-19 noon | [Jab raat 2 baje chhat par kapde lene gayi 😱](https://www.youtube.com/shorts/cFUGGjBM8Ew) | 8 | 9 | 9 | 9 | 9 |  |  | 0 | 0 |
+| 2026-12-19 evening | [Jab aadhi raat ko TV band karne gayi 😱](https://www.youtube.com/shorts/fomaIhzN1vo) |  | 23 | 29 | 29 | 29 |  |  | 2 | 0 |
+| 2026-12-19 afternoon | [Jab raat 3 baje kitchen mein bhoot dikha 😱](https://www.youtube.com/shorts/SPZHgbC0SEA) | 12 | 16 | 19 | 19 | 19 |  |  | 0 | 0 |
+| 2026-12-17 noon | [Hostel me Raat 2 Baje Bhoot ne Hotspot Maanga 👻](https://www.youtube.com/shorts/oqAIR0wYVw0) | 22 | 26 | 30 | 30 | 30 | 30 | 30 | 1 | 0 |
+| 2026-12-17 evening | [Raat 2 baje roommate ka call aaya... 😨](https://www.youtube.com/shorts/Gz_KEeYUBkE) |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 2026-12-16 noon | [Aadhi raat ki aakhri train... 😱 / Hindi Horror Story](https://www.youtube.com/shorts/r_Qgy8QZV1A) | 39 | 42 | 42 | 42 | 42 | 42 | 42 | 0 | 0 |
 | 2026-12-16 evening | [Raat 2 baje basement lift mein mere aage kaun tha? 😱](https://www.youtube.com/shorts/gxILx7BTRvM) |  | 8 | 7 | 7 | 7 | 7 | 7 | 0 | 0 |
 | 2026-12-15 noon | [Hostel ki purani almirah mein kaun tha? 😱](https://www.youtube.com/shorts/mfAgQfyp8UI) | 1 | 3 | 2 | 3 | 3 | 4 | 4 | 0 | 0 |
