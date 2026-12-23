@@ -228,6 +228,21 @@ class Rules(unittest.TestCase):
         demo = json.loads((config.ROOT / "fixtures" / "sample-gag.json").read_text(encoding="utf-8"))
         self.assertEqual(quality.problems(demo), [])  # the preview's gag demo passes the same checks
 
+    def test_a_comedy_punchline_is_acted_not_read_on_a_black_screen(self):
+        sample = full_story()
+        self.assertEqual(sample["scenes"][-1]["setting"], "black")
+        comedy = {**full_story(), "pillar": "comedy", "format": "two_paths"}
+        run.act_out_the_ending(comedy)
+        ending = comedy["scenes"][-1]
+        self.assertEqual((ending["setting"], ending["emotion"]), (sample["scenes"][-2]["setting"], "laughing"))
+        self.assertEqual(ending["voice_text"], sample["scenes"][-1]["voice_text"])  # the same words, now acted
+        self.assertEqual(comedy["scenes"][:-1], sample["scenes"][:-1])
+        self.assertEqual(quality.problems(comedy), [])
+        for pillar, style in (("comedy", "emotional_story"), ("self_growth", "day_one"), ("horror", "horror_twist")):
+            kept = {**full_story(), "pillar": pillar, "format": style}
+            run.act_out_the_ending(kept)
+            self.assertEqual(kept["scenes"], sample["scenes"])  # a quiet black ending still fits these
+
     def test_fixture_is_never_uploaded(self):
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.object(config, "OUTPUT_DIR", Path(folder)), \
@@ -254,6 +269,8 @@ class Flow(unittest.TestCase):
         self.assertEqual(len(fake.requests), 5)  # write, editor (rejects), write, editor, viral QC
         self.assertIn("the tip is too vague", fake.requests[2][2]["input"])
         self.assertIn("More money episodes", fake.requests[0][2]["input"])
+        for _, _, body in fake.requests:  # the writer and both judges know that a gadget cannot talk
+            self.assertIn(brain.SPEAKER_RULE, body["input"])
 
     def test_viral_qc_rewrites_weak_episodes_and_keeps_recurring_stars(self):
         fake = FakeGemini([GOOD, GOOD], viral=[WEAK])
@@ -845,9 +862,16 @@ class Video(unittest.TestCase):
         stage = render.Stage(story)
         with_sticker = render.draw_scene(stage, scene, 1.0, 3.0, 0, 5.0, 30.0, False)
         without = render.draw_scene(stage, {**scene, "sticker": ""}, 1.0, 3.0, 0, 5.0, 30.0, False)
-        y = render.STICKER_Y
+        y = int(render.sticker_y(stage, 600, 150))
         band = lambda img: [img.getpixel((x, y)) for x in range(300, 780, 40)]  # noqa: E731
         self.assertNotEqual(band(with_sticker), band(without))
+        # the longest one stays clear of the headline and its "wait for the end" line at every tilt
+        top = (0, 0, render.W, render.HEADLINE_TOP + render.HEADLINE_HEIGHT)
+        for t in (.3, .8, 1.4, 2.0, 2.8):
+            long_one, none = (render.draw_scene(stage, {**scene, "sticker": text}, t, 3.0, 0, 5.0, 30.0, False)
+                              for text in ("REAL MESSAGE HAI", ""))
+            self.assertEqual(long_one.crop(top).tobytes(), none.crop(top).tobytes())
+            self.assertNotEqual(long_one.tobytes(), none.tobytes())
         self.assertTrue(quality.problems({**story, "scenes": [{**s, "sticker": "BAHUT LAMBA STICKER HAI"}
                                                              for s in story["scenes"]]}))
 
