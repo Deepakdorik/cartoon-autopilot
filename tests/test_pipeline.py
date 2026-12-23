@@ -15,10 +15,13 @@ from googleapiclient.http import HttpMockSequence
 from autopilot import brain, cast, config, history, quality, render, run, tracker, youtube
 
 SAMPLE = json.loads((config.ROOT / "fixtures" / "sample.json").read_text(encoding="utf-8"))
+FOUND = json.dumps({"items": [{"id": {"videoId": "viral1"}}]})  # what each viral search finds
 CHART = json.dumps({"items": [{
-    "snippet": {"title": "Popular education clip"},
-    "contentDetails": {"duration": "PT40S"},
-    "statistics": {"viewCount": "1000"},
+    "id": "viral1",
+    "snippet": {"title": "Papa ne AC band kar diya 😂 #HindiCartoon", "channelId": "c1",
+                "defaultAudioLanguage": "hi"},
+    "contentDetails": {"duration": "PT47S"},
+    "statistics": {"viewCount": "1200000"},
 }]})
 GOOD = {"approved": True, "score": 8, "problems": []}
 BAD = {"approved": False, "score": 8, "problems": ["the tip is too vague"]}
@@ -257,7 +260,7 @@ class Rules(unittest.TestCase):
 @mock.patch.object(config, "GAG_EVERY", 0)  # with the full-length sample story, not a quick gag
 class Flow(unittest.TestCase):
     def chart(self):
-        return fake_youtube([({"status": "200"}, CHART)] * len(config.TREND_CATEGORY_IDS))
+        return fake_youtube([({"status": "200"}, FOUND)] * len(config.TREND_QUERIES) + [({"status": "200"}, CHART)])
 
     def test_story_passes_after_editor_retry(self):
         fake = FakeGemini([BAD, GOOD])
@@ -271,6 +274,10 @@ class Flow(unittest.TestCase):
         self.assertIn("More money episodes", fake.requests[0][2]["input"])
         for _, _, body in fake.requests:  # the writer and both judges know that a gadget cannot talk
             self.assertIn(brain.SPEAKER_RULE, body["input"])
+        # The writer studies today's viral titles, and the upload will carry their hashtags
+        self.assertIn("Papa ne AC band kar diya 😂 (1.2M views, 47 s)", fake.requests[0][2]["input"])
+        self.assertIn("#hindicartoon", fake.requests[0][2]["input"])
+        self.assertEqual(result["viral_hashtags"], ["#HindiCartoon"])
 
     def test_viral_qc_rewrites_weak_episodes_and_keeps_recurring_stars(self):
         fake = FakeGemini([GOOD, GOOD], viral=[WEAK])
