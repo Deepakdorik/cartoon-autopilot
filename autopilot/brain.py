@@ -96,6 +96,12 @@ REVIEW_SCHEMA = {
 }
 
 
+# Two runs posted nothing on 23 Dec 2026 over a gag that needed a smart speaker to talk: the format has no such
+# voice, and both judges kept sending the draft back for it. So the writer and the judges all get this rule.
+SPEAKER_RULE = """Only the characters on screen, or the narrator, can speak. A phone, TV, smart speaker, app or AI has no
+voice here: a character reads its words out loud ("Boss ka reply aaya: Sunday ko aa jao!") or reacts to them."""
+
+
 def ask(session, prompt: str, schema: dict) -> dict:
     return gemini.ask(session, prompt, schema, SYSTEM)
 
@@ -193,6 +199,7 @@ Rules:
   an emotional story may end on a "black" scene that calls back the first line with a new meaning.
   Do not ask for likes or subscribers.
 - speaker: learner, guide, friend (only if in the cast) or narrator. A "black" scene always uses the narrator.
+  {SPEAKER_RULE} Never pick a joke that needs a gadget to talk.
 - voice_text: the spoken line in Hinglish written in Devanagari script, 50 to 70 words across all scenes (a 20 to
   28 second Short: short and fast, every line earns its place, the twist lands before viewers drift).
   One storyteller voices everyone, so each line must make clear from its wording who is talking.
@@ -233,8 +240,8 @@ Rules:
   act it out with their bodies (clapping, laughing, hands on the cheeks, arms crossed, a shrug), so every frame has
   two performances. Leave it out to match the line.
 - setting: one of {settings}. Use one or two places in total (plus "black" scenes, which do not count). "black" is
-  a plain black screen with only the narrator's line in big white text: use it only for the LAST scene, never
-  for scene 1.
+  a plain black screen with only the narrator's line in big white text: use it only for the LAST scene of an
+  emotional story, never for scene 1. A comedy never uses it: its punchline is acted on screen, not read.
 - shot: the picture for this scene, as a film director would describe one frame of a Pixar movie, in English, 15
   to 35 words: who is in the frame (by name; the speaker, plus at most one other character), exactly what they are doing with their hands and body, their facial
   expression, one or two key props, and the camera (extreme close-up, close-up, medium shot or low angle). Make it
@@ -404,6 +411,7 @@ Score each from 1 to 10, harshly; 8 means "as strong as those million-view Short
 - title: would people tap and search for this title? Clear, emotional, not a lesson.
 {HORROR_JUDGING if story.get("pillar") in config.HORROR_PILLARS else NARRATION_RULE}
 {_gag_note(story)}
+{SPEAKER_RULE} Never mark that down or ask for a gadget to speak.
 fixes: for every score under 8, one concrete rewrite instruction (what to change and how), most important first.
 """, VIRAL_SCHEMA)
     scores = [max(1, min(10, int(verdict[field]))) for field in VIRAL_FIELDS]
@@ -448,6 +456,7 @@ approved is true only if ALL of these hold:
   and shown more than told. The title reads like a story people need to finish, not a keyword list.
 {HORROR_REVIEW if story.get("pillar") in config.HORROR_PILLARS else ""}
 {_gag_note(story)}
+{SPEAKER_RULE} Never reject that or ask for a gadget to speak.
 score: 1 to 10 for how much people would want to watch it to the end and send it to a friend, where 7 means most
 viewers would. Be tough: a plain lesson with no story scores at most 5.
 problems: each concrete issue and how to fix it, or empty.""", REVIEW_SCHEMA)

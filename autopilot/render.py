@@ -564,7 +564,17 @@ def draw_card(image, draw, stage, card: dict, t: float, duration: float):
 
 # ---------- characters on stage ----------
 
-STICKER_Y = 345  # centre of the pop-up keyword, under the series chips and above the characters' heads
+STICKER_Y = 345  # centre of the pop-up keyword in a horror Short, under its series chips
+STICKER_TILT = 7  # degrees, at its steepest
+
+
+def sticker_y(stage, width: int, height: int) -> float:
+    """The keyword's centre: right under the headline box and above the characters' heads. A long keyword used to
+    tilt up over the "wait for the end" line (seen on the 22 Dec 2026 Short), so its whole height counts."""
+    if getattr(stage, "horror", False):
+        return STICKER_Y
+    tilt = math.radians(STICKER_TILT)
+    return HEADLINE_TOP + HEADLINE_HEIGHT + 8 + (height * math.cos(tilt) + width * math.sin(tilt)) / 2
 
 
 def shows_sticker(scene: dict, first: bool) -> bool:
@@ -596,9 +606,10 @@ def draw_sticker(image, stage, text: str, t: float):
         size = 1.2 - .2 * ((t - .12) / .12)
     else:
         size = 1 + .025 * math.sin((t - .24) * 7)
+    y = sticker_y(stage, tile.width, tile.height)
     tile = tile.resize((max(1, int(tile.width * size)), max(1, int(tile.height * size))))
-    tile = tile.rotate(4 * math.cos(t * 2.2) - 3, resample=Image.BICUBIC, expand=True)
-    image.paste(tile, (int(W / 2 - tile.width / 2), int(STICKER_Y - tile.height / 2)), tile)
+    tile = tile.rotate(4 * math.cos(t * 2.2) - (STICKER_TILT - 4), resample=Image.BICUBIC, expand=True)
+    image.paste(tile, (int(W / 2 - tile.width / 2), int(y - tile.height / 2)), tile)
 
 
 def _paste_clipped(dest, sprite, x, y):
@@ -1535,7 +1546,7 @@ def draw_scene(stage: Stage, scene: dict, scene_time: float, duration: float, ta
     return image
 
 
-HEADLINE_TOP = 128
+HEADLINE_TOP, HEADLINE_HEIGHT = 128, 150
 WAIT_LINE = "WAIT FOR THE END..."
 
 
@@ -1546,7 +1557,7 @@ def draw_headline(image, draw, stage: Stage) -> None:
     It replaces the channel and series chips: YouTube already shows the channel name under every Short."""
     text = hook_words(stage.story)
     font = fit(text, SAFE_RIGHT - SAFE_LEFT - 60, 74, heavy, 40)
-    rrect(image, SAFE_LEFT - 10, HEADLINE_TOP, SAFE_RIGHT - SAFE_LEFT + 20, 150, 28, (20, 18, 30), 215)
+    rrect(image, SAFE_LEFT - 10, HEADLINE_TOP, SAFE_RIGHT - SAFE_LEFT + 20, HEADLINE_HEIGHT, 28, (20, 18, 30), 215)
     label(draw, (SAFE_LEFT + SAFE_RIGHT) / 2, HEADLINE_TOP + 52, text, font, stage.accent)
     label(draw, (SAFE_LEFT + SAFE_RIGHT) / 2, HEADLINE_TOP + 113, WAIT_LINE, bold(38))
 

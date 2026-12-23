@@ -27,6 +27,19 @@ def strip_speaker_names(story: dict, cast: dict) -> None:
                 break
 
 
+def act_out_the_ending(story: dict) -> None:
+    """A comedy's last line is acted on screen, with the characters cracking up, never read as white text on a black
+    screen: the 22 Dec 2026 Short spent 4 of its 28 seconds there. Only an emotional story still closes on black."""
+    if story["pillar"] not in config.GAG_PILLARS or story["format"] == "emotional_story":
+        return
+    for before, scene in zip(story["scenes"], story["scenes"][1:]):
+        if scene["setting"] == "black" and before["setting"] != "black":
+            scene["setting"] = before["setting"]
+            scene["shot"] = scene.get("shot") or before.get("shot", "")
+            if scene["emotion"] == "neutral":
+                scene["emotion"] = "laughing"
+
+
 def new_seed() -> int:
     return random.SystemRandom().randrange(1, 2**31)
 
@@ -70,6 +83,7 @@ def create_story(session, youtube, entries: list[dict], strategy: dict | None = 
                          episode=1 + sum(1 for entry in entries if entry.get("pillar") == pillar),
                          sequel_of=sequel["title"] if sequel else "")
             strip_speaker_names(story, cast)
+            act_out_the_ending(story)
             issues = quality.problems(story)
             for text in (story["topic"], story["title"]):
                 repeat = history.repeat_problem(others, text)

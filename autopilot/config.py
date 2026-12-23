@@ -188,9 +188,9 @@ PILLARS = {
         "label": "Ghar Ki Comedy",
         # Our top Short ever is a family phone panic: "Jab TV par saare photos chal gaye" (1,484 views, 22 Dec 2026)
         "about": "funny desi family and school life that every Indian viewer has lived, above all phone panics at "
-                 "home (the kind of situation behind our top Short, never the same story): something private ending "
-                 "up in front of the whole family, papa's first week with a smartphone, a sibling who sees a private "
-                 "chat. Also 'sharma ji ka beta' "
+                 "home (the kind of situation behind our top Short, never the same story): a private photo or chat "
+                 "the whole family ends up seeing, a sibling who reads a private message out loud, papa's first week "
+                 "with a smartphone. Also 'sharma ji ka beta' "
                  "comparisons, papa and the TV remote or AC temperature, sibling fights, exam results day, homework "
                  "excuses, the teacher who catches everything, guests at home, phone battery at 1%. Big reactions, "
                  "fast escalation and a twist punchline people forward to family and friends (no religion, caste or "
