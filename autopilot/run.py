@@ -65,11 +65,15 @@ def create_story(session, youtube, entries: list[dict], strategy: dict | None = 
     seed = config.RECURRING_CAST_SEEDS.get(pillar) or new_seed()  # the big series keep their recurring stars
     cast = casting.generate(seed, pillar)
     trending = trends.popular_titles(youtube)
+    viral_tags = trends.matching_hashtags(
+        config.TRUE_HASHTAGS + (config.COMEDY_HASHTAGS if pillar in config.GAG_PILLARS else ()))
     past = [f"{entry['topic']} ({entry.get('title', '')})" for entry in entries]
     names = ", ".join(look["name"] for look in cast["looks"].values())
     print(f"Series: {pillar}; style: {format_name}; cast: {names}; colours: {cast['theme']['name']}; "
-          f"{len(trending)} popular titles" + ("; following today's strategy" if plan else "")
+          f"{len(trending)} viral titles" + ("; following today's strategy" if plan else "")
           + (f"; Part 2 of: {sequel['title']}" if sequel else ""))
+    print("Viral now: " + (" | ".join(trending[:5]) or "(nothing found)"))
+    print("Viral hashtags for this Short: " + (" ".join(viral_tags) or "(none)"))
 
     feedback = ""
     best, best_score = None, 0.0  # the best editor-approved episode, in case none reaches the viral bar
@@ -81,7 +85,7 @@ def create_story(session, youtube, entries: list[dict], strategy: dict | None = 
             # Episodes are counted per series, so viewers see "Kabir & Pooja EP 3", not a channel-wide number
             story.update(pillar=pillar, format=format_name, cast_seed=seed,
                          episode=1 + sum(1 for entry in entries if entry.get("pillar") == pillar),
-                         sequel_of=sequel["title"] if sequel else "")
+                         sequel_of=sequel["title"] if sequel else "", viral_hashtags=viral_tags)
             strip_speaker_names(story, cast)
             act_out_the_ending(story)
             issues = quality.problems(story)

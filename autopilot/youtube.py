@@ -43,8 +43,23 @@ def check_channel(youtube) -> None:
         raise RuntimeError(f"Wrong YouTube channel: expected {config.CHANNEL_HANDLE}, signed in to {found}")
 
 
+def upload_title(short: dict) -> str:
+    """The title viewers see: the writer's line, then up to TITLE_HASHTAGS of today's viral hashtags. The saved title
+    stays without them, so the repeat checks and the reports compare only the words."""
+    title, added = short["title"].strip(), []
+    for tag in short.get("viral_hashtags", []):
+        word = tag[1:].lower()
+        if any(word in other or other in word for other in added):
+            continue  # "#Cartoon" says nothing new after "#HindiCartoon"
+        if len(added) == config.TITLE_HASHTAGS or len(title) + 1 + len(tag) > 100:
+            break
+        title = f"{title} {tag}"
+        added.append(word)
+    return title[:100]
+
+
 def hashtags(short: dict) -> list[str]:
-    """Topic hashtags first (YouTube shows the first 3 above the title), then the channel's own."""
+    """The story's own hashtags first, then the viral ones that are true for it, then the channel's own."""
     found, seen = [], set()
     series = config.PILLARS.get(short.get("pillar", ""), {}).get("hashtags", ())
     title = short.get("title", "")
@@ -53,7 +68,8 @@ def hashtags(short: dict) -> list[str]:
         (r"\b(kahan|kaha|where)\b", ("#Where",)), (r"\b(possible|sambhav)\b", ("#Possible",)),
         (r"\b(rupees?|rs\.?|paisa|paise|salary|money)\b", ("#Rupees", "#Paisa")),
     ) if re.search(pattern, title, re.IGNORECASE) for tag in tags]  # only tags that match the video
-    for raw in [*short.get("hashtags", [])[:4], *question, *series, *config.BASE_HASHTAGS]:
+    for raw in [*short.get("hashtags", [])[:4], *short.get("viral_hashtags", [])[:4], *question, *series,
+                *config.BASE_HASHTAGS]:
         # The writer sometimes returns several hashtags in one item ("#DesiComedy #GharKiKahani funny comedy"):
         # gluing them made one long useless tag, so every word is its own hashtag
         for part in re.split(r"[\s#,]+", raw):
@@ -106,7 +122,7 @@ def build_body(short: dict, publish_at: datetime | None = None) -> dict:
     keywords = search_tags(short, tags)
     body = {
         "snippet": {
-            "title": short["title"].strip()[:100],
+            "title": upload_title(short),
             "description": description[:4900],
             "tags": keywords,
             "categoryId": config.YOUTUBE_CATEGORY_ID,

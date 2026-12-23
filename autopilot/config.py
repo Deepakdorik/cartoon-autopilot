@@ -24,7 +24,14 @@ PRIVACY_STATUS = os.getenv("PRIVACY_STATUS", "public")
 # Comedy (since 21 Dec 2026, when the channel went back to desi comedy): tells YouTube which viewers to test each
 # Short on. It was Film & Animation (1).
 YOUTUBE_CATEGORY_ID = "23"
-TREND_CATEGORY_IDS = ("1", "23", "27")  # Film & Animation, Comedy, Education
+
+# The viral lookup before every new story (trends.py): the most-viewed Hindi Shorts of the last TREND_DAYS days for
+# these searches, kept if they are about our kind of video (TREND_WORDS) and reached TREND_MIN_VIEWS. The two
+# channels share 100 free searches a day; every story costs one per line here.
+TREND_QUERIES = ("hindi cartoon comedy", "desi comedy cartoon", "pati patni cartoon comedy", "funny animation hindi")
+TREND_WORDS = "toon|animat|कार्टून|एनिमेशन"
+TREND_DAYS = 10
+TREND_MIN_VIEWS = 50_000
 
 # Three cartoons a day (raised from 1 on 10 Dec 2026 at the owner's request, after the long videos were paused).
 # Both channels share one free Google project: 10,000 upload units a day, about 1,650 per Short, so the two
@@ -38,10 +45,17 @@ MAX_UPLOADS_PER_DAY = 3
 LIVE_WINDOWS = ((12, 14), (17, 19), (20, 23))
 SLOTS = (("noon", 15), ("afternoon", 20), ("evening", 24))  # slot name, ends before this hour
 
-# Story hashtags come first (YouTube shows the first 3 above the title), then these. Keep the total under 10:
-# YouTube ignores every hashtag on a video that has more than 15.
+# Hashtags on an upload: the story's own, then the viral ones that are true for it, then these. Viral Hindi cartoon
+# Shorts carry about 9 (23 Dec 2026); YouTube ignores all of them on a video with more than 60.
 BASE_HASHTAGS = ("#Shorts", "#ToonDhamaka", "#DesiComedy", "#HindiCartoon")
-MAX_HASHTAGS = 10
+MAX_HASHTAGS = 12
+# Popular hashtags that are true for every cartoon here, and for every comedy one. The viral lookup decides which of
+# them each upload carries: the ones most of this week's viral Shorts use.
+TRUE_HASHTAGS = ("HindiCartoon", "Cartoon", "CartoonShorts", "CartoonVideo", "Animation", "HindiAnimation",
+                 "2DAnimation", "HindiStory", "HindiKahani")
+COMEDY_HASHTAGS = ("Comedy", "HindiComedy", "DesiComedy", "ComedyShorts", "ComedyVideo", "Funny", "FunnyShorts",
+                   "FunnyVideo", "FunnyCartoon", "CartoonComedy", "FunnyStory")
+TITLE_HASHTAGS = 2  # how many of them end the title, as in 79% of the viral ones (23 Dec 2026)
 # Hashtags that say nothing about the video; YouTube treats them as spam and they waste the 3 shown above the title
 SPAM_HASHTAGS = {"viral", "viralvideo", "viralshorts", "trending", "trend", "fyp", "foryou", "foryoupage", "explore",
                  "explorepage", "shortsfeed", "youtubeshorts", "subscribe", "like", "ytshorts", "shortsvideo",

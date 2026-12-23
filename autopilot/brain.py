@@ -132,7 +132,8 @@ def write_story(session, pillar: str, format_name: str, cast: dict, trending: li
     from .series import brief
 
     series = config.PILLARS[pillar]
-    trend_block = "\n".join(f"- {title}" for title in trending) or "(chart unavailable)"
+    trend_block = "\n".join(f"- {title}" for title in trending) or "(none found today)"
+    viral_block = " ".join(f"#{tag}" for tag in trends.viral_hashtags()[:30]) or "(none)"
     past_block = "\n".join(f"- {topic}" for topic in past[-400:]) or "(none yet)"
     settings, emotions, actions = (", ".join(values) for values in (config.SETTINGS, config.EMOTIONS, config.ACTIONS))
     return ask(session, f"""Write one new 20 to 30 second animated story Short for the "{series['label']}" series.
@@ -160,17 +161,22 @@ each one's gender:
 {casting.describe(cast)}
 {brief(pillar, cast, seed)}
 
-Most-viewed videos in India right now, with their views. Study which titles get the most views and copy their
-winning PATTERN (a question, a number, "POV:", a strong emotion word, a cliffhanger) in our own words. Never copy a
-title word for word and never copy a story:
+The Hindi cartoon Shorts going viral on YouTube right now, with their views and length. Study what the top titles
+share (who is in trouble, how few words they need, the emotion, the cliffhanger, the emoji) and copy that winning
+PATTERN for our own story. Never copy a title word for word, a story, or another creator's characters or names:
 <trending_titles>
 {trend_block}
 </trending_titles>
 
-Tags those popular videos use today. In your tags, reuse the ones that truly match this video (never unrelated ones):
+Search tags on those viral Shorts. In your tags, reuse the ones that truly match this video (never unrelated ones):
 <popular_tags>
 {", ".join(trends.popular_tags()[:40]) or "(none)"}
 </popular_tags>
+
+Hashtags on those viral Shorts, most used first:
+<viral_hashtags>
+{viral_block}
+</viral_hashtags>
 
 Topics already covered. Never repeat any of these, not even reworded:
 <past_topics>
@@ -260,14 +266,17 @@ Rules:
   right way second. "word": heading is the English word or phrase, then exactly 2 lines: its meaning in Hinglish
   and a short example sentence. "none": no card (heading empty, no lines).
   Headings at most 5 words; lines at most 8 words. Write money as "Rs" (not the rupee sign). No emoji on cards.
-- title: 20 to 55 characters in Roman Hinglish that sounds like the first line of a story people need to finish,
-  not like a lesson. Patterns that work: "Usne 3 saal se kisi ki aankhon mein nahi dekha", "Jab Papa ne meri
+- title: 20 to 50 characters in Roman Hinglish that sounds like the first line of a story people need to finish,
+  not like a lesson. Build it like the best trending_titles above: WHO is in WHAT trouble, with a person everybody
+  has around them (papa, mummy, bhai, biwi, boss, padosi). We compared 70 viral Hindi cartoon Shorts with 70 that
+  hardly anyone watched (23 Dec 2026): the viral titles are shorter (47 characters against 61) and only 7% of them
+  are questions (16% of the others), so tell the crazy thing instead of asking about it.
+  Patterns that work: "Usne 3 saal se kisi ki aankhon mein nahi dekha", "Jab Papa ne meri
   screen time dekh li", "Day 1 phir se", "Salary aayi... aur 5 din mein gayab", "POV: ...", "Ghamandi chacha ki
   akad ek din mein tooti". A short, plain, human sentence beats a keyword list; never stuff numbers or units.
   Then ONE emoji that fits this exact story (😂 funny fail, 🤦 facepalm, 😭 sad or relatable pain, 🙈 caught or
-  embarrassed, 🤯 twist, 😳 awkward, 😱 real shock); do not default to 😱 (most past titles used it). You may
-  add a short search tail people type, like "| Hindi Cartoon" or "| Office Comedy", if the whole title stays
-  under 65 characters, but not on every Short: the past titles all ended "😱 | Desi Comedy" and looked alike.
+  embarrassed, 🤯 twist, 😳 awkward, 😱 real shock); do not default to 😱 (most past titles used it). No search
+  tail like "| Hindi Cartoon": the viral hashtags are added to the title for you.
   Titles that start with "Jab ..." (when something happened) have done best on this channel, but a feed full of
   look-alike titles reads as mass-produced: start this title with different words from the last 10 titles in
   past_topics (the part in brackets), and use "Jab ..." for at most one Short in three.
@@ -281,8 +290,10 @@ Rules:
   with one easy question viewers will want to answer in the comments. No links, no asking for likes or subscribers.
 - tags: 8 to 12 search phrases people really type about THIS situation (for example "family group mein galat
   message", "whatsapp funny hindi"), mixing Hinglish and English, each 2 to 5 words.
-- hashtags: exactly 4, each ONE CamelCase word with no spaces: 2 specific ones about this exact topic and 2 popular
-  ones people follow for this kind of video. Never #Shorts, #Viral, #Trending, #FYP or #ForYou.
+- hashtags: exactly 4, each ONE CamelCase word with no spaces: 2 specific ones about this exact topic and 2 from
+  viral_hashtags above that are true for this video (if that list is empty: popular ones people follow for this kind
+  of video). Never #Shorts, #Viral, #Trending, #FYP or #ForYou, and never another creator's, show's or character's
+  name: YouTube can remove a Short for hashtags that have nothing to do with it.
 {horror_rules(pillar)}{gag_rules(format_name)}""",
                STORY_SCHEMA)
 
