@@ -1,19 +1,10 @@
 name: Preview cartoon
 
-# Run by hand to check the animation. It NEVER uploads anything to YouTube.
-#   sample: the saved sample script, silent (no AI used)
-#   voice:  the saved sample script with the real AI voice
-#   new:    a brand-new episode written, checked, voiced and animated exactly like the daily run
-#   gag:    the saved 10-15 second quick gag script with the real voice (one Gemini voice request)
-#   horror: the saved horror sample script with the real horror voice (one Gemini voice request; its pictures
-#           use the free Cloudflare account)
-#   trends: no video: only lists the Hindi cartoon Shorts going viral right now and their hashtags (no AI used)
-# The video, its script and still frames are saved to the "preview-frames" branch.
+# Branch version, for the society demo only: records the voices. It NEVER uploads anything to YouTube.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "sample = saved script, silent; voice = saved script with voice; new = brand-new AI episode with voice; horror = saved horror script with voice; trends = only list today's viral Shorts"
         type: choice
         options: [sample, voice, new, horror, gag, trends]
         default: sample
@@ -24,84 +15,23 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
-
-      - name: Install tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-liberation
-          pip install -r requirements.txt
-
-      - name: Run tests
-        run: python -m unittest discover -s tests -t .
-
-      - name: List today's viral Shorts
-        if: inputs.mode == 'trends'
+      - run: pip install -q -r requirements.txt faster-whisper
+      - name: Record the voices
         env:
-          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
-        run: python -m autopilot.trends
-
-      - name: Make the preview video (never uploaded)
-        if: inputs.mode != 'trends'
-        env:
-          MODE: ${{ inputs.mode || 'sample' }}
-          TTS_PROVIDER: ${{ (inputs.mode == 'voice' || inputs.mode == 'new' || inputs.mode == 'horror' || inputs.mode == 'gag') && 'gemini' || 'dry' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          YOUTUBE_TOKEN_JSON: ${{ inputs.mode == 'new' && secrets.YOUTUBE_TOKEN_JSON || '' }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          ART_STYLE: ${{ vars.ART_STYLE || '2d' }}
+        run: python studio/voices.py studio/story.json preview
+      - name: Save them
         run: |
-          if [ "$MODE" = "new" ]; then
-            time python -m autopilot.run --no-upload
-          elif [ "$MODE" = "horror" ]; then
-            time python -m autopilot.run --fixture fixtures/sample-horror.json
-          elif [ "$MODE" = "gag" ]; then
-            time python -m autopilot.run --fixture fixtures/sample-gag.json
-          else
-            time python -m autopilot.run --fixture fixtures/sample.json
-          fi
-
-      - name: Save preview frames
-        if: inputs.mode != 'trends'
-        run: |
-          mkdir -p preview
-          python -m autopilot.sheet preview/characters.png
-          video=$(ls output/cartoon-*.mp4 | head -n 1)
-          cp "$video" preview/sample.mp4
-          cp "${video%.mp4}.json" preview/script.json
-          ffmpeg -y -loglevel error -i "$video" -vf "fps=1/2,scale=270:-1,tile=6x3" -frames:v 1 preview/sheet.png
-          for t in 0.3 1.5 4 8 13 18 24 30; do
-            ffmpeg -y -loglevel error -ss "$t" -i "$video" -frames:v 1 -vf "scale=540:-1" "preview/frame-$t.png" || true
-          done
-          # Text copies (base64 chunks) of the sheet and a small video, readable from GitHub's normal file pages
-          mkdir -p preview/b64
-          python -c "from PIL import Image; Image.open('preview/characters.png').convert('RGB').save('preview/characters.jpg', quality=85)"
-          ffmpeg -y -loglevel error -i "$video" -vf "scale=540:-2" -c:v libx264 -crf 28 -preset veryfast -c:a aac -b:a 96k preview/small.mp4
-          base64 -w 76 preview/characters.jpg | split -l 3000 -d -a 2 - preview/b64/characters.jpg.part
-          base64 -w 76 preview/small.mp4 | split -l 3000 -d -a 2 - preview/b64/small.mp4.part
-          cp "${video%.mp4}-thumb.jpg" preview/thumb.jpg
-          python -c "from PIL import Image; Image.open('preview/thumb.jpg').resize((540, 960)).save('preview/thumb-small.jpg', quality=85)"
-          base64 -w 76 preview/thumb-small.jpg | split -l 3000 -d -a 2 - preview/b64/thumb.jpg.part
-          # The 3D scene pictures, when the Short was made in 3D
-          for art in output/*-art/scene-*.jpg; do
-            [ -e "$art" ] || continue
-            name="art-$(basename "$art")"
-            python -c "import sys; from PIL import Image; Image.open(sys.argv[1]).resize((540, 960)).save(sys.argv[2], quality=85)" "$art" "preview/$name"
-            base64 -w 76 "preview/$name" | split -l 3000 -d -a 2 - "preview/b64/$name.part"
-          done
-          ls preview/b64 > preview/b64-index.txt
           git config user.name "cartoon-autopilot"
           git config user.email "cartoon-autopilot@users.noreply.github.com"
           git checkout --orphan preview-frames
           git rm -rf --cached . > /dev/null
           git add -f preview
-          git commit -m "Preview frames"
+          git commit -qm "Society demo voices"
           git push -f origin HEAD:preview-frames

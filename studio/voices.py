@@ -1,0 +1,70 @@
+"""Records a story with a different free Gemini voice per character, then finds when each word is spoken.
+
+Two characters share one request (the most Google allows), so a story of six people needs three requests.
+Run: python studio/voices.py studio/story.json out_folder
+"""
+import json
+import os
+import sys
+import time
+import wave
+from pathlib import Path
+
+import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from autopilot import errors  # noqa: E402
+from autopilot.voice import _audio_from  # noqa: E402
+
+URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
+MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"]
+
+
+def record(lines: list, voices: dict) -> bytes:
+    people = list(dict.fromkeys(line["who"] for line in lines))
+    content = [{"type": "text", "text": line["voice"] + " <long pause>",
+                "annotations": [{"type": "speech_metadata", "speaker": line["who"], "style": line["style"]}]}
+               for line in lines]
+    speech = {"speakers": [{"speaker": who, "voice": voices[who]} for who in people]}
+    headers = {"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"}
+    reply = errors.call_models(lambda model: requests.post(URL, headers=headers, timeout=300, json={
+        "model": model,
+        "input": [{"type": "user_input", "content": content}],
+        "response_format": {"type": "audio"},
+        "generation_config": {"speech_config": speech},
+    }), MODELS, "Voice")
+    return _audio_from(reply.json())
+
+
+def main(story_path: str, folder: str) -> None:
+    story, out = json.loads(Path(story_path).read_text("utf-8")), Path(folder)
+    out.mkdir(parents=True, exist_ok=True)
+    only = os.environ.get("ONLY", "")
+    for number, people in enumerate(story["requests"], 1):
+        if only and str(number) not in only:
+            continue
+        data = record([line for line in story["lines"] if line["who"] in people], story["voices"])
+        path = out / f"voice-{number}.wav"
+        if data[:4] == b"RIFF":
+            path.write_bytes(data)
+        else:
+            with wave.open(str(path), "wb") as audio:
+                audio.setnchannels(1)
+                audio.setsampwidth(2)
+                audio.setframerate(24000)
+                audio.writeframes(data)
+        print("saved", path, path.stat().st_size)
+        time.sleep(8)
+
+    from faster_whisper import WhisperModel
+    model = WhisperModel("medium", device="cpu", compute_type="int8")
+    for path in sorted(out.glob("voice-*.wav")):
+        segments, _ = model.transcribe(str(path), language="hi", word_timestamps=True, vad_filter=False,
+                                       condition_on_previous_text=False)
+        words = [[round(w.start, 2), round(w.end, 2), w.word.strip()] for s in segments for w in s.words]
+        path.with_suffix(".json").write_text(json.dumps(words, ensure_ascii=False), "utf-8")
+        print(path.name, " ".join(w[2] for w in words))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:3])

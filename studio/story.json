@@ -1,0 +1,40 @@
+{
+  "title": "Sirf Aapke Ghar Ki Light Gayi! Darwaza Khologe Ya Khidki Se Dekhoge?",
+  "question": "DARWAZA KHOLOGE YA RUKOGE?",
+  "place": "Dhamaka Heights",
+  "voices": {
+    "papa": "Algenib",
+    "pooja": "Leda",
+    "kabir": "Puck",
+    "mummy": "Gacrux",
+    "aunty": "Pulcherrima",
+    "chor": "Fenrir"
+  },
+  "requests": [["papa", "pooja"], ["kabir", "mummy"], ["aunty", "chor"]],
+  "lines": [
+    {"id": 1, "who": "papa", "style": "annoyed and loud, comic", "voice": "अरे! फिर लाइट गई! रुको, बाहर मेन स्विच देखता हूँ।", "text": "Arre! Phir light gayi! Ruko, bahar main switch dekhta hoon."},
+    {"id": 2, "who": "pooja", "style": "shouting urgently, alarmed", "voice": "पापा नहीं! दरवाज़ा मत खोलो!", "text": "Papa nahi! Darwaza mat kholo!"},
+    {"id": 3, "who": "papa", "style": "sarcastic, comic", "voice": "क्यों? बाहर भूत खड़ा है क्या?", "text": "Kyun? Bahar bhoot khada hai kya?"},
+    {"id": 4, "who": "pooja", "style": "urgent, fast", "voice": "पहले खिड़की से देखो! सबकी लाइट है... सिर्फ़ हमारी गई है!", "text": "Pehle khidki se dekho! Sabki light hai... sirf hamari gayi hai!"},
+    {"id": 5, "who": "mummy", "style": "taunting, sharp, comic", "voice": "बिल नहीं भरा होगा इन्होंने!", "text": "Bill nahi bhara hoga inhone!"},
+    {"id": 6, "who": "papa", "style": "offended, defensive, comic", "voice": "भरा है! कल ही भरा है!", "text": "Bhara hai! Kal hi bhara hai!"},
+    {"id": 7, "who": "pooja", "style": "low, slow, realising danger", "voice": "पापा... हमारा मेन स्विच तो बाहर है। किसी ने जानबूझ के बंद किया है!", "text": "Papa... hamara main switch toh bahar hai. Kisi ne jaanboojh ke band kiya hai!"},
+    {"id": 8, "who": "kabir", "style": "scared, trembling, stammering", "voice": "कि... किसने?", "text": "Ki... kisne?"},
+    {"id": 9, "who": "pooja", "style": "tense loud whisper", "voice": "श्श्श! बाहर दो लोग छुपे हैं... दरवाज़ा खुलने का इंतज़ार कर रहे हैं!", "text": "Shhh! Bahar do log chhupe hain... darwaza khulne ka intezaar kar rahe hain!"},
+    {"id": 10, "who": "papa", "style": "angry, over-brave, comic", "voice": "मेरा बैट लाओ! अभी बताता हूँ इनको!", "text": "Mera bat lao! Abhi batata hoon inko!"},
+    {"id": 11, "who": "mummy", "style": "exasperated, comic", "voice": "ये बैट नहीं, मच्छर मारने वाला रैकेट है!", "text": "Yeh bat nahi, machhar maarne wala racket hai!"},
+    {"id": 12, "who": "pooja", "style": "firm, urgent", "voice": "पापा, दरवाज़ा बंद है, तो हम सेफ़ हैं! खोला... तो गए!", "text": "Papa, darwaza band hai, toh hum safe hain! Khola... toh gaye!"},
+    {"id": 13, "who": "kabir", "style": "terrified, voice shaking", "voice": "दीदी... हैंडल हिल रहा है!", "text": "Didi... handle hil raha hai!"},
+    {"id": 14, "who": "pooja", "style": "shouting orders, fast", "voice": "कुंडी लगाओ! कबीर, सोफ़ा दरवाज़े पे!", "text": "Kundi lagao! Kabir, sofa darwaze pe!"},
+    {"id": 15, "who": "pooja", "style": "breathless, quick, on the phone", "voice": "हैलो, एक एक दो? दरवाज़े पे दो चोर हैं! धमाका हाइट्स, तीसरी मंज़िल!", "text": "Hello, 112? Darwaze pe do chor hain! Dhamaka Heights, teesri manzil!"},
+    {"id": 16, "who": "mummy", "style": "excited, comic", "voice": "सेक्रेटरी आंटी को भी फ़ोन करो! उनकी आवाज़ से तो भूत भी भागते हैं!", "text": "Secretary Aunty ko bhi phone karo! Unki awaaz se toh bhoot bhi bhaagte hain!"},
+    {"id": 17, "who": "aunty", "style": "screaming at the top of her voice, comic", "voice": "चोओओओर! तीसरी मंज़िल पे चोर! सब बाहर आओ!", "text": "CHOOOR! Teesri manzil pe chor! Sab bahar aao!"},
+    {"id": 18, "who": "chor", "style": "panicking, out of breath", "voice": "अरे भाग! लिफ़्ट में! लिफ़्ट में!", "text": "Arre bhaag! Lift mein! Lift mein!"},
+    {"id": 19, "who": "aunty", "style": "calm, smug, victorious", "voice": "भागोगे कहाँ? लिफ़्ट का मेन स्विच... मेरे पास है!", "text": "Bhaagoge kahan? Lift ka main switch... mere paas hai!"},
+    {"id": 20, "who": "chor", "style": "whimpering, defeated, comic", "voice": "अरे... लाइट गई!", "text": "Arre... light gayi!"},
+    {"id": 21, "who": "papa", "style": "shaken, relieved", "voice": "बाप रे! मैं तो दरवाज़ा खोलने ही वाला था!", "text": "Baap re! Main toh darwaza kholne hi wala tha!"},
+    {"id": 22, "who": "pooja", "style": "clear, warm, serious", "voice": "याद रखना! रात को सिर्फ़ आपके घर की लाइट जाए, तो दरवाज़ा मत खोलो। पहले खिड़की से देखो, पड़ोसी को फ़ोन करो, और एक एक दो मिलाओ!", "text": "Yaad rakhna! Raat ko sirf aapke ghar ki light jaaye, toh darwaza mat kholo. Pehle khidki se dekho, padosi ko phone karo, aur 112 milao!"},
+    {"id": 23, "who": "pooja", "style": "friendly, curious", "voice": "सच बताना, आप क्या करते? दरवाज़ा खोलते, या खिड़की से देखते?", "text": "Sach batana, aap kya karte? Darwaza kholte, ya khidki se dekhte?"},
+    {"id": 24, "who": "kabir", "style": "sheepish, comic", "voice": "मैं तो... फ्रिज में छुप जाता!", "text": "Main toh... fridge mein chhup jaata!"}
+  ]
+}
