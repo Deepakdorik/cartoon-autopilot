@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "diagnosis": [
-    "Everyday relatable blunders in family, comedy, and ai_tech (such as TV photo mishaps, AI leave letter panics, and accidental auto-replies) achieved the highest views, averaging 580 to 710+ views per video.",
-    "The emotional_story and twist_story formats far outperformed others, averaging 907 and 520 views respectively, driven by immediate emotional stakes and grounded comedy endings.",
-    "Horror and horror_comedy pillars (including horror_twist, bhoot_comedy, and first_person_horror formats) heavily underperformed across 11 videos, averaging under 17 views per post.",
-    "Titles starting with 'Jab [relatable panic moment] 😱' consistently generated significantly higher click-through than generic tip or lesson titles."
+    "Top performing videos focus on highly relatable, instant-panic office and family blunders (like wrong auto-reply to boss or photos casting on family TV), averaging over 1,000 views.",
+    "Title patterns starting with 'Jab...' paired with shock emojis ('😱') consistently generate the highest view counts across top content.",
+    "Formats like emotional_story (908 avg views) and twist_story (520 avg views) heavily outperform plain advice or horror formats.",
+    "Horror and horror_comedy pillars perform poorly, averaging only 14-15 views across 11 videos."
   ],
-  "plan": "Double down on family and comedy pillars using emotional_story and twist_story formats centered on relatable tech/home blunders. Hook viewers in the first 2 seconds directly at the peak moment of panic (e.g., screen mistake or wrong message sent). End with a quick comedic resolution where the character is caught. Continue using the successful 'Jab [panic moment] 😱' title style. For the next test, create a family twist_story about an accidental voice-typing blunder sent into a strict family group chat to measure viewer retention on text-based mishaps.",
+  "plan": "Focus on comedy, family, and ai_tech pillars using emotional_story and twist_story formats centered on relatable tech and workplace blunders. Open in the first 2 seconds directly at the peak moment of panic. End with a sharp, funny resolution where the protagonist faces immediate consequences. Continue using the successful 'Jab [panic moment] 😱' title formula. Test next: A comedy twist_story where a character accidentally sends a ranting voice note into the main family group chat to measure viewer retention on audio blunder setups.",
   "favour_pillars": [
     "comedy",
     "family"
@@ -27,12 +27,12 @@
     {
       "title": "Gusse wale boss ko galti se bhej diya funny auto-reply 😱",
       "topic": "Zoya accidentally sends a hilarious auto-reply to her strict manager during work hours, leading to a frantic scramble to fix it.",
-      "views": 1087
+      "views": 1091
     },
     {
       "title": "Bina padhe Boss ko Done bol diya 🙈 | Office Comedy",
       "topic": "Zoya blindly replies Task Done to a group text from her boss without reading it, only to find out she volunteered for a 12-hour Sunday shift.",
-      "views": 855
+      "views": 935
     }
   ]
 }
