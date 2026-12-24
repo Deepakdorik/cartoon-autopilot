@@ -7,6 +7,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import wave
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -21,6 +22,8 @@ from .voice import TTS_URL, _audio_from
 RATE = config.TTS_SAMPLE_RATE
 GOOD_MATCH = .55  # how alike the heard words and the written line must be, on average
 WORST_MATCH = .25  # and for every single line
+PAUSE = .2  # the longest pause inside a line; the free voices like to stop for a second in the middle
+FASTEST = 1.3  # how much a slow line may be sped up (the pitch stays)
 
 
 def groups(cast: list[str]) -> list[list[str]]:
@@ -174,6 +177,37 @@ def cut(sound: np.ndarray, lines: list[str], words: list[list]) -> tuple[list[tu
     return cuts, average, worst
 
 
+def faster(sound: np.ndarray, tempo: float) -> np.ndarray:
+    """The same voice at the same pitch, only quicker."""
+    form = ["-f", "f32le", "-ar", str(RATE), "-ac", "1"]
+    done = subprocess.run(["ffmpeg", "-loglevel", "error", *form, "-i", "-", "-af", f"atempo={tempo:.3f}", *form, "-"],
+                          input=sound.astype("<f4").tobytes(), capture_output=True, check=True)
+    return np.frombuffer(done.stdout, dtype="<f4")
+
+
+def brisk(sound: np.ndarray, words: list[list], place: tuple[float, float], text: str) -> tuple[np.ndarray, list[list]]:
+    """One line without long pauses and at a lively speed, with its words' new times (from the start of the line)."""
+    start, end = place
+    kept, at = [], start
+    for low, high in silences(sound):
+        if low > start + .06 and high < end - .1 and high - low > PAUSE + .06:
+            kept.append((at, low + PAUSE / 2))
+            at = high - PAUSE / 2
+    kept.append((at, end))
+    piece = np.concatenate([sound[int(low * RATE):int(high * RATE)] for low, high in kept])
+    tempo = min(FASTEST, len(piece) / RATE / (.6 + .33 * len(text.split())))
+    if tempo < 1.04:
+        tempo = 1.0
+    else:
+        piece = faster(piece, tempo)
+
+    def moved(moment: float) -> float:
+        return round(sum(min(max(moment, low), high) - low for low, high in kept) / tempo, 2)
+
+    return piece, [[moved(first), moved(last), word] for first, last, word in words
+                   if start <= (first + last) / 2 <= end]
+
+
 def pitch(sound: np.ndarray) -> float:
     """How high a voice is, in Hz (the middle value), or 0."""
     size, found = int(RATE * .04), []
@@ -237,12 +271,20 @@ def perform(story: dict, folder: Path) -> dict:
             continue
         sound, words, cuts = take
         number += 1
+        parts, spoken, at = [], [], 0.0
+        for line, place in zip(mine, cuts):
+            piece, said = brisk(sound, words, place, line["voice"])
+            spoken += [[round(at + first, 2), round(at + last, 2), word] for first, last, word in said]
+            line["cut"] = [number, round(at, 3), round(at + len(piece) / RATE, 3)]
+            parts += [piece, np.zeros(int(.3 * RATE), dtype=np.float32)]
+            at += (len(piece) + len(parts[-1])) / RATE
+        sound = np.concatenate(parts)
+        print("Line lengths: " + ", ".join(f"{end - start:.1f}->{line['cut'][2] - line['cut'][1]:.1f}s"
+                                           for line, (start, end) in zip(mine, cuts)))
         with wave.open(str(folder / f"voice-{number}.wav"), "wb") as audio:
             audio.setnchannels(1)
             audio.setsampwidth(2)
             audio.setframerate(RATE)
             audio.writeframes((np.clip(sound, -1, 1) * 32767).astype(np.int16).tobytes())
-        (folder / f"voice-{number}.json").write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
-        for line, (start, end) in zip(mine, cuts):
-            line["cut"] = [number, start, end]
+        (folder / f"voice-{number}.json").write_text(json.dumps(spoken, ensure_ascii=False), encoding="utf-8")
     return {**story, "lines": lines}

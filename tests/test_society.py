@@ -191,6 +191,19 @@ class Voices(unittest.TestCase):
         again, _, _ = dub.cut(sound, self.LINES, [])  # nothing heard: the long pauses are enough
         self.assertEqual(again, cuts)
 
+    def test_long_pauses_are_cut_out_and_slow_lines_sped_up(self):
+        rate = dub.RATE
+        tone = lambda seconds: .3 * np.sin(np.arange(int(seconds * rate)) / rate * 2 * np.pi * 200)  # noqa: E731
+        sound = np.concatenate([tone(.5), np.zeros(rate), tone(.5), np.zeros(rate // 2)]).astype(np.float32)
+        words = [[0, .5, "रुको"], [1.5, 2.0, "भागो"], [2.4, 2.5, "नहीं"]]
+        piece, said = dub.brisk(sound, words, (0, 2.1), "रुको भागो अभी के अभी")
+        self.assertAlmostEqual(len(piece) / rate, 1.3, delta=.03)
+        self.assertEqual([word[2] for word in said], ["रुको", "भागो"])
+        self.assertAlmostEqual(said[1][0], .7, delta=.03)
+        slow, _ = dub.brisk(tone(3).astype(np.float32), [], (0, 3), "रुको भागो")
+        self.assertAlmostEqual(len(slow) / rate, 3 / dub.FASTEST, delta=.08)
+        self.assertAlmostEqual(dub.pitch(slow), 200, delta=5)
+
     def test_misheard_words_still_find_their_line(self):
         sound, words = self.speech()
         words[1][2], words[6][2] = "पंका", "स्विछ"

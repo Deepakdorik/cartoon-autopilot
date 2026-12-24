@@ -133,7 +133,7 @@ def _rules(kind: str, people: dict) -> str:
   words. Fast ping-pong between people; never the same speaker more than twice in a row.
 - beat gives each line its place. The order is fixed:
   1. "hook" (exactly the first line, by {people['hero']}, at most 9 words): already in the middle of the trouble, about to do the
-     wrong thing. No greeting, no setup.
+     wrong thing. No greeting, no setup, no drawn-out sounds: it must be said in three seconds.
   2. "stop" (exactly the second line, not by {people['hero']}, at most 7 words): somebody screams at them to stop.
   3. "talk" (3 to 5 lines): the hero argues back with funny, wrong logic; taunts fly; each line funnier than the last.
   4. "worse" (1 or 2 lines, in between the talk lines or right after them): the trouble suddenly grows.
@@ -156,7 +156,8 @@ def _rules(kind: str, people: dict) -> str:
   "hide", "fan" (waving a smell or heat away), "cough", "phone" (talking on a phone), "point", "hips", "think".
 - to: who the line is said to; "danger" when they look at the trouble itself.
 - hold: a thing in the speaker's hand if the line is about it, else "none". Use it 1 to 3 times.
-- sticker: ONE or TWO loud words in Roman capitals (at most 13 letters) for 3 to 5 of the lines, else "".
+- sticker: ONE or TWO loud Hinglish words in Roman capitals (at most 13 letters) for 3 to 5 of the lines, the way people
+  shout ("RUKO!", "BHAAGO!", "HAWA BAND!"), never stiff English labels; else "".
 - hook_top and hook_big: the two big text rows on screen in the first three seconds, Roman capitals, no emoji. hook_top at
   most 18 letters, hook_big at most 14 letters ("RAAT KE 2 BAJE" / "KAUN HAI BAHAR?"). True to the story.
 - title: 25 to 58 characters in Roman Hinglish plus ONE fitting emoji at the end, like the first line of a story people
