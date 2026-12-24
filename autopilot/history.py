@@ -90,7 +90,7 @@ def next_pillar(entries: list[dict], strategy: dict | None = None) -> str:
         return config.FOCUS_PILLARS[done % len(config.FOCUS_PILLARS)]
     recent = [e.get("pillar") for e in reversed(entries)][:2]
     laughs = len(recent) == 2 and all(p in config.MASS_PILLARS for p in recent)
-    options = [p for p in config.PILLARS if (p in config.MASS_PILLARS) != laughs]
+    options = [p for p in config.PILLARS if p != "society" and (p in config.MASS_PILLARS) != laughs]
     return next_choice(entries, "pillar", options, strategy.get("favour_pillars", []),
                        set(strategy.get("avoid_pillars", [])))
 
