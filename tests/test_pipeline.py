@@ -298,6 +298,41 @@ class Flow(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             run.create_story(fake, self.chart(), [])  # nothing good enough: the slot is skipped
 
+    def test_a_draft_that_came_close_is_improved_not_thrown_away(self):
+        close = {"hook": 7, "relatable": 7, "emotion": 6, "escalation": 6, "ending": 6, "title": 7,
+                 "fixes": ["end on the chappal, not on a smile"]}  # averages 6.5
+        fake = FakeGemini([GOOD, GOOD], viral=[close])
+        result = run.create_story(fake, self.chart(), [])
+        self.assertEqual((result["episode"], result["viral_hashtags"]), (1, ["#HindiCartoon"]))
+        prompt = fake.requests[3][2]["input"]  # write, editor, viral QC, then the repair
+        self.assertIn("- end on the chappal, not on a smile", prompt)
+        self.assertIn(SAMPLE["scenes"][0]["voice_text"], prompt)  # the writer sees its own lines
+        for rule in (brain.SPEAKER_RULE, brain.NAME_RULE):
+            self.assertIn(rule, prompt)
+        # The mark to post stays the same: a draft that only ever comes close leaves the slot empty
+        fake = FakeGemini([GOOD] * config.MAX_ATTEMPTS, viral=[close] * config.MAX_ATTEMPTS)
+        with self.assertRaises(RuntimeError):
+            run.create_story(fake, self.chart(), [])
+        writing = [body["input"] for _, _, body in fake.requests
+                   if "scenes" in body["response_format"]["schema"]["properties"]]
+        self.assertEqual(["<draft>" in text for text in writing], [False, True, False])  # no gain: then a new story
+
+    def test_a_gag_that_is_only_too_long_is_shortened(self):
+        gag = config.GAG_FORMAT
+        with mock.patch.object(history, "next_format", return_value=gag):
+            fake = FakeGemini([])
+            with self.assertRaises(RuntimeError):
+                run.create_story(fake, self.chart(), [])  # the fake always answers with the long sample story
+        first, second = (body["input"] for _, _, body in fake.requests[:2])
+        self.assertIn("15 to 28 words", first)
+        self.assertNotIn("50 to 70 words", first)  # one word count, not two that disagree
+        self.assertIn("<draft>", second)
+        self.assertIn("- voice script should be 15 to 28 words", second)
+        for text in (first, second):
+            self.assertNotIn("whatsapp", text.lower())  # never suggest a name that the checks refuse
+        self.assertFalse(run.fixable(["blocked word or topic: Swiggy", "voice script should be 15 to 28 words"]))
+        self.assertFalse(run.fixable(["story too similar to an earlier Short: X; write a completely different one"]))
+
     def test_part_twos_are_switched_off(self):
         from autopilot import strategy
 

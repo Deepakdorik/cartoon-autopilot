@@ -40,6 +40,17 @@ def act_out_the_ending(story: dict) -> None:
                 scene["emotion"] = "laughing"
 
 
+# Problems that a second pass over the same draft can fix. Blocked words, risky claims, clickbait and repeats are never
+# "fixed": those need a new story.
+FIXABLE = ("a quick gag ", "needs 5 to 8 scenes", "title must be", "cast must be", "thumbnail_text must be",
+           "each sticker must be", "voice script should be", "scene ", "use at most", "the characters ", "gag must be",
+           "a gag needs")
+
+
+def fixable(issues: list[str]) -> bool:
+    return bool(issues) and all(issue.startswith(FIXABLE) for issue in issues)
+
+
 def new_seed() -> int:
     return random.SystemRandom().randrange(1, 2**31)
 
@@ -76,12 +87,17 @@ def create_story(session, youtube, entries: list[dict], strategy: dict | None = 
     print("Viral hashtags for this Short: " + (" ".join(viral_tags) or "(none)"))
 
     feedback = ""
+    repair = None  # (draft, fixes): the next attempt improves a draft that came close instead of starting over
     best, best_score = None, 0.0  # the best editor-approved episode, in case none reaches the viral bar
     for attempt in range(1, config.MAX_ATTEMPTS + 1):
-        print(f"Attempt {attempt}: writing the episode")
+        print(f"Attempt {attempt}: {'improving the last draft' if repair else 'writing the episode'}")
         try:
-            story = brain.write_story(session, pillar, format_name, cast, trending, past, feedback, plan, sequel,
-                                      seed)
+            if repair:
+                story = brain.revise_story(session, repair[0], cast, repair[1])
+                repair = None
+            else:
+                story = brain.write_story(session, pillar, format_name, cast, trending, past, feedback, plan, sequel,
+                                          seed)
             # Episodes are counted per series, so viewers see "Kabir & Pooja EP 3", not a channel-wide number
             story.update(pillar=pillar, format=format_name, cast_seed=seed,
                          episode=1 + sum(1 for entry in entries if entry.get("pillar") == pillar),
@@ -95,6 +111,8 @@ def create_story(session, youtube, entries: list[dict], strategy: dict | None = 
                     issues.append(f"story {repeat}; write a completely different situation")
             if issues:
                 feedback = "; ".join(issues)
+                if fixable(issues):
+                    repair = story, issues
                 print(f"Rejected by quality check: {feedback}")
                 continue
             verdict = brain.review(session, story)
@@ -120,6 +138,8 @@ def create_story(session, youtube, entries: list[dict], strategy: dict | None = 
             return story
         if viral["average"] > best_score:
             best, best_score = story, viral["average"]
+            if best_score >= config.VIRAL_REPAIR_AVERAGE and viral.get("fixes"):
+                repair = story, viral["fixes"]  # a repair that did not help is dropped: the next one is a new story
         feedback = ("A top Hindi Shorts creator says this would not go viral yet. Rewrite it with these fixes: "
                     + "; ".join(viral.get("fixes") or ["make the hook, emotion and ending much stronger"]))
         print(f"Rejected by viral QC: {feedback}")

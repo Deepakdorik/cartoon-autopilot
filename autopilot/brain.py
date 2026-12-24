@@ -100,6 +100,17 @@ REVIEW_SCHEMA = {
 # voice, and both judges kept sending the draft back for it. So the writer and the judges all get this rule.
 SPEAKER_RULE = """Only the characters on screen, or the narrator, can speak. A phone, TV, smart speaker, app or AI has no
 voice here: a character reads its words out loud ("Boss ka reply aaya: Sunday ko aa jao!") or reacts to them."""
+# quality.py throws away every draft that names a brand, and 5 of the 10 blocked words since 15 Dec 2026 were app names
+NAME_RULE = """Never write the name of an app, brand, company or famous person anywhere, not even in the topic or the
+description. Say "family group", "blue tick", "reel" or "online order" instead."""
+
+
+def _size(format_name: str) -> tuple[str, str, str]:
+    """How long, how many scenes and how many words the writer is asked for. A quick gag used to read "50 to 70 words"
+    first and its own 15 to 28 much later: all 6 gags refused for their length by 24 Dec 2026 had 33 to 42 words."""
+    if format_name == config.GAG_FORMAT:
+        return "10 to 15 second", "2 to 4", "15 to 28 words across all scenes, so at most 7 words a scene"
+    return "20 to 30 second", "5 to 7", "50 to 70 words across all scenes"
 
 
 def ask(session, prompt: str, schema: dict) -> dict:
@@ -136,7 +147,9 @@ def write_story(session, pillar: str, format_name: str, cast: dict, trending: li
     viral_block = " ".join(f"#{tag}" for tag in trends.viral_hashtags()[:30]) or "(none)"
     past_block = "\n".join(f"- {topic}" for topic in past[-400:]) or "(none yet)"
     settings, emotions, actions = (", ".join(values) for values in (config.SETTINGS, config.EMOTIONS, config.ACTIONS))
-    return ask(session, f"""Write one new 20 to 30 second animated story Short for the "{series['label']}" series.
+    length, scene_count, word_count = _size(format_name)
+    kind = "quick gag" if format_name == config.GAG_FORMAT else "story"
+    return ask(session, f"""Write one new {length} animated {kind} Short for the "{series['label']}" series.
 Short and tight: viewers who reach the end and replay it are what make YouTube push a Short.
 What the Hindi animated Shorts with millions of views have in common (studied on YouTube: "Gareeb Sheru kaise
 bana sabse ameer", "Garib bahu ka bhagya", Aalu-Mooli desi husband-wife nok-jhok, "Sheru Bhai ki chai ki dukaan",
@@ -191,7 +204,7 @@ Rules:
   lecture: the lesson comes from what happens, in at most one short line near the end.
 - cast: the 2 or 3 characters on screen; always learner and guide, friend is optional (the guide can be a friend,
   parent, boss or even the learner's future self; the friend can play the inner voice).
-- 5 to 7 scenes. Scene 1 must stop the scroll in the FIRST SECOND (YouTube Studio shows 50 to 75% of our viewers
+- {scene_count} scenes. Scene 1 must stop the scroll in the FIRST SECOND (YouTube Studio shows 50 to 75% of our viewers
   swipe away before that, and those who stay leave after about 8 seconds, so the payoff must come fast):
   never a black screen; a character is already in the middle of something surprising or funny, with a big
   reaction (action "jump", "shake" or "walk_in", emotion "shocked", "angry" or "laughing"). The first line is
@@ -206,8 +219,8 @@ Rules:
   Do not ask for likes or subscribers.
 - speaker: learner, guide, friend (only if in the cast) or narrator. A "black" scene always uses the narrator.
   {SPEAKER_RULE} Never pick a joke that needs a gadget to talk.
-- voice_text: the spoken line in Hinglish written in Devanagari script, 50 to 70 words across all scenes (a 20 to
-  28 second Short: short and fast, every line earns its place, the twist lands before viewers drift).
+- voice_text: the spoken line in Hinglish written in Devanagari script, {word_count}. Count them
+  before you answer: short and fast, every line earns its place, the twist lands before viewers drift.
   One storyteller voices everyone, so each line must make clear from its wording who is talking.
   Every character line is REAL DIALOGUE: what that speaker says out loud, in their own voice, to someone on screen
   ("Mummy! Main toh bas paani peene aaya tha!"). Never narration inside a character's line ("Pooja boli...",
@@ -288,14 +301,47 @@ Rules:
   does not show; no "shocking", "100%" or "you won't believe"; no emoji.
 - description: 2 short lines in Roman Hinglish (not English) that set up the story without spoiling the ending, then a third line
   with one easy question viewers will want to answer in the comments. No links, no asking for likes or subscribers.
+- {NAME_RULE}
 - tags: 8 to 12 search phrases people really type about THIS situation (for example "family group mein galat
-  message", "whatsapp funny hindi"), mixing Hinglish and English, each 2 to 5 words.
+  message", "family group comedy hindi"), mixing Hinglish and English, each 2 to 5 words.
 - hashtags: exactly 4, each ONE CamelCase word with no spaces: 2 specific ones about this exact topic and 2 from
   viral_hashtags above that are true for this video (if that list is empty: popular ones people follow for this kind
   of video). Never #Shorts, #Viral, #Trending, #FYP or #ForYou, and never another creator's, show's or character's
   name: YouTube can remove a Short for hashtags that have nothing to do with it.
 {horror_rules(pillar)}{gag_rules(format_name)}""",
                STORY_SCHEMA)
+
+
+def revise_story(session, story: dict, cast: dict, fixes: list[str]) -> dict:
+    """Improves the same draft: the writer sees its own lines next to the fixes. Until 24 Dec 2026 it got the fixes
+    without the draft and had to start over, and 8 runs whose best draft came close (6.0 to 6.9) posted nothing."""
+    pillar, format_name = story["pillar"], story["format"]
+    length, scene_count, word_count = _size(format_name)
+    cards = "" if format_name == config.GAG_FORMAT else " At most 2 cards."
+    draft = {key: story[key] for key in STORY_SCHEMA["required"]}
+    return ask(session, f"""This {length} Hindi cartoon Short for the "{config.PILLARS[pillar]['label']}" series came
+close, but it is not good enough to post yet. Fix every one of these points and return the full improved Short:
+{chr(10).join('- ' + fix for fix in fixes)}
+
+Keep the same situation, the same characters and everything that already works. Be bold with the lines the points
+name: write a stronger line, not the same one with a word changed.
+
+The characters. Use their names in the dialogue and get Hindi grammar right for each one's gender:
+{casting.describe(cast)}
+
+<draft>
+{json.dumps(draft, ensure_ascii=False)}
+</draft>
+
+What must still hold:
+- {scene_count} scenes. voice_text: spoken Hinglish in Devanagari script, {word_count}. Count them
+  before you answer. caption: the same words in Roman script. Every character line is real dialogue, not narration.
+- title: 20 to 50 characters in Roman Hinglish with ONE fitting emoji, no hashtags. thumbnail_text: 2 to 4 honest
+  words, at most 22 characters. sticker: 1 to 3 words, at most 16 characters, true to its scene.{cards}
+- topic: one English sentence that describes the improved story.
+- {SPEAKER_RULE}
+- {NAME_RULE}
+{horror_rules(pillar)}{gag_rules(format_name)}""", STORY_SCHEMA)
 
 
 def gag_rules(format_name: str) -> str:
@@ -306,8 +352,8 @@ def gag_rules(format_name: str) -> str:
 QUICK GAG RULES. This is a 10 to 15 second one-joke Short, not a story; these rules REPLACE any rule above that
 disagrees (scene count, word count, re-hook, cards, black ending):
 - Model it on the desi cartoon gags with millions of views: one situation every Indian knows (the local train
-  door, mummy and the AC remote, the WhatsApp "seen", the relative asking about marks, the last samosa), the
-  setup said in the first second, and a punchline people replay and send to a friend.
+  door, mummy and the AC remote, the blue tick with no reply, the relative asking about marks, the last samosa),
+  the setup said in the first second, and a punchline people replay and send to a friend.
 - 2 to 4 scenes, all in ONE place. 15 to 28 words of voice_text in total: about 8 to 11 seconds of speech.
 - Scene 1: the setup in at most 7 words, with a big reaction. Scenes 2 and 3 (optional): escalation. Last scene:
   the punchline, a short line (at most 8 words) with the biggest reaction of the Short (emotion "shocked",
