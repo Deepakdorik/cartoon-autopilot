@@ -1277,7 +1277,7 @@
       "views": 9,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-24T12:42+05:30"
+      "checked": "2026-12-24T13:05+05:30"
     }
   },
   {
@@ -1327,7 +1327,7 @@
       "views": 19,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-24T12:42+05:30"
+      "checked": "2026-12-24T13:05+05:30"
     }
   },
   {
@@ -1372,7 +1372,7 @@
       "views": 29,
       "likes": 2,
       "comments": 0,
-      "checked": "2026-12-24T12:42+05:30"
+      "checked": "2026-12-24T13:05+05:30"
     }
   },
   {
@@ -1417,7 +1417,7 @@
       "views": 6,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-24T12:42+05:30"
+      "checked": "2026-12-24T13:05+05:30"
     }
   },
   {
@@ -1457,7 +1457,7 @@
       "views": 2,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-24T12:42+05:30"
+      "checked": "2026-12-24T13:05+05:30"
     }
   },
   {
@@ -1492,7 +1492,7 @@
       "views": 271,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-24T12:42+05:30"
+      "checked": "2026-12-24T13:05+05:30"
     }
   },
   {
@@ -1527,7 +1527,7 @@
       "views": 1087,
       "likes": 3,
       "comments": 0,
-      "checked": "2026-12-24T12:42+05:30"
+      "checked": "2026-12-24T13:05+05:30"
     }
   },
   {
@@ -1548,16 +1548,28 @@
         "comments": 0
       },
       "3": {
-        "views": 857,
+        "views": 855,
         "likes": 5,
         "comments": 0
       }
     },
     "stats": {
-      "views": 857,
+      "views": 855,
       "likes": 5,
       "comments": 0,
-      "checked": "2026-12-24T12:42+05:30"
+      "checked": "2026-12-24T13:05+05:30"
     }
+  },
+  {
+    "date": "2026-12-24",
+    "slot": "noon",
+    "topic": "Kabir uses voice typing to text but accidentally sends a complaints message straight into the strict family group chat.",
+    "format": "quick_gag",
+    "pillar": "family",
+    "sequel_of": "",
+    "title": "Voice typing ne Kabir ki watt laga di 😂",
+    "video_id": "DZyZJhqaqYM",
+    "sources": [],
+    "news_url": ""
   }
 ]
