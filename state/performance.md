@@ -1,16 +1,17 @@
 # 7-day performance
 
-Updated 24 Dec 2026, 01:05 PM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
+Updated 24 Dec 2026, 07:50 PM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
 
-**Last 7 days:** 8 Shorts, 2,278 views, 11 likes, 0 comments.
+**Last 7 days:** 9 Shorts, 3,142 views, 17 likes, 0 comments.
 
-**Best so far:** [Gusse wale boss ko galti se bhej diya funny auto-reply 😱](https://www.youtube.com/shorts/0348uZdt6n8) with 1,087 views.
+**Best so far:** [Gusse wale boss ko galti se bhej diya funny auto-reply 😱](https://www.youtube.com/shorts/0348uZdt6n8) with 1,091 views.
 
 | Uploaded | Title | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 | Day 6 | Day 7 | Likes | Comments |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-22 noon | [Gusse wale boss ko galti se bhej diya funny auto-reply 😱](https://www.youtube.com/shorts/0348uZdt6n8) | 1,054 | 1,070 | 1,087 |  |  |  |  | 3 | 0 |
-| 2026-12-22 evening | [Bina padhe Boss ko Done bol diya 🙈 / Office Comedy](https://www.youtube.com/shorts/XpzMemfjn2s) |  | 488 | 855 |  |  |  |  | 5 | 0 |
-| 2026-12-21 evening | [Jab Kabir ne socha mummy ghar par nahi hain 😱](https://www.youtube.com/shorts/5mJjL38ObEY) |  | 269 | 271 | 271 |  |  |  | 1 | 0 |
+| 2026-12-24 noon | [Voice typing ne Kabir ki watt laga di 😂](https://www.youtube.com/shorts/DZyZJhqaqYM) | 778 |  |  |  |  |  |  | 6 | 0 |
+| 2026-12-22 noon | [Gusse wale boss ko galti se bhej diya funny auto-reply 😱](https://www.youtube.com/shorts/0348uZdt6n8) | 1,054 | 1,070 | 1,091 |  |  |  |  | 3 | 0 |
+| 2026-12-22 evening | [Bina padhe Boss ko Done bol diya 🙈 / Office Comedy](https://www.youtube.com/shorts/XpzMemfjn2s) |  | 488 | 935 |  |  |  |  | 5 | 0 |
+| 2026-12-21 evening | [Jab Kabir ne socha mummy ghar par nahi hain 😱](https://www.youtube.com/shorts/5mJjL38ObEY) |  | 269 | 271 | 273 |  |  |  | 1 | 0 |
 | 2026-12-20 noon | [Jab raat 2 baje bhai ne gate khulwaya 😱](https://www.youtube.com/shorts/yfdt3L2Xhh4) | 7 | 6 | 6 | 6 | 6 |  |  | 0 | 0 |
 | 2026-12-20 evening | [Jab raat 3 baje chudail ne charger maanga 😱](https://www.youtube.com/shorts/_SsTI9xtDH8) |  | 2 | 2 | 2 | 2 |  |  | 0 | 0 |
 | 2026-12-19 noon | [Jab raat 2 baje chhat par kapde lene gayi 😱](https://www.youtube.com/shorts/cFUGGjBM8Ew) | 8 | 9 | 9 | 9 | 9 | 9 |  | 0 | 0 |
