@@ -38,6 +38,7 @@ permissions:
 
 env:
   LIVE: ${{ github.ref_name == 'main' && inputs.trial != true }}
+  PYTHONUNBUFFERED: "1"  # show the log while it runs
 
 jobs:
   write:
