@@ -351,6 +351,18 @@ class Flow(unittest.TestCase):
         self.assertFalse(run.fixable(["blocked word or topic: Swiggy", "voice script should be 15 to 28 words"]))
         self.assertFalse(run.fixable(["story too similar to an earlier Short: X; write a completely different one"]))
 
+    def test_a_misspelled_word_on_screen_is_corrected(self):
+        slips = [{"wrong": "Karunga", "right": "karoonga"},
+                 {"wrong": "hazaar", "right": "bazaar"},  # another word: refused
+                 {"wrong": "shuru", "right": "shuri"}]  # another ending: refused
+        fake = FakeGemini([{**GOOD, "misspelled": slips}])
+        lines = [scene["caption"] for scene in run.create_story(fake, self.chart(), [])["scenes"]]
+        self.assertIn("Bas paanch minute aur... phir padhai shuru karoonga.", lines)
+        self.assertIn("Teen saal mein hazaar reels! Aur ek bhi kitaab poori nahi?", lines)
+        self.assertIn("shuru karoonga", fake.requests[2][2]["input"])  # the viral judge reads the corrected line
+        fake = FakeGemini([{**GOOD, "misspelled": ["karunga"]}])  # an odd answer never costs the draft
+        self.assertEqual(run.create_story(fake, self.chart(), [])["scenes"], SAMPLE["scenes"])
+
     def test_part_twos_are_switched_off(self):
         from autopilot import strategy
 

@@ -1,5 +1,6 @@
 """Uses the free Gemini tier to write an original animated story episode and to review it strictly."""
 import json
+import re
 
 from . import cast as casting
 from . import config, gemini, trends
@@ -92,6 +93,9 @@ REVIEW_SCHEMA = {
         "approved": {"type": "boolean"},
         "score": {"type": "integer"},
         "problems": {"type": "array", "items": {"type": "string"}},
+        "misspelled": {"type": "array", "items": {
+            "type": "object", "required": ["wrong", "right"],
+            "properties": {"wrong": {"type": "string"}, "right": {"type": "string"}}}},
     },
 }
 
@@ -516,9 +520,31 @@ approved is true only if ALL of these hold:
 {SPEAKER_RULE} Never reject that or ask for a gadget to speak.
 score: 1 to 10 for how much people would want to watch it to the end and send it to a friend, where 7 means most
 viewers would. Be tough: a plain lesson with no story scores at most 5.
-problems: each concrete issue and how to fix it, or empty.""", REVIEW_SCHEMA)
+problems: each concrete issue and how to fix it, or empty.
+misspelled: each Roman word in the lines with a typing slip, like "bhojunga" for "bhejunga", and its right spelling, or
+empty. Casual spellings people type (nahi, kyu, acha) are fine. Never reject a script for its spelling.""", REVIEW_SCHEMA)
     if verdict["score"] < 7:
         verdict["approved"] = False
         verdict["problems"].append(f"Not gripping enough (score {verdict['score']}): sharpen the opening line, make "
                                    "the main character more relatable and the ending land harder.")
     return verdict
+
+
+def correct_spelling(story: dict, slips) -> dict:
+    """The story with the on-screen words corrected that the editor found misspelled ("bhojunga" for "bhejunga" was
+    posted on 24 Dec 2026). Only inner vowels may change, so a wrong correction can never put another word, or another
+    he/she ending, on the screen."""
+    def frame(word: str) -> tuple[str, str]:
+        return re.sub(r"(.)\1+", r"\1", re.sub(r"[aeiou]", "", word.lower())), word[-1].lower()
+
+    try:
+        pairs = [(slip["wrong"].strip(), slip["right"].strip()) for slip in slips or []]
+    except (TypeError, KeyError, AttributeError):
+        return story  # an odd answer here must never cost the draft
+    scenes = [dict(scene) for scene in story["scenes"]]
+    for wrong, right in pairs:
+        if re.fullmatch(r"[A-Za-z]{5,20}", wrong) and re.fullmatch(r"[A-Za-z]+", right) and frame(wrong) == frame(right):
+            for scene in scenes:
+                scene["caption"] = re.sub(rf"(?i)\b{wrong}\b", lambda m, right=right: right.capitalize()
+                                          if m[0][0].isupper() else right.lower(), scene["caption"])
+    return {**story, "scenes": scenes}

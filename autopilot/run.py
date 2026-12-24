@@ -126,6 +126,10 @@ def create_story(session, youtube, entries: list[dict], strategy: dict | None = 
             print(f"Rejected by the editor: {feedback}")
             continue
         story["sources"] = []
+        corrected = brain.correct_spelling(story, verdict.get("misspelled"))
+        if corrected != story and not quality.problems(corrected):
+            print(f"Spelling corrected: {verdict['misspelled']}")
+            story = corrected
         try:
             viral = brain.viral_check(session, story)
         except brain.BadAnswer as error:
