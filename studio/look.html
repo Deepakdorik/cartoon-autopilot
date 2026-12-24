@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Characters</title>
+<style>body{margin:0;background:#222;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { makePerson, CAST } from './people.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(1200, 860); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color(0x4a5a86); s.add(new THREE.HemisphereLight(0xdfe8ff, 0x8a6a52, 1.5));
+const k = new THREE.DirectionalLight(0xfff0dc, 2.6); k.position.set(2.5, 5, 5); k.castShadow = true; k.shadow.mapSize.set(2048, 2048); Object.assign(k.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 }); s.add(k);
+const b = new THREE.DirectionalLight(0x8fb4ff, 2); b.position.set(-3, 3, -4); s.add(b);
+const f = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: 0x7c86a8 })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; s.add(f);
+const c = new THREE.PerspectiveCamera(30, 1200 / 860, .1, 100);
+const people = Object.fromEntries(Object.entries(CAST).map(([n, spec]) => { const p = makePerson(spec); s.add(p.root); return [n, p]; }));
+const POSES = { papa: { r: [-.42, .98, .3], l: [.34, .7, .16] }, mummy: { r: [-.3, 1.05, .28], l: [.3, 1.05, .28] }, pooja: { r: [-.42, 1.2, .42], rPoint: true, rAim: [-.2, .1, 1] }, kabir: { l: [.13, 1.0, .3], r: [-.13, 1.0, .3], crouch: .04 }, aunty: { r: [-.36, .72, .05], l: [.36, .72, .05] } };
+const FACE = { papa: 'angry', mummy: 'worried', pooja: 'firm', kabir: 'scared', aunty: 'smug', tall: 'sly', short: 'shocked', zoya: 'happy', diya: 'laugh', guard: 'neutral' };
+window.show = (names, camera = [0, 1.25, 6.6, 0, 1.0, 0], time = 1, talk = 0) => { Object.values(people).forEach(p => p.hide()); names.forEach((n, i) => people[n].set({ at: [(i - (names.length - 1) / 2) * .98, 0], pose: POSES[n] || {}, face: FACE[n], time, talk: talk && i % 2 ? talk : 0 })); c.position.set(...camera.slice(0, 3)); c.lookAt(...camera.slice(3)); r.render(s, c); return names.join(); };
+window.show(['papa', 'mummy', 'pooja', 'kabir', 'aunty']); document.title = 'ready';
+</script>

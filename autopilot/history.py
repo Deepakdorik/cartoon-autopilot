@@ -54,7 +54,8 @@ def formats_for(pillar: str = "") -> list[str]:
     """The story styles a series may use: its own list, or every style except the horror ones."""
     own = config.PILLARS.get(pillar, {}).get("formats")
     return list(own) if own else [name for name in config.FORMATS
-                                  if name not in config.HORROR_FORMATS and name != config.GAG_FORMAT]
+                                  if name not in config.HORROR_FORMATS + config.SOCIETY_FORMATS
+                                  and name != config.GAG_FORMAT]
 
 
 def gag_due(entries: list[dict], pillar: str) -> bool:
@@ -137,6 +138,7 @@ def record(entries: list[dict], moment: datetime, short: dict, video_id: str,
         "video_id": video_id,
         "sources": short["sources"],
         "news_url": short.get("news_url", ""),
+        **{field: short[field] for field in ("situation", "hero", "smart") if field in short},  # 3D society stories
     })
     save(entries, path)
 

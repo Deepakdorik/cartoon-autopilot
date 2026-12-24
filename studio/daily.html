@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><title>Daily studio</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=block" rel="stylesheet">
+<style>body{margin:0;background:#15161d;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js"}}</script>
+<script type="module">
+// ?story=file      which story to play (default daily.json)
+// ?dry             no recording yet: silent stand-ins of a realistic length
+// ?job=frames&part=2&of=12   draw this share of the pictures and send them to the local server
+// ?job=sound       make the sound file
+import { layout, W, H, FPS } from './show.js';
+import { Daily } from './daily.js';
+import { loadVoices, heard } from './sound.js';
+import { tune, dryVoices, wav } from './tune.js';
+const ask = new URLSearchParams(location.search), send = (path, body) => fetch(path, { method: 'POST', body }).then(r => { if (!r.ok) throw new Error(`${path}: ${r.status}`); });
+const fail = e => { window.state = 'failed ' + (e.stack || e); document.title = 'failed'; if (ask.has('job')) send('/failed', String(e.stack || e)).catch(() => {}); };
+addEventListener('error', e => fail(e.error || e.message)); addEventListener('unhandledrejection', e => fail(e.reason));
+
+window.open_ = async (name, dry) => {
+  const story = await (await fetch(name)).json(); if (ask.has('kind')) { story.kind = ask.get('kind'); const out = { scam: 'fraud', otp: 'courier', door: 'chor', lift: 'guard' }[story.kind]; if (out) story.lines.filter(l => ['kabir'].includes(l.who) || l.id === 5).forEach(l => { l.who = out; l.act = 'explain'; l.face = 'smug'; }); } await Promise.all([700, 800].map(w => document.fonts.load(`${w} 60px "Baloo 2"`, 'AB'))); if (!document.fonts.check('800 60px "Baloo 2"')) throw new Error('the lettering did not load');
+  if (dry) dryVoices(story); else await loadVoices(story);
+  story.lines.forEach((l, i) => { l.gap ??= i === 0 ? .12 : { worse: .3, climax: .35, twist: .3, recap: .35, end: .3 }[l.beat] ?? .1; }); layout(story, heard);
+  const loud = (l, x) => l.curve[Math.min(l.curve.length - 1, Math.max(0, Math.round(x * 100)))] || 0;
+  window.story = story; window.show = new Daily(story, loud); document.title = 'ready ' + story.end.toFixed(1) + 's'; return story.end;
+};
+const view = document.createElement('canvas'), g = view.getContext('2d'); document.body.appendChild(view);
+window.one = (t, h = 900) => { view.height = h; view.width = Math.round(h * W / H); show.draw(t); g.drawImage(show.canvas, 0, 0, view.width, view.height); return t; };
+window.sheet = (times, cols = 6, w = 200) => { const h = Math.round(w * H / W); view.width = cols * w; view.height = Math.ceil(times.length / cols) * h; times.forEach((t, i) => { show.draw(t); const x = (i % cols) * w, y = Math.floor(i / cols) * h; g.drawImage(show.canvas, x, y, w, h); g.fillStyle = '#000b'; g.fillRect(x, y, 40, 16); g.fillStyle = '#ff0'; g.font = '12px sans-serif'; g.fillText(t.toFixed(2), x + 4, y + 12); }); return times.length; };
+window.mid = () => show.shots.map(s => Math.min(s.from + .7, (s.from + s.to) / 2 + .2)); window.shots = () => show.shots.map(s => [+s.from.toFixed(2), s.view, s.line.who, s.line.beat].join(' '));
+
+await open_(ask.get('story') || 'daily.json', ask.has('dry'));
+if (ask.get('job') === 'sound') { await send('/save?name=sound.wav', wav(await tune(story, show))); await send('/done', JSON.stringify({ seconds: story.end })); document.title = 'done'; }
+else if (ask.get('job') === 'frames') {
+  const part = +ask.get('part'), of = +ask.get('of'), all = Math.round(story.end * FPS), from = Math.floor(all * part / of), to = Math.floor(all * (part + 1) / of);
+  for (let i = from; i < to; i++) { show.draw(i / FPS); await send('/frame', await new Promise(r => show.canvas.toBlob(r, 'image/jpeg', .96))); }
+  await send('/done', JSON.stringify({ seconds: story.end, frames: to - from })); document.title = 'done';
+} else one(1.2);
+</script>

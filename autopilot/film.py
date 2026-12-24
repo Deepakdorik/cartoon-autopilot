@@ -1,0 +1,331 @@
+"""Makes one 3D Short from the society "Dhamaka Heights", in three steps that run as separate GitHub jobs:
+
+  python -m autopilot.film write WORK                 story, voices and cuts           -> WORK/daily.json, WORK/voice/
+  python -m autopilot.film draw WORK PART OF OUT      one part of the pictures         -> OUT/part-03.mp4
+  python -m autopilot.film sound WORK OUT             music, effects and voices mixed  -> OUT/sound.wav
+  python -m autopilot.film post WORK PARTS [--upload] joins, checks and uploads it     -> output/cartoon-....mp4
+
+The pictures come from the studio page (studio/daily.html) in a Chrome without a window. Drawing is slow without a
+graphics card, so many computers each draw one part at the same time; GitHub gives public projects those for free."""
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+from . import config, history
+
+STUDIO = config.ROOT / "studio"
+TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+         ".json": "application/json; charset=utf-8", ".wav": "audio/wav"}
+CHROMES = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser")
+STUCK_AFTER = 300  # seconds without a new picture before the browser is started again
+
+
+# ---------- the studio in a browser without a window ----------
+class Desk:
+    """Everything one page sends back: pictures go straight into the video, files are saved."""
+
+    def __init__(self, work: Path, out: Path, video: Path | None):
+        self.work, self.out, self.video = work, out, video
+        self.done, self.failed, self.frames, self.last = threading.Event(), "", 0, time.monotonic()
+        self.lock, self.encoder = threading.Lock(), None
+
+    def add_frame(self, data: bytes) -> None:
+        with self.lock:
+            if self.encoder is None:
+                self.encoder = subprocess.Popen([
+                    "ffmpeg", "-y", "-loglevel", "error", "-f", "mjpeg", "-framerate", str(config.FPS), "-i", "-",
+                    "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-r", str(config.FPS),
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-bf", "0", str(self.video)],
+                    stdin=subprocess.PIPE)
+            self.encoder.stdin.write(data)
+            self.frames, self.last = self.frames + 1, time.monotonic()
+
+    def close(self) -> None:
+        if self.encoder:
+            self.encoder.stdin.close()
+            if self.encoder.wait(timeout=300):
+                raise RuntimeError("The video part could not be written")
+
+
+def _handler(desk: Desk):
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def _answer(self, status: int, body: bytes = b"", kind: str = "text/plain") -> None:
+            self.send_response(status)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):  # noqa: N802
+            path = find_file(desk.work, urlparse(self.path).path)
+            if path is None:
+                self._answer(404)
+            else:
+                self._answer(200, path.read_bytes(), TYPES.get(path.suffix, "application/octet-stream"))
+
+        def do_POST(self):  # noqa: N802
+            url, data = urlparse(self.path), self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            try:
+                if url.path == "/frame":
+                    desk.add_frame(data)
+                elif url.path == "/save":
+                    name = parse_qs(url.query).get("name", [""])[0]
+                    if not re.fullmatch(r"[\w-]+\.(png|jpg|wav)", name):
+                        return self._answer(400)
+                    (desk.out / name).write_bytes(data)
+                elif url.path == "/done":
+                    desk.done.set()
+                elif url.path == "/failed":
+                    desk.failed = data.decode("utf-8", "replace")[:2000]
+                    desk.done.set()
+                else:
+                    return self._answer(404)
+            except Exception as error:  # noqa: BLE001
+                desk.failed = f"{type(error).__name__}: {error}"
+                desk.done.set()
+                return self._answer(500)
+            return self._answer(200)
+
+        def log_message(self, *_):
+            pass
+
+    return Handler
+
+
+def find_file(work: Path, name: str) -> Path | None:
+    """The story and its voices come from the work folder, everything else from the studio; nothing outside them."""
+    name = name.lstrip("/") or "daily.html"
+    folder = work if name == "daily.json" or name.startswith("voice/") else STUDIO
+    path = (folder / name).resolve()
+    return path if path.is_relative_to(folder.resolve()) and path.is_file() else None
+
+
+def play(query: str, desk: Desk, longest: int) -> None:
+    """Opens the studio page and waits until it says it is done."""
+    chrome = next(filter(None, map(shutil.which, CHROMES)), None)
+    if not chrome:
+        raise RuntimeError("Chrome was not found")
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _handler(desk))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    started = time.monotonic()
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+        browser = subprocess.Popen([
+            chrome, "--headless=new", "--no-sandbox", "--no-first-run", "--disable-dev-shm-usage", "--mute-audio",
+            "--disable-background-timer-throttling", "--disable-renderer-backgrounding",
+            "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist",
+            "--window-size=600,900", f"--user-data-dir={profile}",
+            f"http://127.0.0.1:{server.server_address[1]}/daily.html?{query}"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            while not desk.done.wait(2):
+                now = time.monotonic()
+                if browser.poll() is not None:
+                    raise RuntimeError(f"Chrome closed by itself after {desk.frames} pictures")
+                if now - desk.last > STUCK_AFTER or now - started > longest:
+                    raise RuntimeError(f"The studio stopped answering after {desk.frames} pictures")
+        finally:
+            browser.terminate()
+            try:
+                browser.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                browser.kill()
+            server.shutdown()
+    if desk.failed:
+        raise RuntimeError(f"The studio reported a problem: {desk.failed}")
+
+
+def _twice(job) -> None:
+    """A browser that hangs or crashes gets one fresh start."""
+    try:
+        job()
+    except RuntimeError as error:
+        print(f"{error}; starting again once")
+        job()
+
+
+def draw(work: Path, part: int, of: int, out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+
+    def job():
+        video, started = out / f"part-{part:02d}.mp4", time.monotonic()
+        desk = Desk(work, out, video)
+        try:
+            play(f"job=frames&part={part}&of={of}", desk, longest=50 * 60)
+        finally:
+            desk.close()
+        seconds = time.monotonic() - started
+        print(f"Part {part + 1} of {of}: {desk.frames} pictures in {seconds:.0f}s "
+              f"({seconds / max(1, desk.frames):.2f}s each)")
+        if not desk.frames:
+            raise RuntimeError("No pictures were drawn")
+
+    _twice(job)
+
+
+def sound(work: Path, out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+
+    def job():
+        play("job=sound", Desk(work, out, None), longest=15 * 60)
+        if not (out / "sound.wav").is_file():
+            raise RuntimeError("No sound was made")
+
+    _twice(job)
+    print(f"Sound made: {(out / 'sound.wav').stat().st_size / 1e6:.1f} MB")
+
+
+# ---------- joining and checking ----------
+def _run(*command: str) -> str:
+    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    if result.returncode:
+        raise RuntimeError(f"{command[0]} failed: {result.stderr.strip()[-800:]}")
+    return result.stdout + result.stderr
+
+
+def join(parts: Path, video: Path) -> None:
+    pieces = sorted(parts.glob("part-*.mp4"))
+    numbers = [int(piece.stem.split("-")[1]) for piece in pieces]
+    if not pieces or numbers != list(range(len(pieces))):
+        raise RuntimeError(f"Picture parts are missing: only {numbers} arrived")
+    listing = parts / "parts.txt"
+    listing.write_text("".join(f"file '{piece.resolve().as_posix()}'\n" for piece in pieces), encoding="utf-8")
+    video.parent.mkdir(parents=True, exist_ok=True)
+    _run("ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing), "-i",
+         str(parts / "sound.wav"), "-map", "0:v", "-map", "1:a", "-r", str(config.FPS), "-c:v", "libx264", "-preset",
+         "medium", "-crf", "19", "-maxrate", "14M", "-bufsize", "28M", "-pix_fmt", "yuv420p", "-colorspace", "bt709",
+         "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-c:a", "aac", "-b:a", "192k",
+         "-ar", "48000", "-shortest", "-movflags", "+faststart", str(video))
+
+
+def faults(probe: dict, log: str) -> list[str]:
+    """What is wrong with a finished video, from ffprobe's numbers and ffmpeg's black, silence and loudness filters."""
+    streams = {stream["codec_type"]: stream for stream in probe["streams"]}
+    picture, issues = streams.get("video", {}), []
+    if "audio" not in streams or (picture.get("width"), picture.get("height")) != (config.WIDTH, config.HEIGHT):
+        issues.append(f"wrong size or no sound: {picture.get('width')}x{picture.get('height')}")
+    seconds = float(probe["format"]["duration"])
+    if not config.SOCIETY_SECONDS[0] <= seconds <= config.SOCIETY_SECONDS[1]:
+        issues.append(f"{seconds:.0f} seconds long")
+    lengths = [float(stream["duration"]) for stream in streams.values() if stream.get("duration")]
+    if len(lengths) == 2 and abs(lengths[0] - lengths[1]) > .4:
+        issues.append(f"picture and sound differ by {abs(lengths[0] - lengths[1]):.1f}s")
+    black = sum(float(value) for value in re.findall(r"black_duration:([\d.]+)", log))
+    if black > .5:
+        issues.append(f"{black:.1f}s of black pictures")
+    if any(float(value) > 2 for value in re.findall(r"silence_duration: ([\d.]+)", log)):
+        issues.append("a long silence")
+    loudness = re.search(r"mean_volume: (-?[\d.]+) dB", log)
+    if not loudness or not -26 <= float(loudness[1]) <= -9:
+        issues.append(f"loudness {loudness[1] if loudness else 'unknown'} dB")
+    return issues
+
+
+def check(video: Path) -> float:
+    probe = json.loads(_run("ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(video)))
+    log = _run("ffmpeg", "-hide_banner", "-nostats", "-i", str(video), "-vf", "blackdetect=d=0.2:pix_th=0.06", "-af",
+               "silencedetect=n=-45dB:d=1,volumedetect", "-f", "null", "-")
+    issues = faults(probe, log)
+    if issues:
+        raise RuntimeError("The finished video failed its checks: " + "; ".join(issues))
+    return float(probe["format"]["duration"])
+
+
+# ---------- the three jobs ----------
+def write(work: Path, kind: str = "", dry_run: bool = False) -> None:
+    import requests
+
+    from . import dub, society, strategy
+    from . import youtube as youtube_api
+    from .run import USER_AGENT, track
+
+    moment, entries = history.now(), history.load()
+    session = requests.Session()
+    session.headers["User-Agent"] = USER_AGENT
+    youtube = youtube_api.service()
+    youtube_api.check_channel(youtube)
+    if dry_run:  # a trial leaves the channel's records alone
+        plan = strategy.load()
+    else:
+        track(youtube, entries, moment)
+        plan = strategy.review_if_due(session, youtube, entries, moment)
+    story = society.create(session, youtube, entries, plan, kind=kind)
+    story = dub.perform(story, work / "voice")
+    (work / "daily.json").write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("\n".join(f"  {line['who']}: {line['text']}" for line in story["lines"]))
+
+
+def post(work: Path, parts: Path, upload: bool) -> None:
+    story = json.loads((work / "daily.json").read_text(encoding="utf-8"))
+    moment = history.now()
+    video = config.OUTPUT_DIR / f"cartoon-{moment:%Y%m%d-%H%M}.mp4"
+    join(parts, video)
+    seconds = check(video)
+    video.with_suffix(".json").write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
+    thumb = video.with_name(video.stem + "-thumb.jpg")
+    _run("ffmpeg", "-y", "-loglevel", "error", "-ss", "1.4", "-i", str(video), "-frames:v", "1", "-q:v", "3", str(thumb))
+    print(f"Finished {video.name} ({seconds:.1f}s, {video.stat().st_size / 1e6:.0f} MB): {story['title']}")
+    if not upload:
+        return
+
+    from . import youtube as youtube_api
+
+    entries = history.load()
+    allowed, reason = history.can_upload(entries, moment)
+    if not allowed:  # another run was faster
+        print(f"Not uploaded: {reason}")
+        return
+    youtube = youtube_api.service()
+    youtube_api.check_channel(youtube)
+    publish_at = youtube_api.go_live_time(history.now())
+    video_id = youtube_api.upload(youtube, story, video, publish_at)
+    history.record(entries, moment, story, video_id)
+    print(f"Uploaded: https://www.youtube.com/shorts/{video_id}"
+          + (f" (private until it goes public at {publish_at:%d %b %I:%M %p} India time)" if publish_at else ""))
+    youtube_api.set_thumbnail(youtube, video_id, thumb)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="Make one 3D society Short")
+    steps = parser.add_subparsers(dest="step", required=True)
+    one = steps.add_parser("write")
+    one.add_argument("work", type=Path)
+    one.add_argument("--kind", default="")
+    one.add_argument("--trial", action="store_true")
+    two = steps.add_parser("draw")
+    two.add_argument("work", type=Path)
+    two.add_argument("part", type=int)
+    two.add_argument("of", type=int)
+    two.add_argument("out", type=Path)
+    three = steps.add_parser("sound")
+    three.add_argument("work", type=Path)
+    three.add_argument("out", type=Path)
+    four = steps.add_parser("post")
+    four.add_argument("work", type=Path)
+    four.add_argument("parts", type=Path)
+    four.add_argument("--upload", action="store_true")
+    args = parser.parse_args(argv)
+    if args.step == "write":
+        write(args.work, args.kind, args.trial)
+    elif args.step == "draw":
+        draw(args.work, args.part, args.of, args.out)
+    elif args.step == "sound":
+        sound(args.work, args.out)
+    else:
+        post(args.work, args.parts, args.upload)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

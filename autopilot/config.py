@@ -63,7 +63,7 @@ SPAM_HASHTAGS = {"viral", "viralvideo", "viralshorts", "trending", "trend", "fyp
 # Search tags that say nothing about the video (compared without spaces): the spam hashtags plus "shorts" itself
 SPAM_TAGS = SPAM_HASHTAGS | {"shorts", "short", "entertainment", "video", "funnyvideo", "comedyshorts"}
 # Always-on search phrases, added after the story's own tags while there is room
-BASE_TAGS = ("toon dhamaka", "desi comedy cartoon", "hindi funny cartoon", "office comedy hindi")
+BASE_TAGS = ("toon dhamaka", "desi comedy cartoon", "hindi funny cartoon", "3d cartoon hindi")
 TRACK_DAYS = 7  # Each Short's views, likes and comments are recorded every day for its first 7 days
 REPEAT_SIMILARITY = 0.6
 # The review runs every day (the user does not want to wait a week): it judges every Short that is at least
@@ -146,10 +146,27 @@ ACTIONS = ("idle", "jump", "shake", "walk_in", "squash", "facepalm", "wave", "da
 GAGS = ("none", "chappal", "dramatic_zoom", "launch", "lightning", "soul_out")
 CARD_KINDS = ("none", "tip", "steps", "number", "wrong_right", "word")
 
+# The 3D society series (from 25 Dec 2026, society.py and film.py): the owner approved switching the daily videos to it.
+# Its hashtags must be true for a 3D cartoon, so not "2DAnimation".
+SOCIETY_HASHTAGS = ("HindiCartoon", "Cartoon", "CartoonShorts", "CartoonVideo", "Animation", "HindiAnimation",
+                    "3DAnimation", "HindiStory", "HindiKahani")
+SOCIETY_SECONDS = (30, 110)
+
 # The series. They rotate, and the daily review shows the ones that work more often.
 # Every episode is a STORY first (our own numbers: comedy stories got ~1,000 views, plain lessons got under 60);
 # the series only decides what life problem the story is about.
 PILLARS = {
+    # A study on 24 Dec 2026 showed what very viral 3D Hindi Shorts share: a danger everybody knows, many short shots,
+    # a voice for every character, and something useful at the end. Our own characters, stories and pictures.
+    "society": {
+        "label": "Dhamaka Heights",
+        "about": "short 3D films about one housing society: an everyday danger or a silly family fight, one lovable "
+                 "person doing the worst possible thing, someone clever saving the day, a funny twist, and three true "
+                 "safety rules.",
+        "hashtags": ("#DhamakaHeights",),
+        "note": "Kahani kalpanik hai. Emergency mein 112 par call karein.",
+        "formats": ("society_danger", "society_comedy"),
+    },
     # The horror series (from 14 Dec 2026). A study of Hindi Shorts that day: comedy cartoons are crowded (RB toons,
     # 53K subscribers, now 1-3K views a Short; our own comedy got 100-1,500), while AI-illustrated Hindi horror
     # stories break out even on brand-new channels: "Hindi horror shorts part 1" (Clipnova, 6K subscribers) 5.6M
@@ -332,6 +349,9 @@ HORROR_FORMATS = ("first_person_horror", "horror_twist", "bhoot_comedy")
 # watch them to the end and replay them, which is what makes YouTube push a Short. Every GAG_EVERY-th comedy
 # Short is one; the others stay 25-30 second stories.
 GAG_FORMAT = "quick_gag"
+SOCIETY_FORMATS = ("society_danger", "society_comedy")  # only for the 3D society series
+FORMATS["society_danger"] = "A 3D society story: an everyday danger, a funny fight about it, the right way out."
+FORMATS["society_comedy"] = "A 3D society story: a family fight about one thing on the table, with a twist."
 FORMATS[GAG_FORMAT] = ("A 10 to 15 second quick gag: ONE instantly relatable desi situation, set up in the first "
                        "second, one escalation at most, and a punchline (a line or a big visual reaction) by "
                        "second 10. No lesson, no backstory, nothing to explain.")

@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Studio</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&display=block" rel="stylesheet">
+<style>body{margin:0;background:#15161d;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js"}}</script>
+<script type="module">
+import { Show, layout, W, H } from './show.js';
+import { loadVoices, heard, mix } from './sound.js';
+import { makeMovie } from './movie.js';
+const story = await (await fetch('story.json')).json();
+await document.fonts.load('800 60px "Baloo 2"', 'AB').catch(() => {});
+if (story.lines.some(l => !l.cut)) throw new Error('some lines have no recording yet');
+await loadVoices(story); layout(story, heard);
+const loud = (l, x) => l.curve[Math.min(l.curve.length - 1, Math.max(0, Math.round(x * 100)))] || 0;
+const show = window.show = new Show(story, loud); window.story = story;
+const view = document.createElement('canvas'), g = view.getContext('2d'); document.body.appendChild(view);
+window.one = (t, h = 900) => { view.height = h; view.width = Math.round(h * W / H); show.draw(t); g.drawImage(show.canvas, 0, 0, view.width, view.height); return t; };
+window.sheet = (times, cols = 6, w = 200) => { const h = Math.round(w * H / W); view.width = cols * w; view.height = Math.ceil(times.length / cols) * h; times.forEach((t, i) => { show.draw(t); const x = (i % cols) * w, y = Math.floor(i / cols) * h; g.drawImage(show.canvas, x, y, w, h); g.fillStyle = '#000b'; g.fillRect(x, y, 40, 16); g.fillStyle = '#ff0'; g.font = '12px sans-serif'; g.fillText(t.toFixed(2), x + 4, y + 12); }); return times.length; };
+window.sound = () => mix(story, show.shots);
+window.film = async (name = 'society-demo.mp4') => { const t0 = performance.now(); window.state = 'sound'; const movie = await makeMovie(show, await sound(), story.end, p => { window.state = 'drawing ' + Math.round(p * 100) + '%'; }); window.state = 'saving'; const r = await fetch('/save?name=' + name, { method: 'POST', body: movie }); window.state = 'done ' + r.status + ' ' + (movie.size / 1e6).toFixed(1) + ' MB in ' + Math.round((performance.now() - t0) / 1000) + ' s'; };
+one(1.2); document.title = 'ready ' + story.end.toFixed(1) + 's';
+</script>

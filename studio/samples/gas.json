@@ -1,0 +1,23 @@
+{
+  "kind": "gas",
+  "title": "Kitchen se gas ki badbu aayi aur Papa switch dabane chale 😱",
+  "hook": ["KITCHEN MEIN", "GAS LEAK! 😱"],
+  "question": "SWITCH DABAOGE?",
+  "options": ["PANKHA CHALU", "KHIDKI KHOLO"],
+  "recap": [{"word": 5, "text": "SWITCH MAT CHHUO", "icon": "✋"}, {"word": 9, "text": "REGULATOR BAND, KHIDKI KHOLO", "icon": "🪟"}, {"word": 15, "text": "BAHAR SE 1906 MILAO", "icon": "📞"}],
+  "lines": [
+    {"id": 1, "beat": "hook", "who": "papa", "voice": "अरे! ये कैसी बदबू है? रुको, पंखा चालू करता हूँ!", "text": "Arre! Yeh kaisi badbu hai? Ruko, pankha chalu karta hoon!", "face": "angry", "act": "fan", "to": "mummy", "others": "worried"},
+    {"id": 2, "beat": "stop", "who": "zoya", "voice": "अंकल नहीं! स्विच मत छूना!", "text": "Uncle nahi! Switch mat chhuna!", "face": "shocked", "act": "stop", "to": "papa", "others": "shocked", "sticker": "RUKO!"},
+    {"id": 3, "beat": "talk", "who": "papa", "voice": "पंखे से बदबू बाहर जाएगी ना!", "text": "Pankhe se badbu bahar jaayegi na!", "face": "smug", "act": "explain", "to": "zoya", "others": "angry"},
+    {"id": 4, "beat": "talk", "who": "zoya", "voice": "ये गैस है अंकल! एक छोटी सी चिंगारी... और किचन गया!", "text": "Yeh gas hai uncle! Ek chhoti si chingaari... aur kitchen gaya!", "face": "angry", "act": "point", "to": "danger", "others": "scared"},
+    {"id": 5, "beat": "talk", "who": "mummy", "voice": "मैंने तो बस चाय चढ़ाई थी!", "text": "Maine toh bas chai chadhai thi!", "face": "worried", "act": "explain", "to": "zoya", "others": "angry"},
+    {"id": 6, "beat": "worse", "who": "kabir", "voice": "दीदी... मेरा सिर घूम रहा है!", "text": "Didi... mera sir ghoom raha hai!", "face": "scared", "act": "faint", "to": "zoya", "others": "shocked"},
+    {"id": 7, "beat": "talk", "who": "papa", "voice": "तो लाइटर जला के देखूँ, कहाँ से आ रही है?", "text": "Toh lighter jala ke dekhun, kahan se aa rahi hai?", "face": "happy", "act": "think", "to": "zoya", "others": "shocked", "sticker": "LIGHTER?!"},
+    {"id": 8, "beat": "climax", "who": "zoya", "voice": "अंकल! आप घर उड़ाओगे क्या? सब बाहर निकलो!", "text": "Uncle! Aap ghar udaoge kya? Sab bahar niklo!", "face": "angry", "act": "shout", "to": "papa", "others": "scared", "sticker": "BAHAR!"},
+    {"id": 9, "beat": "fix", "who": "zoya", "voice": "पहले रेगुलेटर बंद! अब खिड़की खोलो, जल्दी!", "text": "Pehle regulator band! Ab khidki kholo, jaldi!", "face": "firm", "act": "point", "to": "mummy", "others": "worried"},
+    {"id": 10, "beat": "twist", "who": "mummy", "voice": "देखा? मेरी नाक घर का सबसे अच्छा अलार्म है!", "text": "Dekha? Meri naak ghar ka sabse achha alarm hai!", "face": "smug", "act": "hips", "to": "papa", "others": "laugh"},
+    {"id": 11, "beat": "recap", "who": "zoya", "voice": "याद रखना! गैस की बदबू आए, तो स्विच मत छुओ। रेगुलेटर बंद करो, खिड़की खोलो, और बाहर जाकर उन्नीस सौ छह मिलाओ!", "text": "Yaad rakhna! Gas ki badbu aaye, toh switch mat chhuo. Regulator band karo, khidki kholo, aur bahar jaakar 1906 milao!", "face": "firm", "act": "point", "to": "viewer", "others": "happy"},
+    {"id": 12, "beat": "ask", "who": "zoya", "voice": "सच बताना, आप पहले क्या करते? पंखा चलाते, या खिड़की खोलते?", "text": "Sach batana, aap pehle kya karte? Pankha chalate, ya khidki kholte?", "face": "happy", "act": "explain", "to": "viewer", "others": "happy"},
+    {"id": 13, "beat": "end", "who": "papa", "voice": "मैं तो... अब से चाय बाहर पीऊँगा!", "text": "Main toh... ab se chai bahar piyunga!", "face": "worried", "act": "explain", "to": "viewer", "others": "laugh"}
+  ]
+}

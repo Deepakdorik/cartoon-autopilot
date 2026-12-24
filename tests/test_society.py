@@ -1,0 +1,259 @@
+"""Checks for the 3D society Shorts: the facts, the story rules, the voice cutting and the studio's desk."""
+import json
+import random
+import re
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+from unittest import mock
+
+import numpy as np
+
+from autopilot import config, dub, film, history, quality, society, youtube
+from autopilot.situations import ALL, COMEDY, DANGERS, OPENERS, PEOPLE, REMEMBER, VOICES
+
+STAGE = (config.ROOT / "studio" / "daily.js").read_text(encoding="utf-8")
+PEOPLE_KIT = (config.ROOT / "studio" / "people.js").read_text(encoding="utf-8")
+CAST = {"hero": "papa", "smart": "zoya", "cast": ["papa", "zoya", "mummy", "kabir"]}
+
+
+def line(beat, who, voice, text, **more):
+    return {"beat": beat, "who": who, "voice": voice, "text": text, "style": "loud, funny", "face": "angry",
+            "act": "point", "to": "danger", "others": "shocked", "hold": "none", "sticker": "", **more}
+
+
+def draft():
+    talk = ("अरे इतनी छोटी सी बात पर इतना शोर क्यों मचा रही हो", "Arre itni chhoti si baat par itna shor kyun macha rahi ho")
+    return {
+        "topic": "Papa wants to switch on the fan during a gas leak but Zoya stops him and mummy's nose is the alarm.",
+        "title": "Papa kitchen mein switch dabane hi wale the 😱", "hook_top": "Kitchen mein", "hook_big": "Gas leak!",
+        "description": "Papa ko lagta hai sab control mein hai.\nPar kitchen kuch aur bol raha hai.",
+        "tags": ["gas leak comedy", "papa comedy"], "hashtags": ["#PapaComedy", "#DesiFamily", "#GasLeak"],
+        "lines": [
+            line("hook", "papa", "रुको, पंखा चालू करता हूँ!", "Ruko, pankha chalu karta hoon!"),
+            line("stop", "zoya", "अंकल नहीं! स्विच मत छूना!", "Uncle nahi! Switch mat chhuna!", sticker="ruko!"),
+            line("talk", "papa", *talk), line("talk", "mummy", *talk), line("talk", "kabir", *talk),
+            line("worse", "kabir", *talk), line("climax", "zoya", *talk), line("fix", "zoya", *talk),
+            line("twist", "mummy", *talk),
+            line("end", "papa", "अब से चाय बाहर पीऊँगा!", "Ab se chai bahar piyunga!"),
+        ],
+    }
+
+
+class Facts(unittest.TestCase):
+    def test_the_studio_can_draw_every_kind_and_every_person(self):
+        for kind in ALL:
+            self.assertRegex(STAGE, rf"\b{kind}: \{{ place:", kind)
+        for name in set(PEOPLE) - {"fraud", "chor"} | {"tall", "short"}:  # the fraud is only a face on a phone
+            self.assertRegex(PEOPLE_KIT, rf"\n\s+{name}: \{{ name:")
+        self.assertEqual(set(PEOPLE), set(VOICES))
+        self.assertEqual(len(set(VOICES.values())), len(VOICES))
+        self.assertEqual(set(society.ORDER), set(DANGERS))
+
+    def test_every_face_and_move_exists_in_the_studio(self):
+        for act in society.ACTS[1:]:
+            self.assertIn(f"case '{act}'", STAGE)
+        for face in society.FACES:
+            self.assertRegex(PEOPLE_KIT, rf"\b{face}: \[")
+
+    def test_rules_are_short_true_to_their_text_and_spoken_in_devanagari(self):
+        for kind, facts in DANGERS.items():
+            self.assertEqual(len(facts["rules"]), 3, kind)
+            for voice, text, card, icon in facts["rules"]:
+                self.assertNotRegex(voice, r"[A-Za-z0-9]")
+                self.assertIsNone(quality.DEVANAGARI.search(text + card))
+                self.assertLessEqual(len(card), 28, card)
+                self.assertTrue(icon)
+                if not re.search(r"\d", text):
+                    self.assertEqual(len(voice.split()), len(text.split()), text)
+        for kind, facts in ALL.items():
+            self.assertTrue(all(len(question) <= 22 for question in facts["question"]), kind)
+            self.assertTrue(all(len(option[0]) <= 17 for option in facts["options"]), kind)
+
+    def test_the_emergency_numbers(self):
+        shown = {kind: " ".join(rule[1] for rule in facts["rules"]) for kind, facts in DANGERS.items()}
+        for kind, number in (("gas", "1906"), ("scam", "1930"), ("otp", "1930"), ("fire", "101"), ("smoke", "101"),
+                             ("door", "112")):
+            self.assertEqual(re.findall(r"\d+", shown[kind]), [number], kind)
+
+
+class Stories(unittest.TestCase):
+    def test_two_dangers_then_a_comedy_and_no_kind_twice_in_a_row(self):
+        entries, kinds = [], []
+        for number in range(18):
+            kind = society.pick_kind(entries)
+            people = society.pick_people(kind, entries, random.Random(number))
+            self.assertTrue(3 <= len(people["cast"]) == len(set(people["cast"])) <= 4)
+            self.assertNotEqual(people["hero"], people["smart"])
+            entries.append({"situation": kind, "hero": people["hero"], "smart": people["smart"], "topic": "t"})
+            kinds.append(kind)
+        self.assertEqual([kind in COMEDY for kind in kinds], [False, False, True] * 6)
+        self.assertEqual(len(set(kinds[:3] + kinds[3:15])), 15)
+
+    def test_a_good_draft_passes_and_mistakes_are_named(self):
+        story = society.tidy(draft())
+        self.assertEqual(society.problems(story, CAST), [])
+        self.assertEqual((story["hook_big"], story["lines"][1]["sticker"]), ("GAS LEAK!", "RUKO!"))
+        for change, words in ((lambda s: s["lines"].pop(1), "beats "),
+                              (lambda s: s["lines"][0].update(who="mummy"), "people"),
+                              (lambda s: s["lines"][3].update(voice="call करो 112 पर"), "Devanagari"),
+                              (lambda s: s["lines"][3].update(text="bahut hi alag"), "must match"),
+                              (lambda s: s["lines"][3].update(text=s["lines"][3]["text"].replace("Arre", "1906")), "phone"),
+                              (lambda s: s.update(title="Shocking gas leak 100% sach"), "clickbait"),
+                              (lambda s: s.update(topic="Jethalal has a gas leak"), "somebody else")):
+            wrong = society.tidy(draft())
+            change(wrong)
+            self.assertIn(words, "; ".join(society.problems(wrong, CAST)))
+
+    def test_the_finished_script_teaches_our_rules_and_asks_our_question(self):
+        story = society.finish(society.tidy(draft()), "gas", CAST, random.Random(1))
+        beats = [item["beat"] for item in story["lines"]]
+        self.assertEqual(beats[-4:], ["twist", "recap", "ask", "end"])
+        recap = story["lines"][-3]
+        shown = recap["text"].split()
+        self.assertEqual([shown[item["word"]] for item in story["recap"]], ["Switch", "Regulator", "Bahar"])
+        self.assertIn("1906", shown)
+        self.assertEqual([item["id"] for item in story["lines"]], list(range(1, len(beats) + 1)))
+        self.assertNotIn("hold", story["lines"][0])
+        comedy = society.finish(society.tidy(draft()), "samosa", CAST, random.Random(1))
+        self.assertNotIn("recap", comedy)
+        self.assertEqual(comedy["meter"], "DRAMA")
+
+    def test_added_lines_are_clean(self):
+        for voice, text in (*OPENERS, *REMEMBER):
+            self.assertNotRegex(voice, r"[A-Za-z0-9]")
+            self.assertEqual(len(voice.split()), len(text.split()), text)
+
+    def test_the_upload_carries_the_series_and_the_history_remembers_the_kind(self):
+        story = {**society.finish(society.tidy(draft()), "gas", CAST, random.Random(1)), "viral_hashtags": []}
+        body = youtube.build_body(story)
+        self.assertIn("#DhamakaHeights", body["snippet"]["description"])
+        self.assertIn("112", body["snippet"]["description"])
+        entries = []
+        with tempfile.TemporaryDirectory() as folder:
+            history.record(entries, history.now(), story, "abc", Path(folder) / "history.json")
+        self.assertEqual((entries[0]["situation"], entries[0]["hero"], entries[0]["smart"]), ("gas", "papa", "zoya"))
+        self.assertTrue(set(history.formats_for("comedy")).isdisjoint(config.SOCIETY_FORMATS))
+
+    def test_a_weak_story_is_improved_and_the_pass_mark_holds(self):
+        scores = [6, 6, 8]
+        good = {field: 0 for field in society.brain.VIRAL_FIELDS}
+
+        def answer(_session, prompt, schema, _system):
+            if schema is society.STORY_SCHEMA:
+                asked.append("came close" in prompt)
+                return draft()
+            score = scores.pop(0)
+            return {**{field: score for field in good}, "safe_and_original": True, "fixes": ["louder"], "misspelled": []}
+
+        asked = []
+        with mock.patch.object(society.gemini, "ask", answer), \
+                mock.patch.object(society, "pick_people", lambda *_: CAST), mock.patch("builtins.print"):
+            story = society.create(None, None, [], kind="gas", seed=3)
+            self.assertEqual((story["score"], asked), (8, [False, True, False]))
+            scores[:] = [6, 6, 6]
+            with self.assertRaises(RuntimeError):
+                society.create(None, None, [], kind="gas", seed=3)
+
+
+class Voices(unittest.TestCase):
+    LINES = ["रुको पंखा चालू करता हूँ", "अंकल नहीं स्विच मत छूना", "मैंने तो बस चाय चढ़ाई थी"]
+
+    def speech(self):
+        """Three spoken lines (tones), with pauses, and the words a listener would hear."""
+        rate, parts, words, at = dub.RATE, [np.zeros(int(.3 * dub.RATE))], [], .3
+        for text in self.LINES:
+            for word in text.split():
+                parts.append(.3 * np.sin(np.arange(int(.3 * rate)) / rate * 2 * np.pi * 200))
+                parts.append(np.zeros(int(.05 * rate)))
+                words.append([round(at, 2), round(at + .3, 2), word])
+                at += .35
+            parts.append(np.zeros(int(.6 * rate)))
+            at += .6
+        return np.concatenate(parts).astype(np.float32), words
+
+    def test_lines_are_cut_in_the_pauses(self):
+        sound, words = self.speech()
+        cuts, average, worst = dub.cut(sound, self.LINES, words)
+        self.assertGreater(worst, .95)
+        self.assertGreater(average, .95)
+        starts, at = [], .3
+        for text in self.LINES:
+            starts.append(at)
+            at += .35 * len(text.split()) + .6
+        for (start, end), wanted, text in zip(cuts, starts, self.LINES):
+            self.assertAlmostEqual(start, wanted - .05, delta=.04)
+            self.assertAlmostEqual(end, wanted + .35 * len(text.split()) - .05 + .09, delta=.06)
+        again, _, _ = dub.cut(sound, self.LINES, [])  # nothing heard: the long pauses are enough
+        self.assertEqual(again, cuts)
+
+    def test_misheard_words_still_find_their_line(self):
+        sound, words = self.speech()
+        words[1][2], words[6][2] = "पंका", "स्विछ"
+        self.assertEqual(len(dub.cut(sound, self.LINES, words)[0]), 3)
+        wrong = [[start, end, "क"] for start, end, _ in words]
+        self.assertLess(dub.cut(sound, self.LINES, wrong)[2], dub.WORST_MATCH)
+
+    def test_pairs_and_swapped_voices(self):
+        self.assertEqual(dub.groups(["papa", "zoya", "mummy", "kabir"]), [["papa", "zoya"], ["kabir", "mummy"]])
+        self.assertEqual(dub.groups(["papa", "kabir", "guard"]), [["papa", "kabir"], ["guard"]])
+        hum = lambda hertz: .3 * np.sign(np.sin(np.arange(dub.RATE) / dub.RATE * 2 * np.pi * hertz))  # noqa: E731
+        lines, cuts = [{"who": "papa"}, {"who": "zoya"}], [(0, 1), (1, 2)]
+        self.assertAlmostEqual(dub.pitch(hum(120)), 120, delta=3)
+        self.assertFalse(dub.mixed_up(np.concatenate([hum(120), hum(220)]), cuts, lines))
+        self.assertTrue(dub.mixed_up(np.concatenate([hum(220), hum(120)]), cuts, lines))
+
+
+class Film(unittest.TestCase):
+    def test_the_desk_serves_only_the_studio_and_the_story(self):
+        with tempfile.TemporaryDirectory() as folder:
+            work, out = Path(folder) / "work", Path(folder) / "out"
+            (work / "voice").mkdir(parents=True)
+            out.mkdir()
+            (work / "daily.json").write_text("{}", encoding="utf-8")
+            desk = film.Desk(work, out, None)
+            server = ThreadingHTTPServer(("127.0.0.1", 0), film._handler(desk))
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            base = f"http://127.0.0.1:{server.server_address[1]}"
+            try:
+                self.assertEqual(urllib.request.urlopen(f"{base}/daily.json").read(), b"{}")
+                self.assertIn(b"daily.js", urllib.request.urlopen(f"{base}/daily.html?x=1").read())
+                for bad in ("/voice/../../secret.txt", "/../README.md", "/nothing.js"):
+                    with self.assertRaises(urllib.error.HTTPError):
+                        urllib.request.urlopen(base + bad)
+                urllib.request.urlopen(f"{base}/save?name=sound.wav", data=b"RIFF").read()
+                self.assertEqual((out / "sound.wav").read_bytes(), b"RIFF")
+                with self.assertRaises(urllib.error.HTTPError):
+                    urllib.request.urlopen(f"{base}/save?name=..%2Fbad.wav", data=b"x")
+                urllib.request.urlopen(f"{base}/failed", data=b"no lettering").read()
+                self.assertTrue(desk.done.is_set())
+                self.assertEqual(desk.failed, "no lettering")
+            finally:
+                server.shutdown()
+                server.server_close()
+
+    def test_a_missing_part_stops_the_video(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for number in (0, 2):
+                (Path(folder) / f"part-{number:02d}.mp4").write_bytes(b"x")
+            with self.assertRaisesRegex(RuntimeError, "missing"):
+                film.join(Path(folder), Path(folder) / "video.mp4")
+
+    def test_faulty_videos_are_caught(self):
+        probe = {"streams": [{"codec_type": "video", "width": 1080, "height": 1920, "duration": "60.0"},
+                             {"codec_type": "audio", "duration": "60.0"}], "format": {"duration": "60.0"}}
+        self.assertEqual(film.faults(probe, "mean_volume: -15.2 dB"), [])
+        for log, words in (("mean_volume: -40.0 dB", "loudness"), ("", "loudness"),
+                           ("black_duration:1.2 mean_volume: -15 dB", "black"),
+                           ("silence_duration: 3.1 mean_volume: -15 dB", "silence")):
+            self.assertIn(words, "; ".join(film.faults(probe, log)))
+        self.assertIn("seconds long", "; ".join(film.faults(
+            json.loads(json.dumps(probe).replace("60.0", "9.0")), "mean_volume: -15 dB")))
+
+
+if __name__ == "__main__":
+    unittest.main()
