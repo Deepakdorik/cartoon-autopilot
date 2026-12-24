@@ -25,7 +25,7 @@ jobs:
       - name: Record the voices
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python studio/voices.py studio/story.json preview
+        run: ONLY=3 python studio/voices.py studio/story.json preview
       - name: Find the word times
         continue-on-error: true
         run: python studio/voices.py listen preview

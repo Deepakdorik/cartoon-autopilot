@@ -10,7 +10,7 @@
     "aunty": "Pulcherrima",
     "chor": "Fenrir"
   },
-  "requests": [["papa", "pooja"], ["kabir", "mummy"], ["aunty", "chor"]],
+  "requests": [["papa", "pooja"], ["kabir", "mummy"], ["aunty"], ["chor"]],
   "lines": [
     {"id": 1, "who": "papa", "style": "annoyed and loud, comic", "voice": "अरे! फिर लाइट गई! रुको, बाहर मेन स्विच देखता हूँ।", "text": "Arre! Phir light gayi! Ruko, bahar main switch dekhta hoon."},
     {"id": 2, "who": "pooja", "style": "shouting urgently, alarmed", "voice": "पापा नहीं! दरवाज़ा मत खोलो!", "text": "Papa nahi! Darwaza mat kholo!"},

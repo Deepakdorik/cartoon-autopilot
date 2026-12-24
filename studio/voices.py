@@ -26,6 +26,10 @@ def record(lines: list, voices: dict) -> bytes:
                 "annotations": [{"type": "speech_metadata", "speaker": line["who"], "style": line["style"]}]}
                for line in lines]
     speech = {"speakers": [{"speaker": who, "voice": voices[who]} for who in people]}
+    if len(people) == 1:  # one character alone: a simpler request, and never the wrong voice
+        speech = [{"voice": voices[people[0]]}]
+        for item in content:
+            del item["annotations"][0]["speaker"]
     headers = {"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"}
     reply = errors.call_models(lambda model: requests.post(URL, headers=headers, timeout=300, json={
         "model": model,
