@@ -1277,7 +1277,7 @@
       "views": 9,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-24T19:50+05:30"
+      "checked": "2026-12-24T20:24+05:30"
     }
   },
   {
@@ -1327,7 +1327,7 @@
       "views": 19,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-24T19:50+05:30"
+      "checked": "2026-12-24T20:24+05:30"
     }
   },
   {
@@ -1372,7 +1372,7 @@
       "views": 29,
       "likes": 2,
       "comments": 0,
-      "checked": "2026-12-24T19:50+05:30"
+      "checked": "2026-12-24T20:24+05:30"
     }
   },
   {
@@ -1417,7 +1417,7 @@
       "views": 6,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-24T19:50+05:30"
+      "checked": "2026-12-24T20:24+05:30"
     }
   },
   {
@@ -1457,7 +1457,7 @@
       "views": 2,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-24T19:50+05:30"
+      "checked": "2026-12-24T20:24+05:30"
     }
   },
   {
@@ -1492,7 +1492,7 @@
       "views": 273,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-24T19:50+05:30"
+      "checked": "2026-12-24T20:24+05:30"
     }
   },
   {
@@ -1527,7 +1527,7 @@
       "views": 1091,
       "likes": 3,
       "comments": 0,
-      "checked": "2026-12-24T19:50+05:30"
+      "checked": "2026-12-24T20:24+05:30"
     }
   },
   {
@@ -1548,16 +1548,16 @@
         "comments": 0
       },
       "3": {
-        "views": 935,
+        "views": 936,
         "likes": 5,
         "comments": 0
       }
     },
     "stats": {
-      "views": 935,
+      "views": 936,
       "likes": 5,
       "comments": 0,
-      "checked": "2026-12-24T19:50+05:30"
+      "checked": "2026-12-24T20:24+05:30"
     }
   },
   {
@@ -1573,16 +1573,16 @@
     "news_url": "",
     "daily": {
       "1": {
-        "views": 778,
+        "views": 809,
         "likes": 6,
         "comments": 0
       }
     },
     "stats": {
-      "views": 778,
+      "views": 809,
       "likes": 6,
       "comments": 0,
-      "checked": "2026-12-24T19:50+05:30"
+      "checked": "2026-12-24T20:24+05:30"
     }
   },
   {
@@ -1594,6 +1594,31 @@
     "sequel_of": "",
     "title": "Zoya ki voice typing ne lagwa di class 🙈",
     "video_id": "z9KgRPTiorM",
+    "sources": [],
+    "news_url": "",
+    "daily": {
+      "1": {
+        "views": 0,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "checked": "2026-12-24T20:24+05:30"
+    }
+  },
+  {
+    "date": "2026-12-24",
+    "slot": "evening",
+    "topic": "Zoya tries to fake a fever with a hot cup photo in the family group, but a reflection exposes her trick and leads to a delete button blunder.",
+    "format": "inner_voice",
+    "pillar": "comedy",
+    "sequel_of": "",
+    "title": "Zoya ne bhej di fake bukhar wali photo 🙈",
+    "video_id": "M87ztEYFDe4",
     "sources": [],
     "news_url": ""
   }
