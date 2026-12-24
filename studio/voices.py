@@ -56,15 +56,26 @@ def main(story_path: str, folder: str) -> None:
         print("saved", path, path.stat().st_size)
         time.sleep(8)
 
+
+def listen(folder: str) -> None:
+    """Find when each word is spoken (runs after the recordings are safely saved)."""
+    import numpy as np
     from faster_whisper import WhisperModel
+
     model = WhisperModel("medium", device="cpu", compute_type="int8")
-    for path in sorted(out.glob("voice-*.wav")):
-        segments, _ = model.transcribe(str(path), language="hi", word_timestamps=True, vad_filter=False,
-                                       condition_on_previous_text=False)
+    for path in sorted(Path(folder).glob("voice-*.wav")):
+        with wave.open(str(path), "rb") as audio:
+            rate, data = audio.getframerate(), np.frombuffer(audio.readframes(audio.getnframes()), np.int16)
+        sound = data.astype(np.float32) / 32768
+        sound = np.interp(np.arange(0, len(sound), rate / 16000), np.arange(len(sound)), sound).astype(np.float32)
+        segments, _ = model.transcribe(sound, language="hi", word_timestamps=True, condition_on_previous_text=False)
         words = [[round(w.start, 2), round(w.end, 2), w.word.strip()] for s in segments for w in s.words]
         path.with_suffix(".json").write_text(json.dumps(words, ensure_ascii=False), "utf-8")
         print(path.name, " ".join(w[2] for w in words))
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    if sys.argv[1] == "listen":
+        listen(sys.argv[2])
+    else:
+        main(*sys.argv[1:3])
