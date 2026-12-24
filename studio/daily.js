@@ -66,7 +66,7 @@ export class Daily extends Show {
     lines.forEach((l, i) => {
       const call = l.who === 'fraud', d = l.t1 - l.t0, from = i ? max(lines[i - 1].t1 + .02, l.t0 - .1) : 0;
       let list = { hook: ['open', 'wrong', 'close'], stop: ['smash', 'pair'], worse: turn++ % 2 ? ['close', 'thing', 'react'] : ['thing', 'close', 'react'], climax: ['thing', 'low', 'all'], fix: S.fix.group ? ['fix', 'thing', 'fix'] : l === fixes[0] ? ['fix', 'thing', 'close'] : ['med', 'react'], twist: ['close', 'react', 'pair'], recap: ['teach', 'all', 'teach'], ask: ['med', 'close'], end: ['close', 'med'] }[l.beat] || TALK[n.talk++ % TALK.length];
-      if (call) list = ['thing', 'react', 'thing']; if (l.show === 'thing' && list[0] !== 'thing') list = ['thing', ...list.filter(v => v !== 'thing')]; if (list[0] === last && list.length > 1) list = [list[1], list[0], ...list.slice(2)];
+      if (call) list = ['thing', 'react', 'thing']; if (l.show === 'thing' && list[0] !== 'thing') list = ['thing', ...list.filter(v => v !== 'thing')]; if (!call && list[0] === last && list.length > 1) list = [list[1], list[0], ...list.slice(2)];
       const many = min(list.length, max(1, floor((d + .55) / (CALM.has(l.beat) ? 2.3 : 1.05)))), cuts = [from]; for (let j = 1; j < many; j++) { const want = lerp(l.t0, l.t1, j / many + (j === 1 && l.beat === 'hook' ? .06 : 0)); cuts.push(l.words.reduce((b, w) => abs(w.a - want) < abs(b - want) ? w.a : b, want + 9)); }
       cuts.forEach((c, j) => { const a = j && c > cuts[j - 1] + .5 && c < l.t1 - .35 ? c : j ? null : c; if (a === null) return; shots.push({ from: a, view: list[j], line: l, seed: shots.length, whipped: j === 0 && i > 0 && ['stop', 'worse', 'recap', 'twist', 'end'].includes(l.beat) }); last = list[j]; });
     });
@@ -74,6 +74,7 @@ export class Daily extends Show {
   }
 
   level(t) { const c = this.curve; for (let i = 0; i < c.length - 1; i++) if (t < c[i + 1][0]) return lerp(c[i][1], c[i + 1][1], ease((t - c[i][0]) / (c[i + 1][0] - c[i][0]))); return c.at(-1)[1]; }
+  onCall(t) { return this.story.lines.some(l => l.who === 'fraud' && l.t1 > t); } // he may still be talking after the solution
   fixed(t) { return clamp((t - this.fixA) / max(.4, this.fixB - this.fixA)); }
   talk(who, t) { return super.talk(who === 'tall' ? 'chor' : who, t); }
 
@@ -159,7 +160,7 @@ export class Daily extends Show {
     const off = c => ({ p: [x + c.p[0], c.p[1], c.p[2]], look: [x + c.look[0], c.look[1], c.look[2]], fov: c.fov });
     if (call && view !== 'thing') { place = S.place; } if ((view === 'react' || view === 'pair') && !partner) view = 'low'; if (view === 'wrong' && S.thing) view = 'thing'; if (view === 'thing' && !S.thing && !S.crooks) view = 'low'; s.place = place;
     const o = { punch: 0, shake: 0 };
-    if (view === 'thing' && !(safe && l.beat !== 'fix')) {
+    if (view === 'thing' && (!safe || call || l.beat === 'fix')) {
       if (S.crooks) { s.place = 'corridor'; const c = s.seed % 2 ? { p: [20.5, 1.36, .7], look: [19.5, 1.15, -1.7], fov: 56 } : { p: [20.0, 1.5, -1.9], look: [19.98, 1.2, 0], fov: 92 }; s.cam = c; r = this.scenePeople(s, t, lt, d); o.cam = c; if (s.seed % 2) { r.people.tall = { at: [19.12, -1.4], turn: 1.95, face: 'sly', gaze: [19.75, 1.0, -1.75], pose: { crouch: .12, lean: .14, lW: [19.66, 1.05 - sin(t * 16) * .03, -1.84], lGrip: .8, r: [-.25, .95, .2] } }; o.turnOut = sin(t * 16) * .35 * k; } else { o.peep = pop(lt / .25); for (const n of ['tall', 'short']) if (r.people[n]) r.people[n].turn = n === 'tall' ? 2.8 : -2.8; } }
       else if (S.cut) { o.cam = { ...S.thing, p: [S.thing.p[0], S.thing.p[1], S.thing.p[2] - q * .18] }; r = { people: {}, hold: [] }; o.place = 'call'; }
       else { const far = S.thing2 && s.seed % 2 === 0, c = far ? this.around(off(S.thing2), [0, -.22, .2][s.seed % 3], 0) : this.around(off(S.thing), [0, -.5, .42, -.24][s.seed % 4], s.seed % 3 * .12); c.p = c.p.map((v, i) => lerp(v, c.look[i], .14 * ease(q))); s.place = S.place; s.cam = c; r = this.scenePeople(s, t, lt, d); o.cam = c; for (const [n, q] of Object.entries(r.people)) if (q.at[1] > c.look[2] - .05 || hypot(q.at[0] - c.p[0], q.at[1] - c.p[2]) < .8) delete r.people[n]; }
@@ -188,7 +189,7 @@ export class Daily extends Show {
     P.tube.material.emissiveIntensity = o.lights.tube || 0; P.cabin.material.emissiveIntensity = o.lights.cabin ?? 1.6; P.lamp.material.emissiveIntensity = 1 + 2 * (floor(t * 4) % 2); P.sofa.visible = !S.noSofa; P.sofa.position.set(-1.35, 0, -1.4); P.fridgeDoor.rotation.y = 0; P.fridgeLight.material.emissiveIntensity = 0;
     P.door.handle.rotation.z = S.crooks && !o.safe ? sin(t * 18) * .4 * max(0, o.k - .5) : 0; P.outDoor.handle.rotation.z = o.turnOut || 0; P.outDoor.hinge.rotation.y = S.open ? 1.75 : 0; P.door.bolt.position.x = -.86 - .07 * o.fix; P.lever.rotation.x = 2.6; P.liftLever.rotation.x = .1; P.liftL.position.x = -.41; P.liftR.position.x = .41; P.liftSign.material.emissiveIntensity = .8;
     if (G.blades) G.blades.rotation.z = t * 3; G.burner((i, n) => { const q = i / n * PI * 2; return S.burner && o.fix < .3 && { x: -.23 + cos(q) * .1, y: .13 + sin(t * 14 + i) * .008, z: sin(q) * .1, s: .07, h: .12, o: .8, c: 0x5aa8ff }; });
-    for (const [n, q] of Object.entries(G.things)) { const on = S.things.includes(n), here = n === 'call' ? at === 'call' : at === S.place; q.g.visible = on && here; if (q.g.visible) q.set(t, o.k, o.fix, n === 'call' ? this.talk('fraud', t)[0] : 0); }
+    for (const [n, q] of Object.entries(G.things)) { const on = S.things.includes(n), here = n === 'call' ? at === 'call' : at === S.place; q.g.visible = on && here; if (q.g.visible) q.set(t, o.k, n === 'call' && this.onCall(t) ? 0 : o.fix, n === 'call' ? this.talk('fraud', t)[0] : 0, t < this.hookEnd()); }
     for (const [n, p] of Object.entries(this.people)) { const q = o.people[n]; if (!q) { p.hide(); continue; } const [m, round] = n === 'short' ? [0, 0] : this.talk(n, t); p.set({ ...q, time: t, talk: m, round, dark: S.night && !o.safe ? .12 : 0 }); }
     this.scene.updateMatrixWorld(true); this.carry(o.hold); this.shoot(o, t);
     const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#05060f'; g.fillRect(0, 0, W, H);
