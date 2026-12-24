@@ -1,19 +1,19 @@
-# Daily review: 2026-12-23
+# Daily review: 2026-12-24
 
 Made automatically from YouTube view counts, every day. The plan below steers the next Shorts.
 
 ## Why some Shorts did better
 
-- High-performing videos revolve around relatable desi tech and work blunders in family, ai_tech, and career, with 'Jab TV par saare photos chal gaye' (1484 views), 'Jab AI se leave letter likhwaya' (1212 views), and 'Jab interview mein script hi bhool gaya' (1195 views) leading.
-- The title format 'Jab [awkward everyday blunder] 😱' consistently drives the highest initial clicks, outperforming abstract horror questions or tips-style titles.
-- Narrative-driven formats like emotional_story (avg 817 views) and twist_story (avg 520 views) hold attention far better than instructional formats or multi-part continuations.
-- Horror and horror_comedy have struggled severely across 11 combined uploads, averaging only 14-15 views, showing minimal traction with our current audience.
+- Everyday relatable blunders in family, comedy, and ai_tech (such as TV photo mishaps, AI leave letter panics, and accidental auto-replies) achieved the highest views, averaging 580 to 710+ views per video.
+- The emotional_story and twist_story formats far outperformed others, averaging 907 and 520 views respectively, driven by immediate emotional stakes and grounded comedy endings.
+- Horror and horror_comedy pillars (including horror_twist, bhoot_comedy, and first_person_horror formats) heavily underperformed across 11 videos, averaging under 17 views per post.
+- Titles starting with 'Jab [relatable panic moment] 😱' consistently generated significantly higher click-through than generic tip or lesson titles.
 
 ## Plan for the next uploads
 
-Lean heavily into relatable everyday blunders under family and ai_tech pillars using emotional_story and twist_story formats. Hook viewers within the first 2 seconds directly at the peak moment of panic (e.g., a screen sharing mistake or accidental message delivery). End with a sharp, grounded comedic twist where the character is caught by family or colleagues. Continue leveraging the proven 'Jab [relatable mess] 😱' title structure. As a test for the next Short, produce an ai_tech twist_story about a voice assistant misunderstanding a desi command during a family dinner to see if mixing tech blunders with family dynamics matches our top-tier view levels.
+Double down on family and comedy pillars using emotional_story and twist_story formats centered on relatable tech/home blunders. Hook viewers in the first 2 seconds directly at the peak moment of panic (e.g., screen mistake or wrong message sent). End with a quick comedic resolution where the character is caught. Continue using the successful 'Jab [panic moment] 😱' title style. For the next test, create a family twist_story about an accidental voice-typing blunder sent into a strict family group chat to measure viewer retention on text-based mishaps.
 
-Shown more often: family, ai_tech, emotional_story, twist_story. Shown less often: horror, horror_twist, bhoot_comedy.
+Shown more often: comedy, family, emotional_story, twist_story. Shown less often: horror, horror_twist, bhoot_comedy.
 
 ## Series and styles
 
@@ -22,18 +22,18 @@ Shown more often: family, ai_tech, emotional_story, twist_story. Shown less ofte
 | horror | 7 | 15 |
 | horror_comedy | 4 | 14 |
 | self_growth | 1 | 150 |
-| comedy | 2 | 455 |
+| comedy | 4 | 713 |
 | family | 3 | 585 |
 | kismat | 1 | 5 |
 | ai_tech | 2 | 608 |
 | money | 3 | 161 |
 | english | 2 | 240 |
 | career | 3 | 413 |
-| emotional_story | 2 | 817 |
+| emotional_story | 3 | 907 |
 | comedy_skit | 3 | 446 |
 | twist_story | 3 | 520 |
 | day_one | 3 | 398 |
-| two_paths | 1 | 45 |
+| two_paths | 2 | 450 |
 | inner_voice | 1 | 11 |
 | first_person_horror | 2 | 11 |
 | horror_twist | 5 | 17 |
@@ -48,7 +48,9 @@ Shown more often: family, ai_tech, emotional_story, twist_story. Shown less ofte
 | 2026-12-10 | 1212 | 6 | 0 | ai_tech | comedy_skit | Jab AI se leave letter likhwaya 😱 |
 | 2026-12-03 | 1195 | 9 | 0 | career | twist_story | Jab interview mein script hi bhool gaya 😱 |
 | 2026-11-26 | 1155 | 4 | 0 | old comedy | dadi_wins | Bunty ka smart home disaster 😂 |
+| 2026-12-22 | 1087 | 3 | 0 | comedy | emotional_story | Gusse wale boss ko galti se bhej diya funny auto-reply 😱 |
 | 2026-11-25 | 1079 | 0 | 0 | old comedy | plan_backfires | Bunty Ka Bluetooth Automation Trick |
+| 2026-12-22 | 855 | 5 | 0 | comedy | two_paths | Bina padhe Boss ko Done bol diya 🙈 / Office Comedy |
 | 2026-12-09 | 784 | 3 | 0 | comedy | day_one | Jab to-do list mein 20 kaam likh diye 😱 |
 | 2026-12-05 | 411 | 2 | 0 | money | day_one | Jab sale dekh kar saari salary khatam kar di 😱 |
 | 2026-12-07 | 359 | 2 | 0 | english | twist_story | Jab office mein heavy English bol di 😱 |

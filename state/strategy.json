@@ -1,15 +1,15 @@
 {
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "diagnosis": [
-    "High-performing videos revolve around relatable desi tech and work blunders in family, ai_tech, and career, with 'Jab TV par saare photos chal gaye' (1484 views), 'Jab AI se leave letter likhwaya' (1212 views), and 'Jab interview mein script hi bhool gaya' (1195 views) leading.",
-    "The title format 'Jab [awkward everyday blunder] 😱' consistently drives the highest initial clicks, outperforming abstract horror questions or tips-style titles.",
-    "Narrative-driven formats like emotional_story (avg 817 views) and twist_story (avg 520 views) hold attention far better than instructional formats or multi-part continuations.",
-    "Horror and horror_comedy have struggled severely across 11 combined uploads, averaging only 14-15 views, showing minimal traction with our current audience."
+    "Everyday relatable blunders in family, comedy, and ai_tech (such as TV photo mishaps, AI leave letter panics, and accidental auto-replies) achieved the highest views, averaging 580 to 710+ views per video.",
+    "The emotional_story and twist_story formats far outperformed others, averaging 907 and 520 views respectively, driven by immediate emotional stakes and grounded comedy endings.",
+    "Horror and horror_comedy pillars (including horror_twist, bhoot_comedy, and first_person_horror formats) heavily underperformed across 11 videos, averaging under 17 views per post.",
+    "Titles starting with 'Jab [relatable panic moment] 😱' consistently generated significantly higher click-through than generic tip or lesson titles."
   ],
-  "plan": "Lean heavily into relatable everyday blunders under family and ai_tech pillars using emotional_story and twist_story formats. Hook viewers within the first 2 seconds directly at the peak moment of panic (e.g., a screen sharing mistake or accidental message delivery). End with a sharp, grounded comedic twist where the character is caught by family or colleagues. Continue leveraging the proven 'Jab [relatable mess] 😱' title structure. As a test for the next Short, produce an ai_tech twist_story about a voice assistant misunderstanding a desi command during a family dinner to see if mixing tech blunders with family dynamics matches our top-tier view levels.",
+  "plan": "Double down on family and comedy pillars using emotional_story and twist_story formats centered on relatable tech/home blunders. Hook viewers in the first 2 seconds directly at the peak moment of panic (e.g., screen mistake or wrong message sent). End with a quick comedic resolution where the character is caught. Continue using the successful 'Jab [panic moment] 😱' title style. For the next test, create a family twist_story about an accidental voice-typing blunder sent into a strict family group chat to measure viewer retention on text-based mishaps.",
   "favour_pillars": [
-    "family",
-    "ai_tech"
+    "comedy",
+    "family"
   ],
   "avoid_pillars": [
     "horror"
@@ -23,5 +23,16 @@
     "bhoot_comedy"
   ],
   "sequel": null,
-  "winners": []
+  "winners": [
+    {
+      "title": "Gusse wale boss ko galti se bhej diya funny auto-reply 😱",
+      "topic": "Zoya accidentally sends a hilarious auto-reply to her strict manager during work hours, leading to a frantic scramble to fix it.",
+      "views": 1087
+    },
+    {
+      "title": "Bina padhe Boss ko Done bol diya 🙈 | Office Comedy",
+      "topic": "Zoya blindly replies Task Done to a group text from her boss without reading it, only to find out she volunteered for a 12-hour Sunday shift.",
+      "views": 855
+    }
+  ]
 }

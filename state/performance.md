@@ -1,21 +1,21 @@
 # 7-day performance
 
-Updated 23 Dec 2026, 02:24 AM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
+Updated 24 Dec 2026, 12:30 PM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
 
-**Last 7 days:** 10 Shorts, 1,924 views, 9 likes, 0 comments.
+**Last 7 days:** 8 Shorts, 2,278 views, 11 likes, 0 comments.
 
-**Best so far:** [Gusse wale boss ko galti se bhej diya funny auto-reply 😱](https://www.youtube.com/shorts/0348uZdt6n8) with 1,070 views.
+**Best so far:** [Gusse wale boss ko galti se bhej diya funny auto-reply 😱](https://www.youtube.com/shorts/0348uZdt6n8) with 1,087 views.
 
 | Uploaded | Title | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 | Day 6 | Day 7 | Likes | Comments |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-22 noon | [Gusse wale boss ko galti se bhej diya funny auto-reply 😱](https://www.youtube.com/shorts/0348uZdt6n8) | 1,054 | 1,070 |  |  |  |  |  | 3 | 0 |
-| 2026-12-22 evening | [Bina padhe Boss ko Done bol diya 🙈 / Office Comedy](https://www.youtube.com/shorts/XpzMemfjn2s) |  | 488 |  |  |  |  |  | 2 | 0 |
-| 2026-12-21 evening | [Jab Kabir ne socha mummy ghar par nahi hain 😱](https://www.youtube.com/shorts/5mJjL38ObEY) |  | 269 | 271 |  |  |  |  | 1 | 0 |
-| 2026-12-20 noon | [Jab raat 2 baje bhai ne gate khulwaya 😱](https://www.youtube.com/shorts/yfdt3L2Xhh4) | 7 | 6 | 6 | 6 |  |  |  | 0 | 0 |
-| 2026-12-20 evening | [Jab raat 3 baje chudail ne charger maanga 😱](https://www.youtube.com/shorts/_SsTI9xtDH8) |  | 2 | 2 | 2 |  |  |  | 0 | 0 |
-| 2026-12-19 noon | [Jab raat 2 baje chhat par kapde lene gayi 😱](https://www.youtube.com/shorts/cFUGGjBM8Ew) | 8 | 9 | 9 | 9 | 9 |  |  | 0 | 0 |
-| 2026-12-19 evening | [Jab aadhi raat ko TV band karne gayi 😱](https://www.youtube.com/shorts/fomaIhzN1vo) |  | 23 | 29 | 29 | 29 |  |  | 2 | 0 |
-| 2026-12-19 afternoon | [Jab raat 3 baje kitchen mein bhoot dikha 😱](https://www.youtube.com/shorts/SPZHgbC0SEA) | 12 | 16 | 19 | 19 | 19 |  |  | 0 | 0 |
+| 2026-12-22 noon | [Gusse wale boss ko galti se bhej diya funny auto-reply 😱](https://www.youtube.com/shorts/0348uZdt6n8) | 1,054 | 1,070 | 1,087 |  |  |  |  | 3 | 0 |
+| 2026-12-22 evening | [Bina padhe Boss ko Done bol diya 🙈 / Office Comedy](https://www.youtube.com/shorts/XpzMemfjn2s) |  | 488 | 855 |  |  |  |  | 5 | 0 |
+| 2026-12-21 evening | [Jab Kabir ne socha mummy ghar par nahi hain 😱](https://www.youtube.com/shorts/5mJjL38ObEY) |  | 269 | 271 | 271 |  |  |  | 1 | 0 |
+| 2026-12-20 noon | [Jab raat 2 baje bhai ne gate khulwaya 😱](https://www.youtube.com/shorts/yfdt3L2Xhh4) | 7 | 6 | 6 | 6 | 6 |  |  | 0 | 0 |
+| 2026-12-20 evening | [Jab raat 3 baje chudail ne charger maanga 😱](https://www.youtube.com/shorts/_SsTI9xtDH8) |  | 2 | 2 | 2 | 2 |  |  | 0 | 0 |
+| 2026-12-19 noon | [Jab raat 2 baje chhat par kapde lene gayi 😱](https://www.youtube.com/shorts/cFUGGjBM8Ew) | 8 | 9 | 9 | 9 | 9 | 9 |  | 0 | 0 |
+| 2026-12-19 evening | [Jab aadhi raat ko TV band karne gayi 😱](https://www.youtube.com/shorts/fomaIhzN1vo) |  | 23 | 29 | 29 | 29 | 29 |  | 2 | 0 |
+| 2026-12-19 afternoon | [Jab raat 3 baje kitchen mein bhoot dikha 😱](https://www.youtube.com/shorts/SPZHgbC0SEA) | 12 | 16 | 19 | 19 | 19 | 19 |  | 0 | 0 |
 | 2026-12-17 noon | [Hostel me Raat 2 Baje Bhoot ne Hotspot Maanga 👻](https://www.youtube.com/shorts/oqAIR0wYVw0) | 22 | 26 | 30 | 30 | 30 | 30 | 30 | 1 | 0 |
 | 2026-12-17 evening | [Raat 2 baje roommate ka call aaya... 😨](https://www.youtube.com/shorts/Gz_KEeYUBkE) |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 2026-12-16 noon | [Aadhi raat ki aakhri train... 😱 / Hindi Horror Story](https://www.youtube.com/shorts/r_Qgy8QZV1A) | 39 | 42 | 42 | 42 | 42 | 42 | 42 | 0 | 0 |
