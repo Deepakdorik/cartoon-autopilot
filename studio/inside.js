@@ -64,7 +64,7 @@ function spot(step, i, t, since, len, fast, two) {
     case 'flow': { const q = (a + t * (.2 + b * .14) * fast) % 1; return [lerp(-2.1, 2.1, q), MID - 1.0 + ((i * .618) % 1) * 2.0 + sin(t * 3 + i) * .09, z, 1]; }
     case 'push': { const s = max(0, sin(t * 5.2)), row = i % 6, col = floor(i / 6); return [1.12 - col * .3 - (1 - s) * .22 + sin(i) * .03, MID - 1.05 + row * .42 + (col % 2) * .18, z * .6, 1 + s * .1, s]; }
     case 'stick': case 'grow': { const u = (i + .5) / N, y = 1 - 2 * u, r = sqrt(1 - y * y), g = i * 2.4 + t * .25, k = (step === 'grow' ? .62 + .5 * ease(since / max(.8, len * .8)) : .72) * (1 + sin(t * 8 + i) * .012); return [cos(g) * r * k, MID + y * k, -.55 + sin(g) * r * k * .6, step === 'grow' ? .8 + .55 * ease(since / max(.8, len * .8)) : 1]; }
-    case 'split': { const k = .35 + .55 * ease(since / .7); return [side * (k + a * .32) + sin(t * 3 + i) * .03, MID - 1.0 + b * 2.0 + sin(t * 2.4 + i) * .06, z, 1]; }
+    case 'split': { const k = .1 + .24 * ease(since / .7); return [side * (k + a * .46) + sin(t * 3 + i) * .03, MID - 1.0 + b * 2.0 + sin(t * 2.4 + i) * .06, z, 1]; }
     case 'rise': case 'sink': { let q = (a + t * (.17 + b * .13) * fast) % 1; if (step === 'sink') q = 1 - q; return [(c - .5) * 2.2 + sin(t * 2 + i) * .08, MID - 1.35 + q * 2.9, z, min(1, sin(PI * q) * 3)]; }
     case 'spin': { const g = i * 2.4 + t * (1.5 + .5 * a) * fast, r = .35 + a * .8; return [cos(g) * r, MID + sin(g) * r * .95, -.5 + sin(g * 1.3) * .3, 1]; }
     case 'vanish': { const q = (a + t * .42) % 1, g = i * 2.4; return [cos(g) * 1.25 * (1 - q), MID + sin(g) * 1.25 * (1 - q), z, max(.02, 1 - q * q)]; }
