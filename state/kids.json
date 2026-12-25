@@ -8,6 +8,16 @@
     "small": "mouse",
     "food": "watermelon",
     "place": "meadow",
-    "scenes": ["tug", "tree", "blow", "bend", "seesaw", "half", "giant"]
+    "scenes": [
+      "tug",
+      "tree",
+      "blow",
+      "bend",
+      "seesaw",
+      "half",
+      "giant"
+    ],
+    "views": 5,
+    "days": 0
   }
 ]
