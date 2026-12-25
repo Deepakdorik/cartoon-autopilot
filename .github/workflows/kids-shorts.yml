@@ -11,8 +11,6 @@ on:
     # its episode does nothing.
     - cron: "23 6 * * *"
     - cron: "41 10 * * *"
-  push:
-    branches: [kids-daily]
   workflow_dispatch:
     inputs:
       trial:
