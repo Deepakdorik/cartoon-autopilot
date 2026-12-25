@@ -88,8 +88,11 @@ class KidsTest(unittest.TestCase):
         self.assertEqual(slot("2026-12-28T21:00"), ("2026-12-28", None))  # after school: at once
         self.assertEqual(slot("2026-12-29T01:00")[0], "2026-12-29")  # too late for Monday
         self.assertEqual(slot("2026-12-27T08:00")[1].astimezone(timezone.utc).hour, 14)  # Sunday morning
-        self.assertIsNone(slot("2026-12-28T06:00", [{"date": "2026-12-28"}]))
-        self.assertIsNone(slot("2026-12-25T18:00", history.load(kids.STATE)[:1]))
+        day, opens = slot("2026-12-25T13:00", history.load(kids.STATE)[:1])  # Friday is done: Saturday's is made ahead
+        self.assertEqual((day, opens.astimezone(timezone.utc).hour), ("2026-12-26", 14))
+        both = [{"date": "2026-12-28"}, {"date": "2026-12-29"}]
+        self.assertEqual(slot("2026-12-28T06:00", both[1:])[0], "2026-12-28")  # today's always comes first
+        self.assertIsNone(slot("2026-12-28T06:00", both))  # never more than one day ahead
 
     def test_more_of_what_children_watch(self):
         entries = [{"big": "lion" if n % 2 else "bear", "views": 900 if n % 2 else 100, "days": 5} for n in range(8)]

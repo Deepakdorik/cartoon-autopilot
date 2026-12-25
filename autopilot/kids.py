@@ -70,7 +70,8 @@ SEARCHES = ("funny animal cartoon for kids", "3d animation animals kids no dialo
 
 # ---------- which day ----------
 def next_slot(entries: list[dict], moment: datetime) -> tuple[str, datetime | None] | None:
-    """(day of the episode, when it goes public; None means at once), or None when that day has its episode."""
+    """(day of the episode, when it goes public; None means at once), or None when there is nothing to make.
+    With today's episode done it makes tomorrow's: a day in hand, because GitHub often starts hours late."""
     local = moment.astimezone(VIEWERS)
     for offset in (0, 1):
         day = (local + timedelta(days=offset)).replace(minute=0, second=0, microsecond=0)
@@ -78,7 +79,7 @@ def next_slot(entries: list[dict], moment: datetime) -> tuple[str, datetime | No
         if local >= day.replace(hour=end):
             continue
         if any(entry["date"] == day.date().isoformat() for entry in entries):
-            return None
+            continue
         opens = day.replace(hour=start)
         return day.date().isoformat(), opens if opens - local > timedelta(minutes=20) else None
     return None

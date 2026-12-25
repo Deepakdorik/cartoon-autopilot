@@ -7,8 +7,8 @@ name: Munchy Meadow
 # On any other branch, or with "trial" ticked, nothing is uploaded or recorded: the video goes to "kids-preview".
 on:
   schedule:
-    # GitHub uses UTC and often starts hours late, so this begins well before 3 PM in New York. A day that already has
-    # its episode does nothing.
+    # GitHub uses UTC and often starts hours late, so this begins well before 3 PM in New York. With today's
+    # episode done, a run makes tomorrow's; with both done it does nothing.
     - cron: "23 6 * * *"
     - cron: "41 10 * * *"
   workflow_dispatch:
