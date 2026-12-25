@@ -71,26 +71,27 @@ def upload_faults(snippet: dict) -> tuple[list[str], list[str]]:
     return stop, note
 
 
-def sheet(video: Path, seconds: float, folder: Path) -> list[bytes]:
+def sheet(video: Path, seconds: float, folder: Path, later: float = 0) -> list[bytes]:
     """The very first picture alone, then two sheets of pictures from the whole video."""
     first, rest = folder / "first.jpg", folder / "sheet-%d.jpg"
     _ffmpeg("-y", "-i", str(video), "-frames:v", "1", "-vf", "scale=540:-1", "-q:v", "4", str(first))
-    _ffmpeg("-y", "-i", str(video), "-vf", f"fps={16 / seconds:.4f},scale=360:-1,tile=4x2", "-q:v", "4", str(rest))
+    _ffmpeg("-y", "-ss", str(later), "-i", str(video), "-vf", f"fps={16 / seconds:.4f},scale=360:-1,tile=4x2", "-q:v", "4", str(rest))
     return [first.read_bytes(), *(path.read_bytes() for path in sorted(folder.glob("sheet-*.jpg"))[:2])]
 
 
-def look(session, video: Path, story: dict, seconds: float) -> dict:
+def look(session, video: Path, story: dict, seconds: float, later: float = 0) -> dict:
     """Gemini looks at the pictures like a strict editor. It uses the small models first: the writer needs the others."""
     with tempfile.TemporaryDirectory() as folder:
-        pictures = sheet(video, seconds, Path(folder))
+        pictures = sheet(video, seconds, Path(folder), later)
     prompt = f"""You are the last quality check before this animated 3D Hindi Short goes public. Picture 1 is the very first
 picture of the video; the next pictures are sheets with pictures from the whole video in order (left to right, top to
 bottom). Title: {json.dumps(story['title'], ensure_ascii=False)}
 
 broken: true ONLY for a clear technical fault that a viewer would notice at once: an empty or black picture, a character
 with missing or torn body parts, the wrong place floating in nothing, text that is cut off at the edge or lies on top of
-other text so that it cannot be read. Style, camera angles close to a face, motion blur, white flashes between scenes,
-people cut by the edge in a close-up and cartoon faces are normal and never broken.
+other text so that it cannot be read. These are made on purpose and never broken: a whole picture smeared sideways or
+bright white for a moment (a fast camera swipe or flash between two scenes), style, camera angles close to a face, motion
+blur, people cut by the edge in a close-up and cartoon faces.
 problems: each such fault with the sheet and the place, or empty.
 opening: 1 to 10, how strongly picture 1 alone would stop a scrolling thumb (a big face, something strange, clear words).
 clear_text: 1 to 10, how easily the text can be read on a phone.
@@ -115,9 +116,11 @@ def review(video: Path, story: dict, seconds: float) -> dict:
     if not issues and os.getenv("GEMINI_API_KEY"):
         import requests
 
-        for _ in (1, 2):  # a single "broken" may be a mistake of the checker: it has to say it twice
+        # a single "broken" may be a mistake of the checker, or a swipe between two scenes that one picture happened to
+        # catch (25 Dec 2026): it has to say it twice, the second time about other moments of the video
+        for later in (0, .45):
             try:
-                seen = look(requests.Session(), video, story, seconds)
+                seen = look(requests.Session(), video, story, seconds, later)
             except Exception as error:  # noqa: BLE001
                 print(f"Picture check skipped: {type(error).__name__}: {str(error)[:200]}")
                 seen = None
@@ -125,6 +128,7 @@ def review(video: Path, story: dict, seconds: float) -> dict:
             report["pictures"] = seen
             if not seen["broken"]:
                 break
+            print("Picture check, look again: " + "; ".join(seen["problems"]))
         else:
             issues += seen["problems"] or ["the pictures look broken"]
     print("Quality check before the upload:")

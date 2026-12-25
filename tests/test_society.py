@@ -315,7 +315,7 @@ class LastCheck(unittest.TestCase):
         fine = {"broken": False, "problems": [], "opening": 8, "clear_text": 9, "tips": []}
         bad = {**fine, "broken": True, "problems": ["black picture at the end"]}
         self.assertEqual(self.review(fine)[1], 1)
-        self.assertEqual(self.review(bad, fine)[1], 2)
+        self.assertEqual(self.review(bad, fine)[1], 2)  # one bad moment, fine at the others
         self.assertNotIn("pictures", self.review(RuntimeError("free limit used up"))[0])
         with self.assertRaises(RuntimeError):
             self.review(bad, bad)

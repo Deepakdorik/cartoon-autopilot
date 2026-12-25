@@ -294,9 +294,11 @@ def finish(work: Path, parts: Path, video: Path, thumb: Path) -> dict:
     story = json.loads((work / "daily.json").read_text(encoding="utf-8"))
     join(parts, video)
     seconds = check(video, story.get("seconds", config.SOCIETY_SECONDS))
-    story["qc"] = qc.review(video, story, seconds)
-    video.with_suffix(".json").write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
     _run("ffmpeg", "-y", "-loglevel", "error", "-ss", "1.4", "-i", str(video), "-frames:v", "1", "-q:v", "3", str(thumb))
+    saved = video.with_suffix(".json")
+    saved.write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
+    story["qc"] = qc.review(video, story, seconds)
+    saved.write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Finished {video.name} ({seconds:.1f}s, {video.stat().st_size / 1e6:.0f} MB): {story['title']}")
     return story
 
