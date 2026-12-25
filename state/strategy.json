@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "diagnosis": [
-    "Top performing videos focus on highly relatable, instant-panic office and family blunders (like wrong auto-reply to boss or photos casting on family TV), averaging over 1,000 views.",
-    "Title patterns starting with 'Jab...' paired with shock emojis ('😱') consistently generate the highest view counts across top content.",
-    "Formats like emotional_story (908 avg views) and twist_story (520 avg views) heavily outperform plain advice or horror formats.",
-    "Horror and horror_comedy pillars perform poorly, averaging only 14-15 views across 11 videos."
+    "Everyday digital and workplace panic stories drove top views: Relatable tech mishaps (photos casting on TV, auto-reply to boss, voice typing blunders) dominated with 900 to 1,484 views.",
+    "Horror and horror_comedy completely failed: Across 11 uploads, horror themes averaged only 14-15 views, showing viewers strongly prefer humorous and relatable everyday situations.",
+    "Formats with immediate emotional stakes won: 'emotional_story' (909 avg) and 'twist_story' (616 avg) far outperformed lesson-oriented and horror formats.",
+    "Titles centered on immediate desi panic using 'Jab [embarrassing moment] 😱/🙈' consistently delivered the highest viewership."
   ],
-  "plan": "Focus on comedy, family, and ai_tech pillars using emotional_story and twist_story formats centered on relatable tech and workplace blunders. Open in the first 2 seconds directly at the peak moment of panic. End with a sharp, funny resolution where the protagonist faces immediate consequences. Continue using the successful 'Jab [panic moment] 😱' title formula. Test next: A comedy twist_story where a character accidentally sends a ranting voice note into the main family group chat to measure viewer retention on audio blunder setups.",
+  "plan": "Lean heavily into comedy and family stories built around accidental digital blunders and awkward workplace or home misunderstandings. Hook viewers within the first 2 seconds at the peak moment of realization—a sent message ring, accidental screen share, or overheard voice note. Conclude with a rapid, funny punchline where the protagonist faces immediate, harmless desi consequences. Stick to honest, curiosity-driven titles following the 'Jab [relatable blunder] 😱' formula. Test next: A family comedy twist story about an accidental screen mirror during a video call to compare visual blunders against audio/typing blunders.",
   "favour_pillars": [
     "comedy",
     "family"
@@ -27,12 +27,17 @@
     {
       "title": "Gusse wale boss ko galti se bhej diya funny auto-reply 😱",
       "topic": "Zoya accidentally sends a hilarious auto-reply to her strict manager during work hours, leading to a frantic scramble to fix it.",
-      "views": 1091
+      "views": 1092
+    },
+    {
+      "title": "Voice typing ne Kabir ki watt laga di 😂",
+      "topic": "Kabir uses voice typing to text but accidentally sends a complaints message straight into the strict family group chat.",
+      "views": 1009
     },
     {
       "title": "Bina padhe Boss ko Done bol diya 🙈 | Office Comedy",
       "topic": "Zoya blindly replies Task Done to a group text from her boss without reading it, only to find out she volunteered for a 12-hour Sunday shift.",
-      "views": 935
+      "views": 937
     }
   ]
 }
