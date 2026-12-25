@@ -12,16 +12,16 @@ const words = (text, w, h, bg, fg, size) => new THREE.MeshStandardMaterial({ rou
 const steel = () => mat(0xc3cbd3, { metalness: .7, roughness: .28 });
 
 let soft, flame;
-const softMap = () => soft ||= paint(128, 128, (g, w) => { const e = g.createRadialGradient(64, 64, 4, 64, 64, 62); e.addColorStop(0, 'rgba(255,255,255,1)'); e.addColorStop(.5, 'rgba(255,255,255,.5)'); e.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = e; g.fillRect(0, 0, w, w); });
-const flameMap = () => flame ||= paint(128, 192, (g) => { const e = g.createRadialGradient(64, 130, 6, 64, 112, 74); e.addColorStop(0, 'rgba(255,255,235,1)'); e.addColorStop(.3, 'rgba(255,214,90,1)'); e.addColorStop(.65, 'rgba(255,110,20,.85)'); e.addColorStop(1, 'rgba(255,40,0,0)'); g.fillStyle = e; g.beginPath(); g.moveTo(64, 4); g.bezierCurveTo(78, 70, 122, 92, 118, 136); g.bezierCurveTo(114, 180, 14, 180, 10, 136); g.bezierCurveTo(6, 92, 50, 70, 64, 4); g.fill(); });
+export const softMap = () => soft ||= paint(128, 128, (g, w) => { const e = g.createRadialGradient(64, 64, 4, 64, 64, 62); e.addColorStop(0, 'rgba(255,255,255,1)'); e.addColorStop(.5, 'rgba(255,255,255,.5)'); e.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = e; g.fillRect(0, 0, w, w); });
+export const flameMap = () => flame ||= paint(128, 192, (g) => { const e = g.createRadialGradient(64, 130, 6, 64, 112, 74); e.addColorStop(0, 'rgba(255,255,235,1)'); e.addColorStop(.3, 'rgba(255,214,90,1)'); e.addColorStop(.65, 'rgba(255,110,20,.85)'); e.addColorStop(1, 'rgba(255,40,0,0)'); g.fillStyle = e; g.beginPath(); g.moveTo(64, 4); g.bezierCurveTo(78, 70, 122, 92, 118, 136); g.bezierCurveTo(114, 180, 14, 180, 10, 136); g.bezierCurveTo(6, 92, 50, 70, 64, 4); g.fill(); });
 
 // Clouds, fire and sparks: a fixed set of pictures whose place depends only on the time
-function cloud(parent, n, map, add) {
+export function cloud(parent, n, map, add) {
   const all = Array.from({ length: n }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: map(), transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending })); parent.add(s); return s; });
   return f => all.forEach((s, i) => { const q = f(i, n); s.visible = !!q && q.o > .01; if (!s.visible) return; s.position.set(q.x, q.y, q.z); s.scale.set(q.s, q.h || q.s, 1); s.material.opacity = q.o; s.material.color.set(q.c ?? 0xffffff); s.material.rotation = q.r || 0; });
 }
 const smokeAt = (t, k, { x = 0, y = 0, z = 0, wide = .3, high = 1.6, size = .5, speed = .35, color = 0x3a3a44, o = .5 }) => (i, n) => { const q = (t * speed + i / n) % 1, a = i * 2.4; return { x: x + cos(a) * wide * (.3 + q) + sin(t * .7 + i) * .06, y: y + q * high, z: z + sin(a) * wide * .6 * (.3 + q), s: size * (.35 + q * 1.1), o: o * k * sin(PI * min(1, q * 1.05)), c: color, r: a + t * .2 }; };
-const fireAt = (t, k, { x = 0, y = 0, z = 0, wide = .16, high = .7 }) => (i, n) => { const q = (t * (1.5 + (i % 3) * .25) + i / n) % 1, a = i * 2.4, s = (.2 + .32 * k) * (1 - q * .75); return { x: x + cos(a) * wide * (1 - q * .7) + sin(t * 11 + i * 3) * .025, y: y + s * .3 + q * high * k, z: z + sin(a) * wide * .5, s, h: s * 1.7, o: min(1, k * 1.6) * (1 - q * q) * .42, c: q < .25 ? 0xffe2a0 : q < .55 ? 0xffa53c : 0xff6a22, r: sin(t * 9 + i) * .15 }; };
+export const fireAt = (t, k, { x = 0, y = 0, z = 0, wide = .16, high = .7 }) => (i, n) => { const q = (t * (1.5 + (i % 3) * .25) + i / n) % 1, a = i * 2.4, s = (.2 + .32 * k) * (1 - q * .75); return { x: x + cos(a) * wide * (1 - q * .7) + sin(t * 11 + i * 3) * .025, y: y + s * .3 + q * high * k, z: z + sin(a) * wide * .5, s, h: s * 1.7, o: min(1, k * 1.6) * (1 - q * q) * .42, c: q < .25 ? 0xffe2a0 : q < .55 ? 0xffa53c : 0xff6a22, r: sin(t * 9 + i) * .15 }; };
 
 export function makeStage(scene) {
   const S = {}, T = {}, thing = (name, x, build) => { const g = new THREE.Group(); g.position.x = x; scene.add(g); g.visible = false; T[name] = { g, set: build(g) || (() => {}) }; };

@@ -1,0 +1,29 @@
+{
+  "kind": "cooker",
+  "show": "science",
+  "title": "Cooker seeti kyun maarta hai? Andar jaake dekha 😱",
+  "brand": "SACH MEIN SCIENCE",
+  "done": "SAMJHE!",
+  "meter": "DABAAV",
+  "hook": ["COOKER KE", "ANDAR KYA HAI? 😱"],
+  "question": "SEETI KYUN BAJTI HAI?",
+  "options": ["3 SEETI", "5 SEETI"],
+  "recap": [{"word": 2, "text": "BHAAP QAID = DABAAV", "icon": "💨"}, {"word": 6, "text": "~120°C = KHANA JALDI", "icon": "🔥"}, {"word": 12, "text": "PEHLE BHAAP, PHIR DHAKKAN", "icon": "✋"}],
+  "cast": ["kabir", "zoya", "mummy"],
+  "voices": {"kabir": "Puck", "zoya": "Aoede", "mummy": "Gacrux"},
+  "lines": [
+    {"id": 1, "beat": "hook", "who": "kabir", "voice": "मम्मी! कुकर चिल्ला रहा है! ये फटेगा क्या?", "text": "Mummy! Cooker chilla raha hai! Yeh phatega kya?", "style": "a 14 year old boy, panicking, shouting fast", "face": "scared", "act": "shout", "to": "danger", "others": "worried"},
+    {"id": 2, "beat": "stop", "who": "zoya", "voice": "नहीं! ये सीटी ही तो तुम्हें बचा रही है!", "text": "Nahi! Yeh seeti hi toh tumhe bacha rahi hai!", "style": "a clever teenage girl, urgent, amused, fast", "face": "firm", "act": "stop", "to": "kabir", "others": "shocked", "sticker": "BACHA RAHI HAI?!"},
+    {"id": 3, "beat": "talk", "who": "kabir", "voice": "बचा रही है? वो कैसे?", "text": "Bacha rahi hai? Woh kaise?", "style": "confused, squeaky disbelief", "face": "shocked", "act": "explain", "to": "zoya", "others": "smug"},
+    {"id": 4, "beat": "talk", "who": "zoya", "voice": "चलो... कुकर के अंदर चलते हैं!", "text": "Chalo... cooker ke andar chalte hain!", "style": "mischievous whisper, then excited", "face": "sly", "act": "point", "to": "danger", "others": "scared"},
+    {"id": 5, "beat": "worse", "who": "zoya", "voice": "देखो! पानी उबलकर भाप बन गया, पर ढक्कन बंद है। भाप क़ैद!", "text": "Dekho! Paani ubalkar bhaap ban gaya, par dhakkan band hai. Bhaap qaid!", "style": "amazed and excited, like showing a secret, brisk", "face": "happy", "act": "point", "to": "kabir", "others": "shocked", "show": "inside", "step": "trap"},
+    {"id": 6, "beat": "talk", "who": "kabir", "voice": "अरे! ये भाप तो धक्का मार रही है!", "text": "Arre! Yeh bhaap toh dhakka maar rahi hai!", "style": "scared and laughing at the same time, fast", "face": "scared", "act": "fear", "to": "zoya", "others": "laugh", "show": "inside"},
+    {"id": 7, "beat": "worse", "who": "zoya", "voice": "इसी दबाव से पानी सौ नहीं, लगभग एक सौ बीस डिग्री पर उबलता है। इसलिए दाल जल्दी पकती है!", "text": "Isi dabaav se paani 100 nahi, lagbhag 120 degree par ubalta hai. Isliye dal jaldi pakti hai!", "style": "clear, impressed by the number, brisk", "face": "happy", "act": "explain", "to": "viewer", "others": "shocked", "show": "inside", "step": "hot", "degree": 6},
+    {"id": 8, "beat": "talk", "who": "kabir", "voice": "और दबाव बढ़ता गया... तो?", "text": "Aur dabaav badhta gaya... toh?", "style": "nervous, swallowing, slower", "face": "scared", "act": "fear", "to": "zoya", "others": "sly", "show": "inside"},
+    {"id": 9, "beat": "climax", "who": "zoya", "voice": "तो ऊपर का वज़न उठता है, भाप बाहर भागती है... और बजती है सीटी!", "text": "Toh upar ka wazan uthta hai, bhaap bahar bhaagti hai... aur bajti hai seeti!", "style": "building up excitement, almost shouting the last word", "face": "laugh", "act": "shout", "to": "kabir", "others": "shocked", "show": "inside", "step": "lift", "sticker": "SEEEETI!"},
+    {"id": 10, "beat": "twist", "who": "mummy", "voice": "मतलब मेरा कुकर भी मेरे जैसा है! दबाव ज़्यादा, तो चिल्लाओ!", "text": "Matlab mera cooker bhi mere jaisa hai! Dabaav zyada, toh chillao!", "style": "a sharp, funny Indian mother, dry taunt", "face": "smug", "act": "hips", "to": "kabir", "others": "laugh"},
+    {"id": 11, "beat": "recap", "who": "zoya", "voice": "याद रखना! भाप क़ैद, तो दबाव। दबाव ज़्यादा, तो खाना जल्दी। और भाप निकलने से पहले, ढक्कन कभी मत खोलो!", "text": "Yaad rakhna! Bhaap qaid, toh dabaav. Dabaav zyada, toh khana jaldi. Aur bhaap nikalne se pehle, dhakkan kabhi mat kholo!", "style": "warm, clear and confident, straight to the viewer, brisk", "face": "firm", "act": "point", "to": "viewer", "others": "happy"},
+    {"id": 12, "beat": "ask", "who": "zoya", "voice": "सच बताना, आपके घर दाल कितनी सीटी में पकती है? तीन, या पाँच?", "text": "Sach batana, aapke ghar dal kitni seeti mein pakti hai? 3, ya 5?", "style": "playful, teasing, curious", "face": "happy", "act": "explain", "to": "viewer", "others": "happy"},
+    {"id": 13, "beat": "end", "who": "kabir", "voice": "मेरे पेट में तो... अभी से सीटी बज रही है!", "text": "Mere pet mein toh... abhi se seeti baj rahi hai!", "style": "hungry, whining, funny", "face": "worried", "act": "explain", "to": "viewer", "others": "laugh"}
+  ]
+}

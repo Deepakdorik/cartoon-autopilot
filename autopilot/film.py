@@ -243,6 +243,17 @@ def check(video: Path) -> float:
 
 
 # ---------- the three jobs ----------
+def sample(name: str) -> dict:
+    if not re.fullmatch(r"[\w-]+", name):
+        raise ValueError(f"Not a sample name: {name}")
+    return json.loads((STUDIO / "samples" / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def save(work: Path, story: dict) -> None:
+    (work / "daily.json").write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("\n".join(f"  {line['who']}: {line['text']}" for line in story["lines"]))
+
+
 def write(work: Path, kind: str = "", dry_run: bool = False) -> None:
     import requests
 
@@ -250,6 +261,11 @@ def write(work: Path, kind: str = "", dry_run: bool = False) -> None:
     from . import youtube as youtube_api
     from .run import USER_AGENT, track
 
+    if kind.startswith("sample:"):  # a story saved in studio/samples, only to look at
+        if not dry_run:
+            raise ValueError("A saved sample can only be made as a trial")
+        save(work, dub.perform(sample(kind.removeprefix("sample:")), work / "voice"))
+        return
     moment, entries = history.now(), history.load()
     session = requests.Session()
     session.headers["User-Agent"] = USER_AGENT
@@ -261,9 +277,7 @@ def write(work: Path, kind: str = "", dry_run: bool = False) -> None:
         track(youtube, entries, moment)
         plan = strategy.review_if_due(session, youtube, entries, moment)
     story = society.create(session, youtube, entries, plan, kind=kind)
-    story = dub.perform(story, work / "voice")
-    (work / "daily.json").write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("\n".join(f"  {line['who']}: {line['text']}" for line in story["lines"]))
+    save(work, dub.perform(story, work / "voice"))
 
 
 def post(work: Path, parts: Path, upload: bool) -> None:

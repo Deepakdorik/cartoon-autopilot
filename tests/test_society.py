@@ -267,6 +267,17 @@ class Film(unittest.TestCase):
         self.assertIn("seconds long", "; ".join(film.faults(
             json.loads(json.dumps(probe).replace("60.0", "9.0")), "mean_volume: -15 dB")))
 
+    def test_saved_science_story_can_be_played(self):
+        story = film.sample("cooker-science")
+        self.assertEqual({line["who"] for line in story["lines"]}, set(story["cast"]))
+        self.assertLessEqual(set(story["cast"]), set(PEOPLE))
+        recap = next(line for line in story["lines"] if line["beat"] == "recap")
+        self.assertLess(max(tip["word"] for tip in story["recap"]), len(recap["text"].split()))
+        with self.assertRaises(ValueError):
+            film.sample("../secrets")
+        with self.assertRaises(ValueError):
+            film.write(Path("work"), "sample:cooker-science")  # never outside a trial
+
 
 if __name__ == "__main__":
     unittest.main()
