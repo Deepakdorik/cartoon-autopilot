@@ -195,6 +195,7 @@ jobs:
 
       - name: Join, check and upload
         env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}  # a second pair of eyes on the pictures
           YOUTUBE_TOKEN_JSON: ${{ github.ref_name == 'main' && inputs.trial != true && secrets.YOUTUBE_TOKEN_JSON || '' }}
           PRIVACY_STATUS: ${{ vars.PRIVACY_STATUS || 'public' }}
         run: |

@@ -13,7 +13,7 @@ from unittest import mock
 
 import numpy as np
 
-from autopilot import config, dub, film, history, quality, society, youtube
+from autopilot import config, dub, film, history, qc, quality, society, youtube
 from autopilot.situations import ALL, COMEDY, DANGERS, OPENERS, PEOPLE, REMEMBER, VOICES
 
 STAGE = (config.ROOT / "studio" / "daily.js").read_text(encoding="utf-8")
@@ -262,8 +262,10 @@ class Film(unittest.TestCase):
         self.assertEqual(film.faults(probe, "mean_volume: -15.2 dB"), [])
         for log, words in (("mean_volume: -40.0 dB", "loudness"), ("", "loudness"),
                            ("black_duration:1.2 mean_volume: -15 dB", "black"),
-                           ("silence_duration: 3.1 mean_volume: -15 dB", "silence")):
+                           ("silence_duration: 3.1 mean_volume: -15 dB", "silence"),
+                           ("freeze_start: 7.2 mean_volume: -15 dB", "stands still")):
             self.assertIn(words, "; ".join(film.faults(probe, log)))
+        self.assertEqual(film.faults(json.loads(json.dumps(probe).replace("60.0", "24.0")), "mean_volume: -15 dB", (18, 75)), [])
         self.assertIn("seconds long", "; ".join(film.faults(
             json.loads(json.dumps(probe).replace("60.0", "9.0")), "mean_volume: -15 dB")))
 
@@ -277,6 +279,46 @@ class Film(unittest.TestCase):
             film.sample("../secrets")
         with self.assertRaises(ValueError):
             film.write(Path("work"), "sample:cooker-science")  # never outside a trial
+
+    def test_science_stories_from_the_other_project_can_be_drawn(self):
+        story, code = film.sample("onion-inside"), (film.STUDIO / "inside.js").read_text(encoding="utf-8")
+        for name in (story["inside"]["world"], *(line["step"] for line in story["lines"] if line.get("show") == "inside")):
+            self.assertIn(f"'{name}'", code)
+        for name in (story["inside"]["hue"], story["inside"]["crowd"], story["inside"]["rival"]):
+            self.assertRegex(code, rf"\b{name}:")
+
+
+class LastCheck(unittest.TestCase):
+    STORY = {"title": "Papa ne gas ke saath kya kiya 😱"}
+
+    def test_a_silent_or_frozen_first_second_is_a_fault(self):
+        self.assertEqual(qc.opening_faults("max_volume: -4.0 dB", ""), [])
+        self.assertIn("silent", qc.opening_faults("max_volume: -62.0 dB", "")[0])
+        self.assertIn("silent", qc.opening_faults("", "")[0])
+        self.assertIn("still", qc.opening_faults("max_volume: -4.0 dB", "lavfi.freezedetect.freeze_start: 0")[0])
+
+    def test_the_words_of_the_upload(self):
+        good = {"title": "Papa ne lighter kyun jalaya? 😱 #Comedy", "description": "Dekho!", "tags": ["gas leak"] * 6}
+        self.assertEqual(qc.upload_faults(good), ([], []))
+        for change in ({"title": "Jethalal ne gas khol di 😱"}, {"description": "a <b>"}, {"tags": ["mr beast hindi"] * 6}):
+            self.assertTrue(qc.upload_faults({**good, **change})[0])
+        with self.assertRaises(RuntimeError), mock.patch("builtins.print"):
+            qc.words({**good, "tags": ["doraemon"] * 6})
+
+    def review(self, *answers):
+        look = mock.Mock(side_effect=answers)
+        with mock.patch.object(qc, "opening", return_value=[]), mock.patch.object(qc, "look", look), \
+                mock.patch.dict("os.environ", {"GEMINI_API_KEY": "test"}), mock.patch("builtins.print"):
+            return qc.review(Path("v.mp4"), self.STORY, 40.0), look.call_count
+
+    def test_broken_pictures_stop_the_upload_only_when_seen_twice(self):
+        fine = {"broken": False, "problems": [], "opening": 8, "clear_text": 9, "tips": []}
+        bad = {**fine, "broken": True, "problems": ["black picture at the end"]}
+        self.assertEqual(self.review(fine)[1], 1)
+        self.assertEqual(self.review(bad, fine)[1], 2)
+        self.assertNotIn("pictures", self.review(RuntimeError("free limit used up"))[0])
+        with self.assertRaises(RuntimeError):
+            self.review(bad, bad)
 
 
 if __name__ == "__main__":

@@ -49,7 +49,12 @@ export async function tune(story, show) {
     otp: () => { tone(.03, 784, .2, .5, { type: 'triangle' }); tone(.33, 622, .2, .8, { type: 'triangle' }); },
     door: () => { [.03, .2, .37].forEach(t => clunk(t, .7, 150)); for (const l of lines) if (['worse', 'climax'].includes(l.beat)) beats(l.t0 - .15, l.t0 + .7, .11, (t, i) => clunk(t, i % 3 ? .2 : .32, 380 + (i % 4) * 60)); },
     gift: () => beats(.05, stop, .5, (t, i) => clunk(t, .05 + .1 * lvl(t), i % 2 ? 1500 : 1900)),
-  }[kind] || (() => {}))();
+    lens: () => { // a hum around the lens, a rush into it, and the small crowd chattering inside
+      const say = { trap: [300, 700, .09], push: [180, 330, .12], fast: [500, 1200, .06], burst: [420, 1500, .06], slow: [240, 200, .3], rise: [300, 620, .14], sink: [520, 240, .14], grow: [220, 520, .16], stick: [400, 430, .16], vanish: [700, 260, .11], wave: [330, 500, .13], spin: [420, 640, .1] };
+      every(() => .5, t => { if (t < show.inA) tone(t, 880, .03, .5, { to: 930, a: .2 }); }); whoosh(show.inA - .4, .3); whoosh(show.inA - .1, .45); tone(show.inA - .45, 260, .16, .6, { to: 1500, a: .3 }); whoosh(show.inB - .1, .35); tone(show.inB - .2, 1200, .12, .4, { to: 300 });
+      for (const p of show.steps) { const [lo, hi, gap] = say[p.step] || [360, 560, .13]; popS(p.from, 520); for (let t = p.from + .1, i = 0; t < p.to - .1; t += gap * (.7 + (i * .37 % 1) * .8), i++) tone(t, lo + (i * 83) % 160, .035, .08, { to: hi + (i * 61) % 180 }); if (p.step === 'burst') { boom(p.from, .9, 90); hiss(p.from, .3, .6, { from: 1800, to: 500 }); } }
+      for (const l of lines) if (l.number) bell(l.t0 + (l.t1 - l.t0) * .3, 86, .16); },
+  }[kind.split('-')[0]] || (() => {}))();
 
   // ---------- cuts, comic words and body sounds ----------
   for (const s of show.shots) if (s.whipped) whoosh(max(0, s.from - .06), .16); else if (s.seed % 3 === 2) popS(s.from, 380 + s.seed % 4 * 60);

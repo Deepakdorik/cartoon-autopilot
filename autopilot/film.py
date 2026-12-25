@@ -5,6 +5,11 @@
   python -m autopilot.film sound WORK OUT             music, effects and voices mixed  -> OUT/sound.wav
   python -m autopilot.film post WORK PARTS [--upload] joins, checks and uploads it     -> output/cartoon-....mp4
 
+The science channel (project shorts-autopilot) writes and uploads its own stories and uses the studio in between:
+
+  python -m autopilot.film voice WORK                 records the voices of WORK/daily.json
+  python -m autopilot.film finish WORK PARTS OUT      joins and checks it                -> OUT/video.mp4, OUT/thumb.jpg
+
 The pictures come from the studio page (studio/daily.html) in a Chrome without a window. Drawing is slow without a
 graphics card, so many computers each draw one part at the same time; GitHub gives public projects those for free."""
 import argparse
@@ -209,14 +214,14 @@ def join(parts: Path, video: Path) -> None:
          "-ar", "48000", "-shortest", "-movflags", "+faststart", str(video))
 
 
-def faults(probe: dict, log: str) -> list[str]:
+def faults(probe: dict, log: str, limits=config.SOCIETY_SECONDS) -> list[str]:
     """What is wrong with a finished video, from ffprobe's numbers and ffmpeg's black, silence and loudness filters."""
     streams = {stream["codec_type"]: stream for stream in probe["streams"]}
     picture, issues = streams.get("video", {}), []
     if "audio" not in streams or (picture.get("width"), picture.get("height")) != (config.WIDTH, config.HEIGHT):
         issues.append(f"wrong size or no sound: {picture.get('width')}x{picture.get('height')}")
     seconds = float(probe["format"]["duration"])
-    if not config.SOCIETY_SECONDS[0] <= seconds <= config.SOCIETY_SECONDS[1]:
+    if not limits[0] <= seconds <= limits[1]:
         issues.append(f"{seconds:.0f} seconds long")
     lengths = [float(stream["duration"]) for stream in streams.values() if stream.get("duration")]
     if len(lengths) == 2 and abs(lengths[0] - lengths[1]) > .4:
@@ -226,17 +231,19 @@ def faults(probe: dict, log: str) -> list[str]:
         issues.append(f"{black:.1f}s of black pictures")
     if any(float(value) > 2 for value in re.findall(r"silence_duration: ([\d.]+)", log)):
         issues.append("a long silence")
+    if "freeze_start" in log:
+        issues.append("the picture stands still for more than two seconds")
     loudness = re.search(r"mean_volume: (-?[\d.]+) dB", log)
     if not loudness or not -26 <= float(loudness[1]) <= -9:
         issues.append(f"loudness {loudness[1] if loudness else 'unknown'} dB")
     return issues
 
 
-def check(video: Path) -> float:
+def check(video: Path, limits=config.SOCIETY_SECONDS) -> float:
     probe = json.loads(_run("ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(video)))
-    log = _run("ffmpeg", "-hide_banner", "-nostats", "-i", str(video), "-vf", "blackdetect=d=0.2:pix_th=0.06", "-af",
+    log = _run("ffmpeg", "-hide_banner", "-nostats", "-i", str(video), "-vf", "blackdetect=d=0.2:pix_th=0.06,freezedetect=n=-60dB:d=2.5", "-af",
                "silencedetect=n=-45dB:d=1,volumedetect", "-f", "null", "-")
-    issues = faults(probe, log)
+    issues = faults(probe, log, limits)
     if issues:
         raise RuntimeError("The finished video failed its checks: " + "; ".join(issues))
     return float(probe["format"]["duration"])
@@ -280,19 +287,29 @@ def write(work: Path, kind: str = "", dry_run: bool = False) -> None:
     save(work, dub.perform(story, work / "voice"))
 
 
-def post(work: Path, parts: Path, upload: bool) -> None:
+def finish(work: Path, parts: Path, video: Path, thumb: Path) -> dict:
+    """Joins the parts and checks everything about the video; raises if anything is wrong."""
+    from . import qc
+
     story = json.loads((work / "daily.json").read_text(encoding="utf-8"))
-    moment = history.now()
-    video = config.OUTPUT_DIR / f"cartoon-{moment:%Y%m%d-%H%M}.mp4"
     join(parts, video)
-    seconds = check(video)
+    seconds = check(video, story.get("seconds", config.SOCIETY_SECONDS))
+    story["qc"] = qc.review(video, story, seconds)
     video.with_suffix(".json").write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
-    thumb = video.with_name(video.stem + "-thumb.jpg")
     _run("ffmpeg", "-y", "-loglevel", "error", "-ss", "1.4", "-i", str(video), "-frames:v", "1", "-q:v", "3", str(thumb))
     print(f"Finished {video.name} ({seconds:.1f}s, {video.stat().st_size / 1e6:.0f} MB): {story['title']}")
+    return story
+
+
+def post(work: Path, parts: Path, upload: bool) -> None:
+    moment = history.now()
+    video = config.OUTPUT_DIR / f"cartoon-{moment:%Y%m%d-%H%M}.mp4"
+    thumb = video.with_name(video.stem + "-thumb.jpg")
+    story = finish(work, parts, video, thumb)
     if not upload:
         return
 
+    from . import qc
     from . import youtube as youtube_api
 
     entries = history.load()
@@ -303,6 +320,7 @@ def post(work: Path, parts: Path, upload: bool) -> None:
     youtube = youtube_api.service()
     youtube_api.check_channel(youtube)
     publish_at = youtube_api.go_live_time(history.now())
+    qc.words(youtube_api.build_body(story, publish_at)["snippet"])
     video_id = youtube_api.upload(youtube, story, video, publish_at)
     history.record(entries, moment, story, video_id)
     print(f"Uploaded: https://www.youtube.com/shorts/{video_id}"
@@ -329,6 +347,11 @@ def main(argv=None) -> int:
     four.add_argument("work", type=Path)
     four.add_argument("parts", type=Path)
     four.add_argument("--upload", action="store_true")
+    five = steps.add_parser("voice")
+    five.add_argument("work", type=Path)
+    six = steps.add_parser("finish")
+    for name in ("work", "parts", "out"):
+        six.add_argument(name, type=Path)
     args = parser.parse_args(argv)
     if args.step == "write":
         write(args.work, args.kind, args.trial)
@@ -336,6 +359,13 @@ def main(argv=None) -> int:
         draw(args.work, args.part, args.of, args.out)
     elif args.step == "sound":
         sound(args.work, args.out)
+    elif args.step == "voice":
+        from . import dub
+
+        save(args.work, dub.perform(json.loads((args.work / "daily.json").read_text(encoding="utf-8")), args.work / "voice"))
+    elif args.step == "finish":
+        args.out.mkdir(parents=True, exist_ok=True)
+        finish(args.work, args.parts, args.out / "video.mp4", args.out / "thumb.jpg")
     else:
         post(args.work, args.parts, args.upload)
     return 0

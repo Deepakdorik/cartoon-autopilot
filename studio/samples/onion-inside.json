@@ -1,0 +1,22 @@
+{
+  "kind": "lens-kitchen", "show": "inside", "brand": "SACH MEIN SCIENCE", "done": "SAMJHE!", "meter": "RAAZ",
+  "title": "Pyaaz kaatne par aansu kyun aate hain? Andar jaake dekha 😭",
+  "hook": ["PYAAZ KE", "ANDAR KAUN HAI? 😱"], "question": "AANSU KYUN AATE HAIN?", "options": ["ROTE HO", "NAHI ROTE"],
+  "inside": {"emoji": "🧅", "world": "box", "hue": "purple", "name": "PYAAZ KE ANDAR", "crowd": "gas", "crowd_name": "PYAAZ KI GAS", "rival": "water", "rival_name": "AANSU"},
+  "recap": [{"word": 2, "text": "KAATO = GAS NIKLI", "icon": "💨"}, {"word": 5, "text": "GAS + AANKH = JALAN", "icon": "👁️"}, {"word": 8, "text": "AANSU = SAFAI", "icon": "💧"}],
+  "cast": ["kabir", "zoya", "mummy"], "voices": {"kabir": "Puck", "zoya": "Aoede", "mummy": "Gacrux"},
+  "lines": [
+    {"id": 1, "beat": "hook", "who": "kabir", "voice": "मम्मी! प्याज़ ने मुझे रुला दिया!", "text": "Mummy! Pyaaz ne mujhe rula diya!", "style": "crying, shouting", "face": "scared", "act": "shout", "to": "danger", "others": "shocked"},
+    {"id": 2, "beat": "stop", "who": "zoya", "voice": "रुको! ये हमला है!", "text": "Ruko! Yeh hamla hai!", "style": "urgent", "face": "firm", "act": "stop", "to": "kabir", "others": "shocked", "sticker": "HAMLA?!"},
+    {"id": 3, "beat": "talk", "who": "kabir", "voice": "सब्ज़ी हमला करती है?", "text": "Sabzi hamla karti hai?", "style": "disbelief", "face": "shocked", "act": "explain", "to": "zoya", "others": "smug"},
+    {"id": 4, "beat": "talk", "who": "zoya", "voice": "चलो, इसके अंदर कूदते हैं!", "text": "Chalo, iske andar koodte hain!", "style": "mischievous", "face": "sly", "act": "point", "to": "danger", "others": "scared"},
+    {"id": 5, "beat": "worse", "who": "zoya", "voice": "देखो! चाकू लगते ही प्याज़ से गैस निकलती है!", "text": "Dekho! Chaaku lagte hi pyaaz se gas nikalti hai!", "style": "amazed", "face": "happy", "act": "point", "to": "kabir", "others": "shocked", "show": "inside", "step": "trap"},
+    {"id": 6, "beat": "talk", "who": "kabir", "voice": "ये तो मेरी तरफ़ आ रही है!", "text": "Yeh toh meri taraf aa rahi hai!", "style": "scared", "face": "scared", "act": "fear", "to": "zoya", "others": "laugh", "show": "inside", "step": "rise"},
+    {"id": 7, "beat": "worse", "who": "zoya", "voice": "आँख के पानी से मिलकर ये जलन करती है!", "text": "Aankh ke paani se milkar yeh jalan karti hai!", "style": "clear", "face": "happy", "act": "explain", "to": "viewer", "others": "shocked", "show": "inside", "step": "stick", "number": {"big": "30 SECOND", "label": "MEIN AANSU SHURU"}},
+    {"id": 8, "beat": "climax", "who": "zoya", "voice": "फिर दिमाग़ बोलता है, आँसू छोड़ो!", "text": "Phir dimaag bolta hai, aansu chhodo!", "style": "shouting", "face": "laugh", "act": "shout", "to": "kabir", "others": "shocked", "show": "inside", "step": "burst", "sticker": "HAMLA!"},
+    {"id": 9, "beat": "twist", "who": "mummy", "voice": "मतलब तू प्याज़ से हार गया?", "text": "Matlab tu pyaaz se haar gaya?", "style": "dry taunt", "face": "smug", "act": "hips", "to": "kabir", "others": "laugh"},
+    {"id": 10, "beat": "recap", "who": "zoya", "voice": "याद रखना! काटो तो गैस। गैस से जलन। आँसू से सफ़ाई!", "text": "Yaad rakhna! Kaato toh gas. Gas se jalan. Aansu se safai!", "style": "warm", "face": "firm", "act": "point", "to": "viewer", "others": "happy"},
+    {"id": 11, "beat": "ask", "who": "zoya", "voice": "सच बताना, तुम रोते हो, या नहीं?", "text": "Sach batana, tum rote ho, ya nahi?", "style": "teasing", "face": "happy", "act": "explain", "to": "viewer", "others": "happy"},
+    {"id": 12, "beat": "end", "who": "kabir", "voice": "मैं रो नहीं रहा... प्याज़ है!", "text": "Main ro nahi raha... pyaaz hai!", "style": "whining", "face": "worried", "act": "explain", "to": "viewer", "others": "laugh"}
+  ]
+}
