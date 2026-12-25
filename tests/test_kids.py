@@ -1,0 +1,109 @@
+"""The daily children's episodes: always new, always honest, always declared as made for kids."""
+import re
+import unittest
+from datetime import datetime, timedelta, timezone
+from unittest import mock
+
+from autopilot import config, history, kids, qc, youtube
+
+STUDIO = config.ROOT / "studio"
+
+
+def a_season(days: int) -> list[dict]:
+    entries = history.load(kids.STATE)[:1]
+    start = datetime(2026, 12, 26)
+    for number in range(days):
+        story = kids.create(entries, (start + timedelta(days=number)).date().isoformat())
+        entries.append({"date": story["day"], "video_id": f"v{number}", **{k: story[k] for k in (
+            "title", "title_kind", "big", "small", "food", "place", "scenes")}, "story": story})
+    return entries
+
+
+class KidsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.season = a_season(120)
+
+    def test_the_studio_knows_every_name(self):
+        scenes = (STUDIO / "munchy-scenes.js").read_text(encoding="utf-8")
+        for block, names in (("OPEN", kids.OPENINGS), ("LOSS", kids.PLOTS), ("SHARE", kids.SHARES), ("BONUS", kids.BONUSES),
+                             ("TRY", [n for tries, _ in kids.PLOTS.values() for n in tries]),
+                             ("TEAM", [n for _, teams in kids.PLOTS.values() for n in teams])):
+            body = scenes.split(f"export const {block} = ")[1].split("\n};")[0]
+            self.assertEqual(sorted(re.findall(r"^  (\w+): C =>", body, re.MULTILINE)), sorted(names), block)
+        zoo, meadow = ((STUDIO / name).read_text(encoding="utf-8") for name in ("zoo.js", "meadow.js"))
+        foods, show = ((STUDIO / name).read_text(encoding="utf-8") for name in ("foods.js", "munchy.js"))
+        for animal in (*kids.BIG, *kids.SMALL):
+            self.assertRegex(zoo, rf"(?m)^  {animal}: {{ size")
+        for place in kids.PLACES:
+            self.assertRegex(meadow, rf"(?m)^  {place}: ")
+        for food in kids.FOODS:
+            self.assertRegex(foods, rf"(?m)^  '?{food}'?: ")
+            self.assertRegex(show, rf"[ {{]'?{food}'?: \[")
+
+    def test_every_sound_exists(self):
+        scenes, sound = ((STUDIO / name).read_text(encoding="utf-8") for name in ("munchy-scenes.js", "munchy-sound.js"))
+        noises = sound.split("const NOISE = {")[1]
+        for cue in set(re.findall(r"\[(?:[\d.]+|[a-zA-Z]\w*(?: [-+] [\d.]+)?|from [-+] [\d.]+), '(\w+)'", scenes)):
+            self.assertRegex(noises, rf"\b{cue}(:|,)", cue)
+
+    def test_no_two_episodes_tell_the_same_story(self):
+        plots = [tuple(entry["scenes"]) for entry in self.season]
+        self.assertEqual(len(plots), len(set(plots)))
+        titles = [entry["title"] for entry in self.season]
+        self.assertGreater(len(set(titles)), len(titles) - 4)
+        for before, after in zip(self.season, self.season[1:]):
+            self.assertFalse(before["big"] == after["big"] or before["small"] == after["small"] or before["food"] == after["food"]
+                             or before["place"] == after["place"], after)
+            self.assertNotEqual(set(before["scenes"][2:4]), set(after["scenes"][2:4]))
+        for field, options in (("big", kids.BIG), ("small", kids.SMALL), ("food", kids.FOODS), ("place", kids.PLACES)):
+            self.assertEqual({entry[field] for entry in self.season}, set(options))
+
+    def test_stories_make_sense(self):
+        for entry in self.season[1:]:
+            tries, teams = kids.PLOTS[entry["scenes"][1]]
+            self.assertTrue(set(entry["scenes"][2:4]) <= set(tries) and entry["scenes"][4] in teams)
+            self.assertFalse(entry["food"] == "apple" and "blow" in entry["scenes"])
+            self.assertFalse(entry["small"] == "frog" and "hop" in entry["scenes"])
+            self.assertTrue(not entry["title_kind"] or entry["title_kind"] in entry["scenes"])
+
+    def test_the_words_of_every_upload_are_clean(self):
+        for entry in self.season[1:]:
+            snippet = kids.build_body(entry["story"])["snippet"]
+            self.assertEqual(qc.upload_faults(snippet)[0], [], snippet["title"])
+            self.assertEqual(qc.upload_faults(snippet)[1], [], snippet["title"])
+            self.assertLessEqual(len(snippet["title"]), 100)
+
+    def test_it_is_always_declared_as_made_for_kids(self):
+        when = datetime(2026, 12, 28, 20, tzinfo=timezone.utc)
+        status = kids.build_body(self.season[1]["story"], when)["status"]
+        self.assertIs(status["selfDeclaredMadeForKids"], True)
+        self.assertEqual((status["privacyStatus"], status["publishAt"]), ("private", "2026-12-28T20:00:00Z"))
+
+    def test_one_episode_a_day_when_children_are_free(self):
+        def slot(text, entries=()):
+            return kids.next_slot(list(entries), datetime.fromisoformat(text).replace(tzinfo=timezone.utc))
+        day, opens = slot("2026-12-28T06:00")  # a Monday, one in the morning in New York
+        self.assertEqual((day, opens.astimezone(timezone.utc).hour), ("2026-12-28", 20))
+        self.assertEqual(slot("2026-12-28T21:00"), ("2026-12-28", None))  # after school: at once
+        self.assertEqual(slot("2026-12-29T01:00")[0], "2026-12-29")  # too late for Monday
+        self.assertEqual(slot("2026-12-27T08:00")[1].astimezone(timezone.utc).hour, 14)  # Sunday morning
+        self.assertIsNone(slot("2026-12-28T06:00", [{"date": "2026-12-28"}]))
+        self.assertIsNone(slot("2026-12-25T18:00", history.load(kids.STATE)[:1]))
+
+    def test_more_of_what_children_watch(self):
+        entries = [{"big": "lion" if n % 2 else "bear", "views": 900 if n % 2 else 100, "days": 5} for n in range(8)]
+        self.assertGreater(kids.boost(entries, lambda e: e["big"] == "lion"), 1.2)
+        self.assertLess(kids.boost(entries, lambda e: e["big"] == "bear"), 1)
+        self.assertEqual(kids.boost(entries[:3], lambda e: True), 1.0)
+
+    def test_only_the_right_channel(self):
+        client = mock.Mock()
+        client.channels().list().execute.return_value = {"items": [{"snippet": {"customUrl": "@MunchyMeadow"}}]}
+        youtube.check_channel(client, kids.HANDLE)
+        with self.assertRaises(RuntimeError):
+            youtube.check_channel(client)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -24,9 +24,9 @@ TOKEN_FILE = config.ROOT / "secrets" / "token.json"
 RETRY_STATUSES = {500, 502, 503, 504}
 
 
-def service():
-    raw = os.getenv("YOUTUBE_TOKEN_JSON")
-    if not raw and TOKEN_FILE.exists():
+def service(secret: str = "YOUTUBE_TOKEN_JSON"):
+    raw = os.getenv(secret)
+    if not raw and secret == "YOUTUBE_TOKEN_JSON" and TOKEN_FILE.exists():
         raw = TOKEN_FILE.read_text(encoding="utf-8")
     if not raw:
         raise RuntimeError("YouTube is not connected. Run: python -m autopilot.connect")
@@ -36,13 +36,13 @@ def service():
     return build("youtube", "v3", credentials=credentials, cache_discovery=False)
 
 
-def check_channel(youtube) -> None:
+def check_channel(youtube, handle: str = config.CHANNEL_HANDLE) -> None:
     """Stop unless the signed-in channel is the one this tool is allowed to post to."""
     items = youtube.channels().list(part="snippet", mine=True).execute().get("items", [])
     handles = [item["snippet"].get("customUrl", "").lower() for item in items]
-    if config.CHANNEL_HANDLE not in handles:
-        found = ", ".join(handle or "(no handle)" for handle in handles) or "no channel"
-        raise RuntimeError(f"Wrong YouTube channel: expected {config.CHANNEL_HANDLE}, signed in to {found}")
+    if handle not in handles:
+        found = ", ".join(name or "(no handle)" for name in handles) or "no channel"
+        raise RuntimeError(f"Wrong YouTube channel: expected {handle}, signed in to {found}")
 
 
 def upload_title(short: dict) -> str:
@@ -179,9 +179,9 @@ def send(request) -> dict:
     return response
 
 
-def upload(youtube, short: dict, video_path: Path, publish_at: datetime | None = None) -> str:
+def upload(youtube, short: dict, video_path: Path, publish_at: datetime | None = None, body: dict | None = None) -> str:
     media = MediaFileUpload(str(video_path), mimetype="video/mp4", chunksize=8 * 1024 * 1024, resumable=True)
-    response = send(youtube.videos().insert(part="snippet,status", body=build_body(short, publish_at),
+    response = send(youtube.videos().insert(part="snippet,status", body=body or build_body(short, publish_at),
                                             media_body=media))
     if "id" not in response:
         raise RuntimeError(f"Upload returned no video id: {response}")

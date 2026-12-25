@@ -25,6 +25,13 @@ LOOK_SCHEMA = {
 }
 
 
+# the kids' channel has rubber animals and no words: what looks odd there is part of the joke
+KINDS = {"kids": ("wordless 3D animal cartoon Short for small children", """ Also on purpose here: stretched arms, an animal upside
+down in a hole, floating on its back in the pond, blown up like a balloon or flying, spiral eyes, and food as big as a house. There
+is no text except one big sound word now and then: judge only that, and give clear_text 10 when there is none. Do report
+anything that is not suitable for small children as broken.""")}
+
+
 def _ffmpeg(*arguments: str) -> str:
     done = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *arguments], capture_output=True, text=True, check=False)
     if done.returncode:
@@ -83,7 +90,8 @@ def look(session, video: Path, story: dict, seconds: float, later: float = 0) ->
     """Gemini looks at the pictures like a strict editor. It uses the small models first: the writer needs the others."""
     with tempfile.TemporaryDirectory() as folder:
         pictures = sheet(video, seconds, Path(folder), later)
-    prompt = f"""You are the last quality check before this animated 3D Hindi Short goes public. Picture 1 is the very first
+    kind, more = KINDS.get(story.get("show"), ("animated 3D Hindi Short", ""))
+    prompt = f"""You are the last quality check before this {kind} goes public. Picture 1 is the very first
 picture of the video; the next pictures are sheets with pictures from the whole video in order (left to right, top to
 bottom). Title: {json.dumps(story['title'], ensure_ascii=False)}
 
@@ -91,7 +99,7 @@ broken: true ONLY for a clear technical fault that a viewer would notice at once
 with missing or torn body parts, the wrong place floating in nothing, text that is cut off at the edge or lies on top of
 other text so that it cannot be read. These are made on purpose and never broken: a whole picture smeared sideways or
 bright white for a moment (a fast camera swipe or flash between two scenes), style, camera angles close to a face, motion
-blur, people cut by the edge in a close-up and cartoon faces.
+blur, people cut by the edge in a close-up and cartoon faces.{more}
 problems: each such fault with the sheet and the place, or empty.
 opening: 1 to 10, how strongly picture 1 alone would stop a scrolling thumb (a big face, something strange, clear words).
 clear_text: 1 to 10, how easily the text can be read on a phone.
