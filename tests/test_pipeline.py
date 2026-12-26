@@ -1185,10 +1185,17 @@ class Upload(unittest.TestCase):
             self.assertIsNone(youtube.go_live_time(at(7, 20, 5)))  # on time: public now
             self.assertIsNone(youtube.go_live_time(at(7, 12, 30)))  # lunch window: public now
             self.assertEqual(youtube.go_live_time(at(8, 2, 33)), at(8, 12))  # a 2:33 AM run waits for noon
-            self.assertEqual(youtube.go_live_time(at(8, 14, 30)), at(8, 17))  # waits for the after-work window
-            self.assertIsNone(youtube.go_live_time(at(8, 18, 10)))  # after-work window: public now
-            self.assertEqual(youtube.go_live_time(at(8, 19, 10)), at(8, 20))  # waits for prime time
+            self.assertEqual(youtube.go_live_time(at(8, 16, 30)), at(8, 19))  # waits for the evening
+            self.assertIsNone(youtube.go_live_time(at(8, 18, 50)))  # ten minutes away: public now
             self.assertEqual(youtube.go_live_time(at(7, 23, 10)), at(8, 12))
+            self.assertEqual(youtube.go_live_time(at(8, 20, 7), [at(8, 20)]), at(8, 21))  # one is out: an hour later
+            self.assertEqual(youtube.go_live_time(at(8, 22, 40), [at(8, 22, 30)]), at(9, 12))  # no room left tonight
+            self.assertEqual(youtube.go_live_time(at(8, 0, 40), [at(8, 12)]), at(8, 13))
+            self.assertEqual(youtube.go_live_time(at(8, 18, 50), [at(8, 19)]), at(8, 20))
+            for hour in range(24):  # whatever GitHub does: never at night, and never two at once
+                public = youtube.go_live_time(at(8, hour, 25), [at(8, 12), at(8, 19)]) or at(8, hour, 25)
+                self.assertTrue(12 <= public.hour < 15 or 19 <= public.hour < 23)
+                self.assertTrue(all(abs(public - other) >= config.LIVE_GAP for other in (at(8, 12), at(8, 19))))
         status = youtube.build_body({**SAMPLE, "sources": []}, at(8, 19))["status"]
         self.assertEqual((status["privacyStatus"], status["publishAt"]), ("private", "2026-12-08T13:30:00Z"))
 

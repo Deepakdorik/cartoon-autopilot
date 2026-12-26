@@ -37,12 +37,12 @@ TREND_MIN_VIEWS = 50_000
 # Both channels share one free Google project: 10,000 upload units a day, about 1,650 per Short, so the two
 # channels together can post at most about 5 Shorts a day (3 here + 2 science).
 MAX_UPLOADS_PER_DAY = 3
-# Good viewing windows (India time, start hour to end hour): lunch break, the trip home after work/college, and
-# night prime time (8-11 PM, when most Indians scroll Shorts). Moved from 4-6 PM and 7 PM on 14 Dec 2026: the
-# grown-up office/family audience is mostly busy at 4 PM. A cartoon finished outside them is uploaded as private and
-# YouTube makes it public at the next window's start (GitHub sometimes runs the job hours late; 3 AM uploads got
-# few views).
-LIVE_WINDOWS = ((12, 14), (17, 19), (20, 23))
+# Good viewing windows (India time, start hour to end hour): lunch break and the evening. From the channel's own Shorts
+# (26 Dec 2026, without the horror week): noon to 3 PM about 1,090 views each, 8 to 9 PM about 1,000, 7 PM about 800,
+# 2 to 5 AM about 60; 75% of the viewers are 25 to 44 and most live in India and Pakistan. A cartoon finished outside
+# the windows is uploaded as private and YouTube makes it public in the next one (GitHub often runs the job hours late).
+LIVE_WINDOWS = ((12, 15), (19, 23))
+LIVE_GAP = timedelta(minutes=60)  # at least this much time between two of our Shorts
 SLOTS = (("noon", 15), ("afternoon", 20), ("evening", 24))  # slot name, ends before this hour
 
 # Hashtags on an upload: the story's own, then the viral ones that are true for it, then these. Viral Hindi cartoon

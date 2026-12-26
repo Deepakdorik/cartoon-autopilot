@@ -9,13 +9,13 @@ on:
   schedule:
     # GitHub uses UTC. Three cartoons a day (10 Dec 2026), one per slot; a slot that already has its cartoon does
     # nothing. GitHub often starts runs late, so each slot has a backup run.
-    # Noon slot: 12:07 PM and 12:47 PM India time (goes public 12 to 2 PM)
+    # Noon slot: 12:07 PM and 12:47 PM India time (goes public 12 to 3 PM)
     - cron: "37 6 * * *"
     - cron: "17 7 * * *"
-    # After-work slot: 5:07 PM and 5:47 PM India time (goes public 5 to 7 PM)
+    # After-work slot: 5:07 PM and 5:47 PM India time (goes public from 7 PM)
     - cron: "37 11 * * *"
     - cron: "17 12 * * *"
-    # Prime-time slot: 8:07 PM and 8:47 PM India time (goes public 8 to 11 PM)
+    # Prime-time slot: 8:07 PM and 8:47 PM India time (goes public until 11 PM)
     - cron: "37 14 * * *"
     - cron: "17 15 * * *"
   workflow_dispatch:
