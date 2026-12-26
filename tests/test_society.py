@@ -155,7 +155,14 @@ class Stories(unittest.TestCase):
                 mock.patch.object(society, "pick_people", lambda *_: CAST), mock.patch("builtins.print"):
             story = society.create(None, None, [], kind="gas", seed=3)
             self.assertEqual((story["score"], asked), (8, [False, True, False]))
-            scores[:] = [6, 6, 6]
+            scores[:] = [6] * 5
+            with self.assertRaises(RuntimeError):
+                society.create(None, None, [], kind="gas", seed=3)
+            asked.clear()
+            scores[:] = [5, 5, 6, 7]  # the close one came last: it gets an extra round before the slot stays empty
+            self.assertEqual(society.create(None, None, [], kind="gas", seed=3)["score"], 7)
+            self.assertEqual(asked, [False, False, False, True])
+            scores[:] = [5, 5, 5]  # nothing close: no extra round
             with self.assertRaises(RuntimeError):
                 society.create(None, None, [], kind="gas", seed=3)
 

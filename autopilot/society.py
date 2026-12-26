@@ -409,7 +409,12 @@ def create(session, youtube, entries: list[dict], strategy: dict | None = None, 
     print("Viral now: " + (" | ".join(trending[:5]) or "(nothing found)"))
 
     feedback, repair, best, best_score = "", None, None, 0.0
-    for attempt in range(1, config.MAX_ATTEMPTS + 1):
+    close = None  # the best draft again, with what to fix: improved further when every attempt is used up
+    for attempt in range(1, config.MAX_ATTEMPTS + config.EXTRA_REPAIRS + 1):
+        if attempt > config.MAX_ATTEMPTS:
+            if not close or best_score >= config.VIRAL_FALLBACK_AVERAGE:
+                break
+            repair = repair or close
         print(f"Attempt {attempt}: {'improving the last draft' if repair else 'writing the story'}")
         try:
             draft = (revise(session, kind, people, *repair) if repair else
@@ -444,7 +449,7 @@ def create(session, youtube, entries: list[dict], strategy: dict | None = None, 
         if verdict["average"] > best_score:
             best, best_score = story, verdict["average"]
             if best_score >= config.VIRAL_REPAIR_AVERAGE:
-                repair = story, fixes
+                repair = close = story, fixes
         print("Not strong enough yet: " + "; ".join(fixes))
     if best is None or best_score < config.VIRAL_FALLBACK_AVERAGE:
         raise RuntimeError(f"No story passed the checks after {config.MAX_ATTEMPTS} attempts (best {best_score})")

@@ -315,6 +315,7 @@ VIRAL_PASS_AVERAGE = 8.0
 VIRAL_PASS_MIN = 7
 VIRAL_FALLBACK_AVERAGE = 7.0
 VIRAL_REPAIR_AVERAGE = 6.0  # the next attempt improves a draft this close; a weaker one is dropped for a new story
+EXTRA_REPAIRS = 2  # more rounds on the best close draft before a slot stays empty (26 Dec 2026)
 
 # Story styles, rotated so the channel stays varied; the daily review favours the ones that work.
 # All of them are stories with one main character and an ending that lands; none of them is a lecture.
