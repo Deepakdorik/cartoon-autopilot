@@ -1,22 +1,22 @@
 {
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "diagnosis": [
-    "Everyday digital and workplace panic stories drove top views: Relatable tech mishaps (photos casting on TV, auto-reply to boss, voice typing blunders) dominated with 900 to 1,484 views.",
-    "Horror and horror_comedy completely failed: Across 11 uploads, horror themes averaged only 14-15 views, showing viewers strongly prefer humorous and relatable everyday situations.",
-    "Formats with immediate emotional stakes won: 'emotional_story' (909 avg) and 'twist_story' (616 avg) far outperformed lesson-oriented and horror formats.",
-    "Titles centered on immediate desi panic using 'Jab [embarrassing moment] 😱/🙈' consistently delivered the highest viewership."
+    "Society and family comedy content centered on relatable digital blunders (photo casts, auto-replies, voice typing) and everyday panic situations (gas leaks, fake police) perform best, averaging over 700 to 1100 views.",
+    "Emotional story, society danger, and quick gag formats drive the highest view counts by immediately introducing relatable panic or visual embarrassment in the opening seconds.",
+    "Horror and horror_comedy pillars (including horror_twist, bhoot_comedy, and first_person_horror formats) consistently struggle, averaging under 20 views per video.",
+    "Titles starting with the structure 'Jab [relatable blunder/situation]' paired with panic or laughter emojis drive significantly higher click-through and viewer interest."
   ],
-  "plan": "Lean heavily into comedy and family stories built around accidental digital blunders and awkward workplace or home misunderstandings. Hook viewers within the first 2 seconds at the peak moment of realization—a sent message ring, accidental screen share, or overheard voice note. Conclude with a rapid, funny punchline where the protagonist faces immediate, harmless desi consequences. Stick to honest, curiosity-driven titles following the 'Jab [relatable blunder] 😱' formula. Test next: A family comedy twist story about an accidental screen mirror during a video call to compare visual blunders against audio/typing blunders.",
+  "plan": "Focus heavily on society, family, and comedy pillars featuring high-relatability tech blunders and everyday panic situations. Start the first 2 seconds at the exact moment of peak realization or panic (e.g., loud notification ring, sent message icon, sudden gas smell). End on a fast, funny desi reaction that resolves the tension cleanly without preaching. Frame titles using the proven 'Jab [relatable situation] 😱' pattern. Test next: A society comedy story about an accidental audio message sent to a apartment society WhatsApp group to evaluate community group blunders.",
   "favour_pillars": [
-    "comedy",
+    "society",
     "family"
   ],
   "avoid_pillars": [
     "horror"
   ],
   "favour_formats": [
-    "emotional_story",
-    "twist_story"
+    "society_danger",
+    "emotional_story"
   ],
   "avoid_formats": [
     "horror_twist",
@@ -25,19 +25,19 @@
   "sequel": null,
   "winners": [
     {
+      "title": "Jab kitchen mein gas cylinder leak hua 😱",
+      "topic": "Papa tries to find a kitchen gas leak with a lighter, but Zoya turns off the cylinder regulator just in time, only to discover the smell was burnt radish parathas.",
+      "views": 1133
+    },
+    {
       "title": "Gusse wale boss ko galti se bhej diya funny auto-reply 😱",
       "topic": "Zoya accidentally sends a hilarious auto-reply to her strict manager during work hours, leading to a frantic scramble to fix it.",
-      "views": 1092
+      "views": 1094
     },
     {
       "title": "Voice typing ne Kabir ki watt laga di 😂",
       "topic": "Kabir uses voice typing to text but accidentally sends a complaints message straight into the strict family group chat.",
-      "views": 1009
-    },
-    {
-      "title": "Bina padhe Boss ko Done bol diya 🙈 | Office Comedy",
-      "topic": "Zoya blindly replies Task Done to a group text from her boss without reading it, only to find out she volunteered for a 12-hour Sunday shift.",
-      "views": 937
+      "views": 1079
     }
   ]
 }
