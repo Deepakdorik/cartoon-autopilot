@@ -1921,5 +1921,21 @@
       "comments": 0,
       "checked": "2026-12-27T00:34+05:30"
     }
+  },
+  {
+    "date": "2026-12-27",
+    "slot": "noon",
+    "public": "2026-12-27T12:00+05:30",
+    "topic": "Kabir tries to claim an unknown wallet full of cash on the living room table, but Zoya checks the ID card and reveals it belongs to Dadi.",
+    "format": "society_comedy",
+    "pillar": "society",
+    "sequel_of": "",
+    "title": "Jab table par mil gaya anjaan wallet 😱",
+    "video_id": "GYZMOZyFAG4",
+    "sources": [],
+    "news_url": "",
+    "situation": "wallet",
+    "hero": "kabir",
+    "smart": "zoya"
   }
 ]
