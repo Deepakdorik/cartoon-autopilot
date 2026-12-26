@@ -17,8 +17,8 @@
       "half",
       "giant"
     ],
-    "views": 5,
-    "days": 0
+    "views": 6,
+    "days": 1
   },
   {
     "date": "2026-12-26",
@@ -37,6 +37,8 @@
       "boat",
       "please",
       "rain"
-    ]
+    ],
+    "views": 0,
+    "days": 0
   }
 ]
