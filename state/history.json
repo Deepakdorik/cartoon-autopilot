@@ -1442,7 +1442,7 @@
       "views": 6,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-26T19:11+05:30"
+      "checked": "2026-12-26T22:30+05:30"
     }
   },
   {
@@ -1492,7 +1492,7 @@
       "views": 2,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-26T19:11+05:30"
+      "checked": "2026-12-26T22:30+05:30"
     }
   },
   {
@@ -1537,7 +1537,7 @@
       "views": 274,
       "likes": 2,
       "comments": 0,
-      "checked": "2026-12-26T19:11+05:30"
+      "checked": "2026-12-26T22:30+05:30"
     }
   },
   {
@@ -1582,7 +1582,7 @@
       "views": 1094,
       "likes": 3,
       "comments": 0,
-      "checked": "2026-12-26T19:11+05:30"
+      "checked": "2026-12-26T22:30+05:30"
     }
   },
   {
@@ -1622,7 +1622,7 @@
       "views": 938,
       "likes": 5,
       "comments": 0,
-      "checked": "2026-12-26T19:11+05:30"
+      "checked": "2026-12-26T22:30+05:30"
     }
   },
   {
@@ -1657,7 +1657,7 @@
       "views": 1077,
       "likes": 7,
       "comments": 0,
-      "checked": "2026-12-26T19:11+05:30"
+      "checked": "2026-12-26T22:30+05:30"
     }
   },
   {
@@ -1692,7 +1692,7 @@
       "views": 1000,
       "likes": 8,
       "comments": 0,
-      "checked": "2026-12-26T19:11+05:30"
+      "checked": "2026-12-26T22:30+05:30"
     }
   },
   {
@@ -1722,7 +1722,7 @@
       "views": 992,
       "likes": 5,
       "comments": 0,
-      "checked": "2026-12-26T19:11+05:30"
+      "checked": "2026-12-26T22:30+05:30"
     }
   },
   {
@@ -1746,16 +1746,16 @@
         "comments": 0
       },
       "2": {
-        "views": 1130,
+        "views": 1132,
         "likes": 9,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1130,
+      "views": 1132,
       "likes": 9,
       "comments": 0,
-      "checked": "2026-12-26T19:11+05:30"
+      "checked": "2026-12-26T22:30+05:30"
     }
   },
   {
@@ -1774,16 +1774,16 @@
     "smart": "pooja",
     "daily": {
       "2": {
-        "views": 1081,
+        "views": 1082,
         "likes": 8,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1081,
+      "views": 1082,
       "likes": 8,
       "comments": 0,
-      "checked": "2026-12-26T19:11+05:30"
+      "checked": "2026-12-26T22:30+05:30"
     }
   },
   {
@@ -1802,16 +1802,16 @@
     "smart": "diya",
     "daily": {
       "1": {
-        "views": 1075,
+        "views": 1086,
         "likes": 5,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1075,
+      "views": 1086,
       "likes": 5,
       "comments": 0,
-      "checked": "2026-12-26T19:11+05:30"
+      "checked": "2026-12-26T22:30+05:30"
     }
   },
   {
@@ -1828,6 +1828,19 @@
     "news_url": "",
     "situation": "snake",
     "hero": "dadi",
-    "smart": "mummy"
+    "smart": "mummy",
+    "daily": {
+      "1": {
+        "views": 0,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "checked": "2026-12-26T22:30+05:30"
+    }
   }
 ]
