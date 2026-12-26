@@ -1842,5 +1842,21 @@
       "comments": 0,
       "checked": "2026-12-26T22:30+05:30"
     }
+  },
+  {
+    "date": "2026-12-26",
+    "slot": "evening",
+    "public": "2026-12-26T22:44+05:30",
+    "topic": "Papa shuts all windows tight around a burning coal angeethi on a cold night, but Dadi opens them up just in time and reveals samosas warming on the coal.",
+    "format": "society_danger",
+    "pillar": "society",
+    "sequel_of": "",
+    "title": "Papa ne aakhri khidki bhi band kar di! 🥶",
+    "video_id": "xotNkZs4vEs",
+    "sources": [],
+    "news_url": "",
+    "situation": "heater",
+    "hero": "papa",
+    "smart": "dadi"
   }
 ]
