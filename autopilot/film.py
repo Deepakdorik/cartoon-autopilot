@@ -3,6 +3,7 @@
   python -m autopilot.film write WORK                 story, voices and cuts           -> WORK/daily.json, WORK/voice/
   python -m autopilot.film draw WORK PART OF OUT      one part of the pictures         -> OUT/part-03.mp4
   python -m autopilot.film sound WORK OUT             music, effects and voices mixed  -> OUT/sound.wav
+                                                      and the thumbnail                -> OUT/cover.jpg
   python -m autopilot.film post WORK PARTS [--upload] joins, checks and uploads it     -> output/cartoon-....mp4
 
 The science channel (project shorts-autopilot) writes and uploads its own stories and uses the studio in between:
@@ -189,6 +190,16 @@ def sound(work: Path, out: Path) -> None:
 
     _twice(job)
     print(f"Sound made: {(out / 'sound.wav').stat().st_size / 1e6:.1f} MB")
+    cover(work, out)
+
+
+def cover(work: Path, out: Path) -> None:
+    """The thumbnail (studio/cover.js), drawn from the same story as the video. Without it a picture of the video is used."""
+    try:
+        play("job=cover", Desk(work, out, None), longest=10 * 60)
+        print(f"Thumbnail drawn: {(out / 'cover.jpg').stat().st_size / 1e6:.1f} MB")
+    except Exception as error:  # noqa: BLE001  a missing thumbnail never costs the day's video
+        print(f"Thumbnail not drawn: {error}")
 
 
 # ---------- joining and checking ----------
@@ -237,6 +248,18 @@ def faults(probe: dict, log: str, limits=config.SOCIETY_SECONDS) -> list[str]:
     if not loudness or not -26 <= float(loudness[1]) <= -9:
         issues.append(f"loudness {loudness[1] if loudness else 'unknown'} dB")
     return issues
+
+
+def good_cover(path: Path) -> bool:
+    """A real picture in the format of a Short, small enough for YouTube (2 MB)."""
+    from PIL import Image
+
+    try:
+        with Image.open(path) as image:
+            image.load()
+            return image.format == "JPEG" and image.size == (config.WIDTH, config.HEIGHT) and path.stat().st_size < 2_000_000
+    except OSError:
+        return False
 
 
 def check(video: Path, limits=config.SOCIETY_SECONDS) -> float:
@@ -297,7 +320,14 @@ def finish(work: Path, parts: Path, video: Path, thumb: Path) -> dict:
     _run("ffmpeg", "-y", "-loglevel", "error", "-ss", str(story.get("thumb", 1.4)), "-i", str(video), "-frames:v", "1", "-q:v", "3", str(thumb))
     saved = video.with_suffix(".json")
     saved.write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
-    story["qc"] = qc.review(video, story, seconds)
+    drawn = parts / "cover.jpg"
+    drawn = drawn if good_cover(drawn) else None
+    story["qc"] = qc.review(video, story, seconds, drawn)
+    if drawn and story["qc"].get("pictures", {}).get("cover_fits", True):
+        shutil.copyfile(drawn, thumb)
+        print("Thumbnail: drawn for this video")
+    else:
+        print("Thumbnail: a picture of the video")
     saved.write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Finished {video.name} ({seconds:.1f}s, {video.stat().st_size / 1e6:.0f} MB): {story['title']}")
     return story

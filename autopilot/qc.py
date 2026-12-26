@@ -25,6 +25,8 @@ LOOK_SCHEMA = {
 }
 
 
+COVER = {"cover_fits": {"type": "boolean"}, "cover_strength": {"type": "integer"}, "cover_note": {"type": "string"}}
+
 # the kids' channel has rubber animals and no words: what looks odd there is part of the joke
 KINDS = {"kids": ("wordless 3D animal cartoon Short for small children", """ Also on purpose here: stretched arms, an animal upside
 down in a hole, floating on its back in the pond, blown up like a balloon or flying, spiral eyes, and food as big as a house. There
@@ -86,10 +88,22 @@ def sheet(video: Path, seconds: float, folder: Path, later: float = 0) -> list[b
     return [first.read_bytes(), *(path.read_bytes() for path in sorted(folder.glob("sheet-*.jpg"))[:2])]
 
 
-def look(session, video: Path, story: dict, seconds: float, later: float = 0) -> dict:
+def look(session, video: Path, story: dict, seconds: float, later: float = 0, cover: Path | None = None) -> dict:
     """Gemini looks at the pictures like a strict editor. It uses the small models first: the writer needs the others."""
     with tempfile.TemporaryDirectory() as folder:
         pictures = sheet(video, seconds, Path(folder), later)
+    schema, about = LOOK_SCHEMA, ""
+    if cover:  # the thumbnail is looked at in the same request, so it costs nothing extra
+        pictures.append(cover.read_bytes())
+        schema = {**schema, "required": [*schema["required"], *COVER], "properties": {**schema["properties"], **COVER}}
+        about = """
+
+The LAST picture is not from the video: it is its thumbnail, put together on purpose from a scene of the video, a big face
+with a white edge, a few big words, and perhaps a red arrow or a magnifying glass. Judge it only here:
+cover_fits: false ONLY if it is clearly wrong: it shows a person, animal, thing or place that has nothing to do with this
+video, its words promise something that the video or its title is not about, or its words cannot be read. Otherwise true.
+cover_strength: 1 to 10, how much this thumbnail makes somebody want to tap it.
+cover_note: one short sentence: what is wrong with it, or what would make it stronger."""
     kind, more = KINDS.get(story.get("show"), ("animated 3D Hindi Short", ""))
     prompt = f"""You are the last quality check before this {kind} goes public. Picture 1 is the very first
 picture of the video; the next pictures are sheets with pictures from the whole video in order (left to right, top to
@@ -103,21 +117,21 @@ blur, people cut by the edge in a close-up and cartoon faces.{more}
 problems: each such fault with the sheet and the place, or empty.
 opening: 1 to 10, how strongly picture 1 alone would stop a scrolling thumb (a big face, something strange, clear words).
 clear_text: 1 to 10, how easily the text can be read on a phone.
-tips: at most 3 short, concrete tips that would make the next video stronger."""
+tips: at most 3 short, concrete tips that would make the next video stronger.{about}"""
     parts = [{"text": prompt}, *({"inlineData": {"mimeType": "image/jpeg", "data": base64.b64encode(data).decode()}}
                                  for data in pictures)]
     headers = {"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"}
     reply = errors.call_models(lambda model: session.post(
         gemini.FALLBACK_URL.format(model=model), headers=headers, timeout=180, json={
             "contents": [{"role": "user", "parts": parts}],
-            "generationConfig": {"responseMimeType": "application/json", "responseJsonSchema": LOOK_SCHEMA,
+            "generationConfig": {"responseMimeType": "application/json", "responseJsonSchema": schema,
                                  "maxOutputTokens": 4000}}), tuple(reversed(config.TEXT_MODELS)), "Picture check")
     answer = json.loads(gemini._text(reply.json()))
-    gemini._matches(answer, LOOK_SCHEMA)
+    gemini._matches(answer, schema)
     return answer
 
 
-def review(video: Path, story: dict, seconds: float) -> dict:
+def review(video: Path, story: dict, seconds: float, cover: Path | None = None) -> dict:
     """Stops a broken video and prints what was checked. A picture check that cannot be done (free limit used up) never
     costs the day's video: the plain checks have already passed."""
     issues, report = opening(video), {"seconds": round(seconds, 1)}
@@ -128,7 +142,7 @@ def review(video: Path, story: dict, seconds: float) -> dict:
         # catch (25 Dec 2026): it has to say it twice, the second time about other moments of the video
         for later in (0, .45):
             try:
-                seen = look(requests.Session(), video, story, seconds, later)
+                seen = look(requests.Session(), video, story, seconds, later, cover)
             except Exception as error:  # noqa: BLE001
                 print(f"Picture check skipped: {type(error).__name__}: {str(error)[:200]}")
                 seen = None
@@ -146,6 +160,9 @@ def review(video: Path, story: dict, seconds: float) -> dict:
         seen = report["pictures"]
         print(f"  pictures: {'BROKEN' if seen['broken'] else 'fine'}, first picture {seen['opening']}/10, "
               f"text {seen['clear_text']}/10; for the next video: {' | '.join(seen['tips']) or '-'}")
+        if "cover_fits" in seen:
+            print(f"  thumbnail: {'matches the video' if seen['cover_fits'] else 'DOES NOT FIT, not used'}, "
+                  f"{seen['cover_strength']}/10; {seen['cover_note']}")
     if issues:
         raise RuntimeError("The finished video failed the last quality check: " + "; ".join(issues))
     return report

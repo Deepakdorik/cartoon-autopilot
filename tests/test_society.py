@@ -288,6 +288,85 @@ class Film(unittest.TestCase):
             self.assertRegex(code, rf"\b{name}:")
 
 
+class Thumbnail(unittest.TestCase):
+    def picture(self, folder, size=(1080, 1920), kind="JPEG"):
+        from PIL import Image
+
+        path = Path(folder) / "cover.jpg"
+        Image.new("RGB", size, "red").save(path, kind)
+        return path
+
+    def test_only_a_real_picture_in_the_right_format_is_used(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertTrue(film.good_cover(self.picture(folder)))
+            self.assertFalse(film.good_cover(self.picture(folder, size=(1920, 1080))))
+            self.assertFalse(film.good_cover(self.picture(folder, kind="PNG")))
+            whole = self.picture(folder).read_bytes()
+            (Path(folder) / "cover.jpg").write_bytes(whole[:len(whole) // 2])
+            self.assertFalse(film.good_cover(Path(folder) / "cover.jpg"))
+            self.assertFalse(film.good_cover(Path(folder) / "nothing.jpg"))
+
+    def finish(self, seen, drawn):
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            (folder / "parts").mkdir()
+            (folder / "daily.json").write_text('{"title": "Papa aur gas"}', encoding="utf-8")
+            (folder / "video.mp4").write_bytes(b"x")
+            if drawn:
+                self.picture(folder / "parts")
+            thumb = folder / "thumb.jpg"
+            with mock.patch.object(film, "join"), mock.patch.object(film, "check", return_value=40.0), \
+                    mock.patch.object(film, "_run", lambda *args: thumb.write_bytes(b"frame")), mock.patch("builtins.print"), \
+                    mock.patch.object(qc, "review", return_value={"pictures": seen} if seen else {}) as review:
+                film.finish(folder, folder / "parts", folder / "video.mp4", thumb)
+            return thumb.read_bytes() != b"frame", review.call_args.args[3] is not None
+
+    def test_the_drawn_thumbnail_is_used_unless_it_does_not_fit_the_video(self):
+        self.assertEqual(self.finish({"cover_fits": True}, True), (True, True))
+        self.assertEqual(self.finish({"cover_fits": False}, True), (False, True))
+        self.assertEqual(self.finish(None, True), (True, True))  # nobody could look today
+        self.assertEqual(self.finish(None, False), (False, False))
+
+    def test_the_last_check_looks_at_it_in_the_same_request(self):
+        answer = {"broken": False, "problems": [], "opening": 8, "clear_text": 9, "tips": [],
+                  "cover_fits": True, "cover_strength": 8, "cover_note": "fine"}
+        reply = mock.Mock(status_code=200)
+        reply.json.return_value = {"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": json.dumps(answer)}]}}]}
+        session = mock.Mock()
+        session.post.return_value = reply
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(qc, "sheet", return_value=[b"one", b"two"]), \
+                mock.patch.dict("os.environ", {"GEMINI_API_KEY": "test"}), mock.patch("builtins.print"):
+            seen = qc.look(session, Path("v.mp4"), {"title": "Papa aur gas"}, 40.0, 0, self.picture(folder))
+        self.assertEqual((seen["cover_fits"], session.post.call_count), (True, 1))
+        self.assertIn("LAST picture", json.dumps(session.post.call_args.kwargs["json"]))
+
+    def test_a_failure_of_the_drawing_costs_nothing(self):
+        self.assertIn("'cover'", (film.STUDIO / "daily.html").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as folder, mock.patch("builtins.print"), \
+                mock.patch.object(film, "play", side_effect=RuntimeError("no browser")):
+            film.cover(Path(folder), Path(folder))
+
+    def test_every_title_of_the_kids_channel_has_its_moment(self):
+        from autopilot import kids
+
+        table = re.search(r"const WHEN = \{(.*?)\};", (film.STUDIO / "cover.js").read_text(encoding="utf-8")).group(1)
+        self.assertEqual({kind or "" for kind, _ in kids.TITLES} - set(re.findall(r"'?(\w*)'?: \[", table)), set())
+
+    def test_it_is_sent_again_when_youtube_is_not_ready(self):
+        from googleapiclient.errors import HttpError
+
+        def answer(status):
+            return HttpError(mock.Mock(status=status, reason="x"), b"{}")
+
+        for replies, tries, done in (([answer(404), answer(503), {}], 3, True), ([answer(403)], 1, False)):
+            service = mock.MagicMock()
+            send = service.thumbnails.return_value.set.return_value.execute
+            send.side_effect = replies
+            with tempfile.TemporaryDirectory() as folder, mock.patch.object(youtube.time, "sleep"), mock.patch("builtins.print"):
+                self.assertEqual(youtube.set_thumbnail(service, "abc", self.picture(folder)), done)
+            self.assertEqual(send.call_count, tries)
+
+
 class LastCheck(unittest.TestCase):
     STORY = {"title": "Papa ne gas ke saath kya kiya 😱"}
 

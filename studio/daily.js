@@ -8,7 +8,7 @@ import { clamp, lerp, ease, pop } from './people.js';
 const { sin, cos, PI, abs, max, min, floor, hypot, atan2 } = Math;
 const V = a => new THREE.Vector3(...a);
 const COLORS = { papa: '#ffd54a', pooja: '#ff9a3d', kabir: '#5cc8ff', mummy: '#ff8fc4', aunty: '#c9a4ff', dadi: '#ffe9c2', zoya: '#6fe3ff', diya: '#b9f27c', guard: '#8fb4ff', courier: '#ffcf5a', chor: '#ff6b5e', fraud: '#ff6b5e' };
-const X = { hall: 0, corridor: 20, lift: 40, kitchen: 60 }, ROOM = { hall: [2.75, 3.4], corridor: [3.6, 1.55], lift: [.9, 3.4], kitchen: [2.75, 3.4] };
+export const X = { hall: 0, corridor: 20, lift: 40, kitchen: 60 }, ROOM = { hall: [2.75, 3.4], corridor: [3.6, 1.55], lift: [.9, 3.4], kitchen: [2.75, 3.4] };
 const FRONT = [[-.52, -.55], [.54, -.58], [.02, -1.08], [1.05, -1.1]], HANDLE = [.6, 1.03, -1.82];
 
 // Where each kind of story happens. marks: where people stand; out: where somebody outside the room stands;

@@ -29,12 +29,16 @@ window.open_ = async (name, dry) => {
 const view = document.createElement('canvas'), g = view.getContext('2d'); document.body.appendChild(view);
 window.one = (t, h = 900) => { view.height = h; view.width = Math.round(h * W / H); show.draw(t); g.drawImage(show.canvas, 0, 0, view.width, view.height); return t; };
 window.sheet = (times, cols = 6, w = 200) => { const h = Math.round(w * H / W); view.width = cols * w; view.height = Math.ceil(times.length / cols) * h; times.forEach((t, i) => { show.draw(t); const x = (i % cols) * w, y = Math.floor(i / cols) * h; g.drawImage(show.canvas, x, y, w, h); g.fillStyle = '#000b'; g.fillRect(x, y, 40, 16); g.fillStyle = '#ff0'; g.font = '12px sans-serif'; g.fillText(t.toFixed(2), x + 4, y + 12); }); return times.length; };
+window.face_ = async (h = 900) => { const c = (await import('./cover.js')).cover(show, story); view.height = h; view.width = Math.round(h * W / H); g.drawImage(c, 0, 0, view.width, view.height); return c; };
 window.act = story => { window.show?.r.dispose(); window.show?.r.forceContextLoss(); window.show = new Munchy(story); return show.end; };
 window.mid = () => show.shots.map(s => Math.min(s.from + .7, (s.from + s.to) / 2 + .2)); window.shots = () => show.shots.map(s => [+s.from.toFixed(2), s.view, s.line.who, s.line.beat].join(' '));
 
 await open_(ask.get('story') || 'daily.json', ask.has('dry'));
 if (ask.get('job') === 'sound') { await send('/save?name=sound.wav', wav(story.show === 'kids' ? await (await import('./munchy-sound.js')).mix(show) : await tune(story, show))); await send('/done', JSON.stringify({ seconds: story.end })); document.title = 'done'; }
-else if (ask.get('job') === 'frames') {
+else if (ask.get('job') === 'cover') { // the thumbnail: YouTube takes at most 2 MB
+  const c = (await import('./cover.js')).cover(show, story); let file, q = .95; do { file = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); q -= .05; } while (file.size > 1.9e6 && q > .4);
+  await send('/save?name=cover.jpg', file); await send('/done', JSON.stringify({ bytes: file.size })); document.title = 'done';
+} else if (ask.get('job') === 'frames') {
   const part = +ask.get('part'), of = +ask.get('of'), all = Math.round(story.end * FPS), from = Math.floor(all * part / of), to = Math.floor(all * (part + 1) / of);
   for (let i = from; i < to; i++) { show.draw(i / FPS); await send('/frame', await new Promise(r => show.canvas.toBlob(r, 'image/jpeg', .96))); }
   await send('/done', JSON.stringify({ seconds: story.end, frames: to - from })); document.title = 'done';
