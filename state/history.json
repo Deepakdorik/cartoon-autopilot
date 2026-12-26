@@ -1442,7 +1442,7 @@
       "views": 6,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-26T00:19+05:30"
+      "checked": "2026-12-26T19:11+05:30"
     }
   },
   {
@@ -1492,7 +1492,7 @@
       "views": 2,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-26T00:19+05:30"
+      "checked": "2026-12-26T19:11+05:30"
     }
   },
   {
@@ -1537,7 +1537,7 @@
       "views": 274,
       "likes": 2,
       "comments": 0,
-      "checked": "2026-12-26T00:19+05:30"
+      "checked": "2026-12-26T19:11+05:30"
     }
   },
   {
@@ -1573,16 +1573,16 @@
         "comments": 0
       },
       "5": {
-        "views": 1092,
+        "views": 1094,
         "likes": 3,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1092,
+      "views": 1094,
       "likes": 3,
       "comments": 0,
-      "checked": "2026-12-26T00:19+05:30"
+      "checked": "2026-12-26T19:11+05:30"
     }
   },
   {
@@ -1613,16 +1613,16 @@
         "comments": 0
       },
       "5": {
-        "views": 937,
+        "views": 938,
         "likes": 5,
         "comments": 0
       }
     },
     "stats": {
-      "views": 937,
+      "views": 938,
       "likes": 5,
       "comments": 0,
-      "checked": "2026-12-26T00:19+05:30"
+      "checked": "2026-12-26T19:11+05:30"
     }
   },
   {
@@ -1648,16 +1648,16 @@
         "comments": 0
       },
       "3": {
-        "views": 1007,
+        "views": 1077,
         "likes": 7,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1009,
+      "views": 1077,
       "likes": 7,
       "comments": 0,
-      "checked": "2026-12-26T00:19+05:30"
+      "checked": "2026-12-26T19:11+05:30"
     }
   },
   {
@@ -1683,16 +1683,16 @@
         "comments": 0
       },
       "3": {
-        "views": 903,
-        "likes": 7,
+        "views": 1000,
+        "likes": 8,
         "comments": 0
       }
     },
     "stats": {
-      "views": 903,
-      "likes": 7,
+      "views": 1000,
+      "likes": 8,
       "comments": 0,
-      "checked": "2026-12-26T00:19+05:30"
+      "checked": "2026-12-26T19:11+05:30"
     }
   },
   {
@@ -1713,16 +1713,16 @@
         "comments": 0
       },
       "3": {
-        "views": 872,
-        "likes": 4,
+        "views": 992,
+        "likes": 5,
         "comments": 0
       }
     },
     "stats": {
-      "views": 872,
-      "likes": 4,
+      "views": 992,
+      "likes": 5,
       "comments": 0,
-      "checked": "2026-12-26T00:19+05:30"
+      "checked": "2026-12-26T19:11+05:30"
     }
   },
   {
@@ -1746,16 +1746,16 @@
         "comments": 0
       },
       "2": {
-        "views": 1112,
+        "views": 1130,
         "likes": 9,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1111,
+      "views": 1130,
       "likes": 9,
       "comments": 0,
-      "checked": "2026-12-26T00:19+05:30"
+      "checked": "2026-12-26T19:11+05:30"
     }
   },
   {
@@ -1774,16 +1774,16 @@
     "smart": "pooja",
     "daily": {
       "2": {
-        "views": 1066,
-        "likes": 7,
+        "views": 1081,
+        "likes": 8,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1066,
-      "likes": 7,
+      "views": 1081,
+      "likes": 8,
       "comments": 0,
-      "checked": "2026-12-26T00:19+05:30"
+      "checked": "2026-12-26T19:11+05:30"
     }
   },
   {
@@ -1799,6 +1799,19 @@
     "news_url": "",
     "situation": "samosa",
     "hero": "aunty",
-    "smart": "diya"
+    "smart": "diya",
+    "daily": {
+      "1": {
+        "views": 1075,
+        "likes": 5,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 1075,
+      "likes": 5,
+      "comments": 0,
+      "checked": "2026-12-26T19:11+05:30"
+    }
   }
 ]
