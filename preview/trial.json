@@ -1,0 +1,44 @@
+{
+  "show": "kids",
+  "day": "2026-12-27",
+  "seed": 2,
+  "seconds": [
+    15,
+    32
+  ],
+  "thumb": 0.5,
+  "big": "bear",
+  "small": "frog",
+  "food": "cheese",
+  "place": "snow",
+  "scenes": [
+    "nap",
+    "burrow",
+    "whack",
+    "stuck",
+    "fountain",
+    "half",
+    "orchard"
+  ],
+  "title_kind": "orchard",
+  "title": "A Whole Tree Full of Cheese! 🧀🌳",
+  "description": "One last cheese, two hungry friends! Bear and Frog fight over it... and it falls down a deep hole! Alone they cannot get it back. Together they can. And whoever shares gets a whole tree full of cheese! 🐻🐸",
+  "viral_hashtags": [],
+  "qc": {
+    "seconds": 22.7,
+    "pictures": {
+      "broken": false,
+      "problems": [],
+      "opening": 8,
+      "clear_text": 10,
+      "tips": [
+        "Ensure consistent cheese size scaling in scene transitions.",
+        "The camera move at the end is a bit sudden; add a slight ease-out.",
+        "Add more environmental reactions (e.g., butterflies) to make the background feel more alive."
+      ],
+      "cover_fits": true,
+      "cover_strength": 9,
+      "cover_note": "The thumbnail effectively summarizes the premise and looks vibrant."
+    }
+  }
+}
