@@ -1,25 +1,26 @@
 # 7-day performance
 
-Updated 27 Dec 2026, 08:09 PM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
+Updated 28 Dec 2026, 12:35 AM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
 
-**Last 7 days:** 13 Shorts, 9,794 views, 61 likes, 0 comments.
+**Last 7 days:** 13 Shorts, 10,497 views, 66 likes, 0 comments.
 
-**Best so far:** [Jab kitchen mein gas cylinder leak hua 😱](https://www.youtube.com/shorts/lEWtdH8l6DQ) with 1,166 views.
+**Best so far:** [Jab kitchen mein gas cylinder leak hua 😱](https://www.youtube.com/shorts/lEWtdH8l6DQ) with 1,171 views.
 
 | Uploaded | Title | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 | Day 6 | Day 7 | Likes | Comments |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-27 noon | [Jab table par mil gaya anjaan wallet 😱](https://www.youtube.com/shorts/GYZMOZyFAG4) | 1,058 |  |  |  |  |  |  | 7 | 0 |
-| 2026-12-27 afternoon | [Jab Dhamaka Heights ki lift beech mein atak gayi 😱](https://www.youtube.com/shorts/7Hw2qnO2cKk) | 7 |  |  |  |  |  |  | 0 | 0 |
-| 2026-12-26 noon | [Aakhri samose par hua ghar mein ghamaasan 🥟](https://www.youtube.com/shorts/nl7UkxQK9wU) | 1,086 | 1,094 |  |  |  |  |  | 7 | 0 |
-| 2026-12-26 evening | [Papa ne aakhri khidki bhi band kar di! 🥶](https://www.youtube.com/shorts/xotNkZs4vEs) |  | 2 |  |  |  |  |  | 0 | 0 |
-| 2026-12-26 afternoon | [Jab Dadi ne saanp ko raber ka pipe samjha 😱](https://www.youtube.com/shorts/AIu3-PBpQ3w) | 0 | 2 |  |  |  |  |  | 0 | 0 |
-| 2026-12-25 noon | [Jab kitchen mein gas cylinder leak hua 😱](https://www.youtube.com/shorts/lEWtdH8l6DQ) | 1,099 | 1,132 | 1,166 |  |  |  |  | 9 | 0 |
-| 2026-12-25 evening | [Kabir jab nakli police ke jal mein phasa 😱](https://www.youtube.com/shorts/_FJvaPYhAFw) |  | 1,082 | 1,081 |  |  |  |  | 8 | 0 |
-| 2026-12-24 noon | [Voice typing ne Kabir ki watt laga di 😂](https://www.youtube.com/shorts/DZyZJhqaqYM) | 809 | 1,005 | 1,077 | 1,081 |  |  |  | 7 | 0 |
-| 2026-12-24 evening | [Zoya ne bhej di fake bukhar wali photo 🙈](https://www.youtube.com/shorts/M87ztEYFDe4) |  | 871 | 992 | 992 |  |  |  | 5 | 0 |
-| 2026-12-24 afternoon | [Zoya ki voice typing ne lagwa di class 🙈](https://www.youtube.com/shorts/z9KgRPTiorM) | 0 | 899 | 1,000 | 1,005 |  |  |  | 8 | 0 |
-| 2026-12-22 noon | [Gusse wale boss ko galti se bhej diya funny auto-reply 😱](https://www.youtube.com/shorts/0348uZdt6n8) | 1,054 | 1,070 | 1,091 | 1,092 | 1,094 | 1,094 |  | 3 | 0 |
-| 2026-12-22 evening | [Bina padhe Boss ko Done bol diya 🙈 / Office Comedy](https://www.youtube.com/shorts/XpzMemfjn2s) |  | 488 | 936 | 936 | 938 | 938 |  | 5 | 0 |
+| 2026-12-27 noon | [Jab table par mil gaya anjaan wallet 😱](https://www.youtube.com/shorts/GYZMOZyFAG4) | 1,058 | 1,064 |  |  |  |  |  | 7 | 0 |
+| 2026-12-27 evening | [Jab kitchen mein tel ki aag lagi 😱](https://www.youtube.com/shorts/BuKdTKCBNUk) |  | 0 |  |  |  |  |  | 0 | 0 |
+| 2026-12-27 afternoon | [Jab Dhamaka Heights ki lift beech mein atak gayi 😱](https://www.youtube.com/shorts/7Hw2qnO2cKk) | 7 | 962 |  |  |  |  |  | 7 | 0 |
+| 2026-12-26 noon | [Aakhri samose par hua ghar mein ghamaasan 🥟](https://www.youtube.com/shorts/nl7UkxQK9wU) | 1,086 | 1,094 | 1,103 |  |  |  |  | 7 | 0 |
+| 2026-12-26 evening | [Papa ne aakhri khidki bhi band kar di! 🥶](https://www.youtube.com/shorts/xotNkZs4vEs) |  | 2 | 2 |  |  |  |  | 0 | 0 |
+| 2026-12-26 afternoon | [Jab Dadi ne saanp ko raber ka pipe samjha 😱](https://www.youtube.com/shorts/AIu3-PBpQ3w) | 0 | 2 | 2 |  |  |  |  | 0 | 0 |
+| 2026-12-25 noon | [Jab kitchen mein gas cylinder leak hua 😱](https://www.youtube.com/shorts/lEWtdH8l6DQ) | 1,099 | 1,132 | 1,166 | 1,171 |  |  |  | 9 | 0 |
+| 2026-12-25 evening | [Kabir jab nakli police ke jal mein phasa 😱](https://www.youtube.com/shorts/_FJvaPYhAFw) |  | 1,082 | 1,081 | 1,082 |  |  |  | 8 | 0 |
+| 2026-12-24 noon | [Voice typing ne Kabir ki watt laga di 😂](https://www.youtube.com/shorts/DZyZJhqaqYM) | 809 | 1,005 | 1,077 | 1,081 | 1,082 |  |  | 7 | 0 |
+| 2026-12-24 evening | [Zoya ne bhej di fake bukhar wali photo 🙈](https://www.youtube.com/shorts/M87ztEYFDe4) |  | 871 | 992 | 992 | 992 |  |  | 5 | 0 |
+| 2026-12-24 afternoon | [Zoya ki voice typing ne lagwa di class 🙈](https://www.youtube.com/shorts/z9KgRPTiorM) | 0 | 899 | 1,000 | 1,005 | 1,005 |  |  | 8 | 0 |
+| 2026-12-22 noon | [Gusse wale boss ko galti se bhej diya funny auto-reply 😱](https://www.youtube.com/shorts/0348uZdt6n8) | 1,054 | 1,070 | 1,091 | 1,092 | 1,094 | 1,094 | 1,094 | 3 | 0 |
+| 2026-12-22 evening | [Bina padhe Boss ko Done bol diya 🙈 / Office Comedy](https://www.youtube.com/shorts/XpzMemfjn2s) |  | 488 | 936 | 936 | 938 | 938 | 938 | 5 | 0 |
 | 2026-12-21 evening | [Jab Kabir ne socha mummy ghar par nahi hain 😱](https://www.youtube.com/shorts/5mJjL38ObEY) |  | 269 | 271 | 273 | 274 | 274 | 274 | 2 | 0 |
 | 2026-12-20 noon | [Jab raat 2 baje bhai ne gate khulwaya 😱](https://www.youtube.com/shorts/yfdt3L2Xhh4) | 7 | 6 | 6 | 6 | 6 | 6 | 6 | 0 | 0 |
 | 2026-12-20 evening | [Jab raat 3 baje chudail ne charger maanga 😱](https://www.youtube.com/shorts/_SsTI9xtDH8) |  | 2 | 2 | 2 | 2 | 2 | 2 | 0 | 0 |

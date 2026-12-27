@@ -1,22 +1,22 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "diagnosis": [
-    "Society and family comedy content centered on relatable digital blunders (photo casts, auto-replies, voice typing) and everyday panic situations (gas leaks, fake police) perform best, averaging over 700 to 1100 views.",
-    "Emotional story, society danger, and quick gag formats drive the highest view counts by immediately introducing relatable panic or visual embarrassment in the opening seconds.",
-    "Horror and horror_comedy pillars (including horror_twist, bhoot_comedy, and first_person_horror formats) consistently struggle, averaging under 20 views per video.",
-    "Titles starting with the structure 'Jab [relatable blunder/situation]' paired with panic or laughter emojis drive significantly higher click-through and viewer interest."
+    "Top-performing content centers on everyday desi family dynamics, office mishaps, and tech blunders, with comedy (824 avg views), family (711 avg views), and society (673 avg views) outperforming other series.",
+    "Formats like emotional_story (910 avg views), quick_gag (678 avg views), and twist_story (642 avg views) drive the highest viewership by focusing on immediate panic and high relatability.",
+    "Titles following the 'Jab [relatable situation] 😱' structure consistently attract higher views across top videos (e.g., TV photo blunder, voice typing mistakes, leave letters).",
+    "Horror and horror_comedy pillars completely underperformed across all formats (horror_twist, bhoot_comedy, first_person_horror), averaging under 20 views per video."
   ],
-  "plan": "Focus heavily on society, family, and comedy pillars featuring high-relatability tech blunders and everyday panic situations. Start the first 2 seconds at the exact moment of peak realization or panic (e.g., loud notification ring, sent message icon, sudden gas smell). End on a fast, funny desi reaction that resolves the tension cleanly without preaching. Frame titles using the proven 'Jab [relatable situation] 😱' pattern. Test next: A society comedy story about an accidental audio message sent to a apartment society WhatsApp group to evaluate community group blunders.",
+  "plan": "Focus heavily on family, comedy, and society pillars using high-performing formats like emotional_story, quick_gag, and twist_story. Open the first 2 seconds at the exact point of realization or panic (e.g., accidental message sent sound, sudden screen glitch). Resolve tension quickly with a sharp, relatable desi punchline. Maintain the effective 'Jab [situation] 😱/😂' title format. Test next: A society comedy story where a personal voice note gets accidentally posted to a building's main WhatsApp group to evaluate apartment group blunder engagement.",
   "favour_pillars": [
-    "society",
+    "comedy",
     "family"
   ],
   "avoid_pillars": [
     "horror"
   ],
   "favour_formats": [
-    "society_danger",
-    "emotional_story"
+    "emotional_story",
+    "quick_gag"
   ],
   "avoid_formats": [
     "horror_twist",
@@ -27,17 +27,17 @@
     {
       "title": "Jab kitchen mein gas cylinder leak hua 😱",
       "topic": "Papa tries to find a kitchen gas leak with a lighter, but Zoya turns off the cylinder regulator just in time, only to discover the smell was burnt radish parathas.",
-      "views": 1133
+      "views": 1177
+    },
+    {
+      "title": "Aakhri samose par hua ghar mein ghamaasan 🥟",
+      "topic": "Aunty and Diya fight over the last samosa on the table, only to realize Dadi quietly ate it while they were arguing.",
+      "views": 1103
     },
     {
       "title": "Gusse wale boss ko galti se bhej diya funny auto-reply 😱",
       "topic": "Zoya accidentally sends a hilarious auto-reply to her strict manager during work hours, leading to a frantic scramble to fix it.",
       "views": 1094
-    },
-    {
-      "title": "Voice typing ne Kabir ki watt laga di 😂",
-      "topic": "Kabir uses voice typing to text but accidentally sends a complaints message straight into the strict family group chat.",
-      "views": 1079
     }
   ]
 }

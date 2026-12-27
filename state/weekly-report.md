@@ -1,30 +1,30 @@
-# Daily review: 2026-12-27
+# Daily review: 2026-12-28
 
 Made automatically from YouTube view counts, every day. The plan below steers the next Shorts.
 
 ## Why some Shorts did better
 
-- Society and family comedy content centered on relatable digital blunders (photo casts, auto-replies, voice typing) and everyday panic situations (gas leaks, fake police) perform best, averaging over 700 to 1100 views.
-- Emotional story, society danger, and quick gag formats drive the highest view counts by immediately introducing relatable panic or visual embarrassment in the opening seconds.
-- Horror and horror_comedy pillars (including horror_twist, bhoot_comedy, and first_person_horror formats) consistently struggle, averaging under 20 views per video.
-- Titles starting with the structure 'Jab [relatable blunder/situation]' paired with panic or laughter emojis drive significantly higher click-through and viewer interest.
+- Top-performing content centers on everyday desi family dynamics, office mishaps, and tech blunders, with comedy (824 avg views), family (711 avg views), and society (673 avg views) outperforming other series.
+- Formats like emotional_story (910 avg views), quick_gag (678 avg views), and twist_story (642 avg views) drive the highest viewership by focusing on immediate panic and high relatability.
+- Titles following the 'Jab [relatable situation] 😱' structure consistently attract higher views across top videos (e.g., TV photo blunder, voice typing mistakes, leave letters).
+- Horror and horror_comedy pillars completely underperformed across all formats (horror_twist, bhoot_comedy, first_person_horror), averaging under 20 views per video.
 
 ## Plan for the next uploads
 
-Focus heavily on society, family, and comedy pillars featuring high-relatability tech blunders and everyday panic situations. Start the first 2 seconds at the exact moment of peak realization or panic (e.g., loud notification ring, sent message icon, sudden gas smell). End on a fast, funny desi reaction that resolves the tension cleanly without preaching. Frame titles using the proven 'Jab [relatable situation] 😱' pattern. Test next: A society comedy story about an accidental audio message sent to a apartment society WhatsApp group to evaluate community group blunders.
+Focus heavily on family, comedy, and society pillars using high-performing formats like emotional_story, quick_gag, and twist_story. Open the first 2 seconds at the exact point of realization or panic (e.g., accidental message sent sound, sudden screen glitch). Resolve tension quickly with a sharp, relatable desi punchline. Maintain the effective 'Jab [situation] 😱/😂' title format. Test next: A society comedy story where a personal voice note gets accidentally posted to a building's main WhatsApp group to evaluate apartment group blunder engagement.
 
-Shown more often: society, family, society_danger, emotional_story. Shown less often: horror, horror_twist, bhoot_comedy.
+Shown more often: comedy, family, emotional_story, quick_gag. Shown less often: horror, horror_twist, bhoot_comedy.
 
 ## Series and styles
 
 | Series or style | Shorts | Average views |
 |---|---|---|
-| society | 2 | 1104 |
+| society | 5 | 673 |
 | horror | 7 | 15 |
 | horror_comedy | 4 | 14 |
 | self_growth | 1 | 150 |
-| comedy | 6 | 823 |
-| family | 4 | 710 |
+| comedy | 6 | 824 |
+| family | 4 | 711 |
 | kismat | 1 | 6 |
 | ai_tech | 2 | 608 |
 | money | 3 | 161 |
@@ -32,15 +32,16 @@ Shown more often: society, family, society_danger, emotional_story. Shown less o
 | career | 3 | 414 |
 | emotional_story | 3 | 910 |
 | comedy_skit | 3 | 447 |
-| twist_story | 4 | 641 |
+| twist_story | 4 | 642 |
 | day_one | 3 | 399 |
 | two_paths | 2 | 492 |
 | inner_voice | 2 | 502 |
 | first_person_horror | 2 | 11 |
 | horror_twist | 5 | 17 |
 | bhoot_comedy | 4 | 14 |
-| society_danger | 2 | 1104 |
-| quick_gag | 2 | 676 |
+| society_danger | 4 | 566 |
+| society_comedy | 1 | 1103 |
+| quick_gag | 2 | 678 |
 
 ## Every Short, best first
 
@@ -49,13 +50,14 @@ Shown more often: society, family, society_danger, emotional_story. Shown less o
 | 2026-12-11 | 1485 | 5 | 0 | family | emotional_story | Jab TV par saare photos chal gaye 😱 / Desi Comedy |
 | 2026-12-10 | 1212 | 6 | 0 | ai_tech | comedy_skit | Jab AI se leave letter likhwaya 😱 |
 | 2026-12-03 | 1196 | 9 | 0 | career | twist_story | Jab interview mein script hi bhool gaya 😱 |
+| 2026-12-25 | 1177 | 9 | 0 | society | society_danger | Jab kitchen mein gas cylinder leak hua 😱 |
 | 2026-11-26 | 1156 | 4 | 0 | old comedy | dadi_wins | Bunty ka smart home disaster 😂 |
-| 2026-12-25 | 1133 | 9 | 0 | society | society_danger | Jab kitchen mein gas cylinder leak hua 😱 |
+| 2026-12-26 | 1103 | 7 | 0 | society | society_comedy | Aakhri samose par hua ghar mein ghamaasan 🥟 |
 | 2026-12-22 | 1094 | 3 | 0 | comedy | emotional_story | Gusse wale boss ko galti se bhej diya funny auto-reply 😱 |
-| 2026-11-25 | 1080 | 0 | 0 | old comedy | plan_backfires | Bunty Ka Bluetooth Automation Trick |
-| 2026-12-24 | 1079 | 7 | 0 | family | quick_gag | Voice typing ne Kabir ki watt laga di 😂 |
-| 2026-12-25 | 1076 | 8 | 0 | society | society_danger | Kabir jab nakli police ke jal mein phasa 😱 |
-| 2026-12-24 | 1002 | 8 | 0 | comedy | twist_story | Zoya ki voice typing ne lagwa di class 🙈 |
+| 2026-11-25 | 1083 | 0 | 0 | old comedy | plan_backfires | Bunty Ka Bluetooth Automation Trick |
+| 2026-12-25 | 1083 | 8 | 0 | society | society_danger | Kabir jab nakli police ke jal mein phasa 😱 |
+| 2026-12-24 | 1082 | 7 | 0 | family | quick_gag | Voice typing ne Kabir ki watt laga di 😂 |
+| 2026-12-24 | 1007 | 8 | 0 | comedy | twist_story | Zoya ki voice typing ne lagwa di class 🙈 |
 | 2026-12-24 | 992 | 5 | 0 | comedy | inner_voice | Zoya ne bhej di fake bukhar wali photo 🙈 |
 | 2026-12-22 | 938 | 5 | 0 | comedy | two_paths | Bina padhe Boss ko Done bol diya 🙈 / Office Comedy |
 | 2026-12-09 | 784 | 3 | 0 | comedy | day_one | Jab to-do list mein 20 kaam likh diye 😱 |
@@ -83,4 +85,6 @@ Shown more often: society, family, society_danger, emotional_story. Shown less o
 | 2026-12-15 | 4 | 0 | 0 | horror_comedy | bhoot_comedy | Hostel ki purani almirah mein kaun tha? 😱 |
 | 2026-12-13 | 2 | 0 | 0 | career | day_one | Jab presentation mein private tab khul gaya 😱 / Career Tips |
 | 2026-12-20 | 2 | 0 | 0 | horror_comedy | bhoot_comedy | Jab raat 3 baje chudail ne charger maanga 😱 |
+| 2026-12-26 | 2 | 0 | 0 | society | society_danger | Jab Dadi ne saanp ko raber ka pipe samjha 😱 |
+| 2026-12-26 | 2 | 0 | 0 | society | society_danger | Papa ne aakhri khidki bhi band kar di! 🥶 |
 | 2026-12-17 | 0 | 0 | 0 | horror | horror_twist | Raat 2 baje roommate ka call aaya... 😨 |
