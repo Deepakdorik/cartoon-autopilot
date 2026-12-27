@@ -1542,7 +1542,7 @@
       "views": 274,
       "likes": 2,
       "comments": 0,
-      "checked": "2026-12-27T19:27+05:30"
+      "checked": "2026-12-27T20:09+05:30"
     }
   },
   {
@@ -1592,7 +1592,7 @@
       "views": 1094,
       "likes": 3,
       "comments": 0,
-      "checked": "2026-12-27T19:27+05:30"
+      "checked": "2026-12-27T20:09+05:30"
     }
   },
   {
@@ -1637,7 +1637,7 @@
       "views": 938,
       "likes": 5,
       "comments": 0,
-      "checked": "2026-12-27T19:27+05:30"
+      "checked": "2026-12-27T20:09+05:30"
     }
   },
   {
@@ -1668,16 +1668,16 @@
         "comments": 0
       },
       "4": {
-        "views": 1080,
+        "views": 1081,
         "likes": 7,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1080,
+      "views": 1081,
       "likes": 7,
       "comments": 0,
-      "checked": "2026-12-27T19:27+05:30"
+      "checked": "2026-12-27T20:09+05:30"
     }
   },
   {
@@ -1717,7 +1717,7 @@
       "views": 1005,
       "likes": 8,
       "comments": 0,
-      "checked": "2026-12-27T19:27+05:30"
+      "checked": "2026-12-27T20:09+05:30"
     }
   },
   {
@@ -1752,7 +1752,7 @@
       "views": 992,
       "likes": 5,
       "comments": 0,
-      "checked": "2026-12-27T19:27+05:30"
+      "checked": "2026-12-27T20:09+05:30"
     }
   },
   {
@@ -1781,16 +1781,16 @@
         "comments": 0
       },
       "3": {
-        "views": 1159,
+        "views": 1166,
         "likes": 9,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1159,
+      "views": 1166,
       "likes": 9,
       "comments": 0,
-      "checked": "2026-12-27T19:27+05:30"
+      "checked": "2026-12-27T20:09+05:30"
     }
   },
   {
@@ -1814,16 +1814,16 @@
         "comments": 0
       },
       "3": {
-        "views": 1082,
+        "views": 1081,
         "likes": 8,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1082,
+      "views": 1081,
       "likes": 8,
       "comments": 0,
-      "checked": "2026-12-27T19:27+05:30"
+      "checked": "2026-12-27T20:09+05:30"
     }
   },
   {
@@ -1847,16 +1847,16 @@
         "comments": 0
       },
       "2": {
-        "views": 1093,
+        "views": 1094,
         "likes": 7,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1093,
+      "views": 1094,
       "likes": 7,
       "comments": 0,
-      "checked": "2026-12-27T19:27+05:30"
+      "checked": "2026-12-27T20:09+05:30"
     }
   },
   {
@@ -1890,7 +1890,7 @@
       "views": 2,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-27T19:27+05:30"
+      "checked": "2026-12-27T20:09+05:30"
     }
   },
   {
@@ -1919,7 +1919,7 @@
       "views": 2,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-27T19:27+05:30"
+      "checked": "2026-12-27T20:09+05:30"
     }
   },
   {
@@ -1939,16 +1939,16 @@
     "smart": "zoya",
     "daily": {
       "1": {
-        "views": 1057,
+        "views": 1058,
         "likes": 7,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1057,
+      "views": 1058,
       "likes": 7,
       "comments": 0,
-      "checked": "2026-12-27T19:27+05:30"
+      "checked": "2026-12-27T20:09+05:30"
     }
   },
   {
@@ -1965,6 +1965,19 @@
     "news_url": "",
     "situation": "lift",
     "hero": "papa",
-    "smart": "kabir"
+    "smart": "kabir",
+    "daily": {
+      "1": {
+        "views": 7,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 7,
+      "likes": 0,
+      "comments": 0,
+      "checked": "2026-12-27T20:09+05:30"
+    }
   }
 ]
