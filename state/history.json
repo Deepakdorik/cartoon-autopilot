@@ -1979,5 +1979,21 @@
       "comments": 0,
       "checked": "2026-12-27T20:09+05:30"
     }
+  },
+  {
+    "date": "2026-12-27",
+    "slot": "evening",
+    "public": "2026-12-27T21:00+05:30",
+    "topic": "Aunty tries to put out an oil fire with a bucket of water, but Pooja turns off the gas and covers the kadhai with a lid to extinguish it.",
+    "format": "society_danger",
+    "pillar": "society",
+    "sequel_of": "",
+    "title": "Jab kitchen mein tel ki aag lagi 😱",
+    "video_id": "BuKdTKCBNUk",
+    "sources": [],
+    "news_url": "",
+    "situation": "fire",
+    "hero": "aunty",
+    "smart": "pooja"
   }
 ]
