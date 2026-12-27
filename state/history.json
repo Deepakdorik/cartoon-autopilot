@@ -1950,5 +1950,21 @@
       "comments": 0,
       "checked": "2026-12-27T19:27+05:30"
     }
+  },
+  {
+    "date": "2026-12-27",
+    "slot": "afternoon",
+    "public": "2026-12-27T19:46+05:30",
+    "topic": "Papa tries to force open a stuck lift door and shakes it, but Kabir presses the alarm button and keeps everyone calm until help arrives.",
+    "format": "society_danger",
+    "pillar": "society",
+    "sequel_of": "",
+    "title": "Jab Dhamaka Heights ki lift beech mein atak gayi 😱",
+    "video_id": "7Hw2qnO2cKk",
+    "sources": [],
+    "news_url": "",
+    "situation": "lift",
+    "hero": "papa",
+    "smart": "kabir"
   }
 ]
