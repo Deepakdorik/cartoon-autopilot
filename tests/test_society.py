@@ -189,6 +189,7 @@ class CleanPicture(unittest.TestCase):
             story = film.sample(name)
             self.assertEqual({item["who"] for item in story["lines"]}, set(story["cast"]), name)
             self.assertEqual(set(story["voices"]), set(story["cast"]), name)
+            self.assertTrue(all(item.get("voice") and item.get("style") for item in story["lines"]), name)
 
 
 class Voices(unittest.TestCase):
