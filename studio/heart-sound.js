@@ -46,6 +46,6 @@ export async function score(story, show) {
   beats(T(10) - .3, T(10) + .35, .1, t => step(t, .2)); hiss(T(10) + .3, .3, .05, { from: 1600, to: 800 }); clunk(show.shutAt + .1, .85, 240); clunk(show.shutAt + .22, .4, 420); hiss(show.airAt - .3, .22, .45, { from: 700, to: 1500, q: 1.2, a: .15 }); clunk(show.airAt + .15, .45, 300); hiss(show.airAt + .1, .16, 1.6, { from: 500, to: 900, q: .5, a: .5 });
   for (const k of [.4, .4 + (T(15) - .95 - show.eatAt)]) clunk(show.eatAt + k, .14, 1700); beats(show.eatAt + .85, T(14) - .1, .17, (t, i) => hiss(t, .16, .05, { from: 1300 + (i % 3) * 500, to: 700, q: 1.5 })); beats(T(15) - .55, T(15) - .1, .15, t => hiss(t, .13, .05, { from: 1500, to: 800, q: 1.5 })); // burnt kheer is crunchy
   { const ha = (t, f, v) => { for (let i = 0; i < 5; i++) tone(t + i * .19, f * (1 - i * .03), v * (1 - i * .13), .12, { type: 'sawtooth', to: f * .82, cut: 1100, a: .02 }); }; ha(E(15) + .1, 250, .1); ha(E(15) + .22, 150, .12); ha(E(15) + 1.25, 262, .08); ha(E(15) + 1.33, 146, .09); }
-  bell(lines.at(-1).t0 + .4, 86, .05); void popS; void floor; void sin; void PI; void max;
+  bell(show.askAt(), 86, .05); void popS; void floor; void sin; void PI; void max;
   return loudness(await ac.startRendering(), lines);
 }

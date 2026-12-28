@@ -210,6 +210,7 @@ export class Daily extends Show {
     const c = o.cam, n = .01, sh = (o.shake || 0) * .045; this.cam.fov = c.fov * (1 - (o.punch || 0) * .12); this.cam.near = .05;
     this.cam.position.set(c.p[0] + sin(t * 1.3) * n + sin(t * 61) * sh, c.p[1] + sin(t * 1.7 + 1) * n + sin(t * 53) * sh, c.p[2]); this.cam.lookAt(c.look[0] + sin(t * .9) * n, c.look[1] + cos(t * 1.1) * n, c.look[2]); this.cam.rotateZ(sin(t * .7) * .006 + sin(t * 47) * sh * .4); this.cam.setViewOffset(W, H, 0, lerp(-150, -60, ease((t - this.hookEnd() + .2) / .2)), W, H); this.cam.updateProjectionMatrix(); this.grade.render(this.scene, this.cam, { sharp: hypot(c.p[0] - c.look[0], c.p[1] - c.look[1], c.p[2] - c.look[2]), ...o.lens });
   }
+  askAt() { return this.story.lines.at(-1).t0 + .4; } // when the Subscribe button comes in
   hookEnd() { return this.story.lines[min(2, this.story.lines.length - 1)].t0; }
 
   // ---------- everything written on the screen: one clean title, one line of captions, nothing else ----------
@@ -228,6 +229,6 @@ export class Daily extends Show {
     if (line) { // captions: two or three words at a time, the spoken one lit up
       const ch = line.chunks.find(c => t < c[c.length - 1].b) || line.chunks[line.chunks.length - 1], q = clamp((t - ch[0].a + .05) / .09); if (q > 0) this.write(g, ch.map(w => [w.w, t >= w.a && t < w.b ? COLORS[line.who] || '#ffd93b' : '#ffffff']), W / 2, 1462 + (1 - ease(q)) * 14, 76, { wide: 860, edge: .22, alpha: ease(q) });
     }
-    const end = st.lines.at(-1), s = t - end.t0 - .4; if (s > 0) { const press = max(0, sin(s * 4.2)) ** 10, z = pop(s / .35) * (1 - press * .06); g.save(); g.translate(W / 2, 1300); g.scale(z, z); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 24; g.fillStyle = press > .4 ? '#b8121d' : '#e5202b'; g.beginPath(); g.roundRect(-190, -44, 380, 88, 44); g.fill(); g.shadowColor = 'transparent'; g.font = '800 48px "Baloo 2", sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SUBSCRIBE', 0, 4); g.restore(); }
+    const s = t - this.askAt(); if (s > 0) { const press = max(0, sin(s * 4.2)) ** 10, z = pop(s / .35) * (1 - press * .06); g.save(); g.translate(W / 2, 1300); g.scale(z, z); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 24; g.fillStyle = press > .4 ? '#b8121d' : '#e5202b'; g.beginPath(); g.roundRect(-190, -44, 380, 88, 44); g.fill(); g.shadowColor = 'transparent'; g.font = '800 48px "Baloo 2", sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SUBSCRIBE', 0, 4); g.restore(); }
   }
 }
