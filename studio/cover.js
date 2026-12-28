@@ -101,6 +101,6 @@ export function cover(show, story) {
   backdrop(g, o.picture);
   if (story.show === 'inside') lens(g, story.inside.emoji || '🔎', W / 2 - side * 300, 1440, 185);
   if (o.thing) arrow(g, [o.thing[0] - side * 150, 1560], [o.thing[0] - side * 20, o.thing[1] + 165], -side * 60);
-  sticker(g, person(show, o.who, { x: W / 2 + side * 215, y: 1290, size: 590, turn: -side * .3, face: [.1, -.22, -.2, -.1, -.35, .92, .9, .45], gaze: [-side * 2.2, 2.6, 4], pose: { r: [-.2, 1.1, .3], l: [.2, 1.1, .3], rAim: [.25, 1, 0], lAim: [-.25, 1, 0], rPalm: [.6, 0, -.6], lPalm: [-.6, 0, -.6], rGrip: .1, lGrip: .1, tilt: side * .1 } }));
+  sticker(g, person(show, o.who, { x: W / 2 + side * 215, y: 1290, size: 590, turn: -side * .3, face: [.03, -.22, -.2, -.1, -.35, .92, .9, .45], gaze: [-side * 2.2, 2.6, 4], pose: { r: [-.2, 1.1, .3], l: [.2, 1.1, .3], rAim: [.25, 1, 0], lAim: [-.25, 1, 0], rPalm: [.6, 0, -.6], lPalm: [-.6, 0, -.6], rGrip: .1, lGrip: .1, tilt: side * .1 } }));
   hook(g, story.hook, -.035); return c;
 }
