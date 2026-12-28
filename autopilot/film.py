@@ -33,6 +33,7 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
          ".json": "application/json; charset=utf-8", ".wav": "audio/wav"}
 CHROMES = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser")
 STUCK_AFTER = 300  # seconds without a new picture before the browser is started again
+FIRST_AFTER = 900  # the first picture takes longest: a slow computer needs minutes to build the rooms (28 Dec 2026)
 
 
 # ---------- the studio in a browser without a window ----------
@@ -139,7 +140,7 @@ def play(query: str, desk: Desk, longest: int) -> None:
                 now = time.monotonic()
                 if browser.poll() is not None:
                     raise RuntimeError(f"Chrome closed by itself after {desk.frames} pictures")
-                if now - desk.last > STUCK_AFTER or now - started > longest:
+                if now - desk.last > (STUCK_AFTER if desk.frames else FIRST_AFTER) or now - started > longest:
                     raise RuntimeError(f"The studio stopped answering after {desk.frames} pictures")
         finally:
             browser.terminate()
