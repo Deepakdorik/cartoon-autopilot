@@ -14,12 +14,13 @@ import { Inside } from './inside.js';
 import { Munchy } from './munchy.js';
 import { loadVoices, heard } from './sound.js';
 import { tune, dryVoices, wav } from './tune.js';
+import { letters } from './letters.js';
 const ask = new URLSearchParams(location.search), send = (path, body) => fetch(path, { method: 'POST', body }).then(r => { if (!r.ok) throw new Error(`${path}: ${r.status}`); });
 const fail = e => { window.state = 'failed ' + (e.stack || e); document.title = 'failed'; if (ask.has('job')) send('/failed', String(e.stack || e)).catch(() => {}); };
 addEventListener('error', e => fail(e.error || e.message)); addEventListener('unhandledrejection', e => fail(e.reason));
 
 window.open_ = async (name, dry) => {
-  const story = await (await fetch(name)).json(); if (ask.has('kind')) { story.kind = ask.get('kind'); const out = { scam: 'fraud', otp: 'courier', door: 'chor', lift: 'guard' }[story.kind]; if (out) story.lines.filter(l => ['kabir'].includes(l.who) || l.id === 5).forEach(l => { l.who = out; l.act = 'explain'; l.face = 'smug'; }); } await Promise.all([700, 800].map(w => document.fonts.load(`${w} 60px "Baloo 2"`, 'AB'))); if (!document.fonts.check('800 60px "Baloo 2"')) throw new Error('the lettering did not load');
+  const story = await (await fetch(name)).json(); if (ask.has('kind')) { story.kind = ask.get('kind'); const out = { scam: 'fraud', otp: 'courier', door: 'chor', lift: 'guard' }[story.kind]; if (out) story.lines.filter(l => ['kabir'].includes(l.who) || l.id === 5).forEach(l => { l.who = out; l.act = 'explain'; l.face = 'smug'; }); } await letters();
   if (story.show === 'kids') { window.story = story; window.show = new Munchy(story); story.end = show.end; document.title = 'ready ' + story.end.toFixed(1) + 's'; return story.end; } // no words, so no voices
   if (dry) dryVoices(story); else await loadVoices(story);
   story.lines.forEach((l, i) => { l.gap ??= i === 0 ? .12 : { worse: .3, climax: .35, twist: .3, recap: .35, end: .3 }[l.beat] ?? .1; }); layout(story, heard);

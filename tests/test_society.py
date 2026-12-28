@@ -191,6 +191,12 @@ class CleanPicture(unittest.TestCase):
             self.assertEqual(set(story["voices"]), set(story["cast"]), name)
             self.assertTrue(all(item.get("voice") and item.get("style") for item in story["lines"]), name)
 
+    def test_nothing_is_drawn_without_the_channels_lettering(self):
+        page = (film.STUDIO / "daily.html").read_text(encoding="utf-8")
+        self.assertLess(page.index("await letters()"), page.index("new Munchy(story)"))
+        self.assertNotIn("document.fonts.check", page)  # says yes when the list of fonts never arrived
+        self.assertIn("throw new Error", (film.STUDIO / "letters.js").read_text(encoding="utf-8"))
+
 
 class Voices(unittest.TestCase):
     LINES = ["रुको पंखा चालू करता हूँ", "अंकल नहीं स्विच मत छूना", "मैंने तो बस चाय चढ़ाई थी"]
