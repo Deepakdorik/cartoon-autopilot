@@ -3,16 +3,15 @@
 import { band, loudness } from './sound.js';
 const RATE = 48000, { sin, PI, max, min, floor } = Math;
 
-export async function score(story, show) {
-  const end = story.end, lines = story.lines, ac = new OfflineAudioContext(2, Math.round(end * RATE), RATE), B = band(ac, end, lines), { room, hall, voice, music, N, tone, hiss, bell, beats, clunk, step, popS } = B, { T, E, M } = show;
-
+export function voices(ac, { room, hall, voice }, lines) {
   for (const l of lines) { // the voices; a phone voice is thin, a shout echoes in the kitchen
     const b = ac.createBuffer(1, l.pcm.length, RATE); b.copyToChannel(l.pcm, 0); const s = ac.createBufferSource(); s.buffer = b; let o = s; const g = ac.createGain(); g.gain.value = (l.soft || 1) * (l.phone ? .8 : 1);
     if (l.phone) { const lo = ac.createBiquadFilter(), hi = ac.createBiquadFilter(); lo.type = 'highpass'; lo.frequency.value = 420; hi.type = 'lowpass'; hi.frequency.value = 3200; s.connect(lo).connect(hi); o = hi; }
     o.connect(g); g.connect(voice); g.connect(['hook', 'climax'].includes(l.beat) ? hall : room); s.start(l.t0);
   }
+}
 
-  // ---------- instruments ----------
+export function instruments(ac, { hall, music, N, tone, hiss, beats }) {
   const wet = ac.createGain(); wet.gain.value = .5; wet.connect(hall);
   const piano = (t, n, v = .16, d = 1.9) => { const f = N(n); tone(t, f, v, d, { a: .006, dest: music }); tone(t, f * 2.001, v * .42, d * .6, { a: .004, dest: music }); tone(t, f * 3.003, v * .16, d * .35, { a: .003, dest: music }); tone(t, f, v * .35, d * .9, { a: .006, dest: wet }); hiss(t, v * .05, .02, { from: 1800, to: 900, dest: music }); };
   const strings = (a, b, notes, v = .016, bright = 1100, rise = .9) => { if (b - a < .2) return; for (const n of notes) for (const k of [-7, 0, 7]) { const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), w = ac.createOscillator(), wg = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = N(n); o.detune.value = k; w.frequency.value = 5; wg.gain.value = 5; w.connect(wg).connect(o.detune); f.type = 'lowpass'; f.frequency.value = bright; const up = min(rise, (b - a) / 2), down = min(.7, (b - a) / 3); g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(v, a + up); g.gain.setValueAtTime(v, b - down); g.gain.linearRampToValueAtTime(0, b); o.connect(f).connect(g); g.connect(music); g.connect(wet); o.start(a); w.start(a); o.stop(b + .05); w.stop(b + .05); } };
@@ -20,6 +19,11 @@ export async function score(story, show) {
   const song = (a, b, chords, tune, { beat = .42, v = .12, str = .012 } = {}) => { const bar = beat * 4; for (let i = 0, t = a; t < b - .1; i++, t += bar) { const c = CH[chords[i % chords.length]], stop = min(b, t + bar); [0, 1, 2, 3].forEach(k => { const at = t + k * beat; if (at < b - .1) piano(at, c[k], k ? v * .62 : v, 1.8); }); if (str) strings(t, min(b + .3, stop + .25), c.slice(1), str); } tune.forEach(([p, n, d = 1]) => { const at = a + p * beat; if (at < b - .1) piano(at, n, v * 1.25, 1.2 + d * beat); }); };
   const heart = (a, b, gap, v = .75) => beats(a, b, gap, t => { tone(t, 62, v, .2, { to: 40, a: .008 }); tone(t + .17, 54, v * .7, .22, { to: 36, a: .008 }); });
   const dread = (a, b, v = .03) => { strings(a, b, [38, 39, 45], v, 520, 1.2); };
+  return { piano, strings, song, heart, dread };
+}
+
+export async function score(story, show) {
+  const end = story.end, lines = story.lines, ac = new OfflineAudioContext(2, Math.round(end * RATE), RATE), B = band(ac, end, lines), { music, tone, hiss, bell, beats, clunk, step, popS } = B, { T, E, M } = show, { piano, strings, song, heart, dread } = instruments(ac, B); voices(ac, B, lines);
   const seep = (a, b, v) => { const f = t => show.gasAt(t); beats(a, b, .35, t => hiss(t, v * (.25 + f(t)), .45, { from: 5200, to: 5700, q: 1.3, a: .14 })); };
 
   // ---------- the story in music ----------

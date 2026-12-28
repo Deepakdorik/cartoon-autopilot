@@ -8,7 +8,7 @@ import re
 
 from . import brain, config, gemini, history, quality, trends
 from .gemini import BadAnswer
-from .situations import ALL, COMEDY, DANGERS, OPENERS, PEOPLE, REMEMBER, SMART, VOICES
+from .situations import ALL, COMEDY, DANGERS, LOVE, OPENERS, PEOPLE, REMEMBER, SMART, VOICES
 
 PILLAR = "society"
 # The order the kinds are used in at first, so two kitchen stories never follow each other; then least recent first
@@ -16,6 +16,11 @@ ORDER = ("gas", "scam", "snake", "heater", "lift", "fire", "otp", "quake", "cook
          "shock")
 HEROES = ("papa", "kabir", "aunty", "dadi")  # the lovable one who is about to do the wrong thing
 INDOORS = ("papa", "mummy", "kabir", "pooja", "zoya")  # in the lift story the others wait outside
+
+# a story with feeling: a young one finds the secret, an older one keeps it
+FINDERS, HEARTS = ("kabir", "pooja", "diya"), ("papa", "mummy", "dadi")
+LOVE_FAMILY = ("papa", "mummy", "dadi", "kabir", "pooja", "zoya")
+LOVE_SECONDS = (30, 100)
 
 BEATS = ("hook", "stop", "talk", "worse", "climax", "fix", "twist", "end")
 FACES = ("neutral", "happy", "smug", "angry", "shocked", "scared", "worried", "firm", "laugh", "sly")
@@ -25,6 +30,7 @@ HOLDS = ("none", "phone", "racket", "belan", "broom", "bat", "bucket", "lid", "s
          "samosa")
 LINES = (9, 14)  # what the AI writes; the safety rules are added to it
 WORDS = (62, 104)
+LOVE_LINES, LOVE_WORDS = (10, 16), (74, 132)
 
 SYSTEM = f"""You write "{config.CHANNEL_NAME}", animated 3D desi comedy Shorts about one housing society, "Dhamaka
 Heights", in natural {config.LANGUAGE}, for Hindi-speaking viewers aged 16 and older from small towns and big cities.
@@ -70,6 +76,14 @@ STORY_SCHEMA = {
         "lines": {"type": "array", "items": LINE},
     },
 }
+MEMORY_PLACES = ("hall", "kitchen", "corridor")  # corridor: in front of the flat's door
+MEMORY = ("none", *(name for name in PEOPLE if name not in ("fraud", "chor")))
+LOVE_LINE = {**LINE, "required": [*LINE["required"], "memory_who", "memory_with", "memory_act", "memory_face", "memory_place"],
+             "properties": {**LINE["properties"], "memory_who": {"type": "string", "enum": list(MEMORY)},
+                            "memory_with": {"type": "string", "enum": list(MEMORY)},
+                            "memory_act": LINE["properties"]["act"], "memory_face": LINE["properties"]["face"],
+                            "memory_place": {"type": "string", "enum": list(MEMORY_PLACES)}}}
+LOVE_SCHEMA = {**STORY_SCHEMA, "properties": {**STORY_SCHEMA["properties"], "lines": {"type": "array", "items": LOVE_LINE}}}
 VERDICT_SCHEMA = {
     "type": "object",
     "required": ["safe_and_original", *brain.VIRAL_FIELDS, "fixes"],
@@ -84,16 +98,21 @@ VERDICT_SCHEMA = {
 
 # ---------- what today's story is about ----------
 def pick_kind(entries: list[dict]) -> str:
-    """Two dangers, then one pure comedy; inside each group the kind that was used longest ago."""
+    """A danger, then a story with feeling, then a comedy: one of each a day (28 Dec 2026: stories with feeling and comedies
+    got clearly more views than the dangers). Inside each group the kind that was used longest ago."""
     past = [entry for entry in entries if entry.get("situation") in ALL]
-    last = [entry["situation"] for entry in past[-2:]]
-    comedy = len(last) == 2 and all(kind in DANGERS for kind in last)
-    return history.next_choice(past, "situation", list(COMEDY) if comedy else list(ORDER))
+    last = past[-1]["situation"] if past else ""
+    group = LOVE if last in DANGERS else COMEDY if last in LOVE else ORDER
+    return history.next_choice(past, "situation", list(group))
 
 
 def pick_people(kind: str, entries: list[dict], rng: random.Random) -> dict:
     """The hero who gets it wrong, the clever one and one more: with three voices a viewer always knows who is who."""
     past = [entry for entry in entries if entry.get("situation") in ALL]
+    if kind in LOVE:
+        hero, smart = history.next_choice(past, "hero", FINDERS), history.next_choice(past, "smart", HEARTS)
+        return {"hero": hero, "smart": smart,
+                "cast": [hero, smart, rng.choice([name for name in LOVE_FAMILY if name not in (hero, smart)])]}
     extra = ALL[kind].get("extra")
     inside = INDOORS if kind == "lift" else tuple(name for name in PEOPLE if name not in ("fraud", "chor", "courier",
                                                                                           "guard"))
@@ -104,17 +123,69 @@ def pick_people(kind: str, entries: list[dict], rng: random.Random) -> dict:
 
 
 # ---------- the writer ----------
-def _people_text(people: dict) -> str:
+def _people_text(people: dict, kind: str = "") -> str:
+    first, second = (("the FINDER: finds the secret; starts and ends the story",
+                      "the HEART: has the strange habit and hides the reason, which is love") if kind in LOVE else
+                     ("the HERO: starts the story and is about to do the wrong thing",
+                      "the CLEVER one: stops the hero and saves the day"))
     rows = []
     for key in people["cast"]:
         name, sex, about = PEOPLE[key]
-        part = (" <- the HERO: starts the story and is about to do the wrong thing" if key == people["hero"] else
-                " <- the CLEVER one: stops the hero and saves the day" if key == people["smart"] else "")
+        part = f" <- {first}" if key == people["hero"] else f" <- {second}" if key == people["smart"] else ""
         rows.append(f"- {key}: {name}, {'he' if sex == 'm' else 'she'}; {about}{part}")
     return "\n".join(rows)
 
 
+WRITING = """- voice: the spoken line in Devanagari, in the way people really talk (Hinglish words are fine, written in
+  Devanagari). No Latin letters, no digits: write numbers as words. Real dialogue only, never narration. Use real
+  reactions: "अरे!", "हाय राम!", "हाहाहा!", "नहीं!".
+- text: exactly the same words in Roman letters, word for word, in the same order and with the same punctuation.
+- hook_top and hook_big: the one title on screen, big at the start and small at the top until the end. Together they say
+  the whole trouble to somebody who watches without sound. Roman capitals, no emoji. hook_top at
+  most 18 letters, hook_big at most 14 letters ("RAAT KE 2 BAJE" / "KAUN HAI BAHAR?"). True to the story.
+- topic: one English sentence with this exact story and its twist.
+- description: 2 short lines in Roman Hinglish that set up the story without the twist. No links, no asking for likes.
+- tags: 6 to 10 search phrases people really type about this situation, 2 to 5 words each.
+- hashtags: exactly 3, one CamelCase word each, about this story. Never #Viral, #Trending or #Shorts."""  # for every kind
+
+
+def _love_rules(people: dict) -> str:
+    hero, heart = people["hero"], people["smart"]
+    return f"""How to write it:
+- lines: {LOVE_LINES[0] + 1} to {LOVE_LINES[1] - 1} lines, {LOVE_WORDS[0] + 8} to {LOVE_WORDS[1] - 10} spoken words in total (count them). One line is one breath: 3 to 12
+  words. Simple words a child understands. Only people in the list speak, and every one of them has at least one line.
+- beat gives each line its place. The order is fixed:
+  1. "hook" (exactly the first line, by {hero}, at most 9 words): a QUESTION about the strange habit that nobody can hear
+     without wanting the answer ("Papa roz yeh extra tiffin kiske liye chhupate hain?"). It ends with a question mark.
+  2. "stop" (exactly the second line, by {heart}, at most 7 words): caught! They protect the thing at once.
+  3. "talk" (2 to 4 lines): funny wrong guesses and bad excuses; the family teases like a real Indian home.
+  4. "worse" (1 or 2 lines): a clue that makes it look as if {heart} did something bad or hides something from the family.
+  5. "climax" (1 line, by {hero}): now they want the truth, right now.
+  6. "fix" (3 to 5 lines, the first one by {heart}): the truth, said quietly in short, plain words. No big speech: small true
+     details (a time of day, one roti, one coin) touch more than big words. The 2 or 3 lines after the first one are shown as a
+     memory: set memory_who for them. The first fix line itself has memory_who "none".
+  7. "twist" (2 or 3 lines): love comes back: somebody knew all along, or did the same for them in secret, or does something
+     lovely now. The best line of the video is here. {hero} says the last of them, straight to {heart}: they hug.
+  8. "end" (exactly the last line, by {hero}, at most 9 words): one small, warm joke that calls back the beginning. We end smiling.
+- Nobody dies, nobody is dying, no hospital, no accident, no beggar, no begging for sympathy, no villain and no lesson said
+  aloud. Money problems are small and everyday. The feeling comes from kindness that was kept secret.
+- memory_who: "none", or who is seen in the memory while this line is heard (nobody talks there). memory_with: a second person
+  in it, or "none". memory_act: what memory_who does. memory_face: how they look. "show" gives or holds out the thing of the story.
+  memory_place: "hall", "kitchen" or "corridor" (outside the front door). Show exactly what the line tells. You may
+  show guard, aunty, courier, zoya or diya there although they do not speak.
+- style: how the voice actor says it, 3 to 7 English words, different from line to line. Before the truth: playful, curious,
+  teasing. From "fix" on: soft, slow, close, almost a whisper; never crying loudly, never like a radio play.
+- face and others: how the speaker and everybody else look. act: "say", "explain", "think", "point", "hips", "laugh", "show"
+  and "stop" fit; no running, dancing or fainting.
+- to: who the line is said to; "danger" when they look at the thing itself. hold: always "none". sticker: always "".
+- title: 25 to 58 characters in Roman Hinglish plus ONE fitting emoji at the end: the strange habit as a question that people
+  must have answered, without giving the reason away. No hashtags, no ALL CAPS words, no "shocking", "100%" or promises.
+{WRITING}"""
+
+
 def _rules(kind: str, people: dict) -> str:
+    if kind in LOVE:
+        return _love_rules(people)
     facts = ALL[kind]
     speaks = {"fraud": "fraud is only on the phone screen; everyone else is in the room.",
               "chor": "chor is outside the closed door and the family is inside: they hear each other only through the "
@@ -126,8 +197,9 @@ def _rules(kind: str, people: dict) -> str:
 - lines: {LINES[0]} to {LINES[1]} lines, {WORDS[0] + 8} to {WORDS[1] - 10} spoken words in total (count them). One line is one breath: 3 to 12
   words. Fast ping-pong between people; never the same speaker more than twice in a row.
 - beat gives each line its place. The order is fixed:
-  1. "hook" (exactly the first line, by {people['hero']}, at most 9 words): already in the middle of the trouble, about to do the
-     wrong thing. No greeting, no setup, no drawn-out sounds: it must be said in three seconds.
+  1. "hook" (exactly the first line, by {people['hero']}, at most 9 words): a QUESTION, already in the middle of the trouble
+     and about to do the wrong thing ("Itni badbu? Pankha chala doon?"). It ends with a question mark: a question keeps people
+     watching, a statement lets them go. No greeting, no setup, no drawn-out sounds: said in three seconds.
   2. "stop" (exactly the second line, not by {people['hero']}, at most 7 words): somebody screams at them to stop.
   3. "talk" (3 to 5 lines): the hero argues back with funny, wrong logic; taunts fly; each line funnier than the last.
   4. "worse" (1 or 2 lines, in between the talk lines or right after them): the trouble suddenly grows.
@@ -141,10 +213,6 @@ def _rules(kind: str, people: dict) -> str:
 - Do not write the safety advice, a summary, a phone number or a question to the viewer. Three short safety rules are
   added after "fix" by the video itself.
 - {speaks} Only people in the list speak, and every one of them has at least one line.
-- voice: the spoken line in Devanagari, in the way people really talk (Hinglish words are fine, written in
-  Devanagari). No Latin letters, no digits: write numbers as words. Real dialogue only, never narration. Use real
-  reactions: "अरे!", "हाय राम!", "हाहाहा!", "नहीं!".
-- text: exactly the same words in Roman letters, word for word, in the same order and with the same punctuation.
 - style: how the voice actor says it, 3 to 7 English words, different from line to line ("whispering, terrified",
   "smug, slow, teasing", "shouting over the noise"). Big, playful, never flat.
 - face: how the speaker looks. others: how everybody else looks at that moment.
@@ -155,16 +223,26 @@ def _rules(kind: str, people: dict) -> str:
 - hold: a thing in the speaker's hand if the line is about it, else "none". Use it 1 to 3 times.
 - sticker: words for the thumbnail, not for the video. ONE or TWO loud Hinglish words in Roman capitals (at most 13
   letters) for 3 to 5 of the lines, the way people shout ("RUKO!", "BHAAGO!", "HAWA BAND!"), never stiff English labels; else "".
-- hook_top and hook_big: the one title on screen, big at the start and small at the top until the end. Together they say
-  the whole trouble to somebody who watches without sound. Roman capitals, no emoji. hook_top at
-  most 18 letters, hook_big at most 14 letters ("RAAT KE 2 BAJE" / "KAUN HAI BAHAR?"). True to the story.
 - title: 25 to 58 characters in Roman Hinglish plus ONE fitting emoji at the end, like the first line of a story people
   must finish: who is in what trouble. Learn from the trending titles, never copy one. No hashtags, no question if
   you can say the crazy thing instead, no ALL CAPS words, no "shocking", "100%" or promises.
-- topic: one English sentence with this exact story and its twist.
-- description: 2 short lines in Roman Hinglish that set up the story without the twist. No links, no asking for likes.
-- tags: 6 to 10 search phrases people really type about this situation, 2 to 5 words each.
-- hashtags: exactly 3, one CamelCase word each, about this story. Never #Viral, #Trending or #Shorts."""
+{WRITING}"""
+
+
+WINS = {False: """a danger or a fight
+everybody understands in one second, somebody lovable doing the worst possible thing, everybody shouting over each
+other, taunts that sound like a real Indian home, each moment bigger than the one before, a second when we truly fear
+for the hero, and a warm, surprising twist that makes people replay it or send it to that one relative.""", True: """one small
+mystery about somebody we love that everybody understands in one second, a question that is answered only near the end,
+laughing first and then suddenly a lump in the throat, a reason so kind that people think of their own mother or father,
+one last surprise that shows the love goes both ways, and a line people send to their family."""}
+LOVE_TONE = """
+Today is a story with feeling: nobody has to shout, and nothing dangerous happens. Funny and curious at first, then quiet,
+true and warm, and a smile at the end."""
+
+
+def _form(kind: str) -> tuple[dict, str]:
+    return (LOVE_SCHEMA, SYSTEM + LOVE_TONE) if kind in LOVE else (STORY_SCHEMA, SYSTEM)
 
 
 def write(session, kind: str, people: dict, seed_idea: str, trending: list[str], past: list[str], plan: str = "",
@@ -180,14 +258,11 @@ How it is solved (the picture shows exactly this during the "fix" lines): {facts
 A starting idea you may use or beat with a better one: {seed_idea}.
 
 The people in this story:
-{_people_text(people)}
+{_people_text(people, kind)}
 
 {_rules(kind, people)}
 
-What makes the Hindi animated Shorts with millions of views work, and what this one must have: a danger or a fight
-everybody understands in one second, somebody lovable doing the worst possible thing, everybody shouting over each
-other, taunts that sound like a real Indian home, each moment bigger than the one before, a second when we truly fear
-for the hero, and a warm, surprising twist that makes people replay it or send it to that one relative.
+What makes the Hindi animated Shorts with millions of views work, and what this one must have: {WINS[kind in LOVE]}
 
 Hindi cartoon Shorts going viral right now (only learn what their titles have in common):
 <trending_titles>
@@ -200,7 +275,7 @@ Our earlier stories. Yours must be clearly different from every one of them:
 <past_topics>
 {nl.join(f'- {topic}' for topic in past[-120:]) or '(none yet)'}
 </past_topics>
-{f'{nl}A previous attempt was rejected. Fix this: {feedback}' if feedback else ''}""", STORY_SCHEMA, SYSTEM)
+{f'{nl}A previous attempt was rejected. Fix this: {feedback}' if feedback else ''}""", *_form(kind))
 
 
 def revise(session, kind: str, people: dict, draft: dict, fixes: list[str]) -> dict:
@@ -214,13 +289,13 @@ word changed.
 
 The trouble: {facts['trouble']}. The wrong move: {facts['wrong']}. How it is solved: {facts['fix']}.
 The people:
-{_people_text(people)}
+{_people_text(people, kind)}
 
 <draft>
 {json.dumps({key: draft[key] for key in STORY_SCHEMA['required']}, ensure_ascii=False)}
 </draft>
 
-{_rules(kind, people)}""", STORY_SCHEMA, SYSTEM)
+{_rules(kind, people)}""", *_form(kind))
 
 
 # ---------- checks in plain code ----------
@@ -250,16 +325,29 @@ def tidy(story: dict) -> dict:
             "hook_big": clean(story["hook_big"]), "lines": lines}
 
 
-def problems(story: dict, people: dict) -> list[str]:
+def _memory_problems(lines: list[dict], beats: list[str], hero: str) -> list[str]:
+    issues, first = [], beats.index("fix") if "fix" in beats else 0
+    seen = [spot for spot, line in enumerate(lines) if line["memory_who"] != "none"]
+    if not 1 <= len(seen) <= 4 or any(beats[spot] != "fix" or spot == first for spot in seen):
+        issues.append("lines: 2 or 3 of the fix lines after the first one, and no other line, need a memory_who")
+    elif seen[-1] - seen[0] + 1 != len(seen):
+        issues.append("lines with a memory_who must follow each other")
+    if [line["who"] for line in lines if line["beat"] == "twist"][-1:] != [hero]:
+        issues.append(f"people: the last twist line belongs to {hero}")
+    return issues
+
+
+def problems(story: dict, people: dict, kind: str = "") -> list[str]:
     lines, issues = story["lines"], []
+    rows, words = (LOVE_LINES, LOVE_WORDS) if kind in LOVE else (LINES, WORDS)
     title = story["title"]
-    if not LINES[0] <= len(lines) <= LINES[1]:
-        issues.append(f"lines must be {LINES[0]} to {LINES[1]}, got {len(lines)}")
+    if not rows[0] <= len(lines) <= rows[1]:
+        issues.append(f"lines must be {rows[0]} to {rows[1]}, got {len(lines)}")
     if not lines:
         return issues
     count = sum(len(line["voice"].split()) for line in lines)
-    if not WORDS[0] <= count <= WORDS[1]:
-        issues.append(f"words in all voice lines together must be {WORDS[0] + 8} to {WORDS[1] - 10}, got {count}")
+    if not words[0] <= count <= words[1]:
+        issues.append(f"words in all voice lines together must be {words[0] + 8} to {words[1] - 10}, got {count}")
     order = [BEATS.index(line["beat"]) for line in lines]
     beats = [line["beat"] for line in lines]
     late = [place for place, beat in zip(order, beats) if beat not in ("talk", "worse")]
@@ -277,6 +365,10 @@ def problems(story: dict, people: dict) -> list[str]:
     first_fix = next((line for line in lines if line["beat"] == "fix"), None)
     if first_fix and first_fix["who"] != people["smart"]:
         issues.append(f"people: the first fix line belongs to {people['smart']}")
+    if "?" not in lines[0]["text"]:
+        issues.append("line 1 must be a question that ends with a question mark")
+    if kind in LOVE:
+        issues += _memory_problems(lines, beats, people["hero"])
     for number, line in enumerate(lines, 1):
         spoken, shown = line["voice"].split(), line["text"].split()
         if not spoken or len(spoken) > (11 if number == 1 else 16):
@@ -306,19 +398,25 @@ def problems(story: dict, people: dict) -> list[str]:
 
 
 # ---------- the judge (one request does both jobs, to save the free limit) ----------
+def _seen(line: dict) -> str:
+    who, other = line.get("memory_who", "none"), line.get("memory_with", "none")
+    return "" if who == "none" else f"; a memory is seen: {who}{'' if other == 'none' else ' with ' + other}, {line['memory_act']}"
+
+
 def judge(session, kind: str, story: dict) -> dict:
     facts = ALL[kind]
     script = json.dumps({"title": story["title"], "first text on screen": [story["hook_top"], story["hook_big"]],
-                         "lines": [f"{line['who']} ({line['beat']}, {line['face']}, {line['act']}): {line['text']}"
+                         "lines": [f"{line['who']} ({line['beat']}, {line['face']}, {line['act']}{_seen(line)}): {line['text']}"
                                    for line in story["lines"]]}, ensure_ascii=False)
     verdict = gemini.ask(session, f"""You run a Hindi animated YouTube Shorts channel whose Shorts regularly get millions of
 views. Judge this 3D animated Short the way viewers do: in the Shorts feed, with a thumb ready to swipe.
 
-The danger in it: {facts['trouble']}. The right way out: {facts['fix']}.
+{'The mystery' if kind in LOVE else 'The danger'} in it: {facts['trouble']}. {'The answer' if kind in LOVE else 'The right way out'}: {facts['fix']}.
 <short>
 {script}
 </short>
 {'Between "fix" and "twist" the video itself adds three short safety rules; do not ask for them.' if kind in DANGERS else ''}
+{'It is a story with feeling. Judge it as one: quiet moments are right, shouting is not needed. escalation means that we want the answer more with every line; emotion means that viewers think of their own family.' if kind in LOVE else ''}
 
 safe_and_original: false if the wrong move is shown working, if a line gives dangerous or false advice, if somebody is
 mocked for who they are, if it is not suitable for a general audience, or if it uses anybody else's characters.
@@ -339,6 +437,24 @@ misspelled: each Roman word with a typing slip and its right spelling, or empty.
 
 
 # ---------- the finished script ----------
+# seconds of quiet before a line of a story with feeling; the first word of the truth needs the longest
+PAUSES = {"hook": .12, "stop": .15, "talk": .22, "worse": .45, "climax": .4, "fix": .55, "twist": .6, "end": .7}
+
+
+def _tender(lines: list[dict], people: dict) -> None:
+    """Pauses, quiet voices and memories for a story with feeling (studio/love.js)."""
+    truth = [line["beat"] for line in lines].index("fix")
+    for spot, line in enumerate(lines):
+        line["gap"] = 1.0 if spot == truth else PAUSES[line["beat"]]
+        if spot >= truth and line["beat"] != "end":
+            line |= {"calm": True, "soft": .92}
+        who, other, act, face, place = (line.pop(f"memory_{part}") for part in ("who", "with", "act", "face", "place"))
+        if who != "none":
+            line["memory"] = {"who": who, "act": act, "face": face, "place": place,
+                              **({"with": other} if other not in ("none", who) else {})}
+    lines[-2]["hug"] = [people["hero"], people["smart"]]
+
+
 def finish(story: dict, kind: str, people: dict, rng: random.Random) -> dict:
     """Adds what the AI may not write (the rules and the number) and turns it into the file the studio plays. The rules come
     right after the solution, so the video ends on the joke: viewers leave as soon as a story sounds finished."""
@@ -356,8 +472,13 @@ def finish(story: dict, kind: str, people: dict, rng: random.Random) -> dict:
             "to": "viewer", "others": "happy", "hold": "none", "sticker": "",
             "style": "warm, clear and confident, straight to the viewer, brisk"})
     lines[-1]["to"] = "viewer"
-    # the question to the viewers is written under the video, not spoken in it
-    asked, ((_, _, first), (_, _, second)) = rng.choice(OPENERS)[1], facts["options"]
+    # the question to the viewers takes the title's place during the last line, and stands under the video once more
+    if kind in LOVE:
+        _tender(lines, people)
+        *shown, question = facts["ask"]
+    else:
+        (one, _, first), (other, _, second) = facts["options"]
+        shown, question = ["AAP KYA KARTE?", f"{one} YA {other}?"], f"{rng.choice(OPENERS)[1]} {first}, ya {second}?"
     for number, line in enumerate(lines, 1):
         line["id"] = number
         for empty in ("hold", "sticker"):
@@ -367,12 +488,14 @@ def finish(story: dict, kind: str, people: dict, rng: random.Random) -> dict:
         "kind": kind, "title": story["title"], "hook": [story["hook_top"], story["hook_big"]],
         "lines": lines, "voices": {name: VOICES[name] for name in people["cast"]}, **people,
         "topic": story["topic"],
-        "description": f"{story['description'].strip()}\n{asked} {first}, ya {second}? Comment mein likho!",
+        "description": f"{story['description'].strip()}\n{question} Comment mein likho!", "ask": shown,
         "tags": list(dict.fromkeys([*story["tags"], *facts["tags"]])),
         "hashtags": [*story["hashtags"][:2], *facts["hashtags"]],
-        "pillar": PILLAR, "format": "society_danger" if kind in DANGERS else "society_comedy",
+        "pillar": PILLAR, "format": "society_danger" if kind in DANGERS else "society_love" if kind in LOVE else "society_comedy",
         "situation": kind, "sources": [],
     }
+    if kind in LOVE:
+        result |= {"show": "love", "seconds": list(LOVE_SECONDS)}
     if recap:
         result["recap"] = recap
     return result
@@ -415,7 +538,7 @@ def create(session, youtube, entries: list[dict], strategy: dict | None = None, 
             draft = (revise(session, kind, people, *repair) if repair else
                      write(session, kind, people, ideas[(attempt - 1) % len(ideas)], trending, past, plan, feedback))
             repair, story = None, tidy(draft)
-            issues = problems(story, people)
+            issues = problems(story, people, kind)
             if any(history.similarity(story["title"], entry.get("title", "")) >= config.REPEAT_SIMILARITY
                    or history.similarity(story["topic"], entry["topic"]) >= .8 for entry in others):
                 issues.append("too similar to an earlier video of this kind: write a different story")

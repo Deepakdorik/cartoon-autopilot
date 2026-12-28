@@ -63,7 +63,7 @@ const HAIR = {
 const FACES = { //  brow height, brow tilt (+angry), upper lid, lower lid, smile, width, resting open, pupil
   neutral: [0, 0, .12, .02, .1, 1, 0, 1], happy: [.02, -.08, .1, .22, 1, 1.15, .12, 1.05], smug: [.01, .12, .42, .12, .8, 1, 0, 1],
   angry: [-.035, .5, .22, .1, -.6, 1.05, .15, .9], shocked: [.075, -.12, -.12, -.05, -.2, .8, .5, .62], scared: [.055, -.45, -.06, 0, -.7, 1.1, .22, .6],
-  worried: [.03, -.38, .08, .05, -.45, .9, .03, .9], firm: [-.018, .3, .16, .08, -.12, .95, 0, 1], laugh: [.04, -.1, .62, .4, 1, 1.25, .62, 1], sly: [-.01, .28, .48, .16, .7, 1.1, .05, 1],
+  worried: [.03, -.38, .08, .05, -.45, .9, .03, .9], firm: [-.018, .3, .16, .08, -.12, .95, 0, 1], laugh: [.065, -.12, .2, .62, 1, 1.25, .62, 1.05], sly: [-.01, .28, .48, .16, .7, 1.1, .05, 1],
 };
 
 export function makePerson(s) {
@@ -98,7 +98,7 @@ export function makePerson(s) {
     const g = new THREE.Group(); e.add(g);
     const cap = (r, a, m) => { const c = new THREE.SphereGeometry(r, 24, 10, 0, Math.PI * 2, 0, a); c.rotateX(Math.PI / 2); const o = mesh(c, m, g); o.castShadow = false; return o; };
     cap(er * 1.012, .56, mat(s.iris || 0x4a2c17, { roughness: .2 })); const pupil = cap(er * 1.03, .34, mat(0x0b0708, { roughness: .1 }));
-    const shine = mesh(ball(.014, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }), g, .026, .036, er * .99); shine.castShadow = false; mesh(ball(.007, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), g, -.03, -.028, er * .985).castShadow = false;
+    const shine = mesh(ball(.014, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }), g, .026, .036, er * .99); const glint = mesh(ball(.007, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), g, -.03, -.028, er * .985); shine.castShadow = glint.castShadow = false;
     const lid = (flip) => { const c = new THREE.SphereGeometry(er * 1.075, 26, 12, 0, Math.PI * 2, 0, Math.PI / 2); if (flip) c.rotateX(Math.PI); const h = new THREE.Group(); e.add(h); mesh(c, lidM, h).castShadow = false; return h; };
     const up = lid(false), dn = lid(true);
     if (s.lashes) { const l = mesh(new THREE.TorusGeometry(er * 1.09, .009, 8, 26, Math.PI * .86), mat(0x140c0c), up, 0, 0, 0); l.rotation.set(Math.PI / 2, 0, Math.PI * .07); }
@@ -106,7 +106,7 @@ export function makePerson(s) {
     const curve = new THREE.QuadraticBezierCurve3(V(-.075, -.008, -.012), V(0, .03, .012), V(.075, -.008, -.012));
     mesh(new THREE.TubeGeometry(curve, 14, s.browSize || .016, 8), mat(s.brow || s.hair), brow).castShadow = false;
     if (s.band) brow.visible = false;
-    eyes.push({ g, up, dn, brow, k, pupil });
+    eyes.push({ g, up, dn, brow, k, pupil, shine, glint });
   }
   if (!s.band) for (const k of [-1, 1]) { const c = new THREE.Mesh(shapeHead(new THREE.SphereGeometry(R, 14, 12, Math.PI / 2 + k * .74 - .27, .54, Math.PI / 2 + .1, .46), 1.008), new THREE.MeshStandardMaterial({ color: 0xff6f5e, transparent: true, opacity: .3, alphaMap: blush(), roughness: .7, depthWrite: false })); c.renderOrder = 1; c.receiveShadow = true; head.add(c); } // rosy cheeks
   // mouth: a picture that lies on the curved face, so it can take any funny shape
@@ -183,6 +183,7 @@ export function makePerson(s) {
     const blinkAt = (time * .31 + seed * .37) % 1, blink = blinkAt < .035 ? Math.sin(blinkAt / .035 * Math.PI) : 0;
     for (const e of eyes) {
       const u = clamp(Math.max(f[2], blink) + (pose.lid || 0), -.15, 1), d = f[3] * (1 - blink * .3);
+      e.shine.visible = u + look[1] * .8 < .4; e.glint.visible = u < .75 && d < .5; // a light in the eye never shines on a closed lid
       e.up.rotation.x = lerp(-.95, .62, u); e.dn.rotation.x = lerp(.8, -.35, clamp(d)); e.g.rotation.set(-look[1], look[0], 0); e.pupil.scale.setScalar(1); e.pupil.scale.x = e.pupil.scale.y = lerp(.8, 1, clamp(f[7]));
       e.brow.position.set(e.k * .118, .192 + f[0] + talk * .014, .287 - Math.max(0, f[0]) * .25); e.brow.rotation.set(-.25, e.k * .3, e.k * f[1]);
     }

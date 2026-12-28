@@ -14,9 +14,10 @@ from unittest import mock
 import numpy as np
 
 from autopilot import config, dub, film, history, qc, quality, society, youtube
-from autopilot.situations import ALL, COMEDY, DANGERS, OPENERS, PEOPLE, REMEMBER, VOICES
+from autopilot.situations import ALL, COMEDY, DANGERS, LOVE, OPENERS, PEOPLE, REMEMBER, VOICES
 
 STAGE = (config.ROOT / "studio" / "daily.js").read_text(encoding="utf-8")
+PROPS = (config.ROOT / "studio" / "stage.js").read_text(encoding="utf-8")
 PEOPLE_KIT = (config.ROOT / "studio" / "people.js").read_text(encoding="utf-8")
 CAST = {"hero": "papa", "smart": "zoya", "cast": ["papa", "zoya", "mummy", "kabir"]}
 
@@ -24,6 +25,22 @@ CAST = {"hero": "papa", "smart": "zoya", "cast": ["papa", "zoya", "mummy", "kabi
 def line(beat, who, voice, text, **more):
     return {"beat": beat, "who": who, "voice": voice, "text": text, "style": "loud, funny", "face": "angry",
             "act": "point", "to": "danger", "others": "shocked", "hold": "none", "sticker": "", **more}
+
+
+def love_draft(people):
+    hero, heart, third = people["cast"]
+    talk = ("अरे सच बताओ यह रोज़ किसके लिए छुपाते हो आप", "Arre sach batao yeh roz kiske liye chhupate ho aap")
+    calm = {"memory_who": "none", "memory_with": "none", "memory_act": "say", "memory_face": "happy", "memory_place": "hall"}
+    then = {**calm, "memory_who": "guard", "memory_with": heart, "memory_act": "show", "memory_place": "corridor"}
+    lines = [line("hook", hero, "यह रोज़ किसके लिए है?", "Yeh roz kiske liye hai?", **calm),
+             line("stop", heart, "अरे! हाथ मत लगाना!", "Arre! Haath mat lagana!", **calm),
+             *(line(beat, who, *talk, **more) for beat, who, more in (
+                 ("talk", third, calm), ("talk", heart, calm), ("worse", third, calm), ("climax", hero, calm), ("fix", heart, calm),
+                 ("fix", heart, then), ("fix", heart, then), ("twist", third, calm), ("twist", hero, calm))),
+             line("end", hero, "पराँठे वाला मेरा है!", "Paranthe wala mera hai!", **calm)]
+    return {**draft(), "topic": "Papa hides a tiffin for the guard and mummy knew it all along.",
+            "title": "Papa roz extra tiffin kiske liye chhupate hain? 🥺", "hook_top": "Papa ka secret", "hook_big": "Extra tiffin?",
+            "lines": lines}
 
 
 def draft():
@@ -34,7 +51,7 @@ def draft():
         "description": "Papa ko lagta hai sab control mein hai.\nPar kitchen kuch aur bol raha hai.",
         "tags": ["gas leak comedy", "papa comedy"], "hashtags": ["#PapaComedy", "#DesiFamily", "#GasLeak"],
         "lines": [
-            line("hook", "papa", "रुको, पंखा चालू करता हूँ!", "Ruko, pankha chalu karta hoon!"),
+            line("hook", "papa", "रुको, पंखा चालू कर दूँ?", "Ruko, pankha chalu kar doon?"),
             line("stop", "zoya", "अंकल नहीं! स्विच मत छूना!", "Uncle nahi! Switch mat chhuna!", sticker="ruko!"),
             line("talk", "papa", *talk), line("talk", "mummy", *talk), line("talk", "kabir", *talk),
             line("worse", "kabir", *talk), line("climax", "zoya", *talk), line("fix", "zoya", *talk),
@@ -46,7 +63,10 @@ def draft():
 
 class Facts(unittest.TestCase):
     def test_the_studio_can_draw_every_kind_and_every_person(self):
-        for kind in ALL:
+        for kind in LOVE:  # the thing on the table, and the same thing in a hand
+            self.assertRegex(PROPS, rf"\n  {kind}: \(g, k = 1\)")
+            self.assertIn(f"onTable('{kind}'", PROPS)
+        for kind in {**DANGERS, **COMEDY}:
             self.assertRegex(STAGE, rf"\b{kind}: \{{ place:", kind)
         for name in set(PEOPLE) - {"fraud", "chor"} | {"tall", "short"}:  # the fraud is only a face on a phone
             self.assertRegex(PEOPLE_KIT, rf"\n\s+{name}: \{{ name:")
@@ -70,8 +90,11 @@ class Facts(unittest.TestCase):
                 self.assertTrue(icon)
                 if not re.search(r"\d", text):
                     self.assertEqual(len(voice.split()), len(text.split()), text)
-        for kind, facts in ALL.items():
+        for kind, facts in {**DANGERS, **COMEDY}.items():
             self.assertEqual([len(option) for option in facts["options"]], [3, 3], kind)
+        for kind, facts in LOVE.items():  # two rows on the screen and one question under the video
+            top, big, question = facts["ask"]
+            self.assertTrue(len(top) <= 30 and len(big) <= 30 and " YA " in big and question.endswith("?"), kind)
 
     def test_the_emergency_numbers(self):
         shown = {kind: " ".join(rule[1] for rule in facts["rules"]) for kind, facts in DANGERS.items()}
@@ -81,7 +104,7 @@ class Facts(unittest.TestCase):
 
 
 class Stories(unittest.TestCase):
-    def test_two_dangers_then_a_comedy_and_no_kind_twice_in_a_row(self):
+    def test_a_danger_a_feeling_and_a_comedy_every_day_and_no_kind_twice_in_a_row(self):
         entries, kinds = [], []
         for number in range(18):
             kind = society.pick_kind(entries)
@@ -90,8 +113,8 @@ class Stories(unittest.TestCase):
             self.assertNotEqual(people["hero"], people["smart"])
             entries.append({"situation": kind, "hero": people["hero"], "smart": people["smart"], "topic": "t"})
             kinds.append(kind)
-        self.assertEqual([kind in COMEDY for kind in kinds], [False, False, True] * 6)
-        self.assertEqual(len(set(kinds[:3] + kinds[3:15])), 15)
+        self.assertEqual([(kind in LOVE, kind in COMEDY) for kind in kinds], [(False, False), (True, False), (False, True)] * 6)
+        self.assertEqual((len(set(kinds[0::3])), len(set(kinds[1::3])), len(set(kinds[2::3]))), (6, 6, 5))
 
     def test_a_good_draft_passes_and_mistakes_are_named(self):
         story = society.tidy(draft())
@@ -99,6 +122,7 @@ class Stories(unittest.TestCase):
         self.assertEqual((story["hook_big"], story["lines"][1]["sticker"]), ("GAS LEAK!", "RUKO!"))
         for change, words in ((lambda s: s["lines"].pop(1), "beats "),
                               (lambda s: s["lines"][0].update(who="mummy"), "people"),
+                              (lambda s: s["lines"][0].update(text="Ruko, pankha chalu karta hoon!"), "must be a question"),
                               (lambda s: s["lines"][3].update(voice="call करो 112 पर"), "Devanagari"),
                               (lambda s: s["lines"][3].update(text="bahut hi alag"), "must match"),
                               (lambda s: s["lines"][3].update(text=s["lines"][3]["text"].replace("Arre", "1906")), "phone"),
@@ -120,10 +144,54 @@ class Stories(unittest.TestCase):
         self.assertIn("1906", shown)
         self.assertEqual([item["id"] for item in story["lines"]], list(range(1, len(beats) + 1)))
         self.assertNotIn("hold", story["lines"][0])
+        self.assertEqual(story["ask"], ["AAP KYA KARTE?", "PANKHA CHALU YA KHIDKI KHOLO?"])
         comedy = society.finish(society.tidy(draft()), "samosa", CAST, random.Random(1))
         self.assertNotIn("recap", comedy)
         self.assertEqual([item["beat"] for item in comedy["lines"]], [item["beat"] for item in draft()["lines"]])
         self.assertIn("Comment mein likho!", comedy["description"])
+
+    def test_a_story_with_feeling_is_written_checked_and_directed(self):
+        for number, kind in enumerate(LOVE):
+            people = society.pick_people(kind, [], random.Random(number))
+            self.assertTrue(people["hero"] in society.FINDERS and people["smart"] in society.HEARTS)
+            story = society.tidy(love_draft(people))
+            self.assertEqual(society.problems(story, people, kind), [])
+            self.assertIn("FINDER", society._people_text(people, kind))
+            done = society.finish(story, kind, people, random.Random(1))
+            lines = done["lines"]
+            self.assertEqual((done["show"], done["format"], len(done["ask"])), ("love", "society_love", 2))
+            self.assertNotIn("recap", done)
+            self.assertEqual([number for number, item in enumerate(lines) if item.get("memory")], [7, 8])
+            self.assertEqual(lines[7]["memory"], {"who": "guard", "with": people["smart"], "act": "show", "face": "happy",
+                                                  "place": "corridor"})
+            self.assertFalse(any(key.startswith("memory_") for item in lines for key in item))
+            self.assertEqual(lines[-2]["hug"], [people["hero"], people["smart"]])
+            self.assertEqual([item.get("calm", False) for item in lines], [False] * 6 + [True] * 5 + [False])
+            self.assertRegex(done["description"], r"\? Comment mein likho!$")
+        for change, words in ((lambda s: [item.update(memory_who="none") for item in s["lines"]], "memory_who"),
+                              (lambda s: s["lines"][2].update(memory_who="guard"), "memory_who"),
+                              (lambda s: s["lines"][-2].update(who=people["smart"]), "last twist line")):
+            wrong = society.tidy(love_draft(people))
+            change(wrong)
+            self.assertIn(words, "; ".join(society.problems(wrong, people, kind)))
+
+    def test_a_story_with_feeling_goes_through_the_whole_desk(self):
+        people = society.pick_people("tiffin", [], random.Random(3))
+
+        def answer(_session, prompt, schema, _system):
+            if schema is society.LOVE_SCHEMA:
+                self.assertIn("FINDER", prompt)
+                return love_draft(people)
+            self.assertIn("story with feeling", prompt)
+            self.assertIn("a memory is seen: guard with", prompt)
+            return {**{field: 8 for field in society.brain.VIRAL_FIELDS}, "safe_and_original": True, "fixes": [], "misspelled": []}
+
+        with mock.patch.object(society.gemini, "ask", answer), \
+                mock.patch.object(society, "pick_people", lambda *_: people), mock.patch("builtins.print"):
+            story = society.create(None, None, [], kind="tiffin", seed=3)
+        body = youtube.build_body(story)["snippet"]
+        self.assertIn("Maa ya Papa? Comment mein likho!", body["description"])
+        self.assertIn("#EmotionalStory", body["description"])
 
     def test_added_lines_are_clean(self):
         for voice, text in (*OPENERS, *REMEMBER):
@@ -185,19 +253,20 @@ class CleanPicture(unittest.TestCase):
             self.assertEqual(beats[-1], "end")
 
     def test_saved_stories_have_all_a_trial_run_needs(self):
-        for name in ("gas", "cooker-science", "onion-inside", "kheer"):
+        for name in ("gas", "cooker-science", "onion-inside", "kheer", "papa-tiffin"):
             story = film.sample(name)
             self.assertEqual({item["who"] for item in story["lines"]}, set(story["cast"]), name)
             self.assertEqual(set(story["voices"]), set(story["cast"]), name)
             self.assertTrue(all(item.get("voice") and item.get("style") for item in story["lines"]), name)
 
     def test_a_story_with_feeling_shows_every_word_it_says(self):
-        story = film.sample("kheer")
-        for item in story["lines"]:
-            self.assertEqual(len(item["voice"].split()), len(item["text"].split()), item["text"])
-            self.assertNotRegex(item["voice"], r"[A-Za-z0-9]")
-        self.assertEqual([item["id"] for item in story["lines"]], list(range(1, 16)))
-        self.assertIn("heart: Heart", (film.STUDIO / "daily.html").read_text(encoding="utf-8"))
+        for name, count in (("kheer", 15), ("papa-tiffin", 14)):
+            story = film.sample(name)
+            for item in story["lines"]:
+                self.assertEqual(len(item["voice"].split()), len(item["text"].split()), item["text"])
+                self.assertNotRegex(item["voice"], r"[A-Za-z0-9]")
+            self.assertEqual([item["id"] for item in story["lines"]], list(range(1, count + 1)))
+        self.assertIn("heart: Heart, love: Love", (film.STUDIO / "daily.html").read_text(encoding="utf-8"))
 
     def test_nothing_is_drawn_without_the_channels_lettering(self):
         page = (film.STUDIO / "daily.html").read_text(encoding="utf-8")

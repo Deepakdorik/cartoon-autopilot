@@ -276,4 +276,73 @@ COMEDY = {
         "hashtags": ("#ExamResult", "#IndianParents"), "place": "the hall, around the table",
     },
 }
-ALL = {**DANGERS, **COMEDY}
+# Stories with feeling (28 Dec 2026): one lovable person has a strange little habit and hides why; the family finds out, and
+# the reason is love. "ask" is the question at the end: two rows on screen and the same question for the description.
+LOVE = {
+    "tiffin": {
+        "trouble": "every single day somebody in the family packs one extra steel tiffin, hides it and will not say who it is for",
+        "wrong": "secretly reaches for the hidden tiffin to find out who it is for",
+        "fix": "the tiffin is opened and the one who hid it finally tells the truth",
+        "seeds": ("it is for the guard, who skips lunch to save money for his daughter's school fees",
+                  "it is for an old teacher who lives alone now", "it is for a boy who studies under the street lamp",
+                  "somebody once shared a tiffin with them on their hungriest day, and they never forgot it"),
+        "ask": ("GHAR MEIN SABSE ZYADA KHAYAL", "MAA YA PAPA?", "Aapke ghar mein sabka khayal kaun rakhta hai, Maa ya Papa?"),
+        "tags": ("emotional story hindi", "papa ka pyaar", "tiffin story cartoon"),
+        "hashtags": ("#EmotionalStory", "#HindiKahani"), "place": "the hall, around the table",
+    },
+    "chai": {
+        "trouble": "every evening somebody in the family pours two cups of tea, although they always sit there alone",
+        "wrong": "reaches for the second cup that nobody ever drinks",
+        "fix": "the second cup is finally pushed across the table, and the truth comes out",
+        "seeds": ("the second cup is for a friend who moved far away and drinks tea at the same minute",
+                  "it waits for somebody in the family who always comes home late from work",
+                  "it began as a promise on the worst day of their life",
+                  "they only want one person to sit down with them for five minutes"),
+        "ask": ("CHAI KISKE SAATH?", "MAA YA DOST?", "Aap apni chai kiske saath peete ho, Maa ya dost?"),
+        "tags": ("emotional story hindi", "chai wali kahani", "family emotional cartoon"),
+        "hashtags": ("#EmotionalStory", "#ChaiLover"), "place": "the hall, around the table",
+    },
+    "chashma": {
+        "trouble": "somebody in the family has worn the same broken glasses for months, tied together with red thread, and always "
+                   "says a new pair is not needed",
+        "wrong": "grabs the broken glasses from the table to throw them away",
+        "fix": "it comes out where the money for the new glasses really went",
+        "seeds": ("the money for the glasses became somebody's exam fee", "it became a birthday present nobody could explain",
+                  "the children secretly saved up for a new pair at the same time", "the thread was tied by a small child long ago"),
+        "ask": ("APNI KHUSHI KAUN CHHODTA HAI", "MAA YA PAPA?", "Aapke liye apni khushi kisne chhodi hai, Maa ya Papa ne?"),
+        "tags": ("papa emotional story", "maa baap ka pyaar", "emotional cartoon hindi"),
+        "hashtags": ("#EmotionalStory", "#MaaBaap"), "place": "the hall, around the table",
+    },
+    "chitthi": {
+        "trouble": "every night somebody in the family writes a letter, hides it in a box and never posts it",
+        "wrong": "opens the box to read one of the secret letters",
+        "fix": "one letter is read out, and everybody understands who all of them are for",
+        "seeds": ("there is one letter for every birthday still to come", "they write down what they are too shy to say aloud",
+                  "they are learning to write in secret, to surprise a grandchild", "each letter says sorry for one small quarrel"),
+        "ask": ("DIL KI BAAT", "BOL DETE HO YA CHHUPATE HO?", "Aap dil ki baat bol dete ho ya chhupate ho?"),
+        "tags": ("emotional letter story", "dadi ka pyaar", "emotional cartoon hindi"),
+        "hashtags": ("#EmotionalStory", "#DadiKaPyaar"), "place": "the hall, around the table",
+    },
+    "gullak": {
+        "trouble": "somebody in the family has dropped one coin into a clay money box every day for a whole year, and gets angry "
+                   "when anyone asks what it is for",
+        "wrong": "lifts the clay money box to shake it and guess",
+        "fix": "the clay money box breaks open, and it comes out what the coins were for",
+        "seeds": ("the coins are for one old dream of somebody else in the house", "they are for a bus ticket to see somebody",
+                  "two people saved for each other without knowing it", "the coins are far too few, and still they are everything"),
+        "ask": ("PEHLI BACHAT KISKE LIYE?", "MAA YA PAPA?", "Aap apni pehli bachat kisko doge, Maa ya Papa ko?"),
+        "tags": ("gullak emotional story", "bachat ki kahani", "emotional cartoon hindi"),
+        "hashtags": ("#EmotionalStory", "#Gullak"), "place": "the hall, around the table",
+    },
+    "ghadi": {
+        "trouble": "every morning somebody in the family winds an old clock that stopped years ago, and nobody may touch it",
+        "wrong": "takes the dead old clock from the table to sell it as scrap",
+        "fix": "the old clock begins to tick again, and it comes out why it was kept",
+        "seeds": ("it stopped in the minute when somebody left home for work far away", "it was the first thing they ever bought together",
+                  "a child once promised to repair it one day", "it was the alarm that woke a whole family for a school exam"),
+        "ask": ("PURANI CHEEZEIN", "SAMBHALTE HO YA BECHTE HO?", "Aap purani cheezein sambhalte ho ya bech dete ho?"),
+        "tags": ("purani ghadi kahani", "emotional story hindi", "dadaji ki yaad"),
+        "hashtags": ("#EmotionalStory", "#PuraniYaadein"), "place": "the hall, around the table",
+    },
+}
+ALL = {**DANGERS, **COMEDY, **LOVE}

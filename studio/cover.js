@@ -101,10 +101,10 @@ function heart(show, story, c, g) { // a story with feeling: her hand on its way
 }
 export function cover(show, story) {
   const c = sheet(), g = c.getContext('2d'); if (story.show === 'kids') { backdrop(g, kids(show), 0); return c; }
-  const number = story.episode ?? [...story.title].reduce((n, q) => n + q.codePointAt(0), 0), side = number % 2 ? 1 : -1; if (story.show === 'heart') return heart(show, story, c, g); const o = story.show ? science(show, story, number, side) : society(show, side); // the face changes sides from video to video
+  const number = story.episode ?? [...story.title].reduce((n, q) => n + q.codePointAt(0), 0), side = number % 2 ? 1 : -1; if (story.show === 'heart') return heart(show, story, c, g); const love = story.show === 'love', o = story.show && !love ? science(show, story, number, side) : society(show, side); // the face changes sides from video to video
   backdrop(g, o.picture);
   if (story.show === 'inside') lens(g, story.inside.emoji || '🔎', W / 2 - side * 300, 1440, 185);
   if (o.thing) arrow(g, [o.thing[0] - side * 150, 1560], [o.thing[0] - side * 20, o.thing[1] + 165], -side * 60);
-  sticker(g, person(show, o.who, { x: W / 2 + side * 215, y: 1290, size: 590, turn: -side * .3, face: [.03, -.22, -.2, -.1, -.35, .92, .9, .45], gaze: [-side * 2.2, 2.6, 4], pose: { r: [-.2, 1.1, .3], l: [.2, 1.1, .3], rAim: [.25, 1, 0], lAim: [-.25, 1, 0], rPalm: [.6, 0, -.6], lPalm: [-.6, 0, -.6], rGrip: .1, lGrip: .1, tilt: side * .1 } }));
+  sticker(g, person(show, o.who, { x: W / 2 + side * 215, y: 1290, size: 590, turn: -side * .3, ...(love ? { talk: 0, round: 0 } : {}), face: love ? [.075, -.3, -.12, .05, -.25, .62, .12, .85] : [.03, -.22, -.2, -.1, -.35, .92, .9, .45], gaze: [-side * 2.2, love ? 1.0 : 2.6, 4], pose: love ? { r: [-.05, 1.2, .3], rAim: [.2, 1, 0], rPoint: true, l: [.12, .95, .28], tilt: side * .14 } : { r: [-.2, 1.1, .3], l: [.2, 1.1, .3], rAim: [.25, 1, 0], lAim: [-.25, 1, 0], rPalm: [.6, 0, -.6], lPalm: [-.6, 0, -.6], rGrip: .1, lGrip: .1, tilt: side * .1 } }));
   hook(g, story.hook, -.035); return c;
 }

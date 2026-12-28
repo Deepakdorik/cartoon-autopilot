@@ -1,0 +1,28 @@
+{
+  "kind": "tiffin", "show": "love", "seconds": [30, 100],
+  "title": "Papa roz extra tiffin kiske liye chhupate hain? 🥺",
+  "hook": ["PAPA KA SECRET", "EXTRA TIFFIN?"], "ask": ["GHAR MEIN SABSE ZYADA KHAYAL", "MAA YA PAPA?"],
+  "hero": "kabir", "smart": "papa", "cast": ["kabir", "papa", "mummy"],
+  "voices": {"kabir": "Puck", "papa": "Algenib", "mummy": "Gacrux"},
+  "topic": "Papa hides an extra tiffin every day because he shares lunch with the guard, who skips meals for his daughter's school fees; Mummy knew all along.",
+  "description": "Papa roz ek extra tiffin chhupa kar le jaate hain. Aaj Kabir ne pakad liya!\nAapke ghar mein sabka khayal kaun rakhta hai, Maa ya Papa? Comment mein likho!",
+  "tags": ["papa emotional story", "tiffin story hindi", "emotional cartoon hindi", "papa ka pyaar", "hindi kahani cartoon", "family emotional story", "3d hindi cartoon"],
+  "hashtags": ["#PapaKaPyaar", "#EmotionalStory", "#HindiKahani"],
+  "pillar": "society", "format": "society_love", "situation": "tiffin", "sources": [],
+  "lines": [
+    {"id":1,"beat":"hook","who":"kabir","voice":"पापा रोज़ यह एक्स्ट्रा टिफिन किसके लिए छुपाते हैं?","text":"Papa roz yeh extra tiffin kiske liye chhupate hain?","style":"whispering, very curious","face":"sly","act":"point","to":"mummy","others":"worried","gap":0.12},
+    {"id":2,"beat":"stop","who":"papa","voice":"अरे! उसे हाथ मत लगाना!","text":"Arre! Use haath mat lagana!","style":"startled, caught","face":"shocked","act":"stop","to":"kabir","others":"shocked","gap":0.15},
+    {"id":3,"beat":"talk","who":"mummy","voice":"मैं तो एक ही टिफिन बनाती हूँ, यह दूसरा किसका है?","text":"Main toh ek hi tiffin banati hoon, yeh doosra kiska hai?","style":"suspicious, teasing","face":"smug","act":"hips","to":"papa","others":"worried","gap":0.22},
+    {"id":4,"beat":"talk","who":"papa","voice":"वो... आजकल मुझे भूख बहुत लगती है!","text":"Woh... aajkal mujhe bhookh bahut lagti hai!","style":"nervous little laugh","face":"worried","act":"explain","to":"mummy","others":"smug","gap":0.22},
+    {"id":5,"beat":"talk","who":"kabir","voice":"तो फिर रात को आपका पेट क्यों गुड़गुड़ करता है?","text":"Toh phir raat ko aapka pet kyun gudgud karta hai?","style":"cheeky little detective","face":"smug","act":"think","to":"papa","others":"laugh","gap":0.22},
+    {"id":6,"beat":"worse","who":"mummy","voice":"और गार्ड भैया बोले, आप खाना कभी अकेले नहीं खाते!","text":"Aur guard bhaiya bole, aap khaana kabhi akele nahi khaate!","style":"slow, now worried","face":"firm","act":"hips","to":"papa","others":"worried","gap":0.45},
+    {"id":7,"beat":"climax","who":"kabir","voice":"पापा, आज सच बताओ! कौन है वो?","text":"Papa, aaj sach batao! Kaun hai woh?","style":"loud, demanding, hurt","face":"angry","act":"point","to":"papa","others":"worried","gap":0.4},
+    {"id":8,"beat":"fix","who":"papa","voice":"वही गार्ड भैया।","text":"Wahi guard bhaiya.","style":"very quiet, looking down","face":"worried","act":"say","to":"mummy","others":"worried","gap":1,"calm":true,"soft":0.92},
+    {"id":9,"beat":"fix","who":"papa","voice":"एक दिन देखा, वो सिर्फ पानी पीकर पेट भर रहे थे।","text":"Ek din dekha, woh sirf paani peekar pet bhar rahe the.","style":"soft, slow, close","face":"worried","act":"say","to":"kabir","others":"worried","gap":0.55,"calm":true,"soft":0.92,"memory":{"face":"worried","place":"corridor","who":"guard","act":"think"}},
+    {"id":10,"beat":"fix","who":"papa","voice":"खाने के पैसे बचाकर, बेटी की फीस भरते हैं।","text":"Khaane ke paise bachakar, beti ki fees bharte hain.","style":"almost a whisper, moved","face":"worried","act":"say","to":"kabir","others":"worried","gap":0.55,"calm":true,"soft":0.92,"memory":{"face":"happy","place":"corridor","who":"guard","act":"say","with":"diya"}},
+    {"id":11,"beat":"fix","who":"papa","voice":"बस तब से, हम दोनों साथ में खाते हैं।","text":"Bas tab se, hum dono saath mein khaate hain.","style":"warm, simple, a small smile","face":"happy","act":"say","to":"kabir","others":"worried","gap":0.55,"calm":true,"soft":0.92,"memory":{"face":"happy","place":"corridor","who":"papa","act":"show","with":"guard"}},
+    {"id":12,"beat":"twist","who":"mummy","voice":"मुझे पता था। तभी तो रोज़ दो रोटी ज़्यादा रखती हूँ।","text":"Mujhe pata tha. Tabhi toh roz do roti zyada rakhti hoon.","style":"tender, a secret smile","face":"happy","act":"say","to":"papa","others":"happy","gap":0.6,"calm":true,"soft":0.92},
+    {"id":13,"beat":"twist","who":"kabir","voice":"पापा... मेरी गुल्लक भी ले जाओ। दीदी की फीस के लिए।","text":"Papa... meri gullak bhi le jao. Didi ki fees ke liye.","style":"small voice, close to tears","face":"worried","act":"say","to":"papa","others":"happy","gap":0.6,"calm":true,"soft":0.92,"hug":["kabir","papa"]},
+    {"id":14,"beat":"end","who":"kabir","voice":"बस पराँठे वाला टिफिन मेरा है!","text":"Bas paranthe wala tiffin mera hai!","style":"cheeky, laughing","face":"laugh","act":"point","to":"viewer","others":"laugh","gap":0.7}
+  ]
+}

@@ -9,7 +9,7 @@ import { makePerson, CAST, mat, mesh, paint, clamp, lerp, ease, pop } from './pe
 const { sin, cos, PI, abs, max, min, hypot } = Math, K = X.kitchen, C = X.corridor;
 const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)), go = (a, b, k) => ({ p: mix(a.p, b.p, k), look: mix(a.look, b.look, k), fov: lerp(a.fov, b.fov, k) });
 const at = (x, c) => ({ p: [x + c.p[0], c.p[1], c.p[2]], look: [x + c.look[0], c.look[1], c.look[2]], fov: c.fov });
-const FACE = { //   brows, tilt, upper lid, lower lid, smile, width, open, pupil (see people.js)
+export const FACE = { //   brows, tilt, upper lid, lower lid, smile, width, open, pupil (see people.js)
   love: [.03, -.18, .16, .26, .95, 1, 0, 1.05], sad: [.03, -.44, .3, .1, -.5, .75, 0, 1], brave: [.03, -.4, .24, .22, .45, .8, 0, 1], cry: [.05, -.55, .4, .3, -.8, .85, .1, 1],
   sleepy: [.02, -.1, .62, .1, .1, .7, 0, 1], asleep: [0, -.12, 1, .3, .2, .7, 0, 1], sniff: [.03, .12, .3, .2, -.3, .6, 0, .9], bite: [.07, -.4, -.05, .1, -.75, .6, 0, .7], fake: [.07, -.45, .02, .25, 1, 1.05, .1, .75],
 };

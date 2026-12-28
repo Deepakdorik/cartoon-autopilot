@@ -2,7 +2,7 @@
 // where everybody stands, what the camera sees and what appears on screen. Every frame depends only on its time.
 import * as THREE from 'three';
 import { Show, W, H } from './show.js';
-import { makeStage, moreProps } from './stage.js';
+import { makeStage, moreProps, KEEPSAKES } from './stage.js';
 import { decorate } from './decor.js';
 import { Grade } from './grade.js';
 import { clamp, lerp, ease, pop } from './people.js';
@@ -43,6 +43,7 @@ export const SITS = {
   smoke: { place: 'corridor', things: ['smoke'], marks: [[-.25, -.75], [.6, -.8], [.2, -1.35], [1.25, -1.25]], spot: [-1.7, 1.4, -.2], lamp: 0xff8a3a, power: 5, bright: 1.45,
     thing: { p: [-.75, 1.3, 1.3], look: [-2.75, 1.15, -1.3], fov: 60 }, wrong: { at: [-.62, -1.25], turn: -2.3, W: [-.96, 1.4, -1.8], cam: { p: [.3, 1.5, .5], look: [-.85, 1.28, -1.6], fov: 56 } }, fix: { group: [[.3, -.7], [.95, -.85], [1.5, -.75], [2.05, -.95]], move: 1, pose: { crouch: .22, lean: .45, r: [-.02, 1.16, .26], rPalm: [0, 0, -1] }, turn: 1.3, cam: { p: [1.2, 1.25, 1.5], look: [1.35, 1.15, -1.0], fov: 74 } } },
   samosa: { place: 'hall', things: ['table', 'samosa'], obj: 1 }, wallet: { place: 'hall', things: ['table', 'wallet'], obj: 1 }, gift: { place: 'hall', things: ['table', 'gift'], obj: 1 }, pot: { place: 'hall', things: ['table', 'pot'], obj: 1 }, report: { place: 'hall', things: ['table', 'report'], obj: 1 },
+  ...Object.fromEntries(Object.keys(KEEPSAKES).map(n => [n, { place: 'hall', things: ['table', n], obj: 1 }])), // the stories with feeling (love.js)
 };
 for (const s of Object.values(SITS)) if (s.obj) Object.assign(s, { marks: FRONT, spot: [0, 1.2, .5], lamp: 0xffd77a, thing: { p: [.2, 1.5, 1.05], look: [.0, .76, .12], fov: 48 }, thing2: { p: [.25, 1.12, 1.95], look: [0, 1.05, -.3], fov: 56 }, wrong: { at: [-.38, -.5], turn: .55, W: [-.06, .88, .05], lean: .2, cam: { p: [.45, 1.35, 1.75], look: [-.18, 1.05, -.2], fov: 54 } }, fix: { at: [-.3, -.5], turn: .5, W: [.02, .9, .1], lean: .18, cam: { p: [-.35, 1.4, 1.75], look: [-.1, 1.05, -.2], fov: 54 } } });
 
@@ -225,7 +226,8 @@ export class Daily extends Show {
     const v = g.createRadialGradient(W / 2, H * .46, H * .34, W / 2, H * .5, H * .68); v.addColorStop(0, 'rgba(8,6,24,0)'); v.addColorStop(1, 'rgba(8,6,24,.42)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
     // the title: big while the viewer decides, then small in the same place until the end
     const plain = s => s.replace(/[^\p{L}\p{N}\p{P}\p{S}\p{Zs}]+|\p{Extended_Pictographic}/gu, '').trim(), k = ease((t - this.hookEnd() + .35) / .35), size = this.titleSize ??= ['', ''].map((_, i) => { g.font = '800 100px "Baloo 2"'; return min([84, 118][i], 940 / g.measureText(plain(st.hook[i])).width * 100); });
-    const small = lerp(1, .64, k), y = lerp(300, 244, k); this.write(g, [[plain(st.hook[0]), '#ffffff']], W / 2, y - 54 * small, size[0] * small); this.write(g, [[plain(st.hook[1]), '#ffd93b']], W / 2, y + 54 * small, size[1] * small);
+    const small = lerp(1, .64, k), y = lerp(300, 244, k), a = st.ask ? clamp((t - st.lines.at(-1).t0) / .5) : 0, rows = (two, s, alpha) => { this.write(g, [[plain(two[0]), '#ffffff']], W / 2, y - 54 * s, size[0] * small, { alpha }); this.write(g, [[plain(two[1]), '#ffd93b']], W / 2, y + 54 * s, size[1] * small, { alpha }); };
+    if (a < .5) rows(st.hook, small, 1 - ease(a * 2)); else rows(st.ask, .72, ease(a * 2 - 1)); // at the last line the title makes room for one easy question: people answer it in the comments
     if (line) { // captions: two or three words at a time, the spoken one lit up
       const ch = line.chunks.find(c => t < c[c.length - 1].b) || line.chunks[line.chunks.length - 1], q = clamp((t - ch[0].a + .05) / .09); if (q > 0) this.write(g, ch.map(w => [w.w, t >= w.a && t < w.b ? COLORS[line.who] || '#ffd93b' : '#ffffff']), W / 2, 1462 + (1 - ease(q)) * 14, 76, { wide: 860, edge: .22, alpha: ease(q) });
     }

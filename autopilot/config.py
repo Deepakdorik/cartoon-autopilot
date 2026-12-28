@@ -162,10 +162,10 @@ PILLARS = {
         "label": "Dhamaka Heights",
         "about": "short 3D films about one housing society: an everyday danger or a silly family fight, one lovable "
                  "person doing the worst possible thing, someone clever saving the day, a funny twist, and three true "
-                 "safety rules.",
+                 "safety rules; and once a day a story with feeling about a secret kept out of love.",
         "hashtags": ("#DhamakaHeights",),
         "note": "Kahani kalpanik hai. Emergency mein 112 par call karein.",
-        "formats": ("society_danger", "society_comedy"),
+        "formats": ("society_danger", "society_comedy", "society_love"),
     },
     # The horror series (from 14 Dec 2026). A study of Hindi Shorts that day: comedy cartoons are crowded (RB toons,
     # 53K subscribers, now 1-3K views a Short; our own comedy got 100-1,500), while AI-illustrated Hindi horror
@@ -350,9 +350,10 @@ HORROR_FORMATS = ("first_person_horror", "horror_twist", "bhoot_comedy")
 # watch them to the end and replay them, which is what makes YouTube push a Short. Every GAG_EVERY-th comedy
 # Short is one; the others stay 25-30 second stories.
 GAG_FORMAT = "quick_gag"
-SOCIETY_FORMATS = ("society_danger", "society_comedy")  # only for the 3D society series
+SOCIETY_FORMATS = ("society_danger", "society_comedy", "society_love")  # only for the 3D society series
 FORMATS["society_danger"] = "A 3D society story: an everyday danger, a funny fight about it, the right way out."
 FORMATS["society_comedy"] = "A 3D society story: a family fight about one thing on the table, with a twist."
+FORMATS["society_love"] = "A 3D society story with feeling: a strange little habit whose secret reason is love."
 FORMATS[GAG_FORMAT] = ("A 10 to 15 second quick gag: ONE instantly relatable desi situation, set up in the first "
                        "second, one escalation at most, and a punchline (a line or a big visual reaction) by "
                        "second 10. No lesson, no backstory, nothing to explain.")
