@@ -1,0 +1,65 @@
+name: Post an approved demo
+
+# Started by hand, only after the user has watched a trial video and said yes. It uploads exactly that video: the
+# files the trial left on "preview-frames", named by their commit, and nothing is written, spoken or drawn again.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit of preview-frames that holds the approved video"
+        type: string
+        required: true
+      name:
+        description: "Its saved story in studio/samples"
+        type: string
+        required: true
+
+concurrency:
+  group: cartoon-shorts-main  # never at the same time as a daily cartoon
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  post:
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
+          path: approved
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          pip install -r requirements.txt
+
+      - name: Check and upload
+        env:
+          NAME: ${{ inputs.name }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          PRIVACY_STATUS: ${{ vars.PRIVACY_STATUS || 'public' }}
+        run: python -m autopilot.film approved approved/preview "$NAME"
+
+      - name: Save upload history
+        if: always()
+        run: |
+          git config user.name "cartoon-autopilot"
+          git config user.email "cartoon-autopilot@users.noreply.github.com"
+          git add state/ 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "Record uploaded cartoon"
+          git pull --rebase
+          git push

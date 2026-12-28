@@ -95,9 +95,13 @@ function kids(show) { // small children cannot read: the moment that the title i
   return again(show, { zoom, x: push((W / 2 - (x0 + x1) / 2) * zoom, room[0]), y: push((H / 2 - (y0 + y1) / 2) * zoom, room[1]) });
 }
 
+function heart(show, story, c, g) { // a story with feeling: her hand on its way to the switch
+  snap(show, show.reach + .95); const p = show.people.dadi.handPos(true).project(show.cam), move = { x: 70, y: 190 }, hand = [(p.x + 1) / 2 * W + move.x, (1 - p.y) / 2 * H + move.y];
+  backdrop(g, again(show, move)); arrow(g, [hand[0] + 40, 1720], [hand[0] - 25, hand[1] + 90], -90); hook(g, story.hook, -.03); return c;
+}
 export function cover(show, story) {
   const c = sheet(), g = c.getContext('2d'); if (story.show === 'kids') { backdrop(g, kids(show), 0); return c; }
-  const number = story.episode ?? [...story.title].reduce((n, q) => n + q.codePointAt(0), 0), side = number % 2 ? 1 : -1, o = story.show ? science(show, story, number, side) : society(show, side); // the face changes sides from video to video
+  const number = story.episode ?? [...story.title].reduce((n, q) => n + q.codePointAt(0), 0), side = number % 2 ? 1 : -1; if (story.show === 'heart') return heart(show, story, c, g); const o = story.show ? science(show, story, number, side) : society(show, side); // the face changes sides from video to video
   backdrop(g, o.picture);
   if (story.show === 'inside') lens(g, story.inside.emoji || '🔎', W / 2 - side * 300, 1440, 185);
   if (o.thing) arrow(g, [o.thing[0] - side * 150, 1560], [o.thing[0] - side * 20, o.thing[1] + 165], -side * 60);

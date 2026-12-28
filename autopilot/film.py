@@ -339,9 +339,22 @@ def post(work: Path, parts: Path, upload: bool) -> None:
     video = config.OUTPUT_DIR / f"cartoon-{moment:%Y%m%d-%H%M}.mp4"
     thumb = video.with_name(video.stem + "-thumb.jpg")
     story = finish(work, parts, video, thumb)
-    if not upload:
-        return
+    if upload:
+        send(story, video, thumb, moment)
 
+
+def approved(folder: Path, name: str) -> None:
+    """Uploads exactly the trial video the user has seen and said yes to (never a newly made copy), with the title, the
+    description and the tags of its saved story."""
+    story = {**json.loads((folder / "trial.json").read_text(encoding="utf-8")), **sample(name)}
+    video, thumb = folder / "trial.mp4", folder / "trial-thumb.jpg"
+    check(video, story.get("seconds", config.SOCIETY_SECONDS))
+    if not good_cover(thumb):
+        raise RuntimeError("The thumbnail is missing or broken")
+    send(story, video, thumb, history.now())
+
+
+def send(story: dict, video: Path, thumb: Path, moment) -> None:
     from . import qc
     from . import youtube as youtube_api
 
@@ -385,8 +398,13 @@ def main(argv=None) -> int:
     six = steps.add_parser("finish")
     for name in ("work", "parts", "out"):
         six.add_argument(name, type=Path)
+    seven = steps.add_parser("approved")
+    seven.add_argument("folder", type=Path)
+    seven.add_argument("name")
     args = parser.parse_args(argv)
-    if args.step == "write":
+    if args.step == "approved":
+        approved(args.folder, args.name)
+    elif args.step == "write":
         write(args.work, args.kind, args.trial)
     elif args.step == "draw":
         draw(args.work, args.part, args.of, args.out)

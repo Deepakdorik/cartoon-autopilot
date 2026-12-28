@@ -185,11 +185,19 @@ class CleanPicture(unittest.TestCase):
             self.assertEqual(beats[-1], "end")
 
     def test_saved_stories_have_all_a_trial_run_needs(self):
-        for name in ("gas", "cooker-science", "onion-inside"):
+        for name in ("gas", "cooker-science", "onion-inside", "kheer"):
             story = film.sample(name)
             self.assertEqual({item["who"] for item in story["lines"]}, set(story["cast"]), name)
             self.assertEqual(set(story["voices"]), set(story["cast"]), name)
             self.assertTrue(all(item.get("voice") and item.get("style") for item in story["lines"]), name)
+
+    def test_a_story_with_feeling_shows_every_word_it_says(self):
+        story = film.sample("kheer")
+        for item in story["lines"]:
+            self.assertEqual(len(item["voice"].split()), len(item["text"].split()), item["text"])
+            self.assertNotRegex(item["voice"], r"[A-Za-z0-9]")
+        self.assertEqual([item["id"] for item in story["lines"]], list(range(1, 16)))
+        self.assertIn("heart: Heart", (film.STUDIO / "daily.html").read_text(encoding="utf-8"))
 
     def test_nothing_is_drawn_without_the_channels_lettering(self):
         page = (film.STUDIO / "daily.html").read_text(encoding="utf-8")
@@ -241,6 +249,9 @@ class Voices(unittest.TestCase):
         slow, _ = dub.brisk(tone(3).astype(np.float32), [], (0, 3), "रुको भागो")
         self.assertAlmostEqual(len(slow) / rate, 3 / dub.FASTEST, delta=.08)
         self.assertAlmostEqual(dub.pitch(slow), 200, delta=5)
+        calm, _ = dub.brisk(sound, words, (0, 2.1), "रुको भागो अभी के अभी", calm=True)
+        self.assertAlmostEqual(len(calm) / rate, 1.6, delta=.06)  # a quiet line keeps more of its pause
+        self.assertAlmostEqual(len(dub.brisk(tone(3).astype(np.float32), [], (0, 3), "रुको भागो", calm=True)[0]) / rate, 3, delta=.02)
 
     def test_misheard_words_still_find_their_line(self):
         sound, words = self.speech()
@@ -286,6 +297,19 @@ class Film(unittest.TestCase):
             finally:
                 server.shutdown()
                 server.server_close()
+
+    def test_an_approved_video_is_posted_as_it_is(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(film, "check"), \
+                mock.patch.object(film, "good_cover", return_value=True), mock.patch.object(film, "send") as send:
+            (Path(folder) / "trial.json").write_text('{"title": "old", "qc": {"seconds": 69.6}}', encoding="utf-8")
+            film.approved(Path(folder), "kheer")
+            story, video, thumb, _ = send.call_args.args
+        self.assertEqual((video.name, thumb.name, story["qc"]["seconds"]), ("trial.mp4", "trial-thumb.jpg", 69.6))
+        snippet = youtube.build_body(story)["snippet"]
+        self.assertIn("kheer", snippet["title"].lower())
+        self.assertIn("Comment mein likho", snippet["description"])
+        for field in ("topic", "format", "sources", "situation"):  # what the history writes down
+            self.assertIn(field, story)
 
     def test_a_missing_part_stops_the_video(self):
         with tempfile.TemporaryDirectory() as folder:

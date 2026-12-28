@@ -23,6 +23,7 @@ RATE = config.TTS_SAMPLE_RATE
 GOOD_MATCH = .55  # how alike the heard words and the written line must be, on average
 WORST_MATCH = .25  # and for every single line
 PAUSE = .2  # the longest pause inside a line; the free voices like to stop for a second in the middle
+CALM_PAUSE = .55  # the same in a quiet, sad or loving line
 FASTEST = 1.3  # how much a slow line may be sped up (the pitch stays)
 
 
@@ -185,18 +186,21 @@ def faster(sound: np.ndarray, tempo: float) -> np.ndarray:
     return np.frombuffer(done.stdout, dtype="<f4")
 
 
-def brisk(sound: np.ndarray, words: list[list], place: tuple[float, float], text: str) -> tuple[np.ndarray, list[list]]:
-    """One line without long pauses and at a lively speed, with its words' new times (from the start of the line)."""
+def brisk(sound: np.ndarray, words: list[list], place: tuple[float, float], text: str,
+          calm: bool = False) -> tuple[np.ndarray, list[list]]:
+    """One line without long pauses and at a lively speed, with its words' new times (from the start of the line).
+    A calm line (a story with feeling) keeps its own speed and longer pauses."""
     start, end = place
+    pause = CALM_PAUSE if calm else PAUSE
     kept, at = [], start
     for low, high in silences(sound):
-        if low > start + .06 and high < end - .1 and high - low > PAUSE + .06:
-            kept.append((at, low + PAUSE / 2))
-            at = high - PAUSE / 2
+        if low > start + .06 and high < end - .1 and high - low > pause + .06:
+            kept.append((at, low + pause / 2))
+            at = high - pause / 2
     kept.append((at, end))
     piece = np.concatenate([sound[int(low * RATE):int(high * RATE)] for low, high in kept])
     tempo = min(FASTEST, len(piece) / RATE / (.6 + .33 * len(text.split())))
-    if tempo < 1.04:
+    if calm or tempo < 1.04:
         tempo = 1.0
     else:
         piece = faster(piece, tempo)
@@ -273,7 +277,7 @@ def perform(story: dict, folder: Path) -> dict:
         number += 1
         parts, spoken, at = [], [], 0.0
         for line, place in zip(mine, cuts):
-            piece, said = brisk(sound, words, place, line["voice"])
+            piece, said = brisk(sound, words, place, line["voice"], bool(line.get("calm")))
             spoken += [[round(at + first, 2), round(at + last, 2), word] for first, last, word in said]
             line["cut"] = [number, round(at, 3), round(at + len(piece) / RATE, 3)]
             parts += [piece, np.zeros(int(.3 * RATE), dtype=np.float32)]
