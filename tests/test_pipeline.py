@@ -154,17 +154,17 @@ class Rules(unittest.TestCase):
         self.assertIn("Roman script", issues)
         self.assertIn("needs 2 to 2 lines", issues)
 
-    def test_three_cartoons_a_day_one_per_slot(self):
-        self.assertEqual([history.slot_for(at(25, hour)) for hour in (12, 16, 20)], ["noon", "afternoon", "evening"])
+    def test_two_cartoons_a_day_one_per_slot(self):
+        self.assertEqual([history.slot_for(at(25, hour)) for hour in (1, 12, 16, 20)], ["noon", "noon", "evening", "evening"])
         entries = []
         self.assertTrue(history.can_upload(entries, at(25, 20))[0])
         entries.append({"date": "2026-11-25", "slot": "evening", "format": "dadi_wins"})
         self.assertFalse(history.can_upload(entries, at(25, 20))[0])  # no double post in a slot
         self.assertTrue(history.can_upload(entries, at(25, 12))[0])  # the noon slot is still free
-        entries += [{"date": "2026-11-25", "slot": slot} for slot in ("noon", "afternoon")]
-        self.assertFalse(history.can_upload(entries, at(25, 23))[0])  # at most 3 a day
+        entries.append({"date": "2026-11-25", "slot": "noon"})
+        self.assertFalse(any(history.can_upload(entries, at(25, hour))[0] for hour in range(24)))  # at most 2 a day
         self.assertTrue(history.can_upload(entries, at(26, 20))[0])
-        self.assertEqual(config.MAX_UPLOADS_PER_DAY, 3)
+        self.assertEqual(config.MAX_UPLOADS_PER_DAY, 2)
 
     def test_repeated_story_is_rejected(self):
         entries = [{"topic": SAMPLE["topic"], "title": SAMPLE["title"], "sources": []}]
@@ -1188,10 +1188,10 @@ class Upload(unittest.TestCase):
             self.assertEqual(youtube.go_live_time(at(8, 16, 30)), at(8, 19))  # waits for the evening
             self.assertIsNone(youtube.go_live_time(at(8, 18, 50)))  # ten minutes away: public now
             self.assertEqual(youtube.go_live_time(at(7, 23, 10)), at(8, 12))
-            self.assertEqual(youtube.go_live_time(at(8, 20, 7), [at(8, 20)]), at(8, 21))  # one is out: an hour later
+            self.assertEqual(youtube.go_live_time(at(8, 20, 7), [at(8, 20)]), at(9, 12))  # one is out: the next window
             self.assertEqual(youtube.go_live_time(at(8, 22, 40), [at(8, 22, 30)]), at(9, 12))  # no room left tonight
-            self.assertEqual(youtube.go_live_time(at(8, 0, 40), [at(8, 12)]), at(8, 13))
-            self.assertEqual(youtube.go_live_time(at(8, 18, 50), [at(8, 19)]), at(8, 20))
+            self.assertEqual(youtube.go_live_time(at(8, 0, 40), [at(8, 12)]), at(8, 19))
+            self.assertEqual(youtube.go_live_time(at(8, 18, 50), [at(8, 19)]), at(9, 12))
             for hour in range(24):  # whatever GitHub does: never at night, and never two at once
                 public = youtube.go_live_time(at(8, hour, 25), [at(8, 12), at(8, 19)]) or at(8, hour, 25)
                 self.assertTrue(12 <= public.hour < 15 or 19 <= public.hour < 23)
