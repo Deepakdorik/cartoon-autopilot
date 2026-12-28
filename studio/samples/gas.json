@@ -2,9 +2,9 @@
   "kind": "gas",
   "title": "Kitchen se gas ki badbu aayi aur Papa switch dabane chale 😱",
   "hook": ["KITCHEN MEIN", "GAS LEAK! 😱"],
-  "question": "SWITCH DABAOGE?",
-  "options": ["PANKHA CHALU", "KHIDKI KHOLO"],
   "recap": [{"word": 5, "text": "SWITCH MAT CHHUO", "icon": "✋"}, {"word": 9, "text": "REGULATOR BAND, KHIDKI KHOLO", "icon": "🪟"}, {"word": 15, "text": "BAHAR SE 1906 MILAO", "icon": "📞"}],
+  "cast": ["papa", "zoya", "mummy", "kabir"],
+  "voices": {"papa": "Algenib", "zoya": "Aoede", "mummy": "Gacrux", "kabir": "Puck"},
   "lines": [
     {"id": 1, "beat": "hook", "who": "papa", "voice": "अरे! ये कैसी बदबू है? रुको, पंखा चालू करता हूँ!", "text": "Arre! Yeh kaisi badbu hai? Ruko, pankha chalu karta hoon!", "face": "angry", "act": "fan", "to": "mummy", "others": "worried"},
     {"id": 2, "beat": "stop", "who": "zoya", "voice": "अंकल नहीं! स्विच मत छूना!", "text": "Uncle nahi! Switch mat chhuna!", "face": "shocked", "act": "stop", "to": "papa", "others": "shocked", "sticker": "RUKO!"},

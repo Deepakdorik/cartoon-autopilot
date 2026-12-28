@@ -184,6 +184,12 @@ class CleanPicture(unittest.TestCase):
             self.assertLess(beats.index("recap"), beats.index("twist"))
             self.assertEqual(beats[-1], "end")
 
+    def test_saved_stories_have_all_a_trial_run_needs(self):
+        for name in ("gas", "cooker-science", "onion-inside"):
+            story = film.sample(name)
+            self.assertEqual({item["who"] for item in story["lines"]}, set(story["cast"]), name)
+            self.assertEqual(set(story["voices"]), set(story["cast"]), name)
+
 
 class Voices(unittest.TestCase):
     LINES = ["रुको पंखा चालू करता हूँ", "अंकल नहीं स्विच मत छूना", "मैंने तो बस चाय चढ़ाई थी"]

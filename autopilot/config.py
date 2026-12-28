@@ -150,7 +150,7 @@ CARD_KINDS = ("none", "tip", "steps", "number", "wrong_right", "word")
 # Its hashtags must be true for a 3D cartoon, so not "2DAnimation".
 SOCIETY_HASHTAGS = ("HindiCartoon", "Cartoon", "CartoonShorts", "CartoonVideo", "Animation", "HindiAnimation",
                     "3DAnimation", "HindiStory", "HindiKahani")
-SOCIETY_SECONDS = (30, 110)
+SOCIETY_SECONDS = (20, 110)  # shorter since the closing question moved to the description (28 Dec 2026)
 
 # The series. They rotate, and the daily review shows the ones that work more often.
 # Every episode is a STORY first (our own numbers: comedy stories got ~1,000 views, plain lessons got under 60);

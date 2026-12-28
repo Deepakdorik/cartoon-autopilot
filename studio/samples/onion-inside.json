@@ -1,8 +1,8 @@
 {
-  "kind": "lens-kitchen", "show": "inside", "brand": "SACH MEIN SCIENCE", "done": "SAMJHE!", "meter": "RAAZ",
+  "kind": "lens-kitchen", "show": "inside", "seconds": [18, 75],
   "title": "Pyaaz kaatne par aansu kyun aate hain? Andar jaake dekha 😭",
-  "hook": ["PYAAZ KE", "ANDAR KAUN HAI? 😱"], "question": "AANSU KYUN AATE HAIN?", "options": ["ROTE HO", "NAHI ROTE"],
-  "inside": {"emoji": "🧅", "world": "box", "hue": "purple", "name": "PYAAZ KE ANDAR", "crowd": "gas", "crowd_name": "PYAAZ KI GAS", "rival": "water", "rival_name": "AANSU"},
+  "hook": ["PYAAZ KE", "ANDAR KAUN HAI? 😱"],
+  "inside": {"emoji": "🧅", "world": "box", "hue": "purple", "crowd": "gas", "crowd_name": "PYAAZ KI GAS", "rival": "water", "rival_name": "AANSU"},
   "recap": [{"word": 2, "text": "KAATO = GAS NIKLI", "icon": "💨"}, {"word": 5, "text": "GAS + AANKH = JALAN", "icon": "👁️"}, {"word": 8, "text": "AANSU = SAFAI", "icon": "💧"}],
   "cast": ["kabir", "zoya", "mummy"], "voices": {"kabir": "Puck", "zoya": "Aoede", "mummy": "Gacrux"},
   "lines": [
