@@ -2084,5 +2084,19 @@
     "situation": "gift",
     "hero": "dadi",
     "smart": "diya"
+  },
+  {
+    "date": "2026-12-28",
+    "slot": "afternoon",
+    "public": "2026-12-28T19:38+05:30",
+    "topic": "An old mother with a cold cooks kheer for her son's birthday and cannot smell the leaking gas; he comes home early with a shawl and stops her hand at the light switch, and they laugh over the burnt kheer.",
+    "format": "emotional_story",
+    "pillar": "society",
+    "sequel_of": "",
+    "title": "Maa ne bete ke liye kheer banayi... par gas ki badbu nahi aayi 😢",
+    "video_id": "qMORXDhHn3w",
+    "sources": [],
+    "news_url": "",
+    "situation": "gas"
   }
 ]
