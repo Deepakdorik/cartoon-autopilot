@@ -28,7 +28,8 @@ LOOK_SCHEMA = {
 COVER = {"cover_fits": {"type": "boolean"}, "cover_strength": {"type": "integer"}, "cover_note": {"type": "string"}}
 
 # the kids' channel has rubber animals and no words: what looks odd there is part of the joke
-KINDS = {"kids": ("wordless 3D animal cartoon Short for small children", """ Also on purpose here: stretched arms, an animal upside
+KINDS = {"kids": ("wordless 3D animal cartoon Short for small children", """ Also on purpose here: a round hole in
+plain sky blue that opens to the next scene, stretched arms, an animal upside
 down in a hole, floating on its back in the pond, blown up like a balloon or flying, spiral eyes, and food as big as a house. There
 is no text except one big sound word now and then: judge only that, and give clear_text 10 when there is none. Do report
 anything that is not suitable for small children as broken.""")}
@@ -111,13 +112,13 @@ bottom). Title: {json.dumps(story['title'], ensure_ascii=False)}
 
 broken: true ONLY for a clear technical fault that a viewer would notice at once: an empty or black picture, a character
 with missing or torn body parts, the wrong place floating in nothing, text that is cut off at the edge or lies on top of
-other text so that it cannot be read. These are made on purpose and never broken: a whole picture smeared sideways or
-bright white for a moment (a fast camera swipe or flash between two scenes), style, camera angles close to a face, motion
-blur, people cut by the edge in a close-up and cartoon faces.{more}
+other text so that it cannot be read. These are made on purpose and never broken: a soft, blurred background behind the
+people, style, camera angles close to a face, people cut by the edge in a close-up and cartoon faces.{more}
 problems: each such fault with the sheet and the place, or empty.
 opening: 1 to 10, how strongly picture 1 alone would stop a scrolling thumb (a big face, something strange, clear words).
 clear_text: 1 to 10, how easily the text can be read on a phone.
-tips: at most 3 short, concrete tips that would make the next video stronger.{about}"""
+tips: at most 3 short, concrete tips that would make the next video cleaner, more beautiful or stronger. Name the place in
+the video where something covers a face or where there is too much to look at.{about}"""
     parts = [{"text": prompt}, *({"inlineData": {"mimeType": "image/jpeg", "data": base64.b64encode(data).decode()}}
                                  for data in pictures)]
     headers = {"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"}

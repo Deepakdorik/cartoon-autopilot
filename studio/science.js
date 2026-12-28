@@ -28,7 +28,7 @@ export function makeCooker(scene) {
   const dal = Array.from({ length: 46 }, (_, i) => { const o = ball(.055, mat(i % 3 ? 0xf5b52c : 0xffcf5e, { roughness: .5 }), g); o.scale.set(1.15, .7, 1); return o; }), bub = Array.from({ length: 44 }, () => { const o = ball(.05, new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .6, roughness: .1 }), g); o.castShadow = false; return o; });
   // the steam: a crowd of small cloud people who want to get out
   const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .5, emissive: 0xbfe3ff, emissiveIntensity: .35 }), ink = mat(0x18202e, { roughness: .4 }), mad = Array.from({ length: 30 }, (_, i) => { const p = new THREE.Group(); g.add(p); ball(.125, white, p); for (const [x, y, r] of [[-.1, -.03, .08], [.1, -.03, .08], [.03, .09, .08], [-.05, .07, .07]]) ball(r, white, p, x, y, -.02); p.brows = []; for (const k of [-1, 1]) { const e = ball(.026, ink, p, k * .045, .025, .108); e.scale.set(.85, 1.25, .5); const b = mesh(new THREE.CapsuleGeometry(.009, .045, 4, 8), ink, p, k * .05, .073, .112); b.rotation.z = PI / 2 + k * .45; p.brows.push([b, k]); } const m = ball(.024, mat(0x7a1b2a), p, 0, -.045, .113); p.lips = m; p.seed = i; return p; });
-  const fire = cloud(g, 40, flameMap, true), jet = cloud(g, 40, softMap), mist = cloud(g, 14, softMap), shell = ball(.62, new THREE.MeshPhysicalMaterial({ color: 0xbfeaff, transparent: true, opacity: .2, roughness: .03, metalness: 0, clearcoat: 1, depthWrite: false }), g); shell.castShadow = false; shell.renderOrder = 5; const shine = ball(.03, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .8, toneMapped: false }), g); shine.scale.set(.8, 2.4, .3); shine.castShadow = false; shine.renderOrder = 6;
+  const fire = cloud(g, 40, flameMap, true), jet = cloud(g, 40, softMap), mist = cloud(g, 14, softMap), shell = ball(.62, new THREE.MeshPhysicalMaterial({ color: 0xbfeaff, transparent: true, opacity: .07, roughness: .15, depthWrite: false }), g); shell.castShadow = false; shell.renderOrder = 5; const shine = ball(.03, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .8, toneMapped: false }), g); shine.scale.set(.8, 2.4, .3); shine.castShadow = false; shine.renderOrder = 6;
 
   // p: how strong the pressure is (0..1), up: how far the weight is lifted (0..1), home: where the glass ball with the two people is
   return { g, set(t, since, p, up, home) {
@@ -51,7 +51,7 @@ export class Science extends Daily {
 
   plan() {
     const shots = super.plan(), lines = this.story.lines, n = {}; const PICK = { trap: ['wide', 'crowd', 'us', 'lid'], hot: ['water', 'wide', 'us', 'water'], lift: ['lid', 'out', 'us', 'out'], none: ['us', 'crowd', 'us'] };
-    for (const s of shots) if (s.line.show === 'inside') { const i = n[s.line.id] = (n[s.line.id] ?? -1) + 1, list = PICK[s.line.step || 'none']; s.view = 'in-' + list[i % list.length]; s.whipped = false; }
+    for (const s of shots) if (s.line.show === 'inside') { const i = n[s.line.id] = (n[s.line.id] ?? -1) + 1, list = PICK[s.line.step || 'none']; s.view = 'in-' + list[i % list.length]; }
     const ins = lines.filter(l => l.show === 'inside'), lift = ins.find(l => l.step === 'lift'); this.inA = shots.find(s => s.line.show === 'inside').from; this.inB = shots.find(s => s.from > this.inA && s.line.show !== 'inside').from; this.hot = ins.find(l => l.step === 'hot'); this.liftAt = lift.t0 + (lift.t1 - lift.t0) * .16; return shots;
   }
 
@@ -68,7 +68,7 @@ export class Science extends Daily {
 
   words(g, t, o, line) {
     if (o.place === 'inside' && this.hot && t > this.hot.t0 + .2 && t < this.hot.t1 + .25) { // the thermometer: the one number to remember
-      const h = this.hot, a = h.words[min(h.degree ?? 0, h.words.length - 1)].a, k = pop((t - h.t0 - .2) / .3), n = Math.round(lerp(100, 120, ease((t - a + .1) / .7))), hot = n > 110, F = '"Baloo 2", "Segoe UI Black", sans-serif'; g.save(); g.translate(W / 2, 470); g.scale(k, k); g.fillStyle = 'rgba(9,14,34,.9)'; g.strokeStyle = hot ? '#ff5a3a' : '#7ad0ff'; g.lineWidth = 9; g.beginPath(); g.roundRect(-330, -105, 660, 210, 44); g.fill(); g.stroke(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 40px ${F}`; g.fillStyle = '#fff'; g.fillText(hot ? 'COOKER KE ANDAR' : 'KHULA BARTAN', 0, -62); g.font = `800 136px ${F}`; g.fillStyle = hot ? '#ff6a4a' : '#8fd8ff'; g.fillText(`${hot ? '~' : ''}${n}°C`, 0, 34); g.restore();
+      const h = this.hot, a = h.words[min(h.degree ?? 0, h.words.length - 1)].a, k = pop((t - h.t0 - .2) / .3), n = Math.round(lerp(100, 120, ease((t - a + .1) / .7))), hot = n > 110; g.save(); g.translate(W / 2, 470); g.scale(k, k); this.write(g, [[`${hot ? '~' : ''}${n}°C`, hot ? '#ff8a5a' : '#aee6ff']], 0, 0, 150, { edge: .15 }); this.write(g, [[hot ? 'COOKER KE ANDAR' : 'KHULA BARTAN', '#ffffff']], 0, 104, 52); g.restore();
     }
     super.words(g, t, o, line);
     for (const [at, before, after] of [[this.inA, .1, VEIL], [this.inB, .12, .18]]) { const d = t - at, v = d < 0 ? 1 + d / before : 1 - d / after; if (v > 0 && v <= 1) { g.fillStyle = `rgba(245,251,255,${v * .92})`; g.fillRect(0, 0, W, H); } } // a puff of steam hides the jump inside

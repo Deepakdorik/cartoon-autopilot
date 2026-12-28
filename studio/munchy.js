@@ -7,6 +7,7 @@ import { makeMeadow, PLACES } from './meadow.js';
 import { makeFood, makeHalf } from './foods.js';
 import { makeBits } from './terrace.js';
 import { V, R, mix, seg, stream } from './tools.js';
+import { Grade } from './grade.js';
 import { OPEN, LOSS, TRY, TEAM, SHARE, BONUS } from './munchy-scenes.js';
 
 export const W = 1080, H = 1920;
@@ -19,7 +20,7 @@ export class Munchy {
     this.story = story; const T = PLACES[story.place];
     const r = this.r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(W, H, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.04; r.localClippingEnabled = true;
     this.canvas = document.createElement('canvas'); this.canvas.width = W; this.canvas.height = H; this.g = this.canvas.getContext('2d');
-    const s = this.scene = new THREE.Scene(); s.fog = new THREE.Fog(T.fog, 24, 80); this.cam = new THREE.PerspectiveCamera(40, W / H, .05, 220);
+    this.grade = new Grade(r, W, H); const s = this.scene = new THREE.Scene(); s.fog = new THREE.Fog(T.fog, 24, 80); this.cam = new THREE.PerspectiveCamera(40, W / H, .05, 220);
     this.hemi = new THREE.HemisphereLight(...T.hemi); this.key = new THREE.DirectionalLight(...T.key); this.rim = new THREE.DirectionalLight(0xffe0a8, 1.3); s.add(this.hemi, this.key, this.key.target, this.rim, this.rim.target);
     this.key.castShadow = true; this.key.shadow.mapSize.set(2048, 2048); this.key.shadow.bias = -.0005; this.key.shadow.normalBias = .02; Object.assign(this.key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: .1, far: 26 });
     const M = this.M = makeMeadow(s, story.place); this.big = makeBeast(story.big); this.small = makeBeast(story.small); s.add(this.big.root, this.small.root); this.bits = makeBits(s);
@@ -77,8 +78,8 @@ export class Munchy {
 
     M.tick(t); const air = { snow: [16, 'puff', .034, 0xffffff], leaf: [7, 'bit', .05, M.look.leaf], glow: [7, 'puff', .022, 0xfff2a0], star: [6, 'star', .035, [0xffffff, 0xffe14d]] }[M.look.air];
     this.bits([...(o.bits ? o.bits() : []), ...(air ? stream(t + 8, 0, 99, air[0] / 3, 3, (u, i) => ({ k: air[1], p: [(R(i) - .5) * 5 + sin(u * 5 + i) * .25, M.look.air === 'glow' ? .3 + u * 2.4 : 3.9 - u * 3.9, -1.2 + R(i, 1) * 2.4], s: air[2] * (.7 + R(i, 2) * .6), c: Array.isArray(air[3]) ? air[3][i % air[3].length] : air[3], r: u * 6 + i, ry: u * 7, a: .9 * sin(min(1, u * 1.1) * PI) ** .4 })) : [])]);
-    const n = .008, sh = (o.shake || 0) * .03, cam = this.cam; cam.fov = c.fov * (1 - (o.punch || 0) * .1); cam.position.set(c.p[0] + sin(t * 1.3) * n + sin(t * 61) * sh, c.p[1] + sin(t * 1.7 + 1) * n + sin(t * 53) * sh, c.p[2]); if (s.base > t || s.base === 0) { cam.position.x -= sin(t * 1.3) * n; cam.position.y -= sin(t * 1.7 + 1) * n; } cam.lookAt(...c.look); cam.rotateZ(sin(t * 47) * sh * .5); cam.updateProjectionMatrix(); this.r.render(this.scene, cam);
-    const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; if (s.whip && lt < .2) { const k = 1 - ease(lt / .2), dx = s.whip * W * .5 * k; g.fillStyle = M.look.sky[1]; g.fillRect(0, 0, W, H); for (let i = 0; i < 9; i++) { g.globalAlpha = 1 / (i + 1); g.drawImage(this.r.domElement, dx - s.whip * i * 34 * k - W * .02, -H * .02, W * 1.04, H * 1.04); } g.globalAlpha = 1; } else g.drawImage(this.r.domElement, 0, 0);
+    const n = .008, sh = (o.shake || 0) * .03, cam = this.cam; cam.fov = c.fov * (1 - (o.punch || 0) * .1); cam.position.set(c.p[0] + sin(t * 1.3) * n + sin(t * 61) * sh, c.p[1] + sin(t * 1.7 + 1) * n + sin(t * 53) * sh, c.p[2]); if (s.base > t || s.base === 0) { cam.position.x -= sin(t * 1.3) * n; cam.position.y -= sin(t * 1.7 + 1) * n; } cam.lookAt(...c.look); cam.rotateZ(sin(t * 47) * sh * .5); cam.updateProjectionMatrix(); this.grade.render(this.scene, cam, { sharp: lk.distanceTo(cam.position), room: 1.6, amount: .75 });
+    const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; if (s.whip && lt < .3) { g.fillStyle = M.look.sky[1]; g.fillRect(0, 0, W, H); g.save(); g.beginPath(); g.arc(W / 2, H * .5, 120 + 1000 * ease(lt / .3), 0, 7); g.clip(); g.drawImage(this.r.domElement, 0, 0); g.restore(); } else g.drawImage(this.r.domElement, 0, 0);
     this.overlay(g, t, o);
   }
 

@@ -71,8 +71,7 @@ class Facts(unittest.TestCase):
                 if not re.search(r"\d", text):
                     self.assertEqual(len(voice.split()), len(text.split()), text)
         for kind, facts in ALL.items():
-            self.assertTrue(all(len(question) <= 22 for question in facts["question"]), kind)
-            self.assertTrue(all(len(option[0]) <= 17 for option in facts["options"]), kind)
+            self.assertEqual([len(option) for option in facts["options"]], [3, 3], kind)
 
     def test_the_emergency_numbers(self):
         shown = {kind: " ".join(rule[1] for rule in facts["rules"]) for kind, facts in DANGERS.items()}
@@ -87,7 +86,7 @@ class Stories(unittest.TestCase):
         for number in range(18):
             kind = society.pick_kind(entries)
             people = society.pick_people(kind, entries, random.Random(number))
-            self.assertTrue(3 <= len(people["cast"]) == len(set(people["cast"])) <= 4)
+            self.assertEqual((len(people["cast"]), len(set(people["cast"]))), (3, 3))
             self.assertNotEqual(people["hero"], people["smart"])
             entries.append({"situation": kind, "hero": people["hero"], "smart": people["smart"], "topic": "t"})
             kinds.append(kind)
@@ -109,10 +108,12 @@ class Stories(unittest.TestCase):
             change(wrong)
             self.assertIn(words, "; ".join(society.problems(wrong, CAST)))
 
-    def test_the_finished_script_teaches_our_rules_and_asks_our_question(self):
+    def test_the_rules_come_after_the_solution_and_the_joke_is_last(self):
         story = society.finish(society.tidy(draft()), "gas", CAST, random.Random(1))
         beats = [item["beat"] for item in story["lines"]]
-        self.assertEqual(beats[-4:], ["twist", "recap", "ask", "end"])
+        self.assertEqual(beats[-4:], ["fix", "recap", "twist", "end"])
+        self.assertEqual(story["lines"][-1]["to"], "viewer")
+        self.assertRegex(story["description"], r"Pankha chalu, ya khidki khologe\? Comment mein likho!$")
         recap = story["lines"][-3]
         shown = recap["text"].split()
         self.assertEqual([shown[item["word"]] for item in story["recap"]], ["Switch", "Regulator", "Bahar"])
@@ -121,7 +122,8 @@ class Stories(unittest.TestCase):
         self.assertNotIn("hold", story["lines"][0])
         comedy = society.finish(society.tidy(draft()), "samosa", CAST, random.Random(1))
         self.assertNotIn("recap", comedy)
-        self.assertEqual(comedy["meter"], "DRAMA")
+        self.assertEqual([item["beat"] for item in comedy["lines"]], [item["beat"] for item in draft()["lines"]])
+        self.assertIn("Comment mein likho!", comedy["description"])
 
     def test_added_lines_are_clean(self):
         for voice, text in (*OPENERS, *REMEMBER):
@@ -165,6 +167,22 @@ class Stories(unittest.TestCase):
             scores[:] = [5, 5, 5]  # nothing close: no extra round
             with self.assertRaises(RuntimeError):
                 society.create(None, None, [], kind="gas", seed=3)
+
+
+class CleanPicture(unittest.TestCase):
+    """The user's wish of 28 Dec 2026: one title, one caption line, nothing else over the pictures."""
+    def test_nothing_is_stuck_over_the_pictures_and_no_smear_between_them(self):
+        for name in ("daily.js", "inside.js", "science.js"):
+            code = (config.ROOT / "studio" / name).read_text(encoding="utf-8")
+            for gone in ("whipped", "sticker", "COMMENT KARO", "story.question", "story.options", "story.meter"):
+                self.assertNotIn(gone, code, name)
+
+    def test_saved_stories_end_on_the_joke(self):
+        for name in ("gas", "cooker-science", "onion-inside"):
+            beats = [item["beat"] for item in film.sample(name)["lines"]]
+            self.assertNotIn("ask", beats)
+            self.assertLess(beats.index("recap"), beats.index("twist"))
+            self.assertEqual(beats[-1], "end")
 
 
 class Voices(unittest.TestCase):

@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { Show, W, H } from './show.js';
 import { makeStage, moreProps } from './stage.js';
+import { decorate } from './decor.js';
+import { Grade } from './grade.js';
 import { clamp, lerp, ease, pop } from './people.js';
 
 const { sin, cos, PI, abs, max, min, floor, hypot, atan2 } = Math;
@@ -44,10 +46,11 @@ export const SITS = {
 };
 for (const s of Object.values(SITS)) if (s.obj) Object.assign(s, { marks: FRONT, spot: [0, 1.2, .5], lamp: 0xffd77a, thing: { p: [.2, 1.5, 1.05], look: [.0, .76, .12], fov: 48 }, thing2: { p: [.25, 1.12, 1.95], look: [0, 1.05, -.3], fov: 56 }, wrong: { at: [-.38, -.5], turn: .55, W: [-.06, .88, .05], lean: .2, cam: { p: [.45, 1.35, 1.75], look: [-.18, 1.05, -.2], fov: 54 } }, fix: { at: [-.3, -.5], turn: .5, W: [.02, .9, .1], lean: .18, cam: { p: [-.35, 1.4, 1.75], look: [-.1, 1.05, -.2], fov: 54 } } });
 
+const STAYS = new Set(['gas', 'fire', 'cooker', 'phoneheat', 'heater', 'scam']); // still to be seen when the danger is over
 const TARGET = { hook: .35, stop: .4, climax: 1 }, CALM = new Set(['recap', 'ask', 'end']);
 
 export class Daily extends Show {
-  constructor(story, loud) { super(story, loud); this.stage = makeStage(this.scene); Object.assign(this.props, moreProps(this.scene)); }
+  constructor(story, loud) { super(story, loud); this.stage = makeStage(this.scene); decorate(this.places, this.stage); this.grade = new Grade(this.r, W, H); Object.assign(this.props, moreProps(this.scene)); }
 
   plan() {
     const st = this.story, S = st.sit = SITS[st.kind], lines = st.lines, x0 = X[S.place]; this.S = S;
@@ -60,15 +63,15 @@ export class Daily extends Show {
     for (const w of [hero, ...speakers.filter(s => s !== hero), ...(st.extras || [])]) { if (marks[w] || w === 'fraud') continue; const first = lines.find(l => l.who === w); if (outside.has(w) && w !== hero && S.out) { const o = S.out[min(q, S.out.length - 1)]; q++; marks[w] = { place: 'corridor', at: [20 + o[0], o[1]], from: 0 }; } else { const o = S.marks[min(m, 3)]; m++; marks[w] = { place: S.place, at: [x0 + o[0], o[1]], from: !first || first.t0 < early ? 0 : first.t0 - .12 }; } }
     if (S.crooks) { marks.chor = { place: 'corridor', at: [19.42, -.55], from: 0 }; marks.short = { place: 'corridor', at: [20.6, -.5], from: 0 }; }
     this.marks = marks; this.hero = hero;
-    // --- shots: a new picture every second or two ---
+    // --- shots: a new picture about every two seconds, always a clean cut ---
     const shots = []; let turn = 0, last = '';
     const TALK = [['close', 'react'], ['pair', 'close'], ['med', 'thing'], ['all', 'close'], ['low', 'react'], ['close', 'all']], n = { talk: 0 };
     lines.forEach((l, i) => {
       const call = l.who === 'fraud', d = l.t1 - l.t0, from = i ? max(lines[i - 1].t1 + .02, l.t0 - .1) : 0;
-      let list = { hook: ['open', 'wrong', 'close'], stop: ['smash', 'pair'], worse: turn++ % 2 ? ['close', 'thing', 'react'] : ['thing', 'close', 'react'], climax: ['thing', 'low', 'all'], fix: S.fix.group ? ['fix', 'thing', 'fix'] : l === fixes[0] ? ['fix', 'thing', 'close'] : ['med', 'react'], twist: ['close', 'react', 'pair'], recap: ['teach', 'all', 'teach'], ask: ['med', 'close'], end: ['close', 'med'] }[l.beat] || TALK[n.talk++ % TALK.length];
+      let list = { hook: ['open', 'thing', 'close'], stop: ['smash', 'pair'], worse: turn++ % 2 ? ['close', 'thing', 'react'] : ['thing', 'close', 'react'], climax: ['thing', 'low', 'all'], fix: S.fix.group ? ['fix', 'thing', 'fix'] : l === fixes[0] ? ['fix', 'thing', 'close'] : ['med', 'react'], twist: ['close', 'react', 'pair'], recap: STAYS.has(st.kind) ? ['fix', 'thing', 'teach'] : ['fix', 'teach', 'all'], ask: ['med', 'close'], end: ['close', 'med'] }[l.beat] || TALK[n.talk++ % TALK.length];
       if (call) list = ['thing', 'react', 'thing']; if (l.show === 'thing' && list[0] !== 'thing') list = ['thing', ...list.filter(v => v !== 'thing')]; if (!call && list[0] === last && list.length > 1) list = [list[1], list[0], ...list.slice(2)];
-      const many = min(list.length, max(1, floor((d + .55) / (CALM.has(l.beat) ? 2.3 : 1.05)))), cuts = [from]; for (let j = 1; j < many; j++) { const want = lerp(l.t0, l.t1, j / many + (j === 1 && l.beat === 'hook' ? .06 : 0)); cuts.push(l.words.reduce((b, w) => abs(w.a - want) < abs(b - want) ? w.a : b, want + 9)); }
-      cuts.forEach((c, j) => { const a = j && c > cuts[j - 1] + .5 && c < l.t1 - .35 ? c : j ? null : c; if (a === null) return; shots.push({ from: a, view: list[j], line: l, seed: shots.length, whipped: j === 0 && i > 0 && ['stop', 'worse', 'recap', 'twist', 'end'].includes(l.beat) }); last = list[j]; });
+      const many = min(list.length, max(1, floor((d + .55) / (CALM.has(l.beat) ? 2 : 1.5)))), cuts = [from]; for (let j = 1; j < many; j++) { const want = lerp(l.t0, l.t1, j / many + (j === 1 && l.beat === 'hook' ? .06 : 0)); cuts.push(l.words.reduce((b, w) => abs(w.a - want) < abs(b - want) ? w.a : b, want + 9)); }
+      cuts.forEach((c, j) => { const a = j && c > cuts[j - 1] + .5 && c < l.t1 - .35 ? c : j ? null : c; if (a === null) return; shots.push({ from: a, view: list[j], line: l, seed: shots.length }); last = list[j]; });
     });
     shots.sort((a, b) => a.from - b.from); shots.forEach((s, i) => { s.to = i + 1 < shots.length ? shots[i + 1].from : st.end; }); return shots;
   }
@@ -79,11 +82,11 @@ export class Daily extends Show {
   talk(who, t) { return super.talk(who === 'tall' ? 'chor' : who, t); }
 
   light(place, k, safe, t) {
-    const x = X[place], S = this.S, dim = S.night && !safe, hot = safe ? 0 : clamp(k * 1.1 - .15), P = S.spot, lampPower = safe ? 0 : (S.power || 3.2) * (.35 + hot) * (.88 + .12 * sin(t * 17) * sin(t * 7.3)), lamp = [S.lamp, place === S.place ? lampPower : 0, [x + P[0], P[1], P[2]]];
+    const x = X[place], S = this.S, dim = S.night && !safe, hot = safe ? 0 : clamp(k * 1.1 - .15), P = S.spot, lampPower = safe ? 0 : (S.power || 3.2) * .55 * (.35 + hot) * (.88 + .12 * sin(t * 17) * sin(t * 7.3)), lamp = [new THREE.Color(S.lamp).lerp(new THREE.Color(0xffe6c8), .5).getHex(), place === S.place ? lampPower : 0, [x + P[0], P[1], P[2]]];
     const calm = (c, a) => new THREE.Color(c).lerp(new THREE.Color(a), hot * .55).getHex();
-    if (place === 'corridor') { const s = st => st * (S.night ? .95 : 1.15) * (S.bright || 1); return { hemi: [calm(0xffeccb, 0xc98a80), 0x5b5f6e, s(.95)], key: [0xffe0a8, s(2.1), [21.6, 3.4, 2.4], [20, .8, -1.5]], rim: [0x9fc3ff, .8, [17, 3, 0], [20, 1, -1]], lamp: lamp[1] ? lamp : [0xffd998, 3, [20.2, 2.6, -.2]] }; }
+    if (place === 'corridor') { const s = st => st * (S.night ? 1.05 : 1.4) * (S.bright || 1); lamp[1] *= .6; return { hemi: [calm(0xffeccb, 0xd9a090), 0x8a8678, s(1.45)], key: [0xffe0a8, s(2.1), [21.6, 3.4, 2.4], [20, .8, -1.5]], rim: [0x9fc3ff, .8, [17, 3, 0], [20, 1, -1]], lamp: lamp[1] ? lamp : [0xffd998, 3, [20.2, 2.6, -.2]] }; }
     if (place === 'lift') { const out = !safe && k > .55 && (sin(t * 9) + sin(t * 23) > .9); return { hemi: [calm(0xf2f5ff, 0xe0a0a4), 0x4a5066, out ? .7 : 2.1], key: [0xffffff, out ? .5 : 2.2, [x + 1.2, 3, 3.2], [x, 1, 0]], rim: [0x6f8cff, .7, [x - 2, 2, 1], [x, 1, 0]], lamp, cabin: out ? .1 : 1.6 }; }
-    if (dim) return { hemi: [0xb4bdf4, 0x4a3c66, 1.95], key: [0xc4d2ff, 2.5, [x - 4.6, 3.4, 2.6], [x + .2, .7, -1]], rim: [0x6f8cff, 1.4, [x + 3.2, 3, -2.4], [x, 1, 0]], lamp: [lamp[0], lamp[1] + 1.2, lamp[2]] };
+    if (dim) return { hemi: [0xbcc4f6, 0x5e4c7c, 2.4], key: [0xc4d2ff, 2.5, [x - 4.6, 3.4, 2.6], [x + .2, .7, -1]], rim: [0x6f8cff, 1.4, [x + 3.2, 3, -2.4], [x, 1, 0]], lamp: [lamp[0], lamp[1] + 1.2, lamp[2]] };
     return { hemi: [calm(0xfff6e6, 0xe59a86), 0xc09a78, lerp(2.6, 1.7, hot)], key: [calm(0xfff0d6, 0xffc0a0), lerp(3.6, 2.7, hot), [x + 2.2, 4.2, 4.4], [x, .8, -1]], rim: [0xffe2b0, .9, [x - 3, 3, -1], [x, 1, 0]], lamp, tube: 1.4 };
   }
 
@@ -126,8 +129,10 @@ export class Daily extends Show {
     return { p, look, fov: clamp(2 * Math.atan(wide / (2 * far * .5625)) * 180 / PI, 36, 78) };
   }
   body(w) { return w === 'chor' ? 'tall' : w; }
-  where(w, t) { const m = this.marks[w]; if (!m) return { place: this.S.place, at: [X[this.S.place], -.8] }; const F = this.S.fix, a = this.fixed(t), i = Object.keys(this.marks).filter(q => this.marks[q].place === m.place).indexOf(w); if (F.group && m.place === this.S.place && a > .02 && !this.calm(t)) { const g = F.group[min(i, 3)], u = F.move ? ease(a) : ease(a * 4); return { place: m.place, at: [lerp(m.at[0], X[m.place] + g[0], u), lerp(m.at[1], g[1], u)], group: u }; } return m; }
+  where(w, t) { const m = this.marks[w]; if (!m) return { place: this.S.place, at: [X[this.S.place], -.8] }; const F = this.S.fix, a = this.fixed(t), i = Object.keys(this.marks).filter(q => this.marks[q].place === m.place).indexOf(w); if (F.group && m.place === this.S.place && a > .02 && (!this.calm(t) || this.replay(t))) { const g = F.group[min(i, 3)], u = F.move ? ease(a) : ease(a * 4); return { place: m.place, at: [lerp(m.at[0], X[m.place] + g[0], u), lerp(m.at[1], g[1], u)], group: u }; } return m; }
   calm(t) { return t >= (this.calmFrom ??= this.story.lines.find(l => CALM.has(l.beat) || l.beat === 'twist')?.t0 ?? 1e9); }
+
+  replay(t) { const r = this.recap ??= this.story.lines.find(l => l.beat === 'recap') || { t0: 1e9, t1: 1e9 }; return t >= r.t0 && t < r.t1 && this.shots.some(s => s.view === 'fix' && t >= s.from && t < s.to); } // the right way once more
 
   scenePeople(s, t, lt, d) {
     const l = s.line, S = this.S, k = this.story.lines.find(q => t >= q.t0 && t < q.t1) === l ? this.loud(l, t - l.t0) : 0, place = s.place, o = {}, hold = [], there = Object.keys(this.marks).filter(w => this.marks[w].place === place && t >= this.marks[w].from), to = l.to && l.to !== l.who && this.marks[l.to]?.place === place ? l.to : null, spot = V([X[S.place] + S.spot[0], S.spot[1] - .1, S.spot[2]]), safe = this.fixed(t) >= 1;
@@ -160,7 +165,7 @@ export class Daily extends Show {
     const off = c => ({ p: [x + c.p[0], c.p[1], c.p[2]], look: [x + c.look[0], c.look[1], c.look[2]], fov: c.fov });
     if (call && view !== 'thing') { place = S.place; } if ((view === 'react' || view === 'pair') && !partner) view = 'low'; if (view === 'wrong' && S.thing) view = 'thing'; if (view === 'thing' && !S.thing && !S.crooks) view = 'low'; s.place = place;
     const o = { punch: 0, shake: 0 };
-    if (view === 'thing' && (!safe || call || l.beat === 'fix')) {
+    if (view === 'thing' && (!safe || call || ['fix', 'recap'].includes(l.beat))) {
       if (S.crooks) { s.place = 'corridor'; const c = s.seed % 2 ? { p: [20.5, 1.36, .7], look: [19.5, 1.15, -1.7], fov: 56 } : { p: [20.0, 1.5, -1.9], look: [19.98, 1.2, 0], fov: 92 }; s.cam = c; r = this.scenePeople(s, t, lt, d); o.cam = c; if (s.seed % 2) { r.people.tall = { at: [19.12, -1.4], turn: 1.95, face: 'sly', gaze: [19.75, 1.0, -1.75], pose: { crouch: .12, lean: .14, lW: [19.66, 1.05 - sin(t * 16) * .03, -1.84], lGrip: .8, r: [-.25, .95, .2] } }; o.turnOut = sin(t * 16) * .35 * k; } else { o.peep = pop(lt / .25); for (const n of ['tall', 'short']) if (r.people[n]) r.people[n].turn = n === 'tall' ? 2.8 : -2.8; } }
       else if (S.cut) { o.cam = { ...S.thing, p: [S.thing.p[0], S.thing.p[1], S.thing.p[2] - q * .18] }; r = { people: {}, hold: [] }; o.place = 'call'; }
       else { const far = S.thing2 && s.seed % 2 === 0, c = far ? this.around(off(S.thing2), [0, -.22, .2][s.seed % 3], 0) : this.around(off(S.thing), [0, -.5, .42, -.24][s.seed % 4], s.seed % 3 * .12); c.p = c.p.map((v, i) => lerp(v, c.look[i], .14 * ease(q))); s.place = S.place; s.cam = c; r = this.scenePeople(s, t, lt, d); o.cam = c; for (const [n, q] of Object.entries(r.people)) if (q.at[1] > c.look[2] - .05 || hypot(q.at[0] - c.p[0], q.at[1] - c.p[2]) < .8) delete r.people[n]; }
@@ -169,13 +174,13 @@ export class Daily extends Show {
     else if (view === 'fix') { s.place = S.place; const who = marks[l.who]?.place === S.place ? l.who : this.hero; r = this.stageSpecial(s, t, lt, S.fix, { who }); o.cam = off(S.fix.cam); if (S.fix.move) { o.cam.p[0] += fix * .5; o.cam.look[0] += fix * .5; } }
     if (!r) { // people shots
       const side = [-.42, .3, .5, -.25, .12, -.5, .38][hash], who = view === 'react' ? [partner || this.hero] : view === 'pair' && partner ? [l.who, partner] : view === 'all' || call ? present(place).slice(0, 4) : [l.who], few = who.filter(w => marks[w]);
-      const cam = this.frame(place, few.length ? few : [this.hero], t, view === 'smash' ? { near: .72 - .1 * ease(q), side: side * .3 } : view === 'low' ? { near: .95, side, high: -.62, k: q, drop: -.02 } : view === 'med' ? { near: 1.05, side: side * .8, k: q } : view === 'teach' ? { near: 1.05, side: .05, k: q, drop: .2 } : view === 'pair' ? { near: .82, side: side * .35, k: q } : view === 'all' ? { near: .85, side: side * .3, high: .08, k: q } : { near: .78, side, k: q });
+      const cam = this.frame(place, few.length ? few : [this.hero], t, view === 'smash' ? { near: .9 - .08 * ease(q), side: side * .3 } : view === 'low' ? { near: .95, side, high: -.62, k: q, drop: -.02 } : view === 'med' ? { near: 1.05, side: side * .8, k: q } : view === 'teach' ? { near: 1.05, side: .05, k: q, drop: .2 } : view === 'pair' ? { near: .9, side: side * .35, k: q } : view === 'all' ? { near: .85, side: side * .3, high: .08, k: q } : { near: .92, side, k: q });
       s.cam = o.cam = cam; r = this.scenePeople(s, t, lt, d); if (view === 'smash') o.punch = max(0, .8 - lt * 3.2);
       this.clear(cam, r.people, few.map(w => this.body(w)));
     }
     r.hold = r.hold.filter(h => r.people[h[1]]); Object.assign(o, r); o.place ||= s.place; o.lights = this.light(o.place === 'call' ? 'hall' : o.place, k, safe, t);
-    const wild = k * (1 - fix); if (S.shaky && !this.calm(t)) o.shake = wild * 1.15 * S.shaky; if (l.beat === 'climax') { o.shake = max(o.shake, .22); if (lt < .3) o.punch = max(o.punch, .55 - lt * 2); }
-    if (s.whipped) o.whip = s.seed % 2 ? 1 : -1; o.k = k; o.fix = fix; o.safe = safe; o.tight = true; return o;
+    const wild = k * (1 - fix); if (S.shaky && !this.calm(t)) o.shake = wild * .7 * S.shaky; if (l.beat === 'climax') { if (lt < .3) o.punch = max(o.punch, .4 - lt * 1.4); }
+    o.k = k; o.fix = fix; o.safe = safe; o.tight = true; if (view === 'thing') o.lens = { amount: .35 }; return o;
   }
 
   around(c, turn, up) { const dx = c.p[0] - c.look[0], dz = c.p[2] - c.look[2], [rx, rz] = ROOM[this.S.place], x = X[this.S.place]; return { ...c, p: [clamp(c.look[0] + dx * cos(turn) + dz * sin(turn), x - rx, x + rx), c.p[1] + up, min(rz, c.look[2] + dz * cos(turn) - dx * sin(turn))] }; }
@@ -193,7 +198,7 @@ export class Daily extends Show {
     for (const [n, p] of Object.entries(this.people)) { const q = o.people[n]; if (!q) { p.hide(); continue; } const [m, round] = n === 'short' ? [0, 0] : this.talk(n, t); p.set({ ...q, time: t, talk: m, round, dark: S.night && !o.safe ? .12 : 0 }); }
     this.scene.updateMatrixWorld(true); this.carry(o.hold); this.shoot(o, t);
     const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#05060f'; g.fillRect(0, 0, W, H);
-    if (o.whip && lt < .2) { const k = 1 - ease(lt / .2), dx = o.whip * W * .55 * k; for (let i = 0; i < 9; i++) { g.globalAlpha = 1 / (i + 1); g.drawImage(this.r.domElement, dx - o.whip * i * 34 * k - W * .02, -H * .02, W * 1.04, H * 1.04); } g.globalAlpha = 1; } else g.drawImage(this.r.domElement, 0, 0);
+    g.drawImage(this.r.domElement, 0, 0);
     this.words(g, t, o, line);
   }
 
@@ -203,27 +208,26 @@ export class Daily extends Show {
   }
   shoot(o, t) {
     const c = o.cam, n = .01, sh = (o.shake || 0) * .045; this.cam.fov = c.fov * (1 - (o.punch || 0) * .12); this.cam.near = .05;
-    this.cam.position.set(c.p[0] + sin(t * 1.3) * n + sin(t * 61) * sh, c.p[1] + sin(t * 1.7 + 1) * n + sin(t * 53) * sh, c.p[2]); this.cam.lookAt(c.look[0] + sin(t * .9) * n, c.look[1] + cos(t * 1.1) * n, c.look[2]); this.cam.rotateZ(sin(t * .7) * .006 + sin(t * 47) * sh * .4); this.cam.setViewOffset(W, H, 0, t < this.hookEnd() ? -190 : -40, W, H); this.cam.updateProjectionMatrix(); this.r.render(this.scene, this.cam);
+    this.cam.position.set(c.p[0] + sin(t * 1.3) * n + sin(t * 61) * sh, c.p[1] + sin(t * 1.7 + 1) * n + sin(t * 53) * sh, c.p[2]); this.cam.lookAt(c.look[0] + sin(t * .9) * n, c.look[1] + cos(t * 1.1) * n, c.look[2]); this.cam.rotateZ(sin(t * .7) * .006 + sin(t * 47) * sh * .4); this.cam.setViewOffset(W, H, 0, lerp(-150, -60, ease((t - this.hookEnd() + .2) / .2)), W, H); this.cam.updateProjectionMatrix(); this.grade.render(this.scene, this.cam, { sharp: hypot(c.p[0] - c.look[0], c.p[1] - c.look[1], c.p[2] - c.look[2]), ...o.lens });
   }
   hookEnd() { return this.story.lines[min(2, this.story.lines.length - 1)].t0; }
 
-  // ---------- everything written on the screen ----------
+  // ---------- everything written on the screen: one clean title, one line of captions, nothing else ----------
+  write(g, parts, x, y, size, { wide = 940, edge = .2, gap = .27, alpha = 1 } = {}) { // parts: [text, colour], side by side
+    const F = '"Baloo 2", "Noto Color Emoji", "Segoe UI Black", sans-serif', full = () => { g.font = `800 ${size}px ${F}`; return parts.reduce((n, [s]) => n + g.measureText(s).width, 0) + (parts.length - 1) * size * gap; }; while (full() > wide && size > 24) size -= 2;
+    let at = x - full() / 2; g.save(); g.globalAlpha *= alpha; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; const spots = parts.map(([s, c]) => { const q = [s, c, at]; at += g.measureText(s).width + size * gap; return q; });
+    g.lineWidth = size * edge; g.strokeStyle = '#14121f'; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = size * .3; g.shadowOffsetY = size * .06; for (const [s, , p] of spots) g.strokeText(s, p, y); g.shadowColor = 'transparent'; for (const [s, c, p] of spots) { g.fillStyle = c; g.fillText(s, p, y); } g.restore(); return size;
+  }
   words(g, t, o, line) {
-    const st = this.story, F = '"Baloo 2", "Noto Color Emoji", "Segoe UI Black", sans-serif', box = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); }, fit = (s, size, wide) => { g.font = `800 ${size}px ${F}`; while (g.measureText(s).width > wide && size > 24) { size -= 3; g.font = `800 ${size}px ${F}`; } return size; };
-    const big = (s, x, y, size, fill, stroke = 14, wide = 960) => { fit(s, size, wide); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = stroke; g.strokeStyle = '#0b0b14'; g.strokeText(s, x, y); g.fillStyle = fill; g.fillText(s, x, y); };
-    const plate = (x, y, w, h, r, fill, edge, lw = 7) => { g.fillStyle = fill; box(x, y, w, h, r); g.fill(); g.lineWidth = lw; g.strokeStyle = edge; g.stroke(); };
+    const st = this.story;
     if (o.peep) { const r = 505 * o.peep; g.save(); g.beginPath(); g.rect(0, 0, W, H); g.moveTo(W / 2 + r, 960); g.arc(W / 2, 960, r, 0, 2 * PI, true); g.closePath(); g.fillStyle = '#030308'; g.fill('evenodd'); g.strokeStyle = '#8b6a2c'; g.lineWidth = 16; g.beginPath(); g.arc(W / 2, 960, r + 6, 0, 7); g.stroke(); g.restore(); }
-    const v = g.createRadialGradient(W / 2, H * .46, H * .3, W / 2, H * .5, H * .66), bad = o.k * (1 - o.fix), red = bad > .7 ? (bad - .7) * (.7 + .5 * sin(t * 7)) : 0; v.addColorStop(0, 'rgba(0,0,10,0)'); v.addColorStop(1, `rgba(${floor(190 * min(1, red * 2.4))},0,14,.6)`); g.fillStyle = v; g.fillRect(0, 0, W, H);
-    const hookEnd = this.hookEnd();
-    if (t < hookEnd) { const k = .86 + .14 * pop(t / .28), out = clamp((hookEnd - t) / .16); g.save(); g.globalAlpha = out; g.translate(W / 2, 0); g.scale(k, k); g.translate(-W / 2, 0); big(st.hook[0], W / 2, 268, 92, '#fff', 20); big(st.hook[1], W / 2, 372, 124, '#ffe03b', 22); if (t > .9) { const q = pop((t - .9) / .3); g.translate(W / 2, 492); g.scale(q, q); const size = fit(st.question, 66, 780), w = g.measureText(st.question).width + 90; plate(-w / 2, -52, w, 104, 30, '#e0202b', '#fff'); g.font = `800 ${size}px ${F}`; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(st.question, 0, 5); } g.restore(); }
-    else { const k = pop((t - hookEnd) / .3), safe = o.safe, lv = bad; g.save(); g.translate(0, -60 * (1 - k)); g.globalAlpha = clamp(k); plate(130, 196, 820, 132, 36, 'rgba(10,12,28,.82)', safe ? '#37d67a' : lv > .7 && floor(t * 5) % 2 ? '#ff3b3b' : '#ffffff', 5); const head = safe ? st.brand || 'DHAMAKA HEIGHTS' : st.question; fit(head, 46, 760); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(head, W / 2, 238); g.font = `800 32px ${F}`; g.textAlign = 'left'; g.fillStyle = safe ? '#37d67a' : '#ff6a5e'; g.fillText(safe ? st.done || 'SAFE!' : st.meter || 'KHATRA', 166, 292); const x0 = 318, w0 = 598; g.fillStyle = 'rgba(255,255,255,.2)'; box(x0, 278, w0, 26, 13); g.fill(); const e = g.createLinearGradient(x0, 0, x0 + w0, 0); e.addColorStop(0, '#37d67a'); e.addColorStop(.5, '#ffd23f'); e.addColorStop(1, '#ff2f2f'); g.fillStyle = safe ? '#37d67a' : e; box(x0, 278, max(26, w0 * (safe ? 1 : lv)), 26, 13); g.fill(); g.restore(); }
-    // a comic word slams in on the big moments
-    if (line?.sticker && line.beat !== 'recap' && t > hookEnd) { const q = t - line.t0 - .08; if (q > 0 && q < 1.5) { const k = pop(q / .22), a = clamp((1.5 - q) / .2); g.save(); g.globalAlpha = a; g.translate(W / 2, 452); g.rotate(-.06 + sin(t * 30) * .012 * (1 - clamp(q))); g.scale(k * 1.0, k); const size = fit(line.sticker, 96, 800), w = g.measureText(line.sticker).width + 80; plate(-w / 2, -66, w, 132, 26, '#ffe03b', '#0b0b14', 10); g.font = `800 ${size}px ${F}`; g.fillStyle = '#c0121f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(line.sticker, 0, 6); g.restore(); } }
-    if (line) { const ch = line.chunks.find(c => t < c[c.length - 1].b) || line.chunks[line.chunks.length - 1]; if (t >= ch[0].a - .02) { const k = pop((t - ch[0].a) / .14 * .9 + .1); let size = 92; const ws = ch.map(q => q.w); g.font = `800 ${size}px ${F}`; const wide = () => ws.reduce((a, w) => a + g.measureText(w).width, 0) + (ws.length - 1) * size * .27; while (wide() > 900) { size -= 4; g.font = `800 ${size}px ${F}`; } let x = W / 2 - wide() / 2; const y = 1395; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.save(); g.translate(W / 2, y); g.scale(.82 + .18 * k, .82 + .18 * k); g.translate(-W / 2, -y); ch.forEach(q => { const on = t >= q.a && t < q.b; g.lineWidth = 24; g.strokeStyle = '#0b0b14'; g.strokeText(q.w, x, y); g.fillStyle = on ? COLORS[line.who] || '#ffe03b' : '#fff'; g.fillText(q.w, x, y); x += g.measureText(q.w).width + size * .27; }); g.restore(); } }
-    // the things to remember, each one as it is said
-    const m = st.lines.find(l => l.beat === 'recap'); if (m && st.recap && t > m.t0 && t < m.t1 + .15) st.recap.forEach(({ word, text, icon }, i) => { const q = (t - m.words[min(word, m.words.length - 1)].a) / .3; if (q < 0) return; const k = pop(q), y = 1088 + i * 98; g.save(); g.translate(W / 2 + (1 - k) * -700, y); plate(-425, -43, 850, 86, 26, 'rgba(9,14,34,.92)', '#37d67a', 6); fit(`${i + 1}. ${text}`, 56, 690); g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(`${i + 1}. ${text}`, -392, 5); g.font = `54px ${F}`; g.textAlign = 'right'; g.fillText(icon, 398, 4); g.restore(); });
-    const a = st.lines.find(l => l.beat === 'ask'), end = st.lines.at(-1); if (a && t > a.t0 + .25 && t < (end === a ? st.end : a.t1 + .1)) { const d = a.t1 - a.t0; st.options.forEach((s, i) => { const from = a.t0 + d * (i ? .55 : .28); if (t < from) return; const k = pop((t - from) / .3); g.save(); g.translate(i ? 792 : 288, 1255); g.scale(k, k); g.rotate(sin(t * 5 + i * 3) * .02); plate(-232, -62, 464, 124, 34, i ? '#1d9e58' : '#e0202b', '#fff', 8); fit(`${'AB'[i]}  ${s}`, 60, 410); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${'AB'[i]}  ${s}`, 0, 5); g.restore(); }); if (t > a.t0 + d * .75) big('COMMENT KARO 👇', W / 2, 1535, 66, '#ffe03b'); }
-    if (t > end.t0 + .35 && end !== a) { const k = pop((t - end.t0 - .35) / .35), press = max(0, sin((t - end.t0) * 4.2)) ** 10; g.save(); g.translate(W / 2, 1235); g.scale(k * (1 - press * .07), k * (1 - press * .07)); plate(-300, -56, 600, 112, 56, press > .4 ? '#a80f1a' : '#e0202b', '#fff', 7); g.font = `800 56px ${F}`; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🔔 SUBSCRIBE KARO', 0, 5); g.restore(); }
-    if (o.punch > .7) { g.fillStyle = `rgba(255,255,255,${(o.punch - .7) * 1.2})`; g.fillRect(0, 0, W, H); }
+    const v = g.createRadialGradient(W / 2, H * .46, H * .34, W / 2, H * .5, H * .68); v.addColorStop(0, 'rgba(8,6,24,0)'); v.addColorStop(1, 'rgba(8,6,24,.42)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+    // the title: big while the viewer decides, then small in the same place until the end
+    const plain = s => s.replace(/[^\p{L}\p{N}\p{P}\p{S}\p{Zs}]+|\p{Extended_Pictographic}/gu, '').trim(), k = ease((t - this.hookEnd() + .35) / .35), size = this.titleSize ??= ['', ''].map((_, i) => { g.font = '800 100px "Baloo 2"'; return min([84, 118][i], 940 / g.measureText(plain(st.hook[i])).width * 100); });
+    const small = lerp(1, .64, k), y = lerp(300, 244, k); this.write(g, [[plain(st.hook[0]), '#ffffff']], W / 2, y - 54 * small, size[0] * small); this.write(g, [[plain(st.hook[1]), '#ffd93b']], W / 2, y + 54 * small, size[1] * small);
+    if (line) { // captions: two or three words at a time, the spoken one lit up
+      const ch = line.chunks.find(c => t < c[c.length - 1].b) || line.chunks[line.chunks.length - 1], q = clamp((t - ch[0].a + .05) / .09); if (q > 0) this.write(g, ch.map(w => [w.w, t >= w.a && t < w.b ? COLORS[line.who] || '#ffd93b' : '#ffffff']), W / 2, 1462 + (1 - ease(q)) * 14, 76, { wide: 860, edge: .22, alpha: ease(q) });
+    }
+    const end = st.lines.at(-1), s = t - end.t0 - .4; if (s > 0) { const press = max(0, sin(s * 4.2)) ** 10, z = pop(s / .35) * (1 - press * .06); g.save(); g.translate(W / 2, 1300); g.scale(z, z); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 24; g.fillStyle = press > .4 ? '#b8121d' : '#e5202b'; g.beginPath(); g.roundRect(-190, -44, 380, 88, 44); g.fill(); g.shadowColor = 'transparent'; g.font = '800 48px "Baloo 2", sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SUBSCRIBE', 0, 4); g.restore(); }
   }
 }

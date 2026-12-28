@@ -23,7 +23,7 @@ ACTS = ("say", "explain", "point", "stop", "fear", "shout", "facepalm", "hips", 
         "run", "jump", "hide", "phone", "show", "fan", "cough", "faint", "angry")
 HOLDS = ("none", "phone", "racket", "belan", "broom", "bat", "bucket", "lid", "stick", "torch", "remote", "cup",
          "samosa")
-LINES = (9, 14)  # what the AI writes; the rules and the question are added after it
+LINES = (9, 14)  # what the AI writes; the safety rules are added to it
 WORDS = (62, 104)
 
 SYSTEM = f"""You write "{config.CHANNEL_NAME}", animated 3D desi comedy Shorts about one housing society, "Dhamaka
@@ -92,7 +92,7 @@ def pick_kind(entries: list[dict]) -> str:
 
 
 def pick_people(kind: str, entries: list[dict], rng: random.Random) -> dict:
-    """The hero who gets it wrong, the clever one, and one or two more: never more than four voices."""
+    """The hero who gets it wrong, the clever one and one more: with three voices a viewer always knows who is who."""
     past = [entry for entry in entries if entry.get("situation") in ALL]
     extra = ALL[kind].get("extra")
     inside = INDOORS if kind == "lift" else tuple(name for name in PEOPLE if name not in ("fraud", "chor", "courier",
@@ -100,13 +100,7 @@ def pick_people(kind: str, entries: list[dict], rng: random.Random) -> dict:
     hero = history.next_choice(past, "hero", [name for name in HEROES if name in inside])
     smart = history.next_choice(past, "smart", [name for name in SMART if name in inside and name != hero])
     rest = [name for name in inside if name not in (hero, smart)]
-    third = rng.choice(rest)
-    cast = [hero, smart, third]
-    if extra:
-        cast.append(extra)
-    elif rng.random() < .5:
-        cast.append(rng.choice([name for name in rest if name != third]))
-    return {"hero": hero, "smart": smart, "cast": cast}
+    return {"hero": hero, "smart": smart, "cast": [hero, smart, extra or rng.choice(rest)]}
 
 
 # ---------- the writer ----------
@@ -139,10 +133,13 @@ def _rules(kind: str, people: dict) -> str:
   4. "worse" (1 or 2 lines, in between the talk lines or right after them): the trouble suddenly grows.
   5. "climax" (1 line): the loudest moment; it looks like it is all over.
   6. "fix" (1 or 2 lines, the first one by {people['smart']}): what is done right now, said as a quick order.
-  7. "twist" (1 or 2 lines): a surprise that flips something from the beginning. Not a lesson.
+  7. "twist" (1 or 2 lines): a surprise that flips something from the beginning, and shows that these people love each
+     other under all the shouting. Not a lesson.
   8. "end" (exactly the last line, by {people['hero']}, at most 10 words): a short funny line that calls back the start.
-- Do not write the safety advice, a summary, a phone number or a question to the viewer: they are added between
-  "twist" and "end".
+- One hero, one clear wish, one trouble. The whole video is about what {people['hero']} wants and feels; no second story and
+  no line that somebody who joined late could not follow.
+- Do not write the safety advice, a summary, a phone number or a question to the viewer. Three short safety rules are
+  added after "fix" by the video itself.
 - {speaks} Only people in the list speak, and every one of them has at least one line.
 - voice: the spoken line in Devanagari, in the way people really talk (Hinglish words are fine, written in
   Devanagari). No Latin letters, no digits: write numbers as words. Real dialogue only, never narration. Use real
@@ -156,9 +153,10 @@ def _rules(kind: str, people: dict) -> str:
   "hide", "fan" (waving a smell or heat away), "cough", "phone" (talking on a phone), "point", "hips", "think".
 - to: who the line is said to; "danger" when they look at the trouble itself.
 - hold: a thing in the speaker's hand if the line is about it, else "none". Use it 1 to 3 times.
-- sticker: ONE or TWO loud Hinglish words in Roman capitals (at most 13 letters) for 3 to 5 of the lines, the way people
-  shout ("RUKO!", "BHAAGO!", "HAWA BAND!"), never stiff English labels; else "".
-- hook_top and hook_big: the two big text rows on screen in the first three seconds, Roman capitals, no emoji. hook_top at
+- sticker: words for the thumbnail, not for the video. ONE or TWO loud Hinglish words in Roman capitals (at most 13
+  letters) for 3 to 5 of the lines, the way people shout ("RUKO!", "BHAAGO!", "HAWA BAND!"), never stiff English labels; else "".
+- hook_top and hook_big: the one title on screen, big at the start and small at the top until the end. Together they say
+  the whole trouble to somebody who watches without sound. Roman capitals, no emoji. hook_top at
   most 18 letters, hook_big at most 14 letters ("RAAT KE 2 BAJE" / "KAUN HAI BAHAR?"). True to the story.
 - title: 25 to 58 characters in Roman Hinglish plus ONE fitting emoji at the end, like the first line of a story people
   must finish: who is in what trouble. Learn from the trending titles, never copy one. No hashtags, no question if
@@ -188,8 +186,8 @@ The people in this story:
 
 What makes the Hindi animated Shorts with millions of views work, and what this one must have: a danger or a fight
 everybody understands in one second, somebody lovable doing the worst possible thing, everybody shouting over each
-other, taunts that sound like a real Indian home, each moment bigger than the one before, and a twist in the last
-seconds that makes people replay it or send it to that one relative.
+other, taunts that sound like a real Indian home, each moment bigger than the one before, a second when we truly fear
+for the hero, and a warm, surprising twist that makes people replay it or send it to that one relative.
 
 Hindi cartoon Shorts going viral right now (only learn what their titles have in common):
 <trending_titles>
@@ -320,7 +318,7 @@ The danger in it: {facts['trouble']}. The right way out: {facts['fix']}.
 <short>
 {script}
 </short>
-Between "twist" and "end" the video itself adds {'three short safety rules and ' if kind in DANGERS else ''}a question to the viewer; do not ask for them.
+{'Between "fix" and "twist" the video itself adds three short safety rules; do not ask for them.' if kind in DANGERS else ''}
 
 safe_and_original: false if the wrong move is shown working, if a line gives dangerous or false advice, if somebody is
 mocked for who they are, if it is not suitable for a general audience, or if it uses anybody else's characters.
@@ -342,9 +340,9 @@ misspelled: each Roman word with a typing slip and its right spelling, or empty.
 
 # ---------- the finished script ----------
 def finish(story: dict, kind: str, people: dict, rng: random.Random) -> dict:
-    """Adds what the AI may not write (rules, number, question) and turns it into the file the studio plays."""
+    """Adds what the AI may not write (the rules and the number) and turns it into the file the studio plays. The rules come
+    right after the solution, so the video ends on the joke: viewers leave as soon as a story sounds finished."""
     facts, lines = ALL[kind], [dict(line) for line in story["lines"]]
-    end = lines.pop()
     recap = None
     if kind in DANGERS:
         voice, text = rng.choice(REMEMBER)
@@ -352,16 +350,14 @@ def finish(story: dict, kind: str, people: dict, rng: random.Random) -> dict:
         for spoken, shown, card, icon in facts["rules"]:
             recap.append({"word": len(text.split()), "text": card, "icon": icon})
             voice, text = f"{voice} {spoken}", f"{text} {shown}"
-        lines.append({"beat": "recap", "who": people["smart"], "voice": voice, "text": text, "face": "firm",
-                      "act": "point", "to": "viewer", "others": "happy", "hold": "none", "sticker": "",
-                      "style": "warm, clear and confident, straight to the viewer, brisk"})
-    voice, text = rng.choice(OPENERS)
-    (first, first_voice, first_text), (second, second_voice, second_text) = facts["options"]
-    asker = people["smart"] if kind in COMEDY else next(name for name in people["cast"] if name != people["hero"])
-    lines.append({"beat": "ask", "who": asker, "voice": f"{voice} {first_voice}, या {second_voice}?",
-                  "text": f"{text} {first_text}, ya {second_text}?", "face": "happy", "act": "explain", "to": "viewer",
-                  "others": "happy", "hold": "none", "sticker": "", "style": "playful, teasing, curious"})
-    lines.append({**end, "to": "viewer"})
+        solved = max(spot for spot, line in enumerate(lines) if line["beat"] == "fix")
+        lines.insert(solved + 1, {
+            "beat": "recap", "who": people["smart"], "voice": voice, "text": text, "face": "firm", "act": "point",
+            "to": "viewer", "others": "happy", "hold": "none", "sticker": "",
+            "style": "warm, clear and confident, straight to the viewer, brisk"})
+    lines[-1]["to"] = "viewer"
+    # the question to the viewers is written under the video, not spoken in it
+    asked, ((_, _, first), (_, _, second)) = rng.choice(OPENERS)[1], facts["options"]
     for number, line in enumerate(lines, 1):
         line["id"] = number
         for empty in ("hold", "sticker"):
@@ -369,10 +365,9 @@ def finish(story: dict, kind: str, people: dict, rng: random.Random) -> dict:
                 del line[empty]
     result = {
         "kind": kind, "title": story["title"], "hook": [story["hook_top"], story["hook_big"]],
-        "question": rng.choice(facts["question"]), "options": [first, second],
-        "meter": "KHATRA" if kind in DANGERS else "DRAMA", "lines": lines,
-        "voices": {name: VOICES[name] for name in people["cast"]}, **people,
-        "topic": story["topic"], "description": story["description"],
+        "lines": lines, "voices": {name: VOICES[name] for name in people["cast"]}, **people,
+        "topic": story["topic"],
+        "description": f"{story['description'].strip()}\n{asked} {first}, ya {second}? Comment mein likho!",
         "tags": list(dict.fromkeys([*story["tags"], *facts["tags"]])),
         "hashtags": [*story["hashtags"][:2], *facts["hashtags"]],
         "pillar": PILLAR, "format": "society_danger" if kind in DANGERS else "society_comedy",

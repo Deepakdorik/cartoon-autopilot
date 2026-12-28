@@ -33,6 +33,7 @@ const CLOTH = {
 };
 const cloth = c => Array.isArray(c) ? new THREE.MeshStandardMaterial({ map: CLOTH[c[0]](c[1], c[2]), roughness: .85 }) : mat(c, { roughness: .85 });
 
+let rosy; const blush = () => rosy ||= paint(64, 64, g => { const e = g.createRadialGradient(32, 32, 2, 32, 32, 31); e.addColorStop(0, '#fff'); e.addColorStop(1, '#000'); g.fillStyle = e; g.fillRect(0, 0, 64, 64); });
 const R = .32; // head size
 function shapeHead(geometry, grow = 1) {
   const p = geometry.attributes.position;
@@ -97,7 +98,7 @@ export function makePerson(s) {
     const g = new THREE.Group(); e.add(g);
     const cap = (r, a, m) => { const c = new THREE.SphereGeometry(r, 24, 10, 0, Math.PI * 2, 0, a); c.rotateX(Math.PI / 2); const o = mesh(c, m, g); o.castShadow = false; return o; };
     cap(er * 1.012, .56, mat(s.iris || 0x4a2c17, { roughness: .2 })); const pupil = cap(er * 1.03, .34, mat(0x0b0708, { roughness: .1 }));
-    const shine = mesh(ball(.014, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }), g, .026, .036, er * .99); shine.castShadow = false;
+    const shine = mesh(ball(.014, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }), g, .026, .036, er * .99); shine.castShadow = false; mesh(ball(.007, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), g, -.03, -.028, er * .985).castShadow = false;
     const lid = (flip) => { const c = new THREE.SphereGeometry(er * 1.075, 26, 12, 0, Math.PI * 2, 0, Math.PI / 2); if (flip) c.rotateX(Math.PI); const h = new THREE.Group(); e.add(h); mesh(c, lidM, h).castShadow = false; return h; };
     const up = lid(false), dn = lid(true);
     if (s.lashes) { const l = mesh(new THREE.TorusGeometry(er * 1.09, .009, 8, 26, Math.PI * .86), mat(0x140c0c), up, 0, 0, 0); l.rotation.set(Math.PI / 2, 0, Math.PI * .07); }
@@ -107,6 +108,7 @@ export function makePerson(s) {
     if (s.band) brow.visible = false;
     eyes.push({ g, up, dn, brow, k, pupil });
   }
+  if (!s.band) for (const k of [-1, 1]) { const c = new THREE.Mesh(shapeHead(new THREE.SphereGeometry(R, 14, 12, Math.PI / 2 + k * .74 - .27, .54, Math.PI / 2 + .1, .46), 1.008), new THREE.MeshStandardMaterial({ color: 0xff6f5e, transparent: true, opacity: .3, alphaMap: blush(), roughness: .7, depthWrite: false })); c.renderOrder = 1; c.receiveShadow = true; head.add(c); } // rosy cheeks
   // mouth: a picture that lies on the curved face, so it can take any funny shape
   const mc = document.createElement('canvas'); mc.width = 320; mc.height = 240; const mg = mc.getContext('2d'), mt = new THREE.CanvasTexture(mc); mt.colorSpace = THREE.SRGBColorSpace;
   const mouth = new THREE.Mesh(shapeHead(new THREE.SphereGeometry(R, 32, 24, Math.PI / 2 - .74, 1.48, Math.PI / 2 + .1, 1.02), 1.012), new THREE.MeshStandardMaterial({ map: mt, transparent: true, roughness: .5 }));

@@ -57,13 +57,10 @@ export async function tune(story, show) {
   }[kind.split('-')[0]] || (() => {}))();
 
   // ---------- cuts, comic words and body sounds ----------
-  for (const s of show.shots) if (s.whipped) whoosh(max(0, s.from - .06), .16); else if (s.seed % 3 === 2) popS(s.from, 380 + s.seed % 4 * 60);
-  popS(.9, 440);
   lines.forEach((l, i) => {
     if (l.beat === 'stop') { clunk(l.t0 - .04, .5, 190); tone(l.t0 - .04, 110, .4, .5, { to: 45 }); }
     if (l.beat === 'worse') tone(l.t0 - .1, 73, .42, 1.2, { type: 'sawtooth', cut: 260, to: 55 });
     if (l.beat === 'climax') { tone(l.t0 - .5, 200, .16, .5, { type: 'sawtooth', to: 900, cut: 1500, a: .3 }); boom(l.t0, 1, 80); boom(l.t0 + .02, .7, 50); }
-    if (l.sticker && l.beat !== 'recap') { clunk(l.t0 + .1, .32, 520); popS(l.t0 + .14, 620); }
     if (['run', 'dance', 'jump', 'celebrate'].includes(l.act)) beats(l.t0, l.t1, l.act === 'run' ? .13 : .3, t => step(t, .12));
     if (l.act === 'faint') { slide(l.t0 + .1, .5, false, .12); clunk(l.t0 + .65, .7, 85); }
     if (l.act === 'facepalm') hiss(l.t0 + .1, .35, .04, { from: 1800, to: 900 });
@@ -71,9 +68,8 @@ export async function tune(story, show) {
     if (l.beat === 'twist') [58, 57, 56].forEach((n, q) => tone(l.t1 + q * .13, N(n), .13, q === 2 ? .4 : .14, { type: 'sawtooth', cut: 900, a: .03 }));
   });
   if (fixAt.beat === 'fix') { clunk(show.fixA + (stop - show.fixA) * .55, .8, 230); [74, 78, 81, 86].forEach((n, i) => bell(stop + i * .07, n + key, .12)); }
-  const r = lines.find(l => l.beat === 'recap'); if (r && story.recap) story.recap.forEach(({ word }, i) => { const t = r.words[min(word, r.words.length - 1)].a; whoosh(t - .05, .1); bell(t + .06, 79 + i * 3, .16); });
-  const a = lines.find(l => l.beat === 'ask'); if (a) [.28, .55, .75].forEach((k, i) => popS(a.t0 + (a.t1 - a.t0) * k, 520 + i * 180));
-  const last = lines.at(-1); if (last !== a) { bell(last.t0 + .4, 86, .12); bell(last.t0 + .52, 91, .12); }
+  const r = lines.find(l => l.beat === 'recap'); if (r && story.recap) story.recap.forEach(({ word }, i) => { const t = r.words[min(word, r.words.length - 1)].a; bell(t + .06, 79 + i * 3, .16); });
+  const last = lines.at(-1); { bell(last.t0 + .4, 86, .12); bell(last.t0 + .52, 91, .12); }
   void fx; return loudness(await ac.startRendering(), lines);
 }
 
