@@ -82,5 +82,24 @@
     ],
     "views": 3,
     "days": 0
+  },
+  {
+    "date": "2026-12-29",
+    "video_id": "tjUj5g9WxDs",
+    "title": "Panda Is a Boat Now! 🐼⛵",
+    "title_kind": "boat",
+    "big": "panda",
+    "small": "cat",
+    "food": "watermelon",
+    "place": "autumn",
+    "scenes": [
+      "stare",
+      "pond",
+      "hop",
+      "drink",
+      "boat",
+      "half",
+      "rain"
+    ]
   }
 ]
