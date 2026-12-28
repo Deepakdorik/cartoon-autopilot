@@ -44,7 +44,7 @@
       "views": 1083,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -92,7 +92,7 @@
       "views": 1156,
       "likes": 4,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -407,7 +407,7 @@
       "views": 1196,
       "likes": 9,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -657,7 +657,7 @@
       "views": 784,
       "likes": 3,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -707,7 +707,7 @@
       "views": 1212,
       "likes": 6,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -757,7 +757,7 @@
       "views": 1485,
       "likes": 5,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -962,7 +962,7 @@
       "views": 15,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1017,7 +1017,7 @@
       "views": 4,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1072,7 +1072,7 @@
       "views": 42,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1122,7 +1122,7 @@
       "views": 7,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1177,7 +1177,7 @@
       "views": 30,
       "likes": 1,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1227,7 +1227,7 @@
       "views": 0,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1282,7 +1282,7 @@
       "views": 9,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1337,7 +1337,7 @@
       "views": 19,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1387,7 +1387,7 @@
       "views": 29,
       "likes": 2,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1442,7 +1442,7 @@
       "views": 6,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1492,7 +1492,7 @@
       "views": 2,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1597,7 +1597,7 @@
       "views": 1094,
       "likes": 3,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1644,10 +1644,10 @@
       }
     },
     "stats": {
-      "views": 938,
+      "views": 939,
       "likes": 5,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1686,13 +1686,18 @@
         "views": 1082,
         "likes": 7,
         "comments": 0
+      },
+      "6": {
+        "views": 1083,
+        "likes": 7,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 1082,
+      "views": 1083,
       "likes": 7,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1731,13 +1736,18 @@
         "views": 1005,
         "likes": 8,
         "comments": 0
+      },
+      "6": {
+        "views": 1007,
+        "likes": 8,
+        "comments": 0
       }
     },
     "stats": {
       "views": 1007,
       "likes": 8,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1771,13 +1781,18 @@
         "views": 992,
         "likes": 5,
         "comments": 0
+      },
+      "6": {
+        "views": 994,
+        "likes": 5,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 992,
+      "views": 994,
       "likes": 5,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1814,13 +1829,18 @@
         "views": 1171,
         "likes": 9,
         "comments": 0
+      },
+      "5": {
+        "views": 1199,
+        "likes": 9,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 1177,
+      "views": 1199,
       "likes": 9,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1852,13 +1872,18 @@
         "views": 1082,
         "likes": 8,
         "comments": 0
+      },
+      "5": {
+        "views": 1097,
+        "likes": 8,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 1083,
+      "views": 1097,
       "likes": 8,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1890,13 +1915,18 @@
         "views": 1103,
         "likes": 7,
         "comments": 0
+      },
+      "4": {
+        "views": 1110,
+        "likes": 8,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 1103,
-      "likes": 7,
+      "views": 1110,
+      "likes": 8,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1929,13 +1959,18 @@
         "views": 2,
         "likes": 0,
         "comments": 0
+      },
+      "4": {
+        "views": 2,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
       "views": 2,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1963,13 +1998,18 @@
         "views": 2,
         "likes": 0,
         "comments": 0
+      },
+      "4": {
+        "views": 2,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
       "views": 2,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -1997,13 +2037,18 @@
         "views": 1064,
         "likes": 7,
         "comments": 0
+      },
+      "3": {
+        "views": 1067,
+        "likes": 6,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 1064,
-      "likes": 7,
+      "views": 1067,
+      "likes": 6,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -2031,13 +2076,18 @@
         "views": 962,
         "likes": 7,
         "comments": 0
+      },
+      "3": {
+        "views": 1239,
+        "likes": 8,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 1139,
-      "likes": 7,
+      "views": 1239,
+      "likes": 8,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -2060,13 +2110,18 @@
         "views": 0,
         "likes": 0,
         "comments": 0
+      },
+      "3": {
+        "views": 3,
+        "likes": 0,
+        "comments": 0
       }
     },
     "stats": {
-      "views": 0,
+      "views": 3,
       "likes": 0,
       "comments": 0,
-      "checked": "2026-12-28T00:35+05:30"
+      "checked": "2026-12-29T03:12+05:30"
     }
   },
   {
@@ -2083,7 +2138,20 @@
     "news_url": "",
     "situation": "gift",
     "hero": "dadi",
-    "smart": "diya"
+    "smart": "diya",
+    "daily": {
+      "2": {
+        "views": 1131,
+        "likes": 9,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 1131,
+      "likes": 9,
+      "comments": 0,
+      "checked": "2026-12-29T03:12+05:30"
+    }
   },
   {
     "date": "2026-12-28",
@@ -2097,6 +2165,19 @@
     "video_id": "qMORXDhHn3w",
     "sources": [],
     "news_url": "",
-    "situation": "gas"
+    "situation": "gas",
+    "daily": {
+      "2": {
+        "views": 1228,
+        "likes": 21,
+        "comments": 1
+      }
+    },
+    "stats": {
+      "views": 1228,
+      "likes": 21,
+      "comments": 1,
+      "checked": "2026-12-29T03:12+05:30"
+    }
   }
 ]

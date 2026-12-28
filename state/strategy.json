@@ -1,22 +1,22 @@
 {
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "diagnosis": [
-    "Top-performing content centers on everyday desi family dynamics, office mishaps, and tech blunders, with comedy (824 avg views), family (711 avg views), and society (673 avg views) outperforming other series.",
-    "Formats like emotional_story (910 avg views), quick_gag (678 avg views), and twist_story (642 avg views) drive the highest viewership by focusing on immediate panic and high relatability.",
-    "Titles following the 'Jab [relatable situation] 😱' structure consistently attract higher views across top videos (e.g., TV photo blunder, voice typing mistakes, leave letters).",
-    "Horror and horror_comedy pillars completely underperformed across all formats (horror_twist, bhoot_comedy, first_person_horror), averaging under 20 views per video."
+    "Top-performing videos across comedy, society, and family pillars averaged 712 to 824 views by focusing on sharp, relatable desi panic moments like family TV casting fails or accidental office replies.",
+    "Formats featuring fast twists and relatable embarrassment (society_comedy at 1088 avg, emotional_story at 910 avg) heavily outpaced instructional or procedural formats.",
+    "Titles starting with 'Jab [relatable blunder] 😱' consistently drove the highest traffic and engagement across the channel.",
+    "Horror and horror_comedy genres severely underperformed, averaging 14 to 17 views across 11 videos with minimal viewer retention."
   ],
-  "plan": "Focus heavily on family, comedy, and society pillars using high-performing formats like emotional_story, quick_gag, and twist_story. Open the first 2 seconds at the exact point of realization or panic (e.g., accidental message sent sound, sudden screen glitch). Resolve tension quickly with a sharp, relatable desi punchline. Maintain the effective 'Jab [situation] 😱/😂' title format. Test next: A society comedy story where a personal voice note gets accidentally posted to a building's main WhatsApp group to evaluate apartment group blunder engagement.",
+  "plan": "Prioritize comedy and society pillars using society_comedy and emotional_story formats centered on relatable everyday blunders. Hook viewers within the first 2 seconds directly at the peak moment of embarrassing realization or chaos, skipping slow setups. End with an unexpected, snappy comedic twist where common sense prevails without preaching. Stick to the proven 'Jab [relatable situation] 😱' title structure. Test next: A society_comedy Short where an accidental voice message about the building secretary gets posted to the society's official notice board group.",
   "favour_pillars": [
     "comedy",
-    "family"
+    "society"
   ],
   "avoid_pillars": [
     "horror"
   ],
   "favour_formats": [
-    "emotional_story",
-    "quick_gag"
+    "society_comedy",
+    "emotional_story"
   ],
   "avoid_formats": [
     "horror_twist",
@@ -25,19 +25,19 @@
   "sequel": null,
   "winners": [
     {
+      "title": "Jab Dhamaka Heights ki lift beech mein atak gayi 😱",
+      "topic": "Papa tries to force open a stuck lift door and shakes it, but Kabir presses the alarm button and keeps everyone calm until help arrives.",
+      "views": 1239
+    },
+    {
       "title": "Jab kitchen mein gas cylinder leak hua 😱",
       "topic": "Papa tries to find a kitchen gas leak with a lighter, but Zoya turns off the cylinder regulator just in time, only to discover the smell was burnt radish parathas.",
-      "views": 1177
+      "views": 1199
     },
     {
       "title": "Aakhri samose par hua ghar mein ghamaasan 🥟",
       "topic": "Aunty and Diya fight over the last samosa on the table, only to realize Dadi quietly ate it while they were arguing.",
-      "views": 1103
-    },
-    {
-      "title": "Gusse wale boss ko galti se bhej diya funny auto-reply 😱",
-      "topic": "Zoya accidentally sends a hilarious auto-reply to her strict manager during work hours, leading to a frantic scramble to fix it.",
-      "views": 1094
+      "views": 1110
     }
   ]
 }
