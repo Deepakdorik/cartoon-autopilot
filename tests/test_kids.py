@@ -51,13 +51,13 @@ class KidsTest(unittest.TestCase):
         from autopilot import film
 
         story = film.sample("hungry-hamster")
-        scenes, sound, more, stage = ((STUDIO / name).read_text(encoding="utf-8") for name in
-                                      ("long-scenes.js", "munchy-sound.js", "long-sound.js", "long.js"))
+        scenes, sound, more, stage, silly = ((STUDIO / name).read_text(encoding="utf-8") for name in
+                                      ("long-scenes.js", "munchy-sound.js", "long-sound.js", "long.js", "orchestra.js"))
         cast = {"hamster", "elephant", "bear", "pig", "chick1", "chick2", "chick3", "word"}
         used = set(re.findall(r"\[[\d.]+(?: \+ [^,\]]+)?, '([a-zA-Z0-9]+)'", scenes)) - cast
         self.assertGreater(len(used), 40)
         for name in used:
-            self.assertRegex(sound.split("const NOISE = {")[1] + more.split("const MORE = {")[1], rf"\b{name}(:|,)", name)
+            self.assertRegex(sound.split("const NOISE = {")[1] + more.split("const MORE = {")[1] + silly.split("const SILLY")[1], rf"\b{name}(:|,)", name)
         self.assertIn(f"{story['long']}: {{", scenes.split("export const STORIES")[1])
         self.assertEqual(story["size"], [1920, 1080])
         self.assertIn("W = 1920, H = 1080", stage)
@@ -65,7 +65,7 @@ class KidsTest(unittest.TestCase):
         self.assertEqual(qc.upload_faults(body["snippet"])[0], [])
         self.assertNotIn("#Shorts", body["snippet"]["title"] + body["snippet"]["description"])
         self.assertTrue(body["status"]["selfDeclaredMadeForKids"])
-        wide = {"streams": [{"codec_type": "video", "width": 1920, "height": 1080}, {"codec_type": "audio"}], "format": {"duration": "251"}}
+        wide = {"streams": [{"codec_type": "video", "width": 1920, "height": 1080}, {"codec_type": "audio"}], "format": {"duration": "225"}}
         self.assertEqual(film.faults(wide, "mean_volume: -16.0 dB", story["seconds"], story["size"]), [])
         self.assertTrue(film.faults(wide, "mean_volume: -16.0 dB", story["seconds"]))
 
