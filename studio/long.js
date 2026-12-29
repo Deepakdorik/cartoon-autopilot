@@ -41,7 +41,7 @@ export class Long {
     this.hemi = new THREE.HemisphereLight(); this.key = new THREE.DirectionalLight(); this.rim = new THREE.DirectionalLight(0xffe0a8, 2.2); s.add(this.hemi, this.key, this.key.target, this.rim, this.rim.target);
     this.key.castShadow = true; this.key.shadow.mapSize.set(2048, 2048); this.key.shadow.bias = -.0005; this.key.shadow.normalBias = .02; Object.assign(this.key.shadow.camera, { left: -6.5, right: 6.5, top: 6, bottom: -6, near: .1, far: 28 });
     this.worlds = Object.fromEntries(plot.worlds.map(name => { const g = group(s), M = makeMeadow(g, name); M.pond.position.set(0, 0, .1); M.pond.scale.set(1.9, 1, 1.7); M.burrows.scale.set(1.5, 1, 1.5); M.blanket.scale.set(1.75, 1, 1.55); const rich = plant(M, g, name); g.traverse(o => { if (o.isMesh && o.geometry.type === 'CircleGeometry' && o.material.fog === false) o.visible = false; }); sunny(g, M.look.sun); return [name, { g, M, rich }]; }));
-    this.cast = Object.fromEntries(Object.entries(plot.cast).map(([name, kind]) => { const b = makeBeast(kind); s.add(b.root); return [name, dress(b)]; })); this.bits = makeBits(s); this.foods = {}; this.halves = {}; this.things = {};
+    this.cast = Object.fromEntries(Object.entries(plot.cast).map(([name, kind]) => { const b = makeBeast(kind); s.add(b.root); return [name, dress(b)]; })); this.bits = makeBits(s); this.extra = plot.things || {}; this.foods = {}; this.halves = {}; this.things = {};
     { const m = own(this.cast.elephant.Z.skin); this.tube = mesh(new THREE.BufferGeometry(), m, s); this.tube.frustumCulled = false; this.fist = mesh(new THREE.SphereGeometry(.078, 22, 16), m, s); this.coat = fuzz(this.tube, m.color.getHex(), 1.18); fuzz(this.fist, m.color.getHex(), 1.18); }
 
     // the time line
@@ -52,7 +52,7 @@ export class Long {
 
   M(name) { return this.worlds[name].M; }
 
-  thing(name, i = 0) { const k = name + i; if (!this.things[k]) { this.things[k] = THINGS[name](); if (name === 'bush' || name === 'pine') leafy(this.things[k]); this.scene.add(this.things[k]); } this.things[k].visible = true; return this.things[k]; }
+  thing(name, i = 0) { const k = name + i; if (!this.things[k]) { this.things[k] = (THINGS[name] || this.extra[name])(); if (name === 'bush' || name === 'pine') leafy(this.things[k]); this.scene.add(this.things[k]); } this.things[k].visible = true; return this.things[k]; }
 
   put(o) { // one piece of food: { k: 'donut', at | hold: 'pig' | over: 'hamster', rot, s, turn, rx, sq }
     const n = this.used[o.k] = (this.used[o.k] ?? -1) + 1, list = this.foods[o.k] ||= []; if (!list[n]) { list[n] = makeFood(o.k); this.scene.add(list[n]); } const m = list[n], s = SIZE * (o.s ?? 1), q = o.sq || 1; if (s < .01) return; let p = o.at;
@@ -68,7 +68,7 @@ export class Long {
     const lk = V(c.look); this.key.target.position.copy(lk); this.key.position.copy(lk).add(V([4.6, 9.2, 6.2])); this.rim.target.position.copy(lk); this.rim.position.copy(lk).add(V([-4, 3, -5]));
 
     // the place
-    M.set(o.set || 'open'); this.worlds[o.w].rich.clear(o.set); M.bend(o.bend || 0, o.wob || 0); M.tree.visible = o.tree !== false; if (o.tree) M.tree.position.set(o.tree[0], 0, o.tree[1]); M.tree.updateMatrixWorld(true); M.apples.forEach((a, i) => { a.visible = o.apples !== false; a.position.copy(M.crownAt(...a.userData.home)).sub(M.tree.position); a.rotation.z = i; });
+    M.set(o.set || 'open'); this.worlds[o.w].rich.clear(o.clear || o.set); M.bend(o.bend || 0, o.wob || 0); M.tree.visible = o.tree !== false; if (o.tree) M.tree.position.set(o.tree[0], 0, o.tree[1]); M.tree.updateMatrixWorld(true); M.apples.forEach((a, i) => { a.visible = o.apples !== false; a.position.copy(M.crownAt(...a.userData.home)).sub(M.tree.position); a.rotation.z = i; });
     M.saw.visible = o.saw !== undefined; M.saw.position.set(0, 0, .9); M.plank.rotation.z = o.saw || 0; M.melon.visible = M.sprout.visible = M.jet.visible = false;
     M.feather.visible = !!o.feather; if (o.feather) { M.feather.position.set(...o.feather.slice(0, 3)); M.feather.rotation.z = o.feather[3]; M.feather.scale.setScalar(1.9); }
     if (o.set === 'pond') { M.ripple(t, o.level ?? 1); const P = o.pads || []; M.pads.forEach((m, i) => { const p = P[i]; m.visible = !!p; if (p) { m.scale.setScalar(p[3] || 1.35); m.position.set(p[0], p[1] + (p[4] ? 0 : sin(t * 2.4 + i * 1.7) * .006), p[2]); m.rotation.set(p[4] || 0, i * 2 + .6, 0); } }); }
@@ -77,7 +77,7 @@ export class Long {
     for (const b of Object.values(this.cast)) b.hide(); for (const [name, pose] of Object.entries(o.cast || {})) { const v = on(pose); if (v) this.cast[name].set({ ...v, time: t }); }
     this.used = {}; for (const list of Object.values(this.foods)) for (const m of list) m.visible = false; for (const f of on(o.food) || []) if (f) this.put(f);
     for (const h of Object.values(this.halves)) h.visible = false; for (const h of on(o.halves) || []) this.half(h);
-    for (const m of Object.values(this.things)) m.visible = false; for (const [name, list] of Object.entries(on(o.things) || {})) (Array.isArray(list) ? list : [list]).forEach((p, i) => { if (!p) return; const m = this.thing(name, i), k = p.s ?? 1; m.position.set(...p.at); m.rotation.set(0, p.turn || 0, p.rot || 0); if (Array.isArray(k)) m.scale.set(...k); else m.scale.setScalar(k); if (name === 'shade') { m.rotation.set(-PI / 2, 0, 0); m.material.opacity = p.a ?? .4; } if (name === 'pine') m.userData.caps.visible = p.snow !== false; if (name === 'bush') { m.userData.eyes.visible = (p.eyes || 0) > .02; m.userData.eyes.scale.set(1, max(.02, p.eyes || 0), 1); m.userData.eyes.position.y = .42 * (1 - max(.02, p.eyes || 0)); } });
+    for (const m of Object.values(this.things)) m.visible = false; for (const [name, list] of Object.entries(on(o.things) || {})) (Array.isArray(list) ? list : [list]).forEach((p, i) => { if (!p) return; const m = this.thing(name, i), k = p.s ?? 1; m.userData.pose?.(p); m.position.set(...p.at); m.rotation.set(0, p.turn || 0, p.rot || 0); if (Array.isArray(k)) m.scale.set(...k); else m.scale.setScalar(k); if (name === 'shade') { m.rotation.set(-PI / 2, 0, 0); m.material.opacity = p.a ?? .4; } if (name === 'pine') m.userData.caps.visible = p.snow !== false; if (name === 'bush') { m.userData.eyes.visible = (p.eyes || 0) > .02; m.userData.eyes.scale.set(1, max(.02, p.eyes || 0), 1); m.userData.eyes.position.y = .42 * (1 - max(.02, p.eyes || 0)); } });
     this.tube.visible = this.fist.visible = !!o.tube; if (o.tube) { const pts = on(o.tube).map(V), curve = new THREE.CatmullRomCurve3(pts); this.tube.geometry.dispose(); this.tube.geometry = this.coat.geometry = new THREE.TubeGeometry(curve, 30, .066, 14); this.fist.position.copy(pts.at(-1)); }
 
     M.tick(t); const air = { snow: [16, 'puff', .034, 0xffffff], leaf: [7, 'bit', .05, T.leaf], glow: [9, 'puff', .022, 0xfff2a0], star: [6, 'star', .035, [0xffffff, 0xffe14d]] }[T.air], mid = c.look;
@@ -99,7 +99,7 @@ export class Long {
     if (o.lines) { g.save(); g.translate(W * .5, H * .5); for (let i = 0; i < 46; i++) { const a = i / 46 * PI * 2 + R(i, floor(t * 24)) * .1, r = 760 + R(i, floor(t * 24) + 9) * 240, w = .006 + R(i, 4) * .012; g.globalAlpha = .6 * o.lines; g.fillStyle = '#fff'; g.beginPath(); g.moveTo(cos(a) * r, sin(a) * r); g.lineTo(cos(a - w) * 1500, sin(a - w) * 1500); g.lineTo(cos(a + w) * 1500, sin(a + w) * 1500); g.fill(); } g.restore(); }
     if (o.iris) { const [x, y] = this.spot(on3(o.iris.at)), r = o.iris.r; g.save(); g.fillStyle = '#3b2f78'; g.beginPath(); g.rect(0, 0, W, H); g.moveTo(x + max(0, r), y); g.arc(x, y, max(0, r), 0, PI * 2); g.fill('evenodd'); g.lineWidth = 16; g.strokeStyle = '#ffd21f'; if (r > 6 && r < 1500) { g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); } g.restore(); }
     if (o.title) { const { lines, k } = o.title; lines.forEach(([s, y, size, fill], i) => { [...s].reduce((x, ch, j) => { g.font = `800 ${size}px ${F}`; const w = g.measureText(ch).width, a = clamp((k - i * .3 - j * .05) / .28), z = pop(a), out = 1 - ease((k - o.title.out) / .25); if (a > 0 && out > 0) { g.save(); g.translate(x + w / 2, y + sin(t * 4 + j * .6) * 7); g.scale(z * out, z * out); write(ch, size, fill); g.restore(); } return x + w; }, W / 2 - (g.font = `800 ${size}px ${F}`, g.measureText(s).width) / 2); }); }
-    this.words.forEach(([t0, , s, fill, size, x, y], i) => { const q = t - t0 - .02, life = .95; if (q < 0 || q > life) return; const k = pop(q / .18) * (1 - ease((q - life + .14) / .14)); if (k <= .02) return; g.save(); g.translate(x, y); g.rotate(i % 2 ? .05 : -.06); g.scale(k, k); write(s, size, fill); g.restore(); });
+    this.words.forEach(([t0, , s, fill, size, x, y, life = .95], i) => { const q = t - t0 - .02; if (q < 0 || q > life) return; const k = pop(q / .18) * (1 - ease((q - life + .14) / .14)); if (k <= .02) return; g.save(); g.translate(x, y); g.rotate(i % 2 ? .05 : -.06); g.scale(k, k); write(s, size, fill); g.restore(); });
   }
 }
 const on3 = p => p.toArray ? p.toArray() : p;

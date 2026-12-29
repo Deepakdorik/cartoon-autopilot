@@ -69,6 +69,27 @@ class KidsTest(unittest.TestCase):
         self.assertEqual(film.faults(wide, "mean_volume: -16.0 dB", story["seconds"], story["size"]), [])
         self.assertTrue(film.faults(wide, "mean_volume: -16.0 dB", story["seconds"]))
 
+    def test_the_song_fits_together(self):
+        from autopilot import film
+
+        story = film.sample("box-song")
+        scenes, song, sound, silly, plots, stage = ((STUDIO / name).read_text(encoding="utf-8") for name in (
+            "dance-scenes.js", "dance-sound.js", "munchy-sound.js", "orchestra.js", "long-scenes.js", "long.js"))
+        cues = set(re.findall(r"\[[\d.]+, '(\w+)'[,\]](?! \d+, \.)", scenes.split("// ============================== the bars")[1])) - {"word"}
+        self.assertGreater(len(cues), 12)
+        singers = song.split("const SINGER = {")[1].split("\n")[0]
+        noises = singers + song.split("const MORE = {")[1] + silly.split("const SILLY")[1] + sound.split("const NOISE = {")[1]
+        for name in cues:
+            self.assertRegex(noises, rf"\b{name}(:|,)", name)
+        self.assertEqual(sorted(int(n) for n in re.findall(r"^  bar\((\d+),", scenes, re.M)), list(range(15)))  # one shot for every bar
+        words = set(re.findall(r"\[[\d.]+, '(\w+)', \d+, \.\d+\]", scenes)) | set(re.findall(r"word: '(\w+)'", scenes))
+        for word in words:
+            self.assertRegex(song.split("const WORD = {")[1].split("\n")[0], rf"\b{word}: ")
+        self.assertIn(f"  {story['long']}: DANCE,", plots)
+        self.assertIn("this.extra", stage)
+        self.assertTrue(story["seconds"][0] <= 30 <= story["seconds"][1])
+        self.assertEqual(qc.upload_faults(kids.build_body(story)["snippet"])[0], [])
+
     def test_no_two_episodes_tell_the_same_story(self):
         plots = [tuple(entry["scenes"]) for entry in self.season]
         self.assertEqual(len(plots), len(set(plots)))

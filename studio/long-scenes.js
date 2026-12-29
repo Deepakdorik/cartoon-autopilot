@@ -3,6 +3,7 @@
 // C.cast holds the animals after they have been posed, so food and little bits may ask where a mouth or a hand is.
 import { lerp, ease, pop, clamp } from './people.js';
 import { V, R, mix, seg, lens, go, wob, burst, stream, halo } from './tools.js';
+import { DANCE } from './dance-scenes.js';
 import { sit, run, cheer, kick, cheeks, splash, STARS, WATER, PARTY } from './munchy-scenes.js';
 
 const { sin, cos, PI, abs, max, min, floor } = Math, RIGHT = PI / 2, LEFT = -PI / 2, SNOW = 0xffffff, SOIL = 0x9a6238;
@@ -362,6 +363,7 @@ const pace = (q, spans) => { const S = spans.map(([a, b, v = 1]) => [a, min(b, q
 const tempo = (list, how) => Object.entries(how).map(([name, v]) => { const q = list.find(s => s.name === name); return pace(q, Array.isArray(v) ? v : [[0, q.d, v]]); });
 
 export const STORIES = {
+  dance: DANCE,
   hamster: {
     worlds: ['meadow', 'candy', 'snow', 'autumn', 'sunset'],
     cast: { hamster: 'hamster', elephant: 'elephant', bear: 'bear', pig: 'pig', chick1: 'chick', chick2: 'chick', chick3: 'chick' }, voices: { pig: 'oink' },

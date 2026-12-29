@@ -30,6 +30,7 @@ async function piece(show, part, plot) {
 }
 
 export async function score(show) {
+  if (show.story.long === 'dance') return (await import('./dance-sound.js')).score(show); // a song is made in one piece
   const plot = STORIES[show.story.long], n = Math.round(show.end * RATE), all = new AudioBuffer({ numberOfChannels: 2, length: n, sampleRate: RATE });
   for (const part of show.parts) { const b = await piece(show, part, plot), at = floor(part.from * RATE); for (let c = 0; c < 2; c++) { const to = all.getChannelData(c), from = b.getChannelData(c), m = min(from.length, n - at); for (let i = 0; i < m; i++) to[at + i] += from[i]; } }
   void max; return level(all);
