@@ -82,7 +82,7 @@ jobs:
           if [ "$LIVE" = "true" ]; then
             python -m autopilot.kids write work
           else
-            python -m autopilot.kids write work --trial
+            python -m autopilot.kids write work --trial --sample hungry-hamster
           fi
 
       - name: Save the daily numbers
@@ -107,10 +107,10 @@ jobs:
     needs: write
     if: needs.write.outputs.open == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 230
     strategy:
       matrix:
-        part: [sound, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        part: [sound, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -133,7 +133,7 @@ jobs:
           if [ "$PART" = "sound" ]; then
             python3 -m autopilot.film sound work parts
           else
-            python3 -m autopilot.film draw work "$PART" 12 parts
+            python3 -m autopilot.film draw work "$PART" 18 parts
           fi
 
       - uses: actions/upload-artifact@v4
@@ -201,10 +201,11 @@ jobs:
         run: |
           mkdir -p preview
           video=$(ls output/munchy-*.mp4 | head -n 1)
-          cp "$video" preview/trial.mp4
+          split -b 90M -d "$video" preview/trial.mp4.  # GitHub takes files of up to 100 MB
+          ffmpeg -y -loglevel error -i "$video" -vf scale=1280:-2 -c:v libx264 -preset slow -crf 22 -maxrate 2600k -bufsize 5200k -c:a aac -b:a 160k -movflags +faststart preview/trial-small.mp4
           cp "${video%.mp4}.json" preview/trial.json
           cp "${video%.mp4}-thumb.jpg" preview/trial-thumb.jpg
-          ffmpeg -y -loglevel error -i "$video" -vf "fps=2,scale=216:-1,tile=10x6" -frames:v 1 -q:v 3 preview/trial-sheet.jpg
+          ffmpeg -y -loglevel error -i "$video" -vf "fps=1/2,scale=400:-1,tile=4x8" -q:v 3 preview/trial-sheet-%d.jpg
           git config user.name "cartoon-autopilot"
           git config user.email "cartoon-autopilot@users.noreply.github.com"
           git checkout --orphan kids-preview

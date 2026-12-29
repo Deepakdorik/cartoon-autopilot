@@ -12,23 +12,21 @@ const TUNES = [
   [[84, 0, 0, 79, 81, 0, 79, 0, 76, 0, 77, 79, 0, 0, 72, 0, 74, 0, 0, 77, 76, 0, 74, 0, 79, 77, 76, 74, 72, 0, 84, 0], [48, 55, 52, 55, 53, 57, 55, 52, 50, 57, 53, 57, 55, 50, 48, 43]],
 ];
 
-export async function mix(show) {
-  const { story, end, cues, parts } = show, seed = story.seed || 0, ac = new OfflineAudioContext(2, Math.round(end * RATE), RATE), B = band(ac, end, []), { fx, room, tone, hiss, pizz, tuba, bell, boom, tick, beats, whoosh, popS, clunk, step, music } = B, { say, wobble, glide, throat } = voices(ac, end, fx);
+export function toybox(ac, end, seed, who) {
+  const B = band(ac, end, []), { fx, room, tone, hiss, pizz, tuba, bell, boom, tick, beats, whoosh, popS, clunk, step, music } = B, { say, wobble, glide, throat } = voices(ac, end, fx);
   const wet = ac.createGain(); wet.gain.value = .4; fx.connect(wet); wet.connect(room); music.gain.value = 1.35; fx.gain.value = .6;
-  const who = { big: ZOO[story.big].voice, small: ZOO[story.small].voice }, [LEAD, BASS] = TUNES[seed % TUNES.length], key = [0, 2, -2, 3, 5][Math.floor(seed / 4) % 5];
+  const [LEAD, BASS] = TUNES[seed % TUNES.length], key = [0, 2, -2, 3, 5][Math.floor(seed / 4) % 5];
 
   // ---------- music: the same tune all day, dressed for each part of the story ----------
   const tune = (a, b, st, { up = 0, soft = 1, drums = 1, from = 0 } = {}) => beats(a, b, st, (t, n) => { const i = n + from, m = LEAD[i % 32]; if (m) { pizz(t, m + key + up, .19 * soft); if (drums > 1) bell(t, m + 12 + key + up, .05); } if (i % 2 === 0) tuba(t, BASS[(i >> 1) % 16] + key + up, .2 * soft); if (drums) { if (i % 4 === 0) boom(t, .38); if (i % 4 === 2) hiss(t, .09, .06, { from: 1800, to: 1400, dest: music }); tick(t, i % 2 ? .03 : .05); } });
-  const quiet = ['sneeze', 'cork', 'gush', 'success', 'grow'], hush = cues.filter(q => quiet.includes(q[1])).map(q => q[0]);
-  parts.forEach((p, i) => { const a = p.from + (i ? .04 : 0), b = p.to - .05, H = hush.find(t => t > a + .6 && t < b); switch (p.mood) {
+  const play = (p, a, b, H) => { switch (p.mood) {
     case 'play': tune(a, H ? H - .1 : b, .15, { from: p.name === 'again' ? 26 : 0 }); if (H) tune(H + .6, b, .15, { up: 2 }); break;
     case 'sneak': beats(a, H ? H - .1 : b, .2, (t, k) => { pizz(t, [60, 63, 67, 63, 60, 63, 68, 67][k % 8] + key + 12, .17); if (k % 2 === 0) tuba(t, [48, 43][(k >> 1) % 2] + key, .15); tick(t, .04); }); if (H) beats(H + .6, b, .14, (t, k) => pizz(t, [79, 76, 72, 67][k % 4] + key, .16)); break;
     case 'fall': beats(a + .9, b, .28, (t, k) => pizz(t, [67, 66, 65, 64][k % 4] + key, .2)); break;
     case 'build': beats(a, a + (b - a) * .55, .11, (t, k) => { pizz(t, 60 + key + Math.min(24, k), .1 + Math.min(.1, k * .006)); if (k % 4 === 0) boom(t, .25); }); beats(a + (b - a) * .6, b, .16, (t, k) => pizz(t, [72, 76, 74, 71][k % 4] + key, .16)); break;
     case 'team': tune(a + .3, H ? H - .05 : b, .14, { up: 5 }); if (H) tune(H + .5, b, .14, { up: 5, drums: 2 }); break;
     case 'soft': beats(a, b, .18, (t, k) => { pizz(t, [72, 76, 79, 84, 81, 79, 76, 74][k % 8] + key, .14); if (k % 4 === 0) tuba(t, [48, 45, 53, 55][(k >> 2) % 4] + key, .18); if (k % 8 === 4) bell(t, 84 + key, .07); }); break;
-    case 'party': tune(H ? H + .5 : a, b, .14, { drums: 2, up: p.name === 'whack' ? 2 : 0 }); break; } });
-  parts.slice(2, 6).forEach(p => whoosh(Math.max(0, p.from - .05), .16)); whoosh(show.again - .05, .2);
+    case 'party': tune(H ? H + .5 : a, b, .14, { drums: 2, up: p.name === 'whack' ? 2 : 0 }); break; } };
 
   // ---------- noises ----------
   const crunch = (t, v = .4) => { for (let i = 0; i < 8; i++) hiss(t + i * .016 + random() * .008, v * (1 - i * .08) * (.6 + random() * .5), .022, { from: 2000 + random() * 2600, to: 1400, q: 1.6 }); }, water = (t, v, d, f = 1500) => { hiss(t, v, d, { from: f * 1.6, to: f * .5, q: .5, a: .01 }); for (let i = 0; i < 6 * d + 3; i++) { const a = t + .05 + random() * d; glide(a, a + .07, 500 + random() * 500, { to: 1000 + random() * 900, v: .07 }); } };
@@ -46,6 +44,14 @@ export async function mix(show) {
     ding: t => { bell(t, 84 + key, .2); bell(t + .1, 88 + key, .2); }, running: (t, d) => beats(t, t + d, .11, a => { step(a, .35); boom(a, .25, 90); }), paddle: (t, d) => beats(t, t + d, .45, a => water(a, .22, .22, 1700)), success: t => { [72, 76, 79, 84, 88, 91].forEach((n, i) => bell(t + i * .06, n + key, .15)); popS(t, 700); }, tada: t => { [[0, 72], [0, 76], [.13, 76], [.13, 79], [.26, 79], [.26, 84], [.26, 88]].forEach(([d, n]) => { pizz(t + d, n + key, .2); bell(t + d, n + key, .1); }); },
     snap: t => { crunch(t, .8); clunk(t, .5, 700); popS(t + .05, 800); }, bite: t => { crunch(t, 1.1); crunch(t + .03, .8); beats(t + .3, t + .9, .3, a => crunch(a, .25)); }, sprout: t => { popS(t, 380); glide(t, t + .3, 400, { to: 1300, v: .12 }); [79, 84, 88].forEach((n, i) => bell(t + i * .08, n + key, .16)); }, grow: (t, d) => { glide(t, t + d, 150, { to: 900, v: .2, type: 'triangle' }); boom(t, 1, 110); wobble(t + d * .6, .6, 190, { rate: 13, v: .35 }); }, thunder: t => { boom(t, .8, 80); hiss(t, .25, .5, { from: 300, to: 150, q: .7 }); },
   };
+  return { ...B, NOISE, tune, play, key, say, glide, throat, wobble };
+}
+
+export async function mix(show) {
+  const { story, end, cues, parts } = show, ac = new OfflineAudioContext(2, Math.round(end * RATE), RATE), { NOISE, play, whoosh } = toybox(ac, end, story.seed || 0, { big: ZOO[story.big].voice, small: ZOO[story.small].voice });
+  const quiet = ['sneeze', 'cork', 'gush', 'success', 'grow'], hush = cues.filter(q => quiet.includes(q[1])).map(q => q[0]);
+  parts.forEach((p, i) => { const a = p.from + (i ? .04 : 0), b = p.to - .05; play(p, a, b, hush.find(t => t > a + .6 && t < b)); });
+  parts.slice(2, 6).forEach(p => whoosh(Math.max(0, p.from - .05), .16)); whoosh(show.again - .05, .2);
   for (const [t, name, ...more] of cues) { if (!NOISE[name]) throw new Error(`no such sound: ${name}`); if (t < end - .1) NOISE[name](t, ...more); }
   return level(await ac.startRendering());
 }

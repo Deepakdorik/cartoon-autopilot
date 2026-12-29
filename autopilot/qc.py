@@ -33,6 +33,9 @@ plain sky blue that opens to the next scene, stretched arms, an animal upside
 down in a hole, floating on its back in the pond, blown up like a balloon or flying, spiral eyes, and food as big as a house. There
 is no text except one big sound word now and then: judge only that, and give clear_text 10 when there is none. Do report
 anything that is not suitable for small children as broken.""")}
+KINDS["kids-long"] = ("wordless 3D animal cartoon of four minutes for small children, made for the wide screen", KINDS["kids"][1] + """
+Also on purpose: a hamster and at the end a chick with enormous round cheeks full of food, a walking bush with eyes, animals
+rolling inside a giant snowball, a trunk that comes out of another hole, and a purple picture with a round hole at the end.""")
 
 
 def _ffmpeg(*arguments: str) -> str:

@@ -16,6 +16,7 @@ export function voices(ac, end, fx) {
     trumpet: (t, d, k, o) => { throat(t, d, 300 * k, { to: 470 * k, bend: 1.5, mouth: [520, 1150, 2500], wide: 3, breath: .12, a: .03, shake: 26, deep: .28, ...o }); },
     squeak: (t, d, k, o) => throat(t, d, 880 * k, { to: 1080 * k, bend: 1.25, mouth: [1100, 2300, 3700], wide: 3, breath: .05, type: 'triangle', a: .012, ...o, v: (o?.v || .5) * 1.5 }),
     roar: (t, d, k, o) => throat(t, d, 135 * k, { to: 120 * k, bend: 1.3, mouth: [430, 900, 2100], wide: 3, breath: .3, rough: 31, deep: .45, a: .04, ...o }),
+    oink: (t, d, k, o) => throat(t, d, 235 * k, { to: 200 * k, bend: 1.4, mouth: [520, 1500, 2500], wide: 4, breath: .25, rough: 38, deep: .6, a: .02, ...o }),
     croak: (t, d, k, o) => throat(t, d, 170 * k, { to: 210 * k, mouth: [600, 1300, 2600], rough: 46, deep: .85, wide: 4, ...o }),
     peep: (t, d, k, o) => throat(t, d, 1500 * k, { to: 1900 * k, bend: 1.2, mouth: [1900, 3000, 4200], wide: 2, breath: .03, type: 'triangle', a: .01, ...o, v: (o?.v || .5) * 1.4 }),
   };

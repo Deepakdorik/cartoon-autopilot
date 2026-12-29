@@ -193,6 +193,8 @@ def viral_hashtags(youtube) -> list[str]:
 
 
 def build_body(story: dict, publish_at: datetime | None = None) -> dict:
+    if story.get("long"):
+        return long_body(story)
     names = f"{story['big']} and {story['small']}"
     hashtags = list(dict.fromkeys([*HASHTAGS[:2], *story.get("viral_hashtags", [])[:4], *HASHTAGS[2:],
                                    f"#{story['big'].title()}", f"#{story['small'].title()}"]))[:10]
@@ -217,6 +219,22 @@ def build_body(story: dict, publish_at: datetime | None = None) -> dict:
     return body
 
 
+def long_body(story: dict) -> dict:
+    """The words of a long episode: a wide video, so no #Shorts."""
+    return {
+        "snippet": {
+            "title": f"{story['title']}{SERIES} for Kids"[:100],
+            "description": (f"{story['description']}\n\nNo words, so children everywhere can enjoy it. 🌍\n\n"
+                            "#MunchyMeadow #FunnyAnimals #CartoonForKids\n\n"
+                            "Original characters, story, sounds and 3D animation, made with a computer."),
+            "tags": ["funny animal cartoon", "cartoon for kids", "hamster cartoon", "elephant cartoon", "3d animation for kids",
+                     "no dialogue cartoon", "wordless cartoon", "animated short film for kids", "funny hamster",
+                     "sharing story for kids", "caring and sharing", "munchy meadow"],
+            "categoryId": "1", "defaultLanguage": "en"},
+        "status": {"privacyStatus": config.PRIVACY_STATUS, "selfDeclaredMadeForKids": True, "containsSyntheticMedia": False,
+                   "embeddable": True}}
+
+
 # ---------- the jobs ----------
 def _connect():
     from . import youtube as youtube_api
@@ -238,7 +256,15 @@ def track(youtube, entries: list[dict], moment: datetime) -> None:
             print(f"  {entry['date']}  {entry['views']:>8} views  {entry['title']}")
 
 
-def write(work: Path, trial: bool) -> None:
+def write(work: Path, trial: bool, sample: str = "") -> None:
+    if sample:  # a long episode saved in studio/samples, only to look at
+        from . import film
+
+        if not trial:
+            raise ValueError("A saved sample can only be made as a trial")
+        work.mkdir(parents=True, exist_ok=True)
+        (work / "daily.json").write_text(json.dumps(film.sample(sample), ensure_ascii=False, indent=2), encoding="utf-8")
+        return
     entries, moment = history.load(STATE), history.now()
     slot = next_slot(entries, moment)
     if trial:
@@ -264,6 +290,8 @@ def post(work: Path, parts: Path, upload: bool) -> None:
     video = config.OUTPUT_DIR / f"munchy-{history.now():%Y%m%d-%H%M}.mp4"
     thumb = video.with_name(video.stem + "-thumb.jpg")
     story = film.finish(work, parts, video, thumb)
+    if story.get("long") and upload:
+        raise RuntimeError("A long episode is only uploaded after the user has seen it")
     qc.words(build_body(story)["snippet"])
     if not upload:
         return
@@ -289,13 +317,14 @@ def main(argv=None) -> int:
     parser.add_argument("work", type=Path, nargs="?")
     parser.add_argument("parts", type=Path, nargs="?")
     parser.add_argument("--trial", action="store_true")
+    parser.add_argument("--sample", default="")
     parser.add_argument("--upload", action="store_true")
     args = parser.parse_args(argv)
     if args.step == "slot":
         slot = next_slot(history.load(STATE), history.now())
         print(slot[0] if slot else "")
     elif args.step == "write":
-        write(args.work, args.trial)
+        write(args.work, args.trial, args.sample)
     else:
         post(args.work, args.parts, args.upload)
     return 0

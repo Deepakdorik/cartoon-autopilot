@@ -159,4 +159,4 @@ export const BONUS = {
 
 // which story each kind of loss leads to
 export const PLOTS = { tree: { tries: ['blow', 'stomp', 'tower', 'bend'], team: ['seesaw', 'toss'] }, pond: { tries: ['lean', 'hop', 'drink'], team: ['boat'] }, burrow: { tries: ['stuck', 'whack', 'arm'], team: ['fountain'] } };
-export { V };
+export { V, sit, run, cheer, kick, cheeks, splash, STARS, WATER, PARTY };

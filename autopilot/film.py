@@ -33,6 +33,7 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
          ".json": "application/json; charset=utf-8", ".wav": "audio/wav"}
 CHROMES = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser")
 STUCK_AFTER = 300  # seconds without a new picture before the browser is started again
+SHORT = (config.WIDTH, config.HEIGHT)  # a story may name its own "size": a long episode is made for the wide screen
 FIRST_AFTER = 900  # the first picture takes longest: a slow computer needs minutes to build the rooms (28 Dec 2026)
 
 
@@ -162,6 +163,11 @@ def _twice(job) -> None:
         job()
 
 
+def is_long(work: Path) -> bool:
+    story = work / "daily.json"
+    return story.is_file() and bool(json.loads(story.read_text(encoding="utf-8")).get("long"))
+
+
 def draw(work: Path, part: int, of: int, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
 
@@ -169,7 +175,7 @@ def draw(work: Path, part: int, of: int, out: Path) -> None:
         video, started = out / f"part-{part:02d}.mp4", time.monotonic()
         desk = Desk(work, out, video)
         try:
-            play(f"job=frames&part={part}&of={of}", desk, longest=50 * 60)
+            play(f"job=frames&part={part}&of={of}", desk, longest=110 * 60 if is_long(work) else 50 * 60)
         finally:
             desk.close()
         seconds = time.monotonic() - started
@@ -185,7 +191,7 @@ def sound(work: Path, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     def job():
-        play("job=sound", Desk(work, out, None), longest=15 * 60)
+        play("job=sound", Desk(work, out, None), longest=40 * 60 if is_long(work) else 15 * 60)
         if not (out / "sound.wav").is_file():
             raise RuntimeError("No sound was made")
 
@@ -226,11 +232,11 @@ def join(parts: Path, video: Path) -> None:
          "-ar", "48000", "-shortest", "-movflags", "+faststart", str(video))
 
 
-def faults(probe: dict, log: str, limits=config.SOCIETY_SECONDS) -> list[str]:
+def faults(probe: dict, log: str, limits=config.SOCIETY_SECONDS, size=SHORT) -> list[str]:
     """What is wrong with a finished video, from ffprobe's numbers and ffmpeg's black, silence and loudness filters."""
     streams = {stream["codec_type"]: stream for stream in probe["streams"]}
     picture, issues = streams.get("video", {}), []
-    if "audio" not in streams or (picture.get("width"), picture.get("height")) != (config.WIDTH, config.HEIGHT):
+    if "audio" not in streams or (picture.get("width"), picture.get("height")) != tuple(size):
         issues.append(f"wrong size or no sound: {picture.get('width')}x{picture.get('height')}")
     seconds = float(probe["format"]["duration"])
     if not limits[0] <= seconds <= limits[1]:
@@ -251,23 +257,23 @@ def faults(probe: dict, log: str, limits=config.SOCIETY_SECONDS) -> list[str]:
     return issues
 
 
-def good_cover(path: Path) -> bool:
-    """A real picture in the format of a Short, small enough for YouTube (2 MB)."""
+def good_cover(path: Path, size=SHORT) -> bool:
+    """A real picture in the format of the video, small enough for YouTube (2 MB)."""
     from PIL import Image
 
     try:
         with Image.open(path) as image:
             image.load()
-            return image.format == "JPEG" and image.size == (config.WIDTH, config.HEIGHT) and path.stat().st_size < 2_000_000
+            return image.format == "JPEG" and image.size == tuple(size) and path.stat().st_size < 2_000_000
     except OSError:
         return False
 
 
-def check(video: Path, limits=config.SOCIETY_SECONDS) -> float:
+def check(video: Path, limits=config.SOCIETY_SECONDS, size=SHORT) -> float:
     probe = json.loads(_run("ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(video)))
     log = _run("ffmpeg", "-hide_banner", "-nostats", "-i", str(video), "-vf", "blackdetect=d=0.2:pix_th=0.06,freezedetect=n=-60dB:d=2.5", "-af",
                "silencedetect=n=-45dB:d=1,volumedetect", "-f", "null", "-")
-    issues = faults(probe, log, limits)
+    issues = faults(probe, log, limits, size)
     if issues:
         raise RuntimeError("The finished video failed its checks: " + "; ".join(issues))
     return float(probe["format"]["duration"])
@@ -317,12 +323,13 @@ def finish(work: Path, parts: Path, video: Path, thumb: Path) -> dict:
 
     story = json.loads((work / "daily.json").read_text(encoding="utf-8"))
     join(parts, video)
-    seconds = check(video, story.get("seconds", config.SOCIETY_SECONDS))
+    size = story.get("size", SHORT)
+    seconds = check(video, story.get("seconds", config.SOCIETY_SECONDS), size)
     _run("ffmpeg", "-y", "-loglevel", "error", "-ss", str(story.get("thumb", 1.4)), "-i", str(video), "-frames:v", "1", "-q:v", "3", str(thumb))
     saved = video.with_suffix(".json")
     saved.write_text(json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8")
     drawn = parts / "cover.jpg"
-    drawn = drawn if good_cover(drawn) else None
+    drawn = drawn if good_cover(drawn, size) else None
     story["qc"] = qc.review(video, story, seconds, drawn)
     if drawn and story["qc"].get("pictures", {}).get("cover_fits", True):
         shutil.copyfile(drawn, thumb)
@@ -348,8 +355,9 @@ def approved(folder: Path, name: str) -> None:
     description and the tags of its saved story."""
     story = {**json.loads((folder / "trial.json").read_text(encoding="utf-8")), **sample(name)}
     video, thumb = folder / "trial.mp4", folder / "trial-thumb.jpg"
-    check(video, story.get("seconds", config.SOCIETY_SECONDS))
-    if not good_cover(thumb):
+    size = story.get("size", SHORT)
+    check(video, story.get("seconds", config.SOCIETY_SECONDS), size)
+    if not good_cover(thumb, size):
         raise RuntimeError("The thumbnail is missing or broken")
     send(story, video, thumb, history.now())
 
