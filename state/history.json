@@ -2307,5 +2307,21 @@
       "comments": 0,
       "checked": "2026-12-30T00:35+05:30"
     }
+  },
+  {
+    "date": "2026-12-30",
+    "slot": "noon",
+    "public": "2026-12-30T12:00+05:30",
+    "topic": "Papa is about to read an OTP to cancel a fake parcel, but Dadi stops him just in time and exposes the scam.",
+    "format": "society_danger",
+    "pillar": "society",
+    "sequel_of": "",
+    "title": "Darwaze par OTP scam se Papa bache ya fase? 😱",
+    "video_id": "A5Ns-R_ohuI",
+    "sources": [],
+    "news_url": "",
+    "situation": "otp",
+    "hero": "papa",
+    "smart": "dadi"
   }
 ]
