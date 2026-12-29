@@ -125,7 +125,7 @@ jobs:
           if [ "$LIVE" = "true" ]; then
             python -m autopilot.kids write work
           else
-            python -m autopilot.kids write work --trial --sample box-song
+            python -m autopilot.kids write work --trial --sample bunny-song
           fi
 
       - name: Save the daily numbers

@@ -41,7 +41,7 @@ export class Long {
     this.hemi = new THREE.HemisphereLight(); this.key = new THREE.DirectionalLight(); this.rim = new THREE.DirectionalLight(0xffe0a8, 2.2); s.add(this.hemi, this.key, this.key.target, this.rim, this.rim.target);
     this.key.castShadow = true; this.key.shadow.mapSize.set(2048, 2048); this.key.shadow.bias = -.0005; this.key.shadow.normalBias = .02; Object.assign(this.key.shadow.camera, { left: -6.5, right: 6.5, top: 6, bottom: -6, near: .1, far: 28 });
     this.worlds = Object.fromEntries(plot.worlds.map(name => { const g = group(s), M = makeMeadow(g, name); M.pond.position.set(0, 0, .1); M.pond.scale.set(1.9, 1, 1.7); M.burrows.scale.set(1.5, 1, 1.5); M.blanket.scale.set(1.75, 1, 1.55); const rich = plant(M, g, name); g.traverse(o => { if (o.isMesh && o.geometry.type === 'CircleGeometry' && o.material.fog === false) o.visible = false; }); sunny(g, M.look.sun); return [name, { g, M, rich }]; }));
-    this.cast = Object.fromEntries(Object.entries(plot.cast).map(([name, kind]) => { const b = makeBeast(kind); s.add(b.root); return [name, dress(b)]; })); this.bits = makeBits(s); this.extra = plot.things || {}; this.foods = {}; this.halves = {}; this.things = {};
+    this.cast = Object.fromEntries(Object.entries(plot.cast).map(([name, kind]) => { const b = makeBeast(kind); s.add(b.root); return [name, dress(b)]; })); this.bits = makeBits(s); this.extra = plot.things || {}; this.over = plot.over; this.foods = {}; this.halves = {}; this.things = {};
     { const m = own(this.cast.elephant.Z.skin); this.tube = mesh(new THREE.BufferGeometry(), m, s); this.tube.frustumCulled = false; this.fist = mesh(new THREE.SphereGeometry(.078, 22, 16), m, s); this.coat = fuzz(this.tube, m.color.getHex(), 1.18); fuzz(this.fist, m.color.getHex(), 1.18); }
 
     // the time line
@@ -100,6 +100,7 @@ export class Long {
     if (o.iris) { const [x, y] = this.spot(on3(o.iris.at)), r = o.iris.r; g.save(); g.fillStyle = '#3b2f78'; g.beginPath(); g.rect(0, 0, W, H); g.moveTo(x + max(0, r), y); g.arc(x, y, max(0, r), 0, PI * 2); g.fill('evenodd'); g.lineWidth = 16; g.strokeStyle = '#ffd21f'; if (r > 6 && r < 1500) { g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); } g.restore(); }
     if (o.title) { const { lines, k } = o.title; lines.forEach(([s, y, size, fill], i) => { [...s].reduce((x, ch, j) => { g.font = `800 ${size}px ${F}`; const w = g.measureText(ch).width, a = clamp((k - i * .3 - j * .05) / .28), z = pop(a), out = 1 - ease((k - o.title.out) / .25); if (a > 0 && out > 0) { g.save(); g.translate(x + w / 2, y + sin(t * 4 + j * .6) * 7); g.scale(z * out, z * out); write(ch, size, fill); g.restore(); } return x + w; }, W / 2 - (g.font = `800 ${size}px ${F}`, g.measureText(s).width) / 2); }); }
     this.words.forEach(([t0, , s, fill, size, x, y, life = .95], i) => { const q = t - t0 - .02; if (q < 0 || q > life) return; const k = pop(q / .18) * (1 - ease((q - life + .14) / .14)); if (k <= .02) return; g.save(); g.translate(x, y); g.rotate(i % 2 ? .05 : -.06); g.scale(k, k); write(s, size, fill); g.restore(); });
+    this.over?.(g, t, W);
   }
 }
 const on3 = p => p.toArray ? p.toArray() : p;

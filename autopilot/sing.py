@@ -23,8 +23,8 @@ RATE = config.TTS_SAMPLE_RATE
 STEP = .005  # seconds between two pictures of the voice
 GROUPS = (("hamster", "bear"), ("pig", "elephant"))  # a high and a low voice share one request
 # How each animal sings: whose recording, half tones from the written note, size of the mouth (more = smaller animal), loudness, place
-SINGERS = {"hamster": ("hamster", -12, 1.17, 1.0, -.18), "pig": ("pig", -12, 1.05, .8, .28), "bear": ("bear", -24, .87, .85, .42),
-           "elephant": ("elephant", -24, .95, .8, -.42), "hippo": ("pig", 0, 1.4, .85, 0.0)}
+SINGERS = {"hamster": ("hamster", -12, 1.0, 1.0, -.18), "pig": ("pig", -12, 1.0, .8, .28), "bear": ("bear", -24, .93, .85, .42),
+           "elephant": ("elephant", -24, 1.0, .8, -.42), "hippo": ("pig", 0, 1.22, .85, 0.0)}
 
 
 def load(name: str) -> dict:
@@ -146,6 +146,9 @@ def borders(level: np.ndarray, spec: np.ndarray, voiced: np.ndarray, phrase: lis
     first, last = int(loud[0]), int(loud[-1]) + 1
     while first > 0 and level[first] > .015:
         first -= 1
+    hiss = np.sqrt(np.sum(spec[:, spec.shape[1] // 6:], axis=1))  # the end of "box" and "hop" is only a soft, high noise
+    soft = np.flatnonzero(hiss[last:last + 60] > .02 * hiss.max())
+    last = min(len(level) - 2, last + (int(soft[-1]) + 4 if len(soft) else 0))
     count, size = len(parts), last - first
     letters = np.array([len(re.sub(r"[^a-z]", "", part.lower())) + 2.5 for part in parts], float)
     usual = letters / letters.sum() * size
@@ -188,45 +191,61 @@ class Phrase:
         self.pitch, self.level = pitch, loudness(sound, len(pitch))
         self.marks = borders(self.level, self.spec, pitch > 0, phrase, heard)
         self.middle = float(np.median(pitch[pitch > 0]))
-        self.vowels = []
+        self.vowels, self.closes = [], []
         for start, end in zip(self.marks, self.marks[1:]):  # the vowel begins where the syllable gets loud and has a pitch
             part, tone = self.level[start:end], pitch[start:end] > 0
             top = part.max()
-            ready = np.flatnonzero((part > .5 * top) & tone)
+            ready = np.flatnonzero((part > .33 * top) & tone)
             self.vowels.append(start + int(ready[0] if len(ready) else np.argmax(part)))
+            self.closes.append(max(self.vowels[-1] + 4, start + int(ready[-1] if len(ready) else np.argmax(part)) + 1))
 
 
 def path(phrase: Phrase, notes: list[tuple[int, float, float]], at: float, frames: int) -> tuple[np.ndarray, np.ndarray]:
-    """For every step of the sung line: which step of the recording is heard (-1 = nothing), and how loud."""
+    """For every step of the sung line: which step of the recording is heard (-1 = nothing), and how loud.
+    Only vowels are stretched. The consonants before and after them keep their own speed, or nobody would understand a word."""
     source, gain = np.full(frames, -1.0), np.zeros(frames)
+
+    def joined(index: int) -> bool:  # does this note follow the one before it without a breath?
+        if not 0 < index < len(notes):
+            return False
+        (part, start, long), (next_part, next_start, _) = notes[index - 1], notes[index]
+        return next_part == part + 1 and next_start - (start + long) < .09
+
+    def lead(index: int) -> float:  # how long the consonants before the vowel take
+        part = notes[index][0]
+        return min(phrase.vowels[part] - phrase.marks[part], 26 if joined(index) else 36)
+
     for index, (part, start, long) in enumerate(notes):
-        begin, vowel, end = phrase.marks[part], phrase.vowels[part], phrase.marks[part + 1]
-        beat, stop = (at + start) / STEP, (at + start + long) / STEP
-        follows = notes[index + 1] if index + 1 < len(notes) else None
-        joined = follows and follows[0] == part + 1 and follows[1] - (start + long) < .09
-        if joined:  # the next consonant is sung before its beat, so this vowel gives way to it
-            stop = (at + follows[1]) / STEP - min(phrase.vowels[part + 1] - end, 26)
-        before = notes[index - 1] if index else None
-        lead = min(vowel - begin, 26 if before and before[0] == part - 1 and start - before[1] - before[2] < .09 else 34)
-        for step in range(max(0, int(round(beat - lead))), int(round(beat))):
+        vowel, close, end = phrase.vowels[part], phrase.closes[part], phrase.marks[part + 1]
+        close = min(close, end)
+        beat, before = int(round((at + start) / STEP)), int(round(lead(index)))
+        for step in range(max(0, beat - before), beat):
             source[step], gain[step] = vowel - (beat - step), 1
-        inside, room = end - vowel, max(6.0, stop - beat)
-        head, tail = min(12, inside * .3, room * .3), min(14, inside * .35, room * .4)
-        for step in range(int(round(beat)), min(frames, int(round(stop)))):
+        if index == 0 or not joined(index):
+            first = max(0, beat - before)
+            gain[first:first + 3] *= np.linspace(.3, 1, len(gain[first:first + 3]))
+        rest = min(end - close, 44)
+        if joined(index + 1):  # the vowel gives way to its own last consonants and to the first ones of the next syllable
+            room = (at + notes[index + 1][1]) / STEP - round(lead(index + 1)) - beat
+            after = min(rest, .5 * room)
+            hold = room - after
+        else:  # the last consonants may ring on into the breath after the note
+            free = (at + notes[index + 1][1]) / STEP - lead(index + 1) - beat if index + 1 < len(notes) else 1e9
+            room = long / STEP
+            hold = max(6.0, room - .4 * min(rest, .6 * room))
+            after = max(0.0, min(rest, free - hold))
+        inside, head = close - vowel, min(10, .35 * (close - vowel), .35 * hold)
+        for step in range(beat, min(frames, int(round(beat + hold + after)))):
             done = step - beat
             if done < head:
                 spot = done
-            elif done > room - tail:
-                spot = inside - (room - done)
+            elif done < hold:
+                spot = head + (done - head) / (hold - head) * (inside - head)
             else:
-                spot = head + (done - head) / max(1e-6, room - head - tail) * (inside - head - tail)
-            source[step] = vowel + max(0.0, min(inside - .01, spot))
-            gain[step] = min(1.0, (stop - step) / 7) if not joined else 1
-        first = max(0, int(round(beat - lead)))
-        if gain[max(0, first - 1)] == 0:
-            gain[first:first + 3] *= np.linspace(.3, 1, len(gain[first:first + 3]))
+                spot = inside + (done - hold) / after * rest
+            source[step] = vowel + min(spot, end - vowel - .01)
+            gain[step] = 1 if joined(index + 1) else min(1.0, (beat + hold + after - step) / 5)
     return source, gain
-
 
 def tune_line(phrases: dict, line: dict, who: str, beat: float) -> np.ndarray:
     """One bar of the song by one animal, with half a second of air before and after."""
@@ -271,6 +290,7 @@ def tune_line(phrases: dict, line: dict, who: str, beat: float) -> np.ndarray:
                     height[inside] += .22 * np.sin(since[inside] * 2 * np.pi * 5.6) * np.clip((since[inside] - .18) * 5, 0, 1)
             pitch = 440 * 2 ** ((height - 69) / 12)
         voiced = (phrase.pitch[low] > 0) & heard
+        gain = np.where(voiced, gain, gain * 1.7)  # clear consonants carry the words through the music
         pitch = np.where(voiced, pitch, 0.0)
         spec = np.where(heard[:, None], spec, 1e-16)
         sound = pyworld.synthesize(np.ascontiguousarray(pitch), np.ascontiguousarray(spec), np.ascontiguousarray(air), RATE, STEP * 1000)
@@ -298,7 +318,7 @@ def tune(name: str, raw: Path, out: Path) -> None:
             _, _, _, loud, place = SINGERS[who]
             if many == 1:
                 loud, place = 1.05, 0.0
-            sound = tune_line(phrases, line, who, beat) * loud * (1.18 / many ** .5 if many > 1 else 1)
+            sound = tune_line(phrases, line, who, beat) * loud * ((1.0 if number == 0 else 1.05 / many ** .5) if many > 1 else 1)  # one leads
             at = int((line["bar"] * 4 * beat - .5 + number * .006) * RATE)  # never exactly together: it is a choir
             sound = sound[max(0, -at):]
             at = max(0, at)
@@ -320,19 +340,21 @@ def tune(name: str, raw: Path, out: Path) -> None:
     print(f"{length / RATE:.1f}s, average level {20 * np.log10(np.sqrt(np.mean(drive ** 2))):.1f} dB")
 
 
-def hear(name: str, out: Path) -> None:
-    """Can the words be understood? Every sung bar is played to the listener on its own."""
+def hear(name: str, out: Path, bars: bool) -> None:
+    """Can the words be understood? The song is played to the listener as a whole, or (harder) bar by bar."""
     song, model, marks = load(name), listener("small"), []
     with wave.open(str(out / f"{name}.wav"), "rb") as audio:
         sound = np.frombuffer(audio.readframes(audio.getnframes()), "<i2").reshape(-1, 2).mean(axis=1) / 32768
-    for line in song["lines"]:
+    print("whole song:", " ".join(word[2] for word in understand(model, sound)))
+    for line in song["lines"] if bars else []:
         start = line["bar"] * 4 * song["beat"]
         part = sound[int(max(0, start - .3) * RATE):int((start + 4 * song["beat"] + .1) * RATE)]
         said = " ".join(word[2] for word in understand(model, np.concatenate([np.zeros(RATE // 2), part, np.zeros(RATE // 2)])))
         text = " ".join(syllables(song["phrases"][note[3]])[note[4]] for note in line["notes"]).replace("- ", "")
         marks.append(SequenceMatcher(None, plain(text), plain(said), autojunk=False).ratio())
         print(f"bar {line['bar']:2}  {marks[-1]:.2f}  {text}  ->  {said}")
-    print(f"understood: {np.mean(marks):.2f}")
+    if marks:
+        print(f"understood: {np.mean(marks):.2f}")
 
 
 def main(argv=None) -> int:
@@ -341,13 +363,14 @@ def main(argv=None) -> int:
     parser.add_argument("song")
     parser.add_argument("folder", type=Path)
     parser.add_argument("out", type=Path, nargs="?")
+    parser.add_argument("--bars", action="store_true")
     args = parser.parse_args(argv)
     if args.step == "record":
         record(args.song, args.folder)
     elif args.step == "tune":
         tune(args.song, args.folder, args.out)
     else:
-        hear(args.song, args.folder)
+        hear(args.song, args.folder, args.bars)
     return 0
 
 

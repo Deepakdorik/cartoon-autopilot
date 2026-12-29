@@ -193,6 +193,8 @@ def viral_hashtags(youtube) -> list[str]:
 
 
 def build_body(story: dict, publish_at: datetime | None = None) -> dict:
+    if story.get("song"):
+        return song_body(story)
     if story.get("long"):
         return long_body(story)
     names = f"{story['big']} and {story['small']}"
@@ -235,8 +237,34 @@ def long_body(story: dict) -> dict:
                    "embeddable": True}}
 
 
-# ---------- the jobs ----------
-def _connect():
+def lyrics(name: str) -> str:
+    """The words of a song, one line for every bar, as parents and teachers look for them."""
+    from . import sing
+
+    song, lines = sing.load(name), []
+    for line in song["lines"]:
+        said = list(dict.fromkeys(note[3] for note in line["notes"]))
+        times = max(1, sum(note[3] == said[0] and note[4] == 0 for note in line["notes"]))
+        lines.append(" ".join(song["phrases"][phrase][0] for phrase in said for _ in range(times)))
+    return "\n".join(lines)
+
+
+def song_body(story: dict) -> dict:
+    """The words of a song: a wide video, so no #Shorts. The searches are the ones parents and teachers really type."""
+    return {
+        "snippet": {
+            "title": f"{story['title']} {story['subtitle']}"[:100],
+            "description": (f"{story['description']}\n\n🎵 Sing along:\n{lyrics(story['song'])}\n\n"
+                            "👏 Clap, hop, stomp and count along: a movement song and brain break for toddlers, preschool and "
+                            "kindergarten.\n\n#KidsSongs #AnimalSong #MunchyMeadow\n\n"
+                            "Original song, characters and 3D animation, made with a computer."),
+            "tags": story["tags"],
+            "categoryId": "1", "defaultLanguage": "en"},
+        "status": {"privacyStatus": config.PRIVACY_STATUS, "selfDeclaredMadeForKids": True, "containsSyntheticMedia": False,
+                   "embeddable": True}}
+
+
+# ---------- the jobs ----------def _connect():
     from . import youtube as youtube_api
 
     youtube = youtube_api.service(TOKEN)

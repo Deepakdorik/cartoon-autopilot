@@ -70,26 +70,58 @@ class KidsTest(unittest.TestCase):
         self.assertTrue(film.faults(wide, "mean_volume: -16.0 dB", story["seconds"]))
 
     def test_the_song_fits_together(self):
-        from autopilot import film
+        from autopilot import film, sing
 
-        story = film.sample("box-song")
-        scenes, song, sound, silly, plots, stage = ((STUDIO / name).read_text(encoding="utf-8") for name in (
+        story, song = film.sample("bunny-song"), sing.load("bunny")
+        scenes, music, sound, silly, plots, stage = ((STUDIO / name).read_text(encoding="utf-8") for name in (
             "dance-scenes.js", "dance-sound.js", "munchy-sound.js", "orchestra.js", "long-scenes.js", "long.js"))
         cues = set(re.findall(r"\[[\d.]+, '(\w+)'[,\]](?! \d+, \.)", scenes.split("// ============================== the bars")[1])) - {"word"}
-        self.assertGreater(len(cues), 12)
-        singers = song.split("const SINGER = {")[1].split("\n")[0]
-        noises = singers + song.split("const MORE = {")[1] + silly.split("const SILLY")[1] + sound.split("const NOISE = {")[1]
+        self.assertGreater(len(cues), 10)
+        noises = ("hamster, pig, bear, elephant, " + music.split("const MORE = {")[1] + silly.split("const SILLY")[1]
+                  + sound.split("const NOISE = {")[1])
         for name in cues:
             self.assertRegex(noises, rf"\b{name}(:|,)", name)
-        self.assertEqual(sorted(int(n) for n in re.findall(r"^  bar\((\d+),", scenes, re.M)), list(range(15)))  # one shot for every bar
-        words = set(re.findall(r"\[[\d.]+, '(\w+)', \d+, \.\d+\]", scenes)) | set(re.findall(r"word: '(\w+)'", scenes))
-        for word in words:
-            self.assertRegex(song.split("const WORD = {")[1].split("\n")[0], rf"\b{word}: ")
+        bars = [int(number) for number in re.findall(r"^  bar\((\d+),", scenes, re.M)]
+        self.assertEqual(bars, list(range(song["bars"])))  # one shot for every bar
+        known = scenes.split("const WIDE = {")[1].split("}")[0]
+        for line in song["lines"]:
+            self.assertTrue(set(line["who"]) <= set(sing.SINGERS))
+            self.assertEqual("band" in line, "chords" in line)
+            for before, after in zip(line["notes"], line["notes"][1:]):
+                self.assertLessEqual(before[0] + before[2], after[0] + .001, line["bar"])  # nobody sings two words at once
+            for start, note, long, phrase, part in line["notes"]:
+                text = sing.syllables(song["phrases"][phrase])[part]
+                self.assertRegex(known, rf"(?<![\w']){re.escape(re.sub(r'[^a-z]', '', text.lower()) if chr(39) not in text else text.lower().strip('?!,.'))}\"?:", text)
+                self.assertLess(start + long, 4.01)
+        for spoken, parts in song["phrases"].values():
+            self.assertEqual(sing.plain(spoken), sing.plain(parts))
         self.assertIn(f"  {story['long']}: DANCE,", plots)
-        self.assertIn("this.extra", stage)
-        self.assertTrue(story["seconds"][0] <= 30 <= story["seconds"][1])
-        self.assertEqual(qc.upload_faults(kids.build_body(story)["snippet"])[0], [])
+        self.assertIn("this.over?.(", stage)
+        seconds = song["bars"] * 4 * song["beat"]
+        self.assertTrue(story["seconds"][0] <= seconds <= story["seconds"][1])
+        body = kids.build_body(story)
+        self.assertEqual(qc.upload_faults(body["snippet"])[0], [])
+        self.assertIn("Hoppy hippo, hop!", body["snippet"]["description"])
+        self.assertNotIn("No words", body["snippet"]["description"])
+        self.assertTrue(body["status"]["selfDeclaredMadeForKids"])
 
+    def test_a_spoken_phrase_is_cut_and_put_on_the_beat(self):
+        import numpy as np
+        from autopilot import sing
+
+        rate, tone = sing.RATE, lambda sec: np.sin(np.arange(int(sec * sing.RATE)) * 2 * np.pi * 220 / sing.RATE) * .5
+        quiet = lambda sec: np.zeros(int(sec * rate))  # noqa: E731
+        sound = np.concatenate([quiet(.3), tone(.5), quiet(.9), tone(.2), quiet(.15), tone(.3), quiet(1.0), tone(.4), quiet(.3)])
+        cuts = sing.pieces(sound, 3)
+        self.assertEqual(len(cuts), 3)
+        self.assertAlmostEqual(cuts[1][0], 1.64, delta=.05)  # the short pause inside the second phrase stays inside
+        self.assertAlmostEqual(cuts[1][1], 2.47, delta=.06)
+        spoken = mock.Mock(marks=[0, 40, 90], vowels=[10, 52], closes=[34, 80])
+        source, gain = sing.path(spoken, [(0, 0.0, .25), (1, .25, .4)], .5, 300)
+        self.assertEqual(round(source[100]), 10)  # half a second of air, then the first vowel exactly on the beat
+        self.assertEqual(round(source[150]), 52)
+        self.assertTrue(source[89] < 0 <= source[91])
+        self.assertTrue(gain[100] == 1 and gain[240] == 0)
     def test_no_two_episodes_tell_the_same_story(self):
         plots = [tuple(entry["scenes"]) for entry in self.season]
         self.assertEqual(len(plots), len(set(plots)))
