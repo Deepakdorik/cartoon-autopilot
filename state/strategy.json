@@ -1,15 +1,15 @@
 {
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "diagnosis": [
-    "Top-performing videos across comedy, society, and family pillars averaged 712 to 824 views by focusing on sharp, relatable desi panic moments like family TV casting fails or accidental office replies.",
-    "Formats featuring fast twists and relatable embarrassment (society_comedy at 1088 avg, emotional_story at 910 avg) heavily outpaced instructional or procedural formats.",
-    "Titles starting with 'Jab [relatable blunder] 😱' consistently drove the highest traffic and engagement across the channel.",
-    "Horror and horror_comedy genres severely underperformed, averaging 14 to 17 views across 11 videos with minimal viewer retention."
+    "Everyday domestic blunders and neighborhood tension thrive: comedy (824 avg views) and society (817 avg views) dominate top rankings with multiple videos exceeding 1,100 views.",
+    "Formats driven by genuine emotional or comic connection excel: society_comedy (1,120 avg views) and emotional_story (992 avg views) generate the highest views and engagement.",
+    "Horror and supernatural themes fail entirely: horror and horror_comedy averaged just 15 and 14 views across 11 total uploads, showing complete audience disinterest.",
+    "Titles utilizing the 'Jab [relatable mishap] 😱' structure consistently crossed 1,000 views, whereas didactic advice, tips, and horror-themed titles gained negligible reach."
   ],
-  "plan": "Prioritize comedy and society pillars using society_comedy and emotional_story formats centered on relatable everyday blunders. Hook viewers within the first 2 seconds directly at the peak moment of embarrassing realization or chaos, skipping slow setups. End with an unexpected, snappy comedic twist where common sense prevails without preaching. Stick to the proven 'Jab [relatable situation] 😱' title structure. Test next: A society_comedy Short where an accidental voice message about the building secretary gets posted to the society's official notice board group.",
+  "plan": "Focus on high-relatability comedy and society stories using society_comedy and emotional_story formats. Hook viewers in the first 2 seconds right at the peak moment of embarrassing realization or sudden domestic chaos, bypassing slow introductions. End on a lighthearted or heartfelt twist where characters resolve the confusion with natural warmth, avoiding lectures. Follow the proven 'Jab [specific blunder] 😱' titling style. Test next: A society_comedy story where an accidental live mic during society meeting preparations broadcasts someone's funny kitchen confession to the whole building.",
   "favour_pillars": [
-    "comedy",
-    "society"
+    "society",
+    "comedy"
   ],
   "avoid_pillars": [
     "horror"
@@ -27,17 +27,17 @@
     {
       "title": "Jab Dhamaka Heights ki lift beech mein atak gayi 😱",
       "topic": "Papa tries to force open a stuck lift door and shakes it, but Kabir presses the alarm button and keeps everyone calm until help arrives.",
-      "views": 1239
+      "views": 1265
+    },
+    {
+      "title": "Maa ne bete ke liye kheer banayi... par gas ki badbu nahi aayi 😢",
+      "topic": "An old mother with a cold cooks kheer for her son's birthday and cannot smell the leaking gas; he comes home early with a shawl and stops her hand at the light switch, and they laugh over the burnt kheer.",
+      "views": 1238
     },
     {
       "title": "Jab kitchen mein gas cylinder leak hua 😱",
       "topic": "Papa tries to find a kitchen gas leak with a lighter, but Zoya turns off the cylinder regulator just in time, only to discover the smell was burnt radish parathas.",
-      "views": 1199
-    },
-    {
-      "title": "Aakhri samose par hua ghar mein ghamaasan 🥟",
-      "topic": "Aunty and Diya fight over the last samosa on the table, only to realize Dadi quietly ate it while they were arguing.",
-      "views": 1110
+      "views": 1200
     }
   ]
 }

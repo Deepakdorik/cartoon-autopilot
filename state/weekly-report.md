@@ -1,25 +1,25 @@
-# Daily review: 2026-12-29
+# Daily review: 2026-12-30
 
 Made automatically from YouTube view counts, every day. The plan below steers the next Shorts.
 
 ## Why some Shorts did better
 
-- Top-performing videos across comedy, society, and family pillars averaged 712 to 824 views by focusing on sharp, relatable desi panic moments like family TV casting fails or accidental office replies.
-- Formats featuring fast twists and relatable embarrassment (society_comedy at 1088 avg, emotional_story at 910 avg) heavily outpaced instructional or procedural formats.
-- Titles starting with 'Jab [relatable blunder] 😱' consistently drove the highest traffic and engagement across the channel.
-- Horror and horror_comedy genres severely underperformed, averaging 14 to 17 views across 11 videos with minimal viewer retention.
+- Everyday domestic blunders and neighborhood tension thrive: comedy (824 avg views) and society (817 avg views) dominate top rankings with multiple videos exceeding 1,100 views.
+- Formats driven by genuine emotional or comic connection excel: society_comedy (1,120 avg views) and emotional_story (992 avg views) generate the highest views and engagement.
+- Horror and supernatural themes fail entirely: horror and horror_comedy averaged just 15 and 14 views across 11 total uploads, showing complete audience disinterest.
+- Titles utilizing the 'Jab [relatable mishap] 😱' structure consistently crossed 1,000 views, whereas didactic advice, tips, and horror-themed titles gained negligible reach.
 
 ## Plan for the next uploads
 
-Prioritize comedy and society pillars using society_comedy and emotional_story formats centered on relatable everyday blunders. Hook viewers within the first 2 seconds directly at the peak moment of embarrassing realization or chaos, skipping slow setups. End with an unexpected, snappy comedic twist where common sense prevails without preaching. Stick to the proven 'Jab [relatable situation] 😱' title structure. Test next: A society_comedy Short where an accidental voice message about the building secretary gets posted to the society's official notice board group.
+Focus on high-relatability comedy and society stories using society_comedy and emotional_story formats. Hook viewers in the first 2 seconds right at the peak moment of embarrassing realization or sudden domestic chaos, bypassing slow introductions. End on a lighthearted or heartfelt twist where characters resolve the confusion with natural warmth, avoiding lectures. Follow the proven 'Jab [specific blunder] 😱' titling style. Test next: A society_comedy story where an accidental live mic during society meeting preparations broadcasts someone's funny kitchen confession to the whole building.
 
-Shown more often: comedy, society, society_comedy, emotional_story. Shown less often: horror, horror_twist, bhoot_comedy.
+Shown more often: society, comedy, society_comedy, emotional_story. Shown less often: horror, horror_twist, bhoot_comedy.
 
 ## Series and styles
 
 | Series or style | Shorts | Average views |
 |---|---|---|
-| society | 8 | 715 |
+| society | 10 | 817 |
 | horror | 7 | 15 |
 | horror_comedy | 4 | 14 |
 | self_growth | 1 | 150 |
@@ -30,7 +30,7 @@ Shown more often: comedy, society, society_comedy, emotional_story. Shown less o
 | money | 3 | 161 |
 | english | 2 | 240 |
 | career | 3 | 414 |
-| emotional_story | 3 | 910 |
+| emotional_story | 4 | 992 |
 | comedy_skit | 3 | 447 |
 | twist_story | 4 | 642 |
 | day_one | 3 | 399 |
@@ -39,8 +39,8 @@ Shown more often: comedy, society, society_comedy, emotional_story. Shown less o
 | first_person_horror | 2 | 11 |
 | horror_twist | 5 | 17 |
 | bhoot_comedy | 4 | 14 |
-| society_danger | 6 | 590 |
-| society_comedy | 2 | 1088 |
+| society_danger | 6 | 595 |
+| society_comedy | 3 | 1120 |
 | quick_gag | 2 | 678 |
 
 ## Every Short, best first
@@ -48,17 +48,19 @@ Shown more often: comedy, society, society_comedy, emotional_story. Shown less o
 | Date | Views | Likes | Comments | Series | Style | Title |
 |---|---|---|---|---|---|---|
 | 2026-12-11 | 1485 | 5 | 0 | family | emotional_story | Jab TV par saare photos chal gaye 😱 / Desi Comedy |
-| 2026-12-27 | 1239 | 8 | 0 | society | society_danger | Jab Dhamaka Heights ki lift beech mein atak gayi 😱 |
+| 2026-12-27 | 1265 | 8 | 0 | society | society_danger | Jab Dhamaka Heights ki lift beech mein atak gayi 😱 |
+| 2026-12-28 | 1238 | 23 | 1 | society | emotional_story | Maa ne bete ke liye kheer banayi... par gas ki badbu nahi aayi 😢 |
 | 2026-12-10 | 1212 | 6 | 0 | ai_tech | comedy_skit | Jab AI se leave letter likhwaya 😱 |
-| 2026-12-25 | 1199 | 9 | 0 | society | society_danger | Jab kitchen mein gas cylinder leak hua 😱 |
+| 2026-12-25 | 1200 | 9 | 0 | society | society_danger | Jab kitchen mein gas cylinder leak hua 😱 |
 | 2026-12-03 | 1196 | 9 | 0 | career | twist_story | Jab interview mein script hi bhool gaya 😱 |
+| 2026-12-28 | 1174 | 9 | 0 | society | society_comedy | Table par achanak koodne laga mysterious dibba 😱 |
 | 2026-11-26 | 1156 | 4 | 0 | old comedy | dadi_wins | Bunty ka smart home disaster 😂 |
-| 2026-12-26 | 1110 | 8 | 0 | society | society_comedy | Aakhri samose par hua ghar mein ghamaasan 🥟 |
+| 2026-12-26 | 1114 | 8 | 0 | society | society_comedy | Aakhri samose par hua ghar mein ghamaasan 🥟 |
 | 2026-12-25 | 1097 | 8 | 0 | society | society_danger | Kabir jab nakli police ke jal mein phasa 😱 |
 | 2026-12-22 | 1094 | 3 | 0 | comedy | emotional_story | Gusse wale boss ko galti se bhej diya funny auto-reply 😱 |
 | 2026-11-25 | 1083 | 0 | 0 | old comedy | plan_backfires | Bunty Ka Bluetooth Automation Trick |
 | 2026-12-24 | 1083 | 7 | 0 | family | quick_gag | Voice typing ne Kabir ki watt laga di 😂 |
-| 2026-12-27 | 1067 | 6 | 0 | society | society_comedy | Jab table par mil gaya anjaan wallet 😱 |
+| 2026-12-27 | 1072 | 6 | 0 | society | society_comedy | Jab table par mil gaya anjaan wallet 😱 |
 | 2026-12-24 | 1007 | 8 | 0 | comedy | twist_story | Zoya ki voice typing ne lagwa di class 🙈 |
 | 2026-12-24 | 994 | 5 | 0 | comedy | inner_voice | Zoya ne bhej di fake bukhar wali photo 🙈 |
 | 2026-12-22 | 939 | 5 | 0 | comedy | two_paths | Bina padhe Boss ko Done bol diya 🙈 / Office Comedy |
