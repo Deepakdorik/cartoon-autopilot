@@ -23,9 +23,9 @@ function groove(O, { bar, chords, up, band, clap = [], notes }) {
 
 export async function score(show) {
   const len = show.end + 2, ac = new OfflineAudioContext(2, Math.ceil(len * RATE), RATE), B = toybox(ac, len, 0, {}), { NOISE, boom, clunk, popS, glide } = B, line = v => { const g = ac.createGain(); g.gain.value = v; g.connect(B.out); return g; };
-  const band = line(.54), mouths = line(.92), O = orchestra(ac, band, len), M = orchestra(ac, mouths, len), talk = talker(M), silly = SILLY(M);
+  const band = line(.62), mouths = line(.85), O = orchestra(ac, band, len), M = orchestra(ac, mouths, len), talk = talker(M), silly = SILLY(M);
   for (const s of SONG.lines) if (s.band) groove(O, s);
-  { const file = await fetch('songs/bunny.mp3'); if (!file.ok) throw new Error('The singers are missing'); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = await ac.decodeAudioData(await file.arrayBuffer()); g.gain.value = 1.25; s.connect(g).connect(B.out); s.start(0); }
+  { const file = await fetch('songs/bunny.mp3'); if (!file.ok) throw new Error('The singers are missing'); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = await ac.decodeAudioData(await file.arrayBuffer()); g.gain.value = 1.4; s.connect(g).connect(B.out); s.start(0); }
   // the opening: a drum roll inside the box, then a chord when the hamster jumps out
   for (let k = 0; k < 8; k++) O.wood(k * BEAT / 4, k % 2 === 0, .16); O.brass(2 * BEAT, [60, 64, 67, 72], .3, .2); O.drum(2 * BEAT, .7); O.cymbal(2 * BEAT, .16); for (let k = 0; k < 4; k++) O.snare(3 * BEAT + k * BEAT / 4, .1 + k * .05);
   // the guessing part: tiptoe music, one step on every half beat, and a run upwards while they count
