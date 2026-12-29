@@ -30,6 +30,46 @@ env:
   PYTHONUNBUFFERED: "1"
 
 jobs:
+  voices:  # only while the song has no singers yet: records its words and keeps them in the branch "kids-voices"
+    if: github.ref_name != 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        if: hashFiles('studio/songs/bunny.mp3') == ''
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/cache@v4
+        if: hashFiles('studio/songs/bunny.mp3') == ''
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-medium-1
+
+      - name: Record the singers
+        if: hashFiles('studio/songs/bunny.mp3') == ''
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          pip install -r requirements.txt "faster-whisper>=1.1,<2"
+          python -m autopilot.sing record bunny voices
+
+      - name: Keep the recordings
+        if: ${{ !cancelled() && hashFiles('voices/*.wav') != '' }}
+        run: |
+          git config user.name "cartoon-autopilot"
+          git config user.email "cartoon-autopilot@users.noreply.github.com"
+          git checkout --orphan kids-voices
+          git rm -rf --cached . > /dev/null
+          git add -f voices
+          git commit -m "Voices of the song"
+          git push -f origin HEAD:kids-voices
+
   write:
     runs-on: ubuntu-24.04
     timeout-minutes: 60  # the free AI is sometimes busy for a long time (26 Dec 2026)
@@ -54,6 +94,9 @@ jobs:
               echo "This day already has its episode"
               open=false
             fi
+          elif [ ! -f studio/songs/bunny.mp3 ]; then
+            echo "The song has no singers yet: this run only records them"
+            open=false
           fi
           echo "open=$open" >> "$GITHUB_OUTPUT"
 
