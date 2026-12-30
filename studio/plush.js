@@ -30,11 +30,11 @@ function grow(m, color, o) { // puts fur on one shape
   const f = new THREE.InstancedMesh(m.geometry, furMaterial(color, o), o.layers), one = new THREE.Matrix4(); for (let i = 0; i < o.layers; i++) f.setMatrixAt(i, one); f.frustumCulled = false; f.castShadow = false; f.receiveShadow = true; m.add(f); m.userData.fur = f; return f;
 }
 
-const COAT = { hamster: [.055, 84], bear: [.065, 66], chick: [.055, 84], pig: [.02, 110], elephant: [.016, 110], hippo: [.02, 110] }; // how long the hair is and how dense
-const IRIS = { hamster: 0x7a4a1e, bear: 0x6b4a22, chick: 0x3a6fb0, pig: 0x3d7f5a, elephant: 0x3f6fc4, hippo: 0x7a4fc0 };
+const COAT = { raccoon: [.05, 80], hamster: [.055, 84], bear: [.065, 66], chick: [.055, 84], pig: [.02, 110], elephant: [.016, 110], hippo: [.02, 110] }; // how long the hair is and how dense
+const IRIS = { raccoon: 0x8a5a24, hamster: 0x7a4a1e, bear: 0x6b4a22, chick: 0x3a6fb0, pig: 0x3d7f5a, elephant: 0x3f6fc4, hippo: 0x7a4fc0 };
 
 export function dress(b) {
-  b.set({}); b.root.updateMatrixWorld(true); const [long, dense] = COAT[b.kind] || [.03, 40], Z = b.Z, size = Z.size, soft = new Set([Z.skin, Z.light, Z.limb, Z.earColor, Z.inner].filter(Boolean)), tubes = [], half = new THREE.Color(Z.skin).lerp(new THREE.Color(Z.light), .3).getHex(); soft.add(half);
+  b.set({}); b.root.updateMatrixWorld(true); const [long, dense] = COAT[b.kind] || [.03, 40], Z = b.Z, size = Z.size, soft = new Set([Z.skin, Z.light, Z.limb, Z.earColor, Z.inner, Z.mask && Z.patch].filter(Boolean)), tubes = [], half = new THREE.Color(Z.skin).lerp(new THREE.Color(Z.light), .3).getHex(); soft.add(half);
   let mouth; const list = []; b.root.traverse(m => { if (m.isMesh && !m.isInstancedMesh) list.push(m); });
   for (const m of list) {
     const c = m.material.color?.getHex(), type = m.geometry.type, s = m.scale;

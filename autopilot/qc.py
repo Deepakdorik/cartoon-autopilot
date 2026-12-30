@@ -39,8 +39,9 @@ rolling inside a giant snowball, a trunk that comes out of another hole, and a p
 
 KINDS["kidtrip"] = ("animated 3D animal cartoon Short in simple English for small children", """ Also on purpose here: a small grey paw
 that takes a cookie from the glass jar behind the elephant, two eyes in the dark trunk of the car, a bear with round cheeks full
-of berries, an elephant that looks into its own trunk, a hamster on the head of the elephant, and a wet road that mirrors
-everything. Do report anything that is not suitable for small children as broken.""")
+of berries, an elephant that looks into its own trunk, a hamster on the head of the elephant, a wet road that mirrors
+everything, a raccoon that jumps out of the trunk and leans out of the car window, cookie crumbs on the belly of the elephant, a
+cookie that rolls down a hill, and a big green rock with one open eye. Do report anything that is not suitable for small children as broken.""")
 
 
 def _ffmpeg(*arguments: str) -> str:

@@ -4,6 +4,7 @@ import { band, loudness } from './sound.js';
 const RATE = 48000, { random } = Math;
 
 export async function jingle(story, show) {
+  if (story.day === 2) return (await import("./kidtrip-sound2.js")).jingle(story, show); // the day the trunk opens has its own sounds
   const end = story.end, L = story.lines, ac = new OfflineAudioContext(2, Math.round(end * RATE), RATE), B = band(ac, end, L), { room, hall, voice, music, N, tone, hiss, pizz, tuba, bell, boom, tick, pad, beats, whoosh, popS, clunk, slide } = B, line = id => L.find(l => l.id === id), shot = v => show.shots.find(s => s.view === v);
   for (const l of L) { const b = ac.createBuffer(1, l.pcm.length, RATE); b.copyToChannel(l.pcm, 0); const s = ac.createBufferSource(); s.buffer = b; s.connect(voice); s.connect(l.show === 'night' ? hall : room); s.start(l.t0); }
 
