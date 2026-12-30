@@ -21,12 +21,16 @@ const SKY = {
   dusk: { up: ['#1b2352', '#5a4380', '#d9697a', '#ffb060'], far: 0xc9786a, sun: [.25, .08, -.96], glow: '255,190,110', cloud: '255,140,120' },
   night: { up: ['#040817', '#0b1636', '#1a2a58', '#33406e'], far: 0x18213f, sun: [.45, .5, .74], glow: '190,210,255', cloud: '60,76,120', stars: 1 },
 };
-function skyDome(name) {
-  const s = SKY[name], W2 = 2048, H2 = 1024, m = new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, map: paint(W2, H2, q => {
+const skies = {};
+function skyPaint(name) { // painted once: the soft clouds are blurred all together, because every blur is slow without a graphics card
+  const s = SKY[name], W2 = 2048, H2 = 1024; return skies[name] ||= paint(W2, H2, q => {
     const e = q.createLinearGradient(0, 0, 0, H2 / 2); s.up.forEach((c, i) => e.addColorStop([0, .45, .8, 1][i], c)); q.fillStyle = e; q.fillRect(0, 0, W2, H2 / 2 + 2); q.fillStyle = '#' + new THREE.Color(s.far).getHexString(); q.fillRect(0, H2 / 2, W2, H2 / 2);
     if (s.stars) for (let i = 0; i < 900; i++) { q.fillStyle = `rgba(255,255,255,${.25 + .75 * R(i, 2)})`; q.beginPath(); q.arc(R(i) * W2, R(i, 1) ** .8 * H2 * .47, .6 + R(i, 3) * 1.3, 0, 7); q.fill(); }
-    q.filter = 'blur(7px)'; for (let i = 0; i < 26; i++) { const x = R(i, 5) * W2, y = H2 * (.24 + R(i, 6) * .2), big = 30 + R(i, 7) * 60; for (let k = 0; k < 9; k++) { const a = x + (k - 4) * big * .55, b = y + sin(k * 2 + i) * big * .12, r = big * (.75 - abs(k - 4) * .13), g = q.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, `rgba(${s.cloud},${name === 'night' ? .16 : .42})`); g.addColorStop(1, `rgba(${s.cloud},0)`); q.fillStyle = g; for (const o of [-W2, 0, W2]) { q.save(); q.translate(o, 0); q.fillRect(a - r, b - r * .55, r * 2, r * 1.1); q.restore(); } } } q.filter = 'none';
-  }) }); const o = new THREE.Mesh(new THREE.SphereGeometry(190, 48, 32), m); o.renderOrder = -5; o.frustumCulled = false; return o;
+    const soft = document.createElement('canvas'), z = soft.getContext('2d'); soft.width = W2; soft.height = H2; for (let i = 0; i < 26; i++) { const x = R(i, 5) * W2, y = H2 * (.24 + R(i, 6) * .2), big = 30 + R(i, 7) * 60; for (let k = 0; k < 9; k++) { const a = x + (k - 4) * big * .55, b = y + sin(k * 2 + i) * big * .12, r = big * (.75 - abs(k - 4) * .13), g = z.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, `rgba(${s.cloud},${name === 'night' ? .16 : .42})`); g.addColorStop(1, `rgba(${s.cloud},0)`); z.fillStyle = g; for (const o of [-W2, 0, W2]) { z.save(); z.translate(o, 0); z.fillRect(a - r, b - r * .55, r * 2, r * 1.1); z.restore(); } } } q.filter = 'blur(7px)'; q.drawImage(soft, 0, 0); q.filter = 'none';
+  });
+}
+function skyDome(name) {
+  const m = new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, map: skyPaint(name) }); const o = new THREE.Mesh(new THREE.SphereGeometry(190, 48, 32), m); o.renderOrder = -5; o.frustumCulled = false; return o;
 }
 const halo = (parent, name) => { const s = SKY[name], g = new THREE.Group(), p = V(...s.sun).normalize().multiplyScalar(170); parent.add(g); const one = (size, k, o) => { const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: softMap(), transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, opacity: o, color: new THREE.Color(`rgb(${s.glow})`).multiplyScalar(k) })); q.position.copy(p); q.scale.setScalar(size); g.add(q); }; if (name === 'night') { const m = new THREE.Mesh(new THREE.SphereGeometry(5, 32, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.65, 1.8), fog: false })); m.position.copy(p); g.add(m); one(60, .35, .5); } else { one(26, 5, 1); one(110, .7, .7); } return g; };
 
