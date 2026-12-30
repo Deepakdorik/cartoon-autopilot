@@ -2336,5 +2336,21 @@
       "comments": 0,
       "checked": "2026-12-30T20:12+05:30"
     }
+  },
+  {
+    "date": "2026-12-30",
+    "slot": "evening",
+    "public": "2026-12-30T20:33+05:30",
+    "topic": "Papa pours two cups of tea every evening hoping someone will sit with him for five minutes, and Diya and Kabir promise to join him daily.",
+    "format": "society_love",
+    "pillar": "society",
+    "sequel_of": "",
+    "title": "Papa Roz Do Cup Chai Kyun Banate Hain? ☕",
+    "video_id": "qjUnVcrkOr4",
+    "sources": [],
+    "news_url": "",
+    "situation": "chai",
+    "hero": "diya",
+    "smart": "papa"
   }
 ]
