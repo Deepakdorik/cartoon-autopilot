@@ -1,22 +1,22 @@
 {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "diagnosis": [
-    "Everyday domestic blunders and neighborhood tension thrive: comedy (824 avg views) and society (817 avg views) dominate top rankings with multiple videos exceeding 1,100 views.",
-    "Formats driven by genuine emotional or comic connection excel: society_comedy (1,120 avg views) and emotional_story (992 avg views) generate the highest views and engagement.",
-    "Horror and supernatural themes fail entirely: horror and horror_comedy averaged just 15 and 14 views across 11 total uploads, showing complete audience disinterest.",
-    "Titles utilizing the 'Jab [relatable mishap] 😱' structure consistently crossed 1,000 views, whereas didactic advice, tips, and horror-themed titles gained negligible reach."
+    "Society and comedy pillars drive the highest engagement (averaging 792 and 824 views respectively), with emotional_story (995 avg views) and society_comedy (844 avg views) consistently outperforming other styles.",
+    "Top videos hook immediately on relatable Indian family dilemmas, secret kindness, or sudden domestic chaos (such as TV casting blunders, hidden tiffins, and stuck elevators).",
+    "Horror and horror_comedy themes fail to resonate with our audience, averaging only 14-17 views across 11 uploads with near-zero engagement.",
+    "Titles using the 'Jab [embarrassing mishap] 😱' pattern or posing an intriguing question about family habits consistently attract the most clicks."
   ],
-  "plan": "Focus on high-relatability comedy and society stories using society_comedy and emotional_story formats. Hook viewers in the first 2 seconds right at the peak moment of embarrassing realization or sudden domestic chaos, bypassing slow introductions. End on a lighthearted or heartfelt twist where characters resolve the confusion with natural warmth, avoiding lectures. Follow the proven 'Jab [specific blunder] 😱' titling style. Test next: A society_comedy story where an accidental live mic during society meeting preparations broadcasts someone's funny kitchen confession to the whole building.",
+  "plan": "Prioritize relatable domestic comedy and everyday neighborhood situations using emotional_story and society_comedy formats. Hook viewers within the first 2 seconds right at the moment of sudden domestic discovery or comical panic, skipping setup. Conclude on a warm emotional resolution or an awkward, funny twist without preaching. Continue using high-curiosity title hooks structured around 'Jab [mishap] 😱' or intriguing family actions. Test next: A society_love story where a grumpy building security guard secretly waters a resident's dying balcony plant every night, discovered only via doorbell camera.",
   "favour_pillars": [
-    "society",
-    "comedy"
+    "comedy",
+    "society"
   ],
   "avoid_pillars": [
     "horror"
   ],
   "favour_formats": [
-    "society_comedy",
-    "emotional_story"
+    "emotional_story",
+    "society_comedy"
   ],
   "avoid_formats": [
     "horror_twist",
@@ -25,19 +25,19 @@
   "sequel": null,
   "winners": [
     {
+      "title": "Papa roz kiske liye extra tiffin chhupate hain? 🍱",
+      "topic": "Papa secretly packs an extra tiffin every day to feed the night guard's studying son, only for Mummy to reveal she already knew and packed extra sweets.",
+      "views": 1292
+    },
+    {
       "title": "Jab Dhamaka Heights ki lift beech mein atak gayi 😱",
       "topic": "Papa tries to force open a stuck lift door and shakes it, but Kabir presses the alarm button and keeps everyone calm until help arrives.",
-      "views": 1265
+      "views": 1282
     },
     {
       "title": "Maa ne bete ke liye kheer banayi... par gas ki badbu nahi aayi 😢",
       "topic": "An old mother with a cold cooks kheer for her son's birthday and cannot smell the leaking gas; he comes home early with a shawl and stops her hand at the light switch, and they laugh over the burnt kheer.",
-      "views": 1238
-    },
-    {
-      "title": "Jab kitchen mein gas cylinder leak hua 😱",
-      "topic": "Papa tries to find a kitchen gas leak with a lighter, but Zoya turns off the cylinder regulator just in time, only to discover the smell was burnt radish parathas.",
-      "views": 1200
+      "views": 1250
     }
   ]
 }
