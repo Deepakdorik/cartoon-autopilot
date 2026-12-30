@@ -49,6 +49,12 @@ export async function tune(story, show) {
     otp: () => { tone(.03, 784, .2, .5, { type: 'triangle' }); tone(.33, 622, .2, .8, { type: 'triangle' }); },
     door: () => { [.03, .2, .37].forEach(t => clunk(t, .7, 150)); for (const l of lines) if (['worse', 'climax'].includes(l.beat)) beats(l.t0 - .15, l.t0 + .7, .11, (t, i) => clunk(t, i % 3 ? .2 : .32, 380 + (i % 4) * 60)); },
     gift: () => beats(.05, stop, .5, (t, i) => clunk(t, .05 + .1 * lvl(t), i % 2 ? 1500 : 1900)),
+    bulb: () => { // the lamp hums, sparks tick along the wire, the glass breaks, and the switch clicks
+      tone(0, 100, .05, show.offAt, { type: 'sawtooth', cut: 420, a: .2 }); tone(0, 200, .03, show.offAt, { a: .2 }); whoosh(show.inA - .5, .3); whoosh(show.inA - .12, .5); tone(show.inA - .6, 240, .15, .7, { to: 1500, a: .4 }); whoosh(show.inB - .1, .4);
+      for (let t = show.inA + .1, i = 0; t < show.inB - .1; t += .11 + (i * .37 % 1) * .12, i++) if (t < show.snapAt || t > show.healAt) tone(t, 1300 + (i * 211) % 700, .022, .045, { to: 2100 });
+      const b = show.bustAt, s = show.snapAt, h = show.healAt; hiss(b, .5, .09, { from: 7000, to: 3000, q: .8 }); clunk(b, .8, 420); [2637, 3520, 3136, 4186, 2960, 3729].forEach((f, i) => tone(b + .03 + i * .05 + (i * .37 % 1) * .03, f, .07, .28)); whoosh(b + .08, .5); hiss(b + .1, .16, s - b, { from: 400, to: 1500, q: .8, a: .3 }); tone(b + .25, 180, .13, s - b - .2, { type: 'sawtooth', to: 760, cut: 1400, a: .4 });
+      zap(s); boom(s, 1, 85); clunk(s, .8, 900); hiss(s + .03, .22, h - s - .1, { from: 3200, to: 900, q: .7 }); [74, 79, 86].forEach((n, i) => bell(h + i * .06, n, .12)); for (const [d, v, f] of [[-.05, .9, 1500], [0, .8, 700]]) clunk(show.offAt + d, v, f); tone(show.offAt, 200, .14, .8, { to: 45 }); clunk(end - .24, .5, 1400);
+      for (const l of lines) if (l.number) bell(l.t0 + (l.t1 - l.t0) * .16, 86, .16); },
     lens: () => { // a hum around the lens, a rush into it, and the small crowd chattering inside
       const say = { trap: [300, 700, .09], push: [180, 330, .12], fast: [500, 1200, .06], burst: [420, 1500, .06], slow: [240, 200, .3], rise: [300, 620, .14], sink: [520, 240, .14], grow: [220, 520, .16], stick: [400, 430, .16], vanish: [700, 260, .11], wave: [330, 500, .13], spin: [420, 640, .1] };
       every(() => .5, t => { if (t < show.inA) tone(t, 880, .03, .5, { to: 930, a: .2 }); }); whoosh(show.inA - .4, .3); whoosh(show.inA - .1, .45); tone(show.inA - .45, 260, .16, .6, { to: 1500, a: .3 }); whoosh(show.inB - .1, .35); tone(show.inB - .2, 1200, .12, .4, { to: 300 });

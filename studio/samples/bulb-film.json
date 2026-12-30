@@ -1,0 +1,29 @@
+{
+  "kind": "bulb",
+  "show": "lux", "seconds": [18, 75],
+  "title": "Bulb ka taar itna garam, phir bhi jalta kyun nahi? Andar jaake dekha 💡",
+  "hook": ["BULB KA TAAR", "JALTA KYUN NAHI?"],
+  "ask": ["GHAR MEIN PEELA BULB", "HAI YA SIRF LED?"],
+  "recap": [{"word": 2}, {"word": 5}, {"word": 8}],
+  "cast": ["kabir", "zoya", "mummy"],
+  "voices": {"kabir": "Puck", "zoya": "Aoede", "mummy": "Gacrux"},
+  "lines": [
+    {"id": 1, "beat": "hook", "who": "kabir", "voice": "ज़ोया! बल्ब का तार आग जैसा लाल है! जलता क्यों नहीं?", "text": "Zoya! Bulb ka taar aag jaisa laal hai! Jalta kyun nahi?", "style": "a 14 year old boy, amazed and scared, shouting fast", "face": "shocked", "act": "shout", "to": "danger", "others": "worried", "cam": ["open", "macro"]},
+    {"id": 2, "beat": "stop", "who": "zoya", "voice": "रुको! हाथ मत लगाना!", "text": "Ruko! Haath mat lagana!", "style": "a clever teenage girl, loud and urgent", "face": "firm", "act": "stop", "to": "kabir", "others": "scared", "cam": ["pair"]},
+    {"id": 3, "beat": "talk", "who": "zoya", "voice": "चलो, इसके अंदर कूदते हैं!", "text": "Chalo, iske andar koodte hain!", "style": "mischievous, excited", "face": "sly", "act": "point", "to": "danger", "others": "scared", "cam": ["dive"]},
+    {"id": 4, "beat": "worse", "who": "zoya", "voice": "देखो! बिजली इस पतले तार से धक्के खाकर निकलती है!", "text": "Dekho! Bijli is patle taar se dhakke khaakar nikalti hai!", "style": "amazed, like showing a secret, brisk", "face": "happy", "act": "point", "to": "danger", "others": "shocked", "show": "inside", "cam": ["wide", "coil"]},
+    {"id": 5, "beat": "talk", "who": "kabir", "voice": "इसीलिए इतनी गर्मी?", "text": "Isiliye itni garmi?", "style": "sweating, panting, funny", "face": "scared", "act": "fan", "to": "zoya", "others": "laugh", "show": "inside", "cam": ["us"]},
+    {"id": 6, "beat": "worse", "who": "zoya", "voice": "हाँ! लगभग ढाई हज़ार डिग्री! लोहा भी पिघल जाए!", "text": "Haan! Lagbhag 2500 degree! Loha bhi pighal jaaye!", "style": "impressed by the number, brisk", "face": "laugh", "act": "explain", "to": "kabir", "others": "shocked", "show": "inside", "number": {"big": "~2500°C", "label": "TAAR KI GARMI"}, "cam": ["low", "coil"]},
+    {"id": 7, "beat": "talk", "who": "kabir", "voice": "तो ये जलकर राख क्यों नहीं होता?", "text": "Toh yeh jalkar raakh kyun nahi hota?", "style": "confused, squeaky", "face": "shocked", "act": "explain", "to": "zoya", "others": "sly", "show": "inside", "cam": ["us"]},
+    {"id": 8, "beat": "worse", "who": "zoya", "voice": "जलने के लिए ऑक्सीजन चाहिए... और वो बाहर बंद है!", "text": "Jalne ke liye oxygen chahiye... aur woh baahar band hai!", "style": "clear, then a triumphant laugh", "face": "smug", "act": "point", "to": "danger", "others": "shocked", "show": "inside", "cam": ["glass"]},
+    {"id": 9, "beat": "talk", "who": "kabir", "voice": "और अगर काँच टूट गया?", "text": "Aur agar kaanch toot gaya?", "style": "nervous, swallowing, slower", "face": "scared", "act": "fear", "to": "zoya", "others": "shocked", "show": "inside", "cam": ["us"]},
+    {"id": 10, "beat": "climax", "who": "zoya", "voice": "तो ऑक्सीजन अंदर... और तार एक पल में ख़त्म!", "text": "Toh oxygen andar... aur taar ek pal mein khatam!", "style": "building up, almost shouting the last word", "face": "scared", "act": "shout", "to": "kabir", "others": "scared", "show": "inside", "cam": ["crack"]},
+    {"id": 11, "beat": "recap", "who": "zoya", "voice": "याद रखना! बिजली से गर्मी! गर्मी से रोशनी! ऑक्सीजन नहीं, तो आग नहीं!", "text": "Yaad rakhna! Bijli se garmi! Garmi se roshni! Oxygen nahi, toh aag nahi!", "style": "warm, clear, brisk, to the viewer", "face": "firm", "act": "point", "to": "viewer", "others": "happy", "show": "inside", "cam": ["teach", "low"]},
+    {"id": 12, "beat": "twist", "who": "mummy", "voice": "और बिजली का बिल कौन भरेगा? बंद करो इसे!", "text": "Aur bijli ka bill kaun bharega? Band karo ise!", "style": "a sharp, funny Indian mother, dry taunt", "face": "angry", "act": "hips", "to": "kabir", "others": "shocked", "cam": ["mom"]},
+    {"id": 13, "beat": "end", "who": "kabir", "voice": "मम्मी! अब अंधेरे में बल्ब कहाँ है?", "text": "Mummy! Ab andhere mein bulb kahan hai?", "style": "lost in the dark, whining, funny", "face": "worried", "act": "explain", "to": "viewer", "others": "laugh", "cam": ["dark"]}
+  ],
+  "topic": "A bulb's tungsten filament glows at about 2500 °C but does not burn, because the glass keeps oxygen out.",
+  "description": "Bulb ka taar aag se bhi zyada garam hota hai, phir bhi jalta nahi. Kyun? Kabir aur Zoya bulb ke andar jaake dekhte hain!\nGhar mein peela bulb hai ya sirf LED? Comment mein likho!",
+  "tags": ["bulb ka taar jalta kyun nahi", "bulb kaise kaam karta hai", "how does a light bulb work", "filament bulb science", "tungsten filament", "oxygen aur aag", "science facts hindi", "bijli kaise kaam karti hai"],
+  "hashtags": ["#BulbScience", "#LightBulb", "#ScienceKyun"]
+}

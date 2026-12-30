@@ -13,6 +13,7 @@ import { Science } from './science.js';
 import { Inside } from './inside.js';
 import { Munchy } from './munchy.js';
 import { Heart } from './heart.js';
+import { Lux } from './lux.js';
 import { Love } from './love.js';
 import { loadVoices, heard } from './sound.js';
 import { tune, dryVoices, wav } from './tune.js';
@@ -27,7 +28,7 @@ window.open_ = async (name, dry) => {
   if (dry) dryVoices(story); else await loadVoices(story);
   story.lines.forEach((l, i) => { l.gap ??= i === 0 ? .12 : { worse: .3, climax: .35, twist: .3, recap: .35, end: .3 }[l.beat] ?? .1; }); layout(story, heard);
   const loud = (l, x) => l.curve[Math.min(l.curve.length - 1, Math.max(0, Math.round(x * 100)))] || 0;
-  window.story = story; window.show = new ({ science: Science, inside: Inside, heart: Heart, love: Love }[story.show] || Daily)(story, loud); document.title = 'ready ' + story.end.toFixed(1) + 's'; return story.end;
+  window.story = story; window.show = new ({ science: Science, inside: Inside, lux: Lux, heart: Heart, love: Love }[story.show] || Daily)(story, loud); document.title = 'ready ' + story.end.toFixed(1) + 's'; return story.end;
 };
 const view = document.createElement('canvas'), g = view.getContext('2d'); document.body.appendChild(view);
 window.one = (t, h = 900) => { view.height = h; view.width = Math.round(h * W / H); show.draw(t); g.drawImage(show.canvas, 0, 0, view.width, view.height); return t; };

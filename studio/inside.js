@@ -14,7 +14,7 @@ const box = (w, h, d, m, p, x = 0, y = 0, z = 0) => mesh(new THREE.BoxGeometry(w
 
 export const HUES = { red: 0xe8553f, orange: 0xf08a3c, yellow: 0xe9b93a, green: 0x4fae5c, blue: 0x3f8fe0, purple: 0x8a63d2, pink: 0xf08aa6, grey: 0x8f9bab, brown: 0x9a6a45, white: 0xdfe6ee };
 // who can live in there: colour, shape, and whether they shine
-export const CROWDS = { heat: [0xff6a2a, 'drop', .55], cold: [0x9fe3ff, 'cube', .25], water: [0x3fa9ff, 'drop', .1], steam: [0xffffff, 'cloud', .3], air: [0xd4efff, 'cloud', .3], gas: [0xb58cff, 'cloud', .25], smell: [0xff9ad5, 'cloud', .25], spark: [0xffdf3a, 'bolt', .6], signal: [0x4be0ff, 'bolt', .6], light: [0xffef9a, 'ball', .8], sound: [0xc77dff, 'ring', .4], germ: [0x6fd14e, 'spiky', .1], dust: [0xc09a6b, 'spiky', 0], salt: [0xf4f8ff, 'cube', .15], sugar: [0xffe3ee, 'cube', .15], metal: [0xb9c3cc, 'cube', 0], oil: [0xf5b52c, 'ball', .1], soap: [0x8ff0e4, 'ball', .25], cell: [0xff7f9f, 'ball', .1], acid: [0xb6f03a, 'drop', .3] };
+export const CROWDS = { heat: [0xff6a2a, 'drop', .55], cold: [0x9fe3ff, 'cube', .25], water: [0x3fa9ff, 'drop', .1], steam: [0xffffff, 'cloud', .3], air: [0xd4efff, 'cloud', .3], gas: [0xb58cff, 'cloud', .25], smell: [0xff9ad5, 'cloud', .25], spark: [0xffdf3a, 'bolt', .6], signal: [0x4be0ff, 'bolt', .6], light: [0xffef9a, 'ball', .8], sound: [0xc77dff, 'ring', .4], germ: [0x6fd14e, 'spiky', .1], dust: [0xc09a6b, 'spiky', 0], salt: [0xf4f8ff, 'cube', .15], sugar: [0xffe3ee, 'cube', .15], metal: [0xb9c3cc, 'cube', 0], oil: [0xf5b52c, 'ball', .1], soap: [0x8ff0e4, 'ball', .25], cell: [0xff7f9f, 'ball', .1], acid: [0xb6f03a, 'drop', .3], oxygen: [0xff4a3a, 'ball', .22], argon: [0x8fa8ff, 'ball', .12] };
 export const WORLDS = ['box', 'pipe', 'water', 'sky', 'ground', 'body', 'space', 'circuit'];
 export const STEPS = ['wander', 'trap', 'flow', 'push', 'stick', 'split', 'rise', 'sink', 'spin', 'vanish', 'fast', 'slow', 'grow', 'burst', 'wave', 'bounce'];
 const ANGRY = new Set(['trap', 'push', 'fast', 'burst']);
@@ -45,7 +45,7 @@ function makeSet(g, world, hue) { // the place itself; returns what moves in it
   return t => moves.forEach(f => f(t));
 }
 
-function makeOne(g, kind) { // one small character with a face
+export function makeOne(g, kind) { // one small character with a face
   const [color, shape, shine] = CROWDS[kind] || CROWDS.air, p = new THREE.Group(), body = makeOne[kind] ||= new THREE.MeshStandardMaterial({ color, roughness: .4, emissive: color, emissiveIntensity: shine, metalness: kind === 'metal' ? .5 : 0 }), ink = makeOne.ink ||= mat(0x161c2a, { roughness: .4 }); let z = .12;
   if (shape === 'cloud') { ball(.125, body, p); for (const [x, y, r] of [[-.1, -.03, .08], [.1, -.03, .08], [.03, .09, .08], [-.05, .07, .07]]) ball(r, body, p, x, y, -.02); }
   if (shape === 'ball') ball(.14, body, p), z = .135; if (shape === 'cube') { const b = box(.23, .23, .23, body, p); b.rotation.set(.06, .1, .05); z = .128; }
