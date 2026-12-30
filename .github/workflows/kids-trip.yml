@@ -1,0 +1,215 @@
+name: Munchy Meadow Road Trip
+
+# One part of the animals' road trip a day for @MunchyMeadow, on top of the wordless daily episode.
+# It does nothing at all while "on" in state/kids-trip.json is false (the owner switches it on after a test episode).
+#   write: who comes out of yesterday's hiding place, what happens today, the words and the voices
+#   draw:  12 computers each draw a part of the pictures, one more makes the sound
+#   post:  joins everything, checks the finished video and uploads it (public when children in the US are free)
+# On any other branch, or with "trial" ticked, nothing is uploaded or recorded: the video goes to "trip-preview".
+on:
+  schedule:
+    # GitHub uses UTC and often starts hours late. With today's part done, a run makes tomorrow's: a day in hand.
+    - cron: "47 8 * * *"
+    - cron: "29 13 * * *"
+  workflow_dispatch:
+    inputs:
+      trial:
+        description: "Only make a trial video, do not upload it"
+        type: boolean
+        default: false
+
+concurrency:
+  group: kids-trip-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  LIVE: ${{ github.ref_name == 'main' && inputs.trial != true }}
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  write:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90  # the free AI is sometimes busy for a long time
+    outputs:
+      open: ${{ steps.slot.outputs.open }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install the Python tools
+        run: pip install -r requirements.txt
+
+      - name: Is there a day to make?
+        id: slot
+        run: |
+          open=true
+          if [ "$LIVE" = "true" ] && [ -z "$(python -m autopilot.kidtrip slot)" ]; then
+            echo "Switched off, or today and tomorrow are done: nothing to do"
+            open=false
+          fi
+          echo "open=$open" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        if: steps.slot.outputs.open == 'true'
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-medium-1
+
+      - name: Install the other tools
+        if: steps.slot.outputs.open == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-liberation
+          pip install "faster-whisper>=1.1,<2"
+
+      - name: Run tests (nothing is posted if they fail)
+        if: steps.slot.outputs.open == 'true'
+        run: python -m unittest tests.test_kidtrip tests.test_kids tests.test_kids_approved
+
+      - name: Write the day and record the voices
+        if: steps.slot.outputs.open == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          KIDS_TOKEN_JSON: ${{ github.ref_name == 'main' && inputs.trial != true && secrets.KIDS_TOKEN_JSON || '' }}
+        run: |
+          if [ "$LIVE" = "true" ]; then
+            python -m autopilot.kidtrip write work
+          else
+            python -m autopilot.kidtrip write work --trial
+          fi
+
+      - name: Save the daily numbers
+        if: always() && steps.slot.outputs.open == 'true' && env.LIVE == 'true'
+        run: |
+          git config user.name "cartoon-autopilot"
+          git config user.email "cartoon-autopilot@users.noreply.github.com"
+          git add state/kids-trip.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Record road trip views"
+          git pull --rebase
+          git push
+
+      - uses: actions/upload-artifact@v4
+        if: steps.slot.outputs.open == 'true'
+        with:
+          name: story
+          path: work
+          retention-days: 3
+
+  draw:
+    needs: write
+    if: needs.write.outputs.open == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    strategy:
+      matrix:
+        part: [sound, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: story
+          path: work
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-color-emoji
+
+      - name: Draw this part (or make the sound)
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          if [ "$PART" = "sound" ]; then
+            python3 -m autopilot.film sound work parts
+          else
+            python3 -m autopilot.film draw work "$PART" 12 parts
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.part }}
+          path: parts
+          retention-days: 3
+
+  post:
+    needs: [write, draw]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          pip install -r requirements.txt
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: story
+          path: work
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+
+      - name: Join, check and upload
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}  # a second pair of eyes on the pictures
+          KIDS_TOKEN_JSON: ${{ github.ref_name == 'main' && inputs.trial != true && secrets.KIDS_TOKEN_JSON || '' }}
+        run: |
+          if [ "$LIVE" = "true" ]; then
+            python -m autopilot.kidtrip post work parts --upload
+          else
+            python -m autopilot.kidtrip post work parts
+          fi
+
+      - name: Remember the day
+        if: always() && env.LIVE == 'true'
+        run: |
+          git config user.name "cartoon-autopilot"
+          git config user.email "cartoon-autopilot@users.noreply.github.com"
+          git add state/kids-trip.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Record road trip day"
+          git pull --rebase
+          git push
+
+      - name: Save the trial video to look at
+        if: ${{ !cancelled() && env.LIVE != 'true' }}  # also when a check failed, to see why
+        run: |
+          mkdir -p preview
+          video=$(ls output/trip-*.mp4 | head -n 1)
+          cp "$video" preview/trial.mp4
+          cp "${video%.mp4}.json" preview/trial.json
+          cp "${video%.mp4}-thumb.jpg" preview/trial-thumb.jpg
+          ffmpeg -y -loglevel error -i "$video" -vf "fps=1,scale=216:-1,tile=10x9" -frames:v 1 -q:v 3 preview/trial-sheet.jpg
+          git config user.name "cartoon-autopilot"
+          git config user.email "cartoon-autopilot@users.noreply.github.com"
+          git checkout --orphan trip-preview
+          git rm -rf --cached . > /dev/null
+          git add -f preview
+          git commit -m "Trial video"
+          git push -f origin HEAD:trip-preview

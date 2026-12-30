@@ -305,6 +305,13 @@ def write(work: Path, kind: str = "", dry_run: bool = False) -> None:
             raise ValueError("A saved sample can only be made as a trial")
         save(work, dub.perform(sample(kind.removeprefix("sample:")), work / "voice"))
         return
+    if kind == "kidtrip":  # a test day of the children's road trip, only to look at
+        from . import kidtrip
+
+        if not dry_run:
+            raise ValueError("The road trip has its own workflow, kids-trip.yml")
+        kidtrip.write(work, True)
+        return
     moment, entries = history.now(), history.load()
     session = requests.Session()
     session.headers["User-Agent"] = USER_AGENT

@@ -13,17 +13,17 @@ import { W } from './show.js';
 import { makeHill, height, trail, LOW } from './kidtrip-hill.js';
 
 const { sin, cos, PI, abs, max, min } = Math;
-const SIZE = { hamster: 1.45, bear: .9, elephant: .84, pig: .95, raccoon: 1.16 }, REST = [[0, -.1, .36], [.02, -.3, .4], [.04, -.47, .34]], UP = [[.13, -.07, .34], [.36, -.08, .42], [.52, .1, .34]], AWAY = [[-.1, -.1, .36], [-.27, -.1, .46], [-.36, .08, .46]], SNIFF = [[0, -.12, .4], [.05, -.16, .66], [.06, .1, .7]];
+export const SIZE = { mouse: 1.35, rabbit: 1.22, frog: 1.4, monkey: 1.16, cat: 1.2, koala: .9, panda: .9, lion: .9, hippo: .86, hamster: 1.45, bear: .9, elephant: .84, pig: .95, raccoon: 1.16 }, REST = [[0, -.1, .36], [.02, -.3, .4], [.04, -.47, .34]], UP = [[.13, -.07, .34], [.36, -.08, .42], [.52, .1, .34]], AWAY = [[-.1, -.1, .36], [-.27, -.1, .46], [-.36, .08, .46]], SNIFF = [[0, -.12, .4], [.05, -.16, .66], [.06, .1, .7]];
 const ROUTE = [['HOME', -4.4, 5.6, 1, 0, 1], ['BERRY FARM', -2.4, 2.9, 1, 0, -1], ['SLEEPY WOODS', 2.6, 3.2, 1, 0, 1], ['RAINBOW HILL', 3.9, .3, 1, 0, 1], ['SNOW TOWN', .6, -1.7, 1, 0, 1], ['THE BIG SEA', -3.2, -3.9, 1, 0, 1]];
 
 function settle(b) { // surprised eyebrows lie on the head and do not float in front of it
-  const brows = []; b.root.traverse(m => { if (m.geometry?.type === 'CapsuleGeometry' && m.geometry.parameters.radius === .014) brows.push(m); }); const set = b.set; b.set = o => { set(o); for (const m of brows) { const p = m.position; if (p.y > .2 && !b.Z.eyesUp) { p.y = min(p.y, .262); p.z = .245 * Math.sqrt(max(0, 1 - (p.y / .275) ** 2 - (p.x / .27) ** 2)) + .05; } } }; return b;
+  const brows = []; b.root.traverse(m => { if (m.geometry?.type === 'CapsuleGeometry' && m.geometry.parameters.radius === .014) brows.push(m); }); const set = b.set; b.set = o => { set(o); for (const m of brows) { const p = m.position; m.visible = !b.Z.eyesUp; if (p.y > .2 && !b.Z.eyesUp) { p.y = min(p.y, .262); p.z = .245 * Math.sqrt(max(0, 1 - (p.y / .275) ** 2 - (p.x / .27) ** 2)) + .05; } } }; return b;
 }
 
 export class KidTrip extends Trip {
   constructor(story, loud) {
     super(story, loud); const world = this.world, s = this.scene, G = this.G;
-    this.beasts = Object.fromEntries(Object.keys(SIZE).filter(n => n !== 'raccoon' || story.cast.includes(n)).map(n => { const b = makeBeast(n); s.add(b.root); return [n, settle(dress(b))]; }));
+    this.beasts = Object.fromEntries((story.crew || ['hamster', 'bear', 'elephant', 'pig', ...(story.cast.includes('raccoon') ? ['raccoon'] : [])]).map(n => { const b = makeBeast(n); s.add(b.root); return [n, settle(dress(b))]; }));
     // ---------- the wet road and the lake are real mirrors: everything is drawn once more from below ----------
     this.mirror = new Mirror(this.r, this.canvas.width, this.canvas.height); for (const g of [G.road, G.mumbai]) for (const m of g.children) if (m.geometry?.type === 'PlaneGeometry' && m.material !== this.sea) this.mirror.on(m, { base: .2, soft: 5.5, bend: .05, power: 1.05 });
     this.sea.roughness = .1; this.sea.color.set(0x1f8fb0); { const lake = G.mumbai.children.find(m => m.material === this.sea); this.lake = new Mirror(this.r, this.canvas.width, this.canvas.height); this.lake.on(lake, { base: .3, soft: 4, bend: .16, power: 1 }); }
@@ -56,6 +56,8 @@ export class KidTrip extends Trip {
     const shots = super.plan(), st = this.story, m = st.money || [[0, 0]]; this.spent = m.slice(1).map(([id, left, k = .5, word], i) => { const l = st.lines.find(q => q.id === id), s = shots.find(q => q.line === l && q.view === 'mom'); return { at: s ? s.from + (s.to - s.from) * .55 : lerp(l.t0, l.t1, k), left, word, was: m[i][1] }; }); return shots;
   }
   cookies(t) { let n = this.story.money?.[0][1] ?? 0; for (const s of this.spent) if (t >= s.at) n = s.left; return n; }
+
+  counter(t) { const n = this.cookies(t); return `${n} ${n === 1 ? 'COOKIE' : 'COOKIES'} LEFT`; }
 
   // ---------- acting: where the hands go (seen from the animal itself), how it leans and hops ----------
   move(kind, t, k) {
@@ -96,7 +98,7 @@ export class KidTrip extends Trip {
     }
     if (at === 'road' && this.beasts.raccoon) { put('raccoon', 1.12, -.95, .35, 0, { y: 1.0 + B, noSpot: true, ...this.move('cheer', t + 2, 0), face: 'happy', open: .8 }); b.elephant.at = [TX - .3, -.86]; }
     if (at === 'night' && ['pop', 'pip', 'group', 'sum', 'crumbs'].includes(v)) this.trunk(o, put, v, lt, len, t);
-    if (at === 'hill') this.slope(o, put, v, lt, len, t, l);
+    if (at === 'hill') this.slope(o, put, v, lt, len, t, l); if (at === 'land') this.land(o, put, v, lt, len, t, l);
     if (v === 'link') { const e = ease(lt / len); o.cam = { p: [TX - lerp(4.1, 2.7, e), lerp(.75, 1.0, e), lerp(8.4, 7.0, e)], look: [TX + .1, lerp(2.9, 2.5, e), 0], fov: 60 }; }
     if (v === 'cab' && l.beat === 'hook') b.hamster.r = [-.33, 1.03 + sin(t * 7) * .04, .4];
     // the paw: up behind the seat, one cookie, gone again
@@ -159,7 +161,7 @@ export class KidTrip extends Trip {
   }
 
   words(g, t, o, line) { // the title becomes a counter that even small children can follow
-    const st = this.story; if (t >= this.hookEnd() - .1 && !(t > st.lines.at(-1).t0 + .25)) { const l = this.shots.findLast(s => s.from <= t + 1e-6).line, n = this.cookies(t); st.hook = [`DAY ${st.day} · ${l.place}`, `${n} ${n === 1 ? 'COOKIE' : 'COOKIES'} LEFT`]; if (o.view === 'map') st.hook = ['', '']; } else if (t < this.hookEnd()) st.hook = this.hook0;
+    const st = this.story; if (t >= this.hookEnd() - .1 && !(t > st.lines.at(-1).t0 + .25)) { const l = this.shots.findLast(s => s.from <= t + 1e-6).line; st.hook = [`DAY ${st.day} · ${l.place}`, this.counter(t, l)]; if (o.view === 'map') st.hook = ['', '']; } else if (t < this.hookEnd()) st.hook = this.hook0;
     this.titleSize = undefined; Daily.prototype.words.call(this, g, t, { ...o, peep: 0 }, line); st.hook = this.hook0;
     if (line?.sum) { const q = clamp((t - lerp(line.t0, line.t1, .3)) / .3), out = clamp((line.t1 + .25 - t) / .15); this.write(g, [[line.sum, '#7dff9a']], W / 2, 560 - pop(q) * 40, 128, { alpha: min(1, q * 3) * out }); }
     for (const s of this.spent) { const q = (t - s.at) / 1.0; if (s.word) { if (q > 0 && q < 1) this.write(g, [[s.word, '#ff6a5a']], W / 2, lerp(520, 470, ease(q * 1.6)), 120, { alpha: min(1, q * 8, (1 - q) * 4) }); continue; } if (q > 0 && q < 1) this.write(g, [['NOM!', '#ffb43b'], [`-${s.was - s.left}`, '#ff6a5a']], W / 2, lerp(500, 420, ease(q * 1.6)) + (s.at < this.hookEnd() + .5 ? 125 : 0), 104, { alpha: min(1, q * 8, (1 - q) * 4) }); }

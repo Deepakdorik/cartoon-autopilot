@@ -30,8 +30,8 @@ function grow(m, color, o) { // puts fur on one shape
   const f = new THREE.InstancedMesh(m.geometry, furMaterial(color, o), o.layers), one = new THREE.Matrix4(); for (let i = 0; i < o.layers; i++) f.setMatrixAt(i, one); f.frustumCulled = false; f.castShadow = false; f.receiveShadow = true; m.add(f); m.userData.fur = f; return f;
 }
 
-const COAT = { raccoon: [.05, 80], hamster: [.055, 84], bear: [.065, 66], chick: [.055, 84], pig: [.02, 110], elephant: [.016, 110], hippo: [.02, 110] }; // how long the hair is and how dense
-const IRIS = { raccoon: 0x8a5a24, hamster: 0x7a4a1e, bear: 0x6b4a22, chick: 0x3a6fb0, pig: 0x3d7f5a, elephant: 0x3f6fc4, hippo: 0x7a4fc0 };
+const COAT = { raccoon: [.05, 80], hamster: [.055, 84], bear: [.065, 66], chick: [.055, 84], pig: [.02, 110], elephant: [.016, 110], hippo: [.02, 110], frog: [.008, 120], rabbit: [.055, 80], panda: [.06, 68], monkey: [.045, 80], cat: [.045, 84], koala: [.06, 70], lion: [.045, 74], mouse: [.04, 90] }; // how long the hair is and how dense
+const IRIS = { raccoon: 0x8a5a24, hamster: 0x7a4a1e, bear: 0x6b4a22, chick: 0x3a6fb0, pig: 0x3d7f5a, elephant: 0x3f6fc4, hippo: 0x7a4fc0, frog: 0xb8862a, rabbit: 0x8a5a34, panda: 0x5a3a1e, monkey: 0x7a4a1e, cat: 0x3f9a4a, koala: 0x6b4a22, lion: 0xa8701c, mouse: 0x4a5fb0 };
 
 export function dress(b) {
   b.set({}); b.root.updateMatrixWorld(true); const [long, dense] = COAT[b.kind] || [.03, 40], Z = b.Z, size = Z.size, soft = new Set([Z.skin, Z.light, Z.limb, Z.earColor, Z.inner, Z.mask && Z.patch].filter(Boolean)), tubes = [], half = new THREE.Color(Z.skin).lerp(new THREE.Color(Z.light), .3).getHex(); soft.add(half);
@@ -40,7 +40,7 @@ export function dress(b) {
     const c = m.material.color?.getHex(), type = m.geometry.type, s = m.scale;
     if (c === 0x8a1e2c) { m.material = new THREE.MeshBasicMaterial({ color: 0x4d0b18 }); m.castShadow = false; mouth = m; continue; }
     if (c === 0x15120f) { iris(m, IRIS[b.kind] || 0x6b4a22); continue; }
-    if (!soft.has(c) || m.material.map || !m.material.isMeshStandardMaterial) continue;
+    if (!soft.has(c) || m.material.map || !m.material.isMeshStandardMaterial || (c === 0xffffff && m.material.roughness < .5)) continue; // white eyes and teeth stay smooth
     if (!m.geometry.attributes.position || (type === 'TubeGeometry')) { if (m.parent && type === 'TubeGeometry' && !m.frustumCulled) tubes.push([m, grow(m, c, { long: long * size * .8, dense, base: new THREE.Vector3(.42, .06, 0), layers: 9, tube: true })]); continue; }
     if (m.geometry.parameters.radius === 1.07) continue; if (type !== 'SphereGeometry' && type !== 'CapsuleGeometry' && type !== 'ConeGeometry') continue; const wide = max(s.x, s.y, s.z); if (type === 'SphereGeometry' && wide < .049) continue;
     const thin = s.z < .06 && type === 'SphereGeometry', cheek = c === half, small = wide < .13 && type === 'SphereGeometry' && !cheek, trunk = Z.trunk && wide < .11 && type === 'SphereGeometry'; if (trunk && abs(s.x - .05) > .06) continue;

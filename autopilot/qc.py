@@ -42,6 +42,12 @@ that takes a cookie from the glass jar behind the elephant, two eyes in the dark
 of berries, an elephant that looks into its own trunk, a hamster on the head of the elephant, a wet road that mirrors
 everything, a raccoon that jumps out of the trunk and leans out of the car window, cookie crumbs on the belly of the elephant, a
 cookie that rolls down a hill, and a big green rock with one open eye. Do report anything that is not suitable for small children as broken.""")
+KINDS["kidday"] = (KINDS["kidtrip"][0], """ Also on purpose here: a present box, a giant egg, a heap, a hole or a walking
+ball that has eyes or feet because an animal hides in it, an animal that jumps out of it with confetti, a tower of animals that
+stand on each other, a red balloon in a tree, a ball on the head of the elephant, animals that lie on their backs in a heap and
+laugh, an elephant that sneezes so hard that animals fly through the air, heaps of snow, sand or leaves with eyes, a car whose
+wheels spin or that shoots off, animals that dance with closed eyes, big coloured numbers, and a road that mirrors everything. Do
+report anything that is not suitable for small children as broken.""")
 
 
 def _ffmpeg(*arguments: str) -> str:

@@ -1,0 +1,99 @@
+{
+  "crew": {
+    "hamster": {"voice": "Leda", "sex": "f", "speed": 1.1, "how": "a tiny cartoon hamster"},
+    "bear": {"voice": "Algenib", "sex": "m", "how": "a big jolly bear"},
+    "elephant": {"voice": "Sulafat", "sex": "f", "how": "a big friendly elephant"}
+  },
+  "friends": {
+    "frog": {"name": "Ribby", "voice": "Fenrir", "sex": "m", "speed": 1.06, "how": "a small bouncy frog boy", "emoji": "🐸"},
+    "rabbit": {"name": "Clover", "voice": "Zephyr", "sex": "f", "speed": 1.08, "how": "a small cheerful rabbit girl", "emoji": "🐰"},
+    "panda": {"name": "Dumpling", "voice": "Umbriel", "sex": "m", "how": "a round, gentle panda boy", "emoji": "🐼"},
+    "monkey": {"name": "Coco", "voice": "Sadachbia", "sex": "m", "speed": 1.06, "how": "a cheeky little monkey boy", "emoji": "🐵"},
+    "cat": {"name": "Ginger", "voice": "Aoede", "sex": "f", "speed": 1.06, "how": "a playful little cat girl", "emoji": "🐱"},
+    "koala": {"name": "Snoozy", "voice": "Vindemiatrix", "sex": "f", "how": "a soft, sleepy koala girl", "emoji": "🐨"},
+    "lion": {"name": "Roary", "voice": "Charon", "sex": "m", "how": "a big lion who is very kind and a little shy", "emoji": "🦁"},
+    "hippo": {"name": "Bubbles", "voice": "Autonoe", "sex": "f", "how": "a big giggling hippo girl", "emoji": "🦛"},
+    "mouse": {"name": "Pocket", "voice": "Laomedeia", "sex": "f", "speed": 1.1, "how": "a very small, brave mouse girl", "emoji": "🐭"},
+    "pig": {"name": "Muddy", "voice": "Achird", "sex": "m", "how": "a cheerful pig boy", "emoji": "🐷"}
+  },
+  "places": {
+    "snow": {"name": "SNOW TOWN", "stuff": "snow", "pile": "SNOW PILE", "walker": "SNOWBALL"},
+    "beach": {"name": "SUNNY BEACH", "stuff": "sand", "pile": "SAND PILE", "walker": "BEACH BALL"},
+    "pumpkin": {"name": "PUMPKIN PARK", "stuff": "leaves", "pile": "LEAF PILE", "walker": "PUMPKIN"},
+    "candy": {"name": "CANDY LAND", "stuff": "sugar", "pile": "SUGAR PILE", "walker": "GUMDROP"},
+    "meadow": {"name": "FLOWER FIELD", "stuff": "flowers", "pile": "FLOWER PILE", "walker": "FLOWER BUSH"},
+    "woods": {"name": "FIREFLY WOODS", "stuff": "moss", "pile": "MOSS PILE", "walker": "BUSH"}
+  },
+  "hides": {
+    "box": {"thing": "BOX", "emoji": "🎁", "titles": ["Who Is Hiding in the Jumping Box?", "The Box Is Moving! Who Is Inside?", "Do Not Open This Box... Oops!"]},
+    "egg": {"thing": "EGG", "emoji": "🥚", "titles": ["Who Is Inside the Giant Egg?", "The Giant Egg Is Moving!", "Somebody Is Inside This Egg!"]},
+    "pile": {"thing": "", "emoji": "👀", "titles": ["This {OLD} Has Eyes!", "Who Is Under the {OLD}?", "The {OLD} Just Looked at Us!"]},
+    "walker": {"thing": "", "emoji": "👣", "titles": ["This {OLD} Has Feet!", "The Walking {OLD}! Who Is It?", "Help, the {OLD} Is Walking!"]},
+    "hole": {"thing": "HOLE", "emoji": "👀", "titles": ["Who Lives in This Hole?", "Two Eyes in a Dark Hole!", "Who Is Looking at Us?"],
+      "hook": ["Look! There are EYES in that {old}! Who is it?", "Shh! Somebody is in the {old}! I can see two EYES!"],
+      "bye": ["Somebody is hiding in that {NEW}! Can you guess WHO? Tomorrow, we find out!", "Two eyes in a dark {NEW}! Can you guess WHO it is? Tomorrow, we find out!"]}
+  },
+  "before": [
+    {"slot": "hook", "who": "hamster", "cam": ["clue"], "land": "a", "face": "shocked", "act": "whisper", "others": "shocked", "to": "viewer", "gap": 0.12, "style": "loud excited whisper, then amazed", "most": 12, "need": ["{old}"],
+      "goal": "Straight into the mystery that yesterday ended with: the {old} is moving and somebody is hiding there. A shout or a question.",
+      "lines": ["Look! The {old} is MOVING! Somebody is in there!", "Shh! The {old} just WIGGLED! Who is it?", "Did you see that? The {old} has EYES!"]},
+    {"slot": "reveal", "who": "FRIEND", "cam": ["reveal"], "land": "a", "face": "happy", "act": "cheer", "others": "shocked", "to": "viewer", "gap": 0.75, "lead": 0.7, "style": "bursting with joy", "most": 10, "need": ["{name}", "{kind}"],
+      "goal": "Jumps out and says the own name and animal, like: Surprise! It's me, {name} the {kind}!",
+      "lines": ["Surprise! It's me, {name} the {KIND}!", "Boo! Hee hee! I am {name} the {KIND}!"]},
+    {"slot": "ask", "who": "bear", "cam": ["together"], "land": "a", "face": "happy", "act": "explain", "others": "happy", "to": "FRIEND", "gap": 0.12, "style": "surprised and friendly", "most": 12, "need": [],
+      "goal": "Asks {name} why {name} was hiding there, warm and funny.",
+      "lines": ["Hello, {name}! Why were you hiding in there?", "{name}! What were you doing in THERE?"]},
+    {"slot": "wish", "who": "FRIEND", "cam": ["talk"], "land": "a", "face": "love", "act": "explain", "others": "happy", "to": "viewer", "gap": 0.12, "style": "sweet and hopeful", "most": 15, "need": [],
+      "goal": "A silly, sweet reason that fits a {kind}, and the wish to come along on the trip.",
+      "lines": ["I was waiting for YOU! Can I come on your trip, please?", "I wanted to see your funny car! Can I come, TOO?"]},
+    {"slot": "road", "who": "bear", "cam": ["low", "chase"], "show": "road", "face": "happy", "act": "cheer", "others": "happy", "to": "viewer", "gap": 0.2, "style": "singing with joy, shouting", "most": 12, "need": ["{place}"],
+      "goal": "Yes, hop in! Says where they drive now: {place}. Ends with a happy shout.",
+      "lines": ["Of course! Hop in! Next stop, {PLACE}! Wheeee!", "Yes! The more, the merrier! To {PLACE}! Wheeee!"]},
+    {"slot": "arrive", "who": "elephant", "cam": ["arrive"], "land": "b", "face": "happy", "act": "cheer", "others": "happy", "to": "viewer", "gap": 0.3, "style": "amazed and happy", "most": 12, "need": ["{place}"],
+      "goal": "They have arrived in {place}: one happy thing about how it looks there.",
+      "lines": ["Wow! Welcome to {PLACE}! It is so pretty!", "We are here! {PLACE}! Look at that!"]}
+  ],
+  "games": {
+    "hunt": {"emoji": "🔴", "titles": ["Where Is Ball Number 5?", "5 Lost Balls! Can You Find the Last One?"], "about": "they look for five lost balls, count them, and the last one is on top of the elephant's head",
+      "slots": [
+        {"slot": "lost", "who": "FRIEND", "cam": ["talk"], "face": "sad", "act": "explain", "others": "shocked", "to": "viewer", "gap": 0.3, "style": "worried, asking the child for help", "most": 14, "need": ["five", "balls"], "goal": "{name} has lost five bouncy balls and asks for help.", "lines": ["Oh no! I lost my FIVE bouncy balls! Can you help me?"]},
+        {"slot": "count", "who": "hamster", "cam": ["count"], "count": true, "fixed": true, "face": "happy", "act": "cheer", "others": "happy", "to": "viewer", "gap": 0.35, "style": "counting slowly, louder and louder, with a pause after every number", "most": 10, "need": ["one", "two", "three", "four"], "goal": "", "lines": ["Count with me! One! Two! Three! FOUR!"]},
+        {"slot": "missing", "who": "elephant", "cam": ["head"], "face": "sad", "act": "hips", "others": "happy", "to": "viewer", "gap": 0.35, "style": "puzzled, looking everywhere", "most": 14, "need": ["five"], "goal": "The elephant cannot find ball number five anywhere. (Everybody can see it: it lies on the elephant's own head.) The elephant does not know it.", "lines": ["But where is number FIVE? I can't see it anywhere!"]},
+        {"slot": "solved", "who": "bear", "cam": ["found"], "cue": "head", "face": "happy", "act": "point", "others": "happy", "to": "elephant", "gap": 0.3, "style": "laughing so hard he can barely talk", "most": 10, "need": ["head"], "goal": "Laughing, tells the elephant that the ball is on its head. The word HEAD comes last.", "lines": ["Ha ha ha! Elephant! It's on your HEAD!"]},
+        {"slot": "thanks", "who": "FRIEND", "cam": ["group"], "face": "love", "act": "cheer", "others": "happy", "to": "viewer", "gap": 0.6, "style": "giggling, very happy", "most": 12, "need": [], "goal": "All five are back. Thanks everybody, also the child who watches.", "lines": ["Hee hee! All FIVE are back! Thank you, friends!"]}]},
+    "tower": {"emoji": "🎈", "titles": ["Can 4 Animals Reach the Balloon?", "The Tallest Animal Tower Ever!"], "about": "a red balloon is stuck in a tree, one jump is not enough, so four animals stand on top of each other",
+      "slots": [
+        {"slot": "stuck", "who": "FRIEND", "cam": ["high"], "face": "sad", "act": "point", "others": "shocked", "to": "viewer", "gap": 0.3, "style": "worried", "most": 13, "need": ["balloon", "tree"], "goal": "{name}'s red balloon is stuck high up in the tree.", "lines": ["Oh no! My red balloon is stuck in the TREE!"]},
+        {"slot": "jump", "who": "bear", "cam": ["jump"], "face": "shocked", "act": "cheer", "others": "happy", "to": "danger", "gap": 0.25, "style": "jumping, puffing, very funny", "most": 13, "need": ["high"], "goal": "The bear jumps and jumps and cannot reach it: too high. Funny puffing.", "lines": ["I can get it! Hup! Hup! Phew... too HIGH!"]},
+        {"slot": "count", "who": "hamster", "cam": ["tower"], "count": true, "fixed": true, "face": "happy", "act": "cheer", "others": "happy", "to": "viewer", "gap": 0.3, "style": "an idea, then counting slowly, louder and louder, with a pause after every number", "most": 12, "need": ["one", "two", "three", "four"], "goal": "", "lines": ["Let's make a tower! One! Two! Three! FOUR!"]},
+        {"slot": "thanks", "who": "FRIEND", "cam": ["heap"], "face": "love", "act": "show", "others": "happy", "to": "viewer", "gap": 0.9, "lead": 0.75, "style": "giggling, very happy", "most": 14, "need": ["balloon"], "goal": "The tower fell into a laughing heap, and {name} has the balloon back. Says thank you.", "lines": ["We did it! My balloon is back! Thank you, friends!"]}]},
+    "push": {"emoji": "🚗", "titles": ["The Car Is Stuck! Who Can Help?", "Too Heavy for an Elephant?"], "about": "the car is stuck, the elephant and the bear push as hard as they can, and then the new friend does it with one finger",
+      "slots": [
+        {"slot": "stuck", "who": "bear", "cam": ["stuck"], "face": "shocked", "act": "stop", "others": "shocked", "to": "viewer", "gap": 0.3, "style": "funny panic", "most": 12, "need": ["car", "stuck"], "goal": "The car is stuck in the {stuff}.", "lines": ["Uh-oh! The car is STUCK in the {stuff}!"]},
+        {"slot": "count", "who": "hamster", "cam": ["push"], "count": true, "fixed": true, "cue": "push", "face": "happy", "act": "cheer", "others": "happy", "to": "viewer", "gap": 0.3, "style": "like a sports coach, counting slowly, then a big shout", "most": 10, "need": ["one", "two", "three", "push"], "goal": "", "lines": ["Everybody ready? One! Two! Three! PUSH!"]},
+        {"slot": "boop", "who": "FRIEND", "cam": ["boop"], "cue": "boop", "face": "smug", "act": "", "others": "happy", "to": "viewer", "gap": 0.7, "style": "calm and cheeky, then a tiny funny boop", "most": 12, "need": ["boop"], "goal": "They pushed and pushed and it did not move. {name} asks to try with one little finger. The last word is BOOP!", "lines": ["Can I try? With one little finger... BOOP!"]},
+        {"slot": "wow", "who": "elephant", "cam": ["together"], "face": "shocked", "act": "stop", "others": "smug", "to": "FRIEND", "gap": 0.7, "style": "completely amazed", "most": 12, "need": [], "goal": "The car shot away! The elephant cannot believe how strong {name} is.", "lines": ["WOW! How did you do that? You are so STRONG!"]}]},
+    "sneeze": {"emoji": "🤧", "titles": ["The Elephant's Biggest Sneeze Ever!", "Do Not Sneeze Now, Elephant!"], "about": "the elephant's nose tickles, a giant sneeze covers everybody, and there is one heap too many",
+      "slots": [
+        {"slot": "tickle", "who": "elephant", "cam": ["tickle"], "face": "sad", "act": "", "others": "shocked", "to": "viewer", "gap": 0.3, "style": "a sneeze is slowly coming, very funny", "most": 11, "need": ["nose"], "goal": "The elephant's nose tickles because of the {stuff}. A sneeze is coming: Ah... ahh...", "lines": ["Uh-oh... my NOSE tickles! Ah... ahh..."]},
+        {"slot": "hold", "who": "bear", "cam": ["hold"], "face": "shocked", "act": "fear", "others": "shocked", "to": "viewer", "gap": 0.12, "style": "funny panic, fast", "most": 10, "need": [], "goal": "Knows what is coming: everybody must hold on!", "lines": ["Oh no! Not a sneeze! Everybody, hold ON!"]},
+        {"slot": "achoo", "who": "elephant", "cam": ["achoo"], "cue": "achoo", "fixed": true, "face": "shocked", "act": "", "others": "shocked", "to": "viewer", "gap": 0.12, "style": "a very long, silly breath in, then a giant cartoon sneeze", "most": 6, "need": ["achoo"], "goal": "", "lines": ["Ah... ahh... ACHOO!"]},
+        {"slot": "count", "who": "hamster", "cam": ["piles"], "count": true, "fixed": true, "face": "happy", "act": "cheer", "others": "happy", "to": "viewer", "gap": 0.8, "lead": 0.5, "style": "popping up, then counting slowly and happily, with a pause after every number", "most": 10, "need": ["one", "two", "three", "four"], "goal": "", "lines": ["Is everybody okay? One! Two! Three! FOUR!"]}],
+      "spot": {"most": 14, "need": ["five"], "goal": "They are only four, but there is one more heap: who is number five?", "lines": ["Wait... there is one more! Who is number FIVE?"]}},
+    "dance": {"emoji": "🎵", "titles": ["Freeze Dance with Funny Animals!", "Hop, Clap, Spin... FREEZE!"], "about": "the new friend teaches a dance, everybody must freeze, and the bear cannot stand still",
+      "slots": [
+        {"slot": "teach", "who": "FRIEND", "cam": ["teach"], "fixed": true, "face": "happy", "act": "cheer", "others": "happy", "to": "viewer", "gap": 0.3, "style": "a dance teacher, in rhythm, with a small pause after every word", "most": 12, "need": ["hop", "clap", "spin"], "goal": "", "lines": ["Do what I do! Hop! Hop! Clap! Clap! SPIN!", "Let's dance! Hop! Clap! Hop! Clap! SPIN!"]},
+        {"slot": "dance", "who": "hamster", "cam": ["dance"], "fixed": true, "face": "happy", "act": "cheer", "others": "happy", "to": "viewer", "gap": 0.2, "style": "singing in rhythm, inviting the child to dance", "most": 13, "need": ["hop", "clap", "spin"], "goal": "", "lines": ["You too! Hop! Hop! Clap! Clap! SPIN!", "All together! Hop! Clap! Stomp! Stomp! SPIN!"]},
+        {"slot": "freeze", "who": "FRIEND", "cam": ["freeze"], "count": true, "cue": "freeze", "fixed": true, "face": "happy", "act": "stop", "others": "happy", "to": "viewer", "gap": 0.2, "style": "counting down slowly, then a sudden shout", "most": 8, "need": ["three", "two", "one", "freeze"], "goal": "", "lines": ["Three... two... one... FREEZE!"]},
+        {"slot": "fall", "who": "bear", "cam": ["fall"], "face": "shocked", "act": "", "others": "shocked", "to": "viewer", "gap": 0.8, "lead": 0.12, "style": "trying hard to stand still, wobbling, then falling with a funny oof", "most": 10, "need": [], "goal": "The bear stands on one leg and cannot keep still: whoa, whoa, and falls over.", "lines": ["Whoa... I can't stand STILL! Whoa! Oof!"]},
+        {"slot": "again", "who": "elephant", "cam": ["group"], "face": "love", "act": "cheer", "others": "happy", "to": "viewer", "gap": 0.5, "style": "laughing", "most": 10, "need": [], "goal": "Everybody laughs; the elephant wants to do it again.", "lines": ["Ha ha ha! That was so funny! AGAIN!"]}]}
+  },
+  "after": [
+    {"slot": "spot", "who": "elephant", "cam": ["spot"], "land": "b", "face": "shocked", "act": "point", "others": "shocked", "to": "danger", "gap": 0.35, "style": "suddenly quiet, curious", "most": 11, "need": [],
+      "goal": "Suddenly hears or sees something strange: the {new}. Only wonders, does not know who it is.",
+      "lines": ["Shh! Wait... what is THAT?", "Um... friends? Look over THERE!"]},
+    {"slot": "bye", "who": "hamster", "cam": ["bye"], "land": "b", "beat": "end", "face": "shocked", "act": "whisper", "others": "shocked", "to": "viewer", "gap": 0.35, "style": "amazed whisper, telling a secret to a child, giggling", "most": 18, "need": ["{new}", "guess", "tomorrow"],
+      "goal": "To the child: somebody is hiding in or under the {new}. Can you guess who? Tomorrow, we find out!",
+      "lines": ["Somebody is hiding in that {NEW}! Can you guess WHO? Tomorrow, we find out!", "That {NEW} is ALIVE! Who is it? Can you guess? Tomorrow, we find out!"]}
+  ]
+}

@@ -27,13 +27,15 @@ CALM_PAUSE = .55  # the same in a quiet, sad or loving line
 FASTEST = 1.3  # how much a slow line may be sped up (the pitch stays)
 
 
-def groups(cast: list[str], sex: dict | None = None) -> list[list[str]]:
-    """Pairs for the recording: a man with a woman where possible, so the two voices can never be mixed up unnoticed."""
+def groups(cast: list[str], sex: dict | None = None, apart: bool = False) -> list[list[str]]:
+    """Pairs for the recording: a man with a woman where possible, so the two voices can never be mixed up unnoticed.
+    "apart" records everybody who is left over alone: two women in one recording could be swapped unnoticed."""
     men = [name for name in cast if _sex(name, sex) == "m"]
     women = [name for name in cast if _sex(name, sex) == "f"]
     pairs = [[men.pop(0), women.pop(0)] for _ in range(min(len(men), len(women)))]
     rest = men + women
-    return pairs + [rest[start:start + 2] for start in range(0, len(rest), 2)]
+    size = 1 if apart else 2
+    return pairs + [rest[start:start + size] for start in range(0, len(rest), size)]
 
 
 def _sex(name: str, sex: dict | None) -> str:
@@ -276,7 +278,7 @@ def perform(story: dict, folder: Path) -> dict:
     """Records everything and gives each line its "cut": [recording number, start, end]."""
     folder.mkdir(parents=True, exist_ok=True)
     lines = [dict(line) for line in story["lines"]]
-    waiting, number = groups(story["cast"], story.get("sex")), 0
+    waiting, number = groups(story["cast"], story.get("sex"), bool(story.get("apart"))), 0
     while waiting:
         people = waiting.pop(0)
         mine = [line for line in lines if line["who"] in people]
