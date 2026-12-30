@@ -119,7 +119,7 @@ function kidday(show, story, c, g) { // tomorrow's hiding place, and the hamster
   show.lights({ hemi: [0xffffff, 0xd0a890, 1.0], key: [0xfff0d8, 1.7, [1.6, 3.4, 4], [0, .6, 0]], rim: [0x8fe4ff, 2.4, [2.6, 2.2, -2], [0, .7, 0]] }); cam.position.set(0, y + .1, 3.35); cam.lookAt(0, y, 0); cam.setViewOffset(W, H, 215, -430, W, H); cam.updateProjectionMatrix(); show.scene.updateMatrixWorld(true); sticker(g, cutout(show, [hide.root], cam)); hook(g, story.cover, -.035); return c;
 }export function cover(show, story) {
   const c = sheet(), g = c.getContext('2d'); if (story.show === 'kids') { backdrop(g, kids(show), 0); return c; }
-  if (story.show === 'kidtrip') return kidtrip(show, story, c, g); if (story.show === 'kidday') return kidday(show, story, c, g);
+  if (story.show === 'kidtrip') return kidtrip(show, story, c, g); if (story.show?.startsWith('kidday')) return kidday(show, story, c, g);
   const number = story.episode ?? [...story.title].reduce((n, q) => n + q.codePointAt(0), 0), side = number % 2 ? 1 : -1; if (story.show === 'heart') return heart(show, story, c, g); const love = story.show === 'love', o = story.show === 'trip' ? trip(show, side) : story.show === 'lux' ? lux(show, side) : story.show && !love ? science(show, story, number, side) : society(show, side); // the face changes sides from video to video
   backdrop(g, o.picture);
   if (story.show === 'inside') lens(g, story.inside.emoji || '🔎', W / 2 - side * 300, 1440, 185);

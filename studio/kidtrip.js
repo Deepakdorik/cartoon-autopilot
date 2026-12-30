@@ -17,7 +17,7 @@ export const SIZE = { mouse: 1.35, rabbit: 1.22, frog: 1.4, monkey: 1.16, cat: 1
 const ROUTE = [['HOME', -4.4, 5.6, 1, 0, 1], ['BERRY FARM', -2.4, 2.9, 1, 0, -1], ['SLEEPY WOODS', 2.6, 3.2, 1, 0, 1], ['RAINBOW HILL', 3.9, .3, 1, 0, 1], ['SNOW TOWN', .6, -1.7, 1, 0, 1], ['THE BIG SEA', -3.2, -3.9, 1, 0, 1]];
 
 function settle(b) { // surprised eyebrows lie on the head and do not float in front of it
-  const brows = []; b.root.traverse(m => { if (m.geometry?.type === 'CapsuleGeometry' && m.geometry.parameters.radius === .014) brows.push(m); }); const set = b.set; b.set = o => { set(o); for (const m of brows) { const p = m.position; m.visible = !b.Z.eyesUp; if (p.y > .2 && !b.Z.eyesUp) { p.y = min(p.y, .262); p.z = .245 * Math.sqrt(max(0, 1 - (p.y / .275) ** 2 - (p.x / .27) ** 2)) + .05; } } }; return b;
+  const brows = []; b.root.traverse(m => { if (m.geometry?.type === 'CapsuleGeometry' && m.geometry.parameters.radius === .014) brows.push(m); }); const set = b.set; b.set = o => { set(o); for (const m of brows) { const p = m.position; m.visible = !b.Z.eyesUp; if (p.y > .2 && !b.Z.eyesUp) { p.y = min(p.y, .24); p.z = .245 * Math.sqrt(max(0, 1 - (p.y / .275) ** 2 - (p.x / .27) ** 2)) + .062; } } }; return b;
 }
 
 export class KidTrip extends Trip {
