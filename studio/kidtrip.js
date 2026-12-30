@@ -12,7 +12,7 @@ import { R, wetRoad, berry } from './garage.js';
 import { W } from './show.js';
 
 const { sin, cos, PI, abs, max, min } = Math;
-const SIZE = { hamster: 1.45, bear: .9, elephant: .84, pig: .95 }, REST = [[0, -.1, .36], [.02, -.3, .4], [.04, -.47, .34]], UP = [[.13, -.07, .34], [.36, -.08, .42], [.52, .1, .34]], SNIFF = [[0, -.12, .4], [.05, -.16, .66], [.06, .1, .7]];
+const SIZE = { hamster: 1.45, bear: .9, elephant: .84, pig: .95 }, REST = [[0, -.1, .36], [.02, -.3, .4], [.04, -.47, .34]], UP = [[.13, -.07, .34], [.36, -.08, .42], [.52, .1, .34]], AWAY = [[-.1, -.1, .36], [-.27, -.1, .46], [-.36, .08, .46]], SNIFF = [[0, -.12, .4], [.05, -.16, .66], [.06, .1, .7]];
 const ROUTE = [['HOME', -4.4, 5.6, 1, 0, 1], ['BERRY FARM', -2.4, 2.9, 1, 0, -1], ['SLEEPY WOODS', 2.6, 3.2, 1, 0, 1], ['RAINBOW HILL', 3.9, .3, 1, 0, 1], ['SNOW TOWN', .6, -1.7, 1, 0, 1], ['THE BIG SEA', -3.2, -3.9, 1, 0, 1]];
 
 function settle(b) { // surprised eyebrows lie on the head and do not float in front of it
@@ -72,7 +72,7 @@ export class KidTrip extends Trip {
     const o = super.compose(s, t), l = s.line, lt = o.lt, v = o.view, at = o.at, b = o.beasts = {}, B = o.bump, len = s.to - s.from, say = this.now_ = t >= l.t0 && t < l.t1; o.people = {}; o.hold = []; o.k = say ? o.k : 0;
     const put = (w, x, z, turn, yaw = 0, more = {}) => { const me = w === l.who, i = w.length, [m] = this.talk(w, t), face = more.face || (me ? l.face : (l.faces || {})[w] || l.others || 'happy'), p = this.move(more.act || (me ? l.act : { shocked: 'fear', sad: 'fear', smug: 'hips', angry: 'hips' }[face] || ''), t + i * 1.7, me ? o.k : 0), blink = (t * .29 + i * .37) % 1 < .03;
       b[w] = { at: [TX + x, z], turn, scale: SIZE[w], face, time: t, open: m * 1.15, wag: 1, ...p, ...(blink && face !== 'shocked' ? { f: { lid: 1, pupil: 0 } } : {}), head: [(p.nod || 0) - m * .09 + sin(t * 1.3 + i) * .025, yaw + sin(t * .9 + i) * .05, sin(t * 1.1 + i) * .05 + (p.tilt || 0)], ...more };
-      if (face === 'shocked' && !b[w].f) b[w].f = { lift: .01 }; if (w === 'elephant') { const u = me ? ease((t - l.t0 + .15) / .2) * ease((l.t1 + .2 - t) / .2) : 0, q = l.act === 'sniff' ? SNIFF : UP; b[w].trunk = REST.map((a, n) => a.map((c, j) => lerp(c + (j < 2 ? sin(t * 2.2 - n * .6) * .02 * n : 0), q[n][j], u))); if (l.act === 'sniff' && me) b[w].f = { look: [.1, -.6], eye: 1.2, lift: .01 }; } };
+      if (face === 'shocked' && !b[w].f) b[w].f = { lift: .01 }; if (w === 'elephant') { const u = me ? ease((t - l.t0 + .15) / .2) * ease((l.t1 + .2 - t) / .2) : 0, q = l.act === 'sniff' ? SNIFF : v === 'mom' ? AWAY : UP; b[w].trunk = REST.map((a, n) => a.map((c, j) => lerp(c + (j < 2 ? sin(t * 2.2 - n * .6) * .02 * n : 0), q[n][j], u))); if (l.act === 'sniff' && me) b[w].f = { look: [.1, -.6], eye: 1.2, lift: .01 }; } };
     if (['cab', 'mom', 'link', 'low', 'chase'].includes(v)) { // everybody has a seat; the bear drives
       const wheel = k => [k * .17, .74, .46 + k * sin(t * 1.7) * .02], seat = { noSpot: true };
       if (v !== 'mom') { put('bear', .54, .08, -.04, l.who === 'bear' ? -.2 : -.05, { ...seat, y: .66 + B, l: wheel(1), r: wheel(-1) }); put('hamster', -.52, .16, .12, l.who === 'hamster' ? .02 : .15, { ...seat, y: 1.0 + B }); }
@@ -96,7 +96,7 @@ export class KidTrip extends Trip {
     // light that hangs in the air: rays around the low sun, a sunbeam at the farm, a secret glow in the trunk
     const F = o.lens.fog; if (at === 'mumbai') o.lens.fog = { lamp: [TX - 7, 5.2, -11], lampColor: [1.8, 1.25, .6], rays: .9, air: [.2, .3, .42], thick: .005, fall: .1, floor: 1, wall: -999 };
     if (at === 'road') o.lens.fog = { lamp: [TX - 6.5, v === 'chase' ? 9 : 6.4, v === 'chase' ? 10 : -10], lampColor: [3.0, 2.4, 1.3], rays: .9, air: [.3, .42, .55], thick: .0055, fall: .12, floor: 1, wall: -999 };
-    if (at === 'stall') o.lens.fog = { ...F, air: [.12, .14, .12], thick: .013, beam: [.42, -.62, .7], beamColor: [4.4, 3.3, 1.6], pane: [TX - 2.6, 5.6, 2.3, 1.7], wall: -5.2, fall: .1, floor: 2 };
+    if (at === 'stall') o.lens.fog = { ...F, air: [.1, .12, .1], thick: .006, beam: [.42, -.62, .7], beamColor: [3.6, 2.7, 1.3], pane: [TX - 2.6, 5.6, 2.3, 1.7], wall: -5.2, fall: .1, floor: 2 };
     if (at === 'dusk') o.lens.fog = { lamp: [TX + 2.2, 2.7, -10], lampColor: [3.2, 1.5, .6], rays: .9, air: [.5, .26, .24], thick: .014, fall: .15, floor: 1, wall: -999 };
     if (at === 'night') o.lens.fog = { lamp: [TX, 1.15, -2.3], lampColor: [.05, .42, .5].map(c => c * (o.open > .1 ? 1.5 : .35)), rays: .8, air: [.035, .055, .13], thick: .035, fall: .3, floor: .3, wall: -999 };
     o.lens.bloom = at === 'map' ? .06 : at === 'night' ? .12 : .1; o.lens.colour = 1.16; o.lens.corners *= .7;
@@ -106,8 +106,8 @@ export class KidTrip extends Trip {
 
   extra(o, t, s) {
     wind.value = t; const b = this.beasts, v = o.view; for (const [n, q] of Object.entries(b)) { const p = o.beasts[n]; if (p) q.set(p); else q.hide(); }
-    const inCar = ['cab', 'mom'].includes(v), n = this.cookies(t); this.jar.visible = inCar; this.jar.position.set(.42, 1.86 + o.bump, -1.2); this.inJar.forEach((c, i) => { c.visible = i < n; });
-    this.paw.visible = o.paw > .01; this.paw.position.set(.42 + (1 - o.steal) * .02, lerp(1.55, 2.3, o.paw) - o.steal * .12, lerp(-1.42, -1.28, o.steal)); this.paw.rotation.set(o.steal * .9, 0, sin(t * 9) * .06 * o.paw); this.loot.visible = !!o.took;
+    const inCar = ['cab', 'mom'].includes(v), n = this.cookies(t); this.jar.visible = inCar; this.jar.position.set(.455, 1.86 + o.bump, -1.2); this.inJar.forEach((c, i) => { c.visible = i < n; });
+    this.paw.visible = o.paw > .01; this.paw.position.set(.455 + (1 - o.steal) * .02, lerp(1.55, 2.3, o.paw) - o.steal * .12, lerp(-1.42, -1.28, o.steal)); this.paw.rotation.set(o.steal * .9, 0, sin(t * 9) * .06 * o.paw); this.loot.visible = !!o.took;
     this.one.visible = o.view === 'cab' && s.line.beat === 'hook' && !!o.beasts.hamster; if (this.one.visible) { const h = b.hamster.hand(-1); this.one.position.set(h.x - TX, h.y + .1, h.z + .05); this.one.rotation.set(1.3 + sin(t * 5) * .1, 0, sin(t * 7) * .2); }
     this.fruit.visible = !!o.berry; if (o.berry) { const h = b[o.berry].hand(-1); this.fruit.position.set(h.x - TX, h.y + .06, h.z + .07); }
     this.stump.visible = !!o.stump; if (o.stump) this.stump.position.set(o.stump[0], 0, o.stump[1]);
@@ -117,8 +117,8 @@ export class KidTrip extends Trip {
   }
 
   words(g, t, o, line) { // the title becomes a counter that even small children can follow
-    const st = this.story; if (t >= this.hookEnd() - .1 && !(t > st.lines.at(-1).t0 + .25)) { const l = this.shots.findLast(s => s.from <= t + 1e-6).line, n = this.cookies(t); st.hook = [`DAY ${st.day} · ${l.place}`, `${n} ${n === 1 ? 'COOKIE' : 'COOKIES'} LEFT`]; } else if (t < this.hookEnd()) st.hook = this.hook0;
+    const st = this.story; if (t >= this.hookEnd() - .1 && !(t > st.lines.at(-1).t0 + .25)) { const l = this.shots.findLast(s => s.from <= t + 1e-6).line, n = this.cookies(t); st.hook = [`DAY ${st.day} · ${l.place}`, `${n} ${n === 1 ? 'COOKIE' : 'COOKIES'} LEFT`]; if (o.view === 'map') st.hook = ['', '']; } else if (t < this.hookEnd()) st.hook = this.hook0;
     this.titleSize = undefined; Daily.prototype.words.call(this, g, t, { ...o, peep: 0 }, line); st.hook = this.hook0;
-    for (const s of this.spent) { const q = (t - s.at) / 1.0; if (q > 0 && q < 1) this.write(g, [['NOM!', '#ffb43b'], [`-${s.was - s.left}`, '#ff6a5a']], W / 2, lerp(500, 420, ease(q * 1.6)), 104, { alpha: min(1, q * 8, (1 - q) * 4) }); }
+    for (const s of this.spent) { const q = (t - s.at) / 1.0; if (q > 0 && q < 1) this.write(g, [['NOM!', '#ffb43b'], [`-${s.was - s.left}`, '#ff6a5a']], W / 2, lerp(500, 420, ease(q * 1.6)) + (s.at < this.hookEnd() + .5 ? 125 : 0), 104, { alpha: min(1, q * 8, (1 - q) * 4) }); }
   }
 }
