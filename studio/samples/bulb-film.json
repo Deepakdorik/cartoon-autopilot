@@ -8,7 +8,7 @@
   "cast": ["kabir", "zoya", "mummy"],
   "voices": {"kabir": "Puck", "zoya": "Aoede", "mummy": "Gacrux"},
   "lines": [
-    {"id": 1, "beat": "hook", "who": "kabir", "voice": "ज़ोया! बल्ब का तार आग जैसा लाल है! जलता क्यों नहीं?", "text": "Zoya! Bulb ka taar aag jaisa laal hai! Jalta kyun nahi?", "style": "a 14 year old boy, amazed and scared, shouting fast", "face": "shocked", "act": "shout", "to": "danger", "others": "worried", "cam": ["open", "macro"]},
+    {"id": 1, "beat": "hook", "who": "kabir", "voice": "ज़ोया! बल्ब का तार आग जैसा गरम है! जलता क्यों नहीं?", "text": "Zoya! Bulb ka taar aag jaisa garam hai! Jalta kyun nahi?", "style": "a 14 year old boy, amazed and scared, shouting fast", "face": "shocked", "act": "shout", "to": "danger", "others": "worried", "cam": ["open", "macro"]},
     {"id": 2, "beat": "stop", "who": "zoya", "voice": "रुको! हाथ मत लगाना!", "text": "Ruko! Haath mat lagana!", "style": "a clever teenage girl, loud and urgent", "face": "firm", "act": "stop", "to": "kabir", "others": "scared", "cam": ["pair"]},
     {"id": 3, "beat": "talk", "who": "zoya", "voice": "चलो, इसके अंदर कूदते हैं!", "text": "Chalo, iske andar koodte hain!", "style": "mischievous, excited", "face": "sly", "act": "point", "to": "danger", "others": "scared", "cam": ["dive"]},
     {"id": 4, "beat": "worse", "who": "zoya", "voice": "देखो! बिजली इस पतले तार से धक्के खाकर निकलती है!", "text": "Dekho! Bijli is patle taar se dhakke khaakar nikalti hai!", "style": "amazed, like showing a secret, brisk", "face": "happy", "act": "point", "to": "danger", "others": "shocked", "show": "inside", "cam": ["wide", "coil"]},
