@@ -1,0 +1,29 @@
+{
+  "kind": "trip", "show": "trip", "seconds": [30, 100], "day": 1, "tail": 1.1,
+  "title": "₹50,000 mein Mumbai se Kathmandu by car! Day 1 mein hi gadbad 😱",
+  "hook": ["SIRF ₹50,000 MEIN", "MUMBAI SE KATHMANDU"], "ask": ["DIKKI MEIN KAUN THA?", "COMMENT KARO!"],
+  "hero": "kabir", "smart": "kabir", "cast": ["kabir", "papa", "mummy"],
+  "voices": {"kabir": "Puck", "papa": "Algenib", "mummy": "Gacrux"},
+  "topic": "Day 1 of a family road trip from Mumbai to Kathmandu with 50,000 rupees: NH 48, Palghar's GI-tagged chikoo, and a strange knocking from the boot near the Gujarat border.",
+  "description": "Ek family, ek gaadi, ₹50,000 aur 30 din: Mumbai se Kathmandu by road! Day 1 mein Palghar ka chikoo aur dikki se ajeeb awaaz...\nDikki mein kaun tha? Comment mein naam likho! Day 2: Vapi.\nYeh ek animated kahani hai; raasta aur jagah asli hain.",
+  "tags": ["mumbai to kathmandu by car", "road trip hindi", "india to nepal by road", "travel cartoon hindi", "family road trip comedy", "nh 48 road trip", "palghar chikoo", "3d hindi cartoon"],
+  "hashtags": ["#RoadTrip", "#MumbaiToKathmandu", "#TravelStory"],
+  "pillar": "society", "format": "trip", "situation": "trip-1",
+  "sources": ["https://pib.gov.in/PressReleasePage.aspx?PRID=1720028", "https://www.rome2rio.com/s/Navi-Mumbai/Kathmandu"],
+  "money": [[0, 50000], [4, 47000], [7, 46800]],
+  "lines": [
+    {"id":1,"beat":"hook","who":"kabir","voice":"पचास हज़ार रुपये, एक गाड़ी, और मुंबई से सीधा काठमांडू!","text":"Pachaas hazaar rupaye, ek gaadi, aur Mumbai se seedha Kathmandu!","style":"shouting with joy, like a vlogger starting a big trip","face":"laugh","act":"celebrate","to":"viewer","others":"happy","show":"mumbai","place":"MUMBAI","cam":["cab","link"],"gap":0.1},
+    {"id":2,"beat":"stop","who":"mummy","voice":"पचास हज़ार? इतने में तो तेरे पापा की चाय भी पूरी नहीं होगी!","text":"Pachaas hazaar? Itne mein toh tere Papa ki chai bhi poori nahi hogi!","style":"shocked, then teasing","face":"shocked","act":"explain","to":"papa","others":"laugh","show":"mumbai","place":"MUMBAI","cam":["mom","cab"],"gap":0.12},
+    {"id":3,"beat":"talk","who":"kabir","voice":"तीस दिन, दो हज़ार किलोमीटर से ज़्यादा, और रास्ते का एक भी शहर स्किप नहीं!","text":"Tees din, do hazaar kilometre se zyada, aur raaste ka ek bhi shehar skip nahi!","style":"excited, explaining a plan quickly","face":"happy","act":"point","to":"viewer","others":"happy","show":"map","place":"MUMBAI","cam":["map"],"gap":0.18},
+    {"id":4,"beat":"talk","who":"papa","voice":"टंकी फुल! अरे, तीन हज़ार तो यहीं उड़ गए!","text":"Tanki full! Arre, teen hazaar toh yahin ud gaye!","style":"proud, then suddenly in pain about the money","face":"shocked","act":"facepalm","to":"kabir","others":"laugh","show":"pump","place":"MUMBAI","cam":["pump"],"gap":0.2},
+    {"id":5,"beat":"talk","who":"kabir","voice":"यह है एन एच फोर्टी एट! अब सीधा गुजरात की तरफ़!","text":"Yeh hai NH 48! Ab seedha Gujarat ki taraf!","style":"thrilled, wind in the face","face":"laugh","act":"celebrate","to":"viewer","others":"happy","show":"road","place":"NH 48","cam":["chase","low"],"gap":0.25},
+    {"id":6,"beat":"talk","who":"kabir","voice":"पहला स्टॉप, पालघर! यहाँ के चीकू को जी आई टैग मिला है!","text":"Pehla stop, Palghar! Yahan ke chikoo ko GI tag mila hai!","style":"like a food vlogger, impressed","face":"happy","act":"show","hold":"chikoo","to":"viewer","others":"happy","show":"stall","place":"PALGHAR","cam":["stall","fruit"],"gap":0.25},
+    {"id":7,"beat":"talk","who":"mummy","voice":"दो सौ रुपये के चीकू अकेले खा गए?","text":"Do sau rupaye ke chikoo akele kha gaye?","style":"slow, suspicious, angry wife","face":"angry","act":"hips","to":"papa","others":"laugh","show":"stall","place":"PALGHAR","cam":["stallmom"],"gap":0.2},
+    {"id":8,"beat":"talk","who":"papa","voice":"मैं तो बस चख रहा था!","text":"Main toh bas chakh raha tha!","style":"mouth full, innocent","face":"worried","act":"explain","to":"mummy","others":"angry","show":"stall","place":"PALGHAR","cam":["stallpapa"],"gap":0.12},
+    {"id":9,"beat":"worse","who":"kabir","voice":"रुको! डिक्की से आवाज़ आई!","text":"Ruko! Dikki se awaaz aayi!","style":"sudden frightened whisper-shout","face":"scared","act":"stop","to":"papa","others":"worried","show":"dusk","place":"GUJARAT BORDER","cam":["cab"],"gap":1.1,"lead":1.0},
+    {"id":10,"beat":"worse","who":"mummy","voice":"पर डिक्की तो मैंने खुद लॉक की थी!","text":"Par dikki toh maine khud lock ki thi!","style":"scared, voice shaking","face":"scared","act":"fear","to":"papa","others":"scared","show":"dusk","place":"GUJARAT BORDER","cam":["mom"],"gap":0.15},
+    {"id":11,"beat":"climax","who":"kabir","voice":"पापा... यह अंदर से कौन खटखटा रहा है?","text":"Papa... yeh andar se kaun khatkhata raha hai?","style":"trembling whisper, slow","face":"scared","act":"fear","to":"papa","others":"scared","show":"night","place":"GUJARAT BORDER","cam":["boot","gate"],"gap":0.7,"lead":0.6},
+    {"id":12,"beat":"twist","who":"papa","voice":"अरे! तुम? तुम यहाँ कैसे?","text":"Arre! Tum? Tum yahan kaise?","style":"loud, completely shocked to see someone he knows","face":"shocked","act":"stop","to":"danger","others":"shocked","show":"night","place":"GUJARAT BORDER","cam":["inside"],"gap":1.0},
+    {"id":13,"beat":"end","who":"kabir","voice":"डिक्की में कौन था? कल वापी में पता चलेगा!","text":"Dikki mein kaun tha? Kal Vapi mein pata chalega!","style":"whispering a secret to the camera, then cheeky","face":"sly","act":"point","to":"viewer","others":"shocked","show":"night","place":"GUJARAT BORDER","cam":["eyes","bye"],"gap":0.3}
+  ]
+}

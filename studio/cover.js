@@ -8,7 +8,7 @@ import { lerp } from './people.js';
 const { sin, cos, PI, abs, max, min, hypot } = Math, F = '"Baloo 2", "Noto Color Emoji", "Segoe UI Black", sans-serif';
 const sheet = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
 const middle = (s, k = .6) => s.from + (s.to - s.from) * k, long = s => s.to - s.from > .5;
-const plain = s => s.replace(/[^\p{L}\p{N}\p{P}\p{Zs}]+/gu, '').trim(); // the letters need the room: no emoji
+const plain = s => s.replace(/[^\p{L}\p{N}\p{P}\p{Zs}₹]+/gu, '').trim(); // the letters need the room: no emoji
 
 export function snap(show, t) { // one moment of the video without anything written on it
   const name = show.story.show === 'kids' ? 'overlay' : 'words'; show[name] = () => {}; // hides the method of the class for a moment
@@ -104,9 +104,13 @@ function lux(show, side) { // the glowing bulb alone, with all the light of the 
   const own = show.compose, t = show.shots.find(s => s.view === 'dive').from + .3, x = 100.62 + side * .75; show.compose = (...a) => { const o = own.apply(show, a); return { ...o, people: {}, cam: { p: [x, 2.5, 3.9], look: [x, 2.35, -1.6], fov: 58 } }; };
   let picture; try { picture = snap(show, t); } finally { delete show.compose; } return { picture, who: 'kabir' };
 }
+function trip(show, side) { // the loaded car on the road, on the free side of the picture
+  const own = show.compose, s = show.shots.find(q => q.view === 'low' || q.view === 'link'), x = 200; show.compose = (...a) => { const o = own.apply(show, a); delete o.people.kabir; return { ...o, sharp: 6.4, cam: { p: [x + side * 2.2, .8, 6.2], look: [x + side * .85, 1.45, 0], fov: 62 } }; };
+  let picture; try { picture = snap(show, middle(s)); } finally { delete show.compose; } return { picture, who: 'kabir' };
+}
 export function cover(show, story) {
   const c = sheet(), g = c.getContext('2d'); if (story.show === 'kids') { backdrop(g, kids(show), 0); return c; }
-  const number = story.episode ?? [...story.title].reduce((n, q) => n + q.codePointAt(0), 0), side = number % 2 ? 1 : -1; if (story.show === 'heart') return heart(show, story, c, g); const love = story.show === 'love', o = story.show === 'lux' ? lux(show, side) : story.show && !love ? science(show, story, number, side) : society(show, side); // the face changes sides from video to video
+  const number = story.episode ?? [...story.title].reduce((n, q) => n + q.codePointAt(0), 0), side = number % 2 ? 1 : -1; if (story.show === 'heart') return heart(show, story, c, g); const love = story.show === 'love', o = story.show === 'trip' ? trip(show, side) : story.show === 'lux' ? lux(show, side) : story.show && !love ? science(show, story, number, side) : society(show, side); // the face changes sides from video to video
   backdrop(g, o.picture);
   if (story.show === 'inside') lens(g, story.inside.emoji || '🔎', W / 2 - side * 300, 1440, 185);
   if (o.thing) arrow(g, [o.thing[0] - side * 150, 1560], [o.thing[0] - side * 20, o.thing[1] + 165], -side * 60);
