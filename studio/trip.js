@@ -36,29 +36,32 @@ const halo = (parent, name) => { const s = SKY[name], g = new THREE.Group(), p =
 
 export class Trip extends Daily {
   constructor(story, loud) {
-    super(story, loud); this.grade = new Film(this.r, W, H); const s = this.scene, r = this.r; story.end = story.lines.at(-1).t1 + (story.tail ?? 1); this.shots.at(-1).to = story.end;
+    super(story, loud); this.grade = new Film(this.r, W, H); const K = this.kit(); const s = this.scene, r = this.r; story.end = story.lines.at(-1).t1 + (story.tail ?? 1); this.shots.at(-1).to = story.end;
     const world = this.world = new THREE.Group(); world.position.x = TX; s.add(world); const G = this.G = {}, group = n => { const g = new THREE.Group(); g.visible = false; world.add(g); return G[n] = g; };
     this.sky = Object.fromEntries(Object.keys(SKY).map(n => { const g = new THREE.Group(); g.visible = false; g.add(skyDome(n)); halo(g, n); world.add(g); return [n, g]; }));
     // light from the sky for all the reflections
     this.env = Object.fromEntries(Object.keys(SKY).map(n => { const e = new THREE.Scene(), d = skyDome(n); d.scale.setScalar(.1); e.add(d); const sun = new THREE.Mesh(new THREE.SphereGeometry(1.5, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(`rgb(${SKY[n].glow})`).multiplyScalar(n === 'night' ? 6 : 26) })); sun.position.set(...SKY[n].sun).multiplyScalar(14); e.add(sun); const p = new THREE.PMREMGenerator(r), t = p.fromScene(e, .02, .1, 60).texture; p.dispose(); return [n, t]; }));
-    this.car = makeCar(world); const plane = (w, l, m, parent, x, y) => { const o = mesh(new THREE.PlaneGeometry(w, l), m, parent, x, y, 0); o.rotation.x = -PI / 2; o.castShadow = false; return o; };
+    this.car = makeCar(world, K.car); const plane = (w, l, m, parent, x, y) => { const o = mesh(new THREE.PlaneGeometry(w, l), m, parent, x, y, 0); o.rotation.x = -PI / 2; o.castShadow = false; return o; };
 
     // ---------- the road: ours with three lanes, a green strip and the other side ----------
-    const tar = asphalt(), tarM = (w) => { const m = new THREE.MeshStandardMaterial({ roughness: 1 }); for (const k of ['map', 'normalMap', 'roughnessMap']) { m[k] = tar[k].clone(); m[k].repeat.set(w / 5, SPAN / 5); m[k].needsUpdate = true; } this.rolling.push([m, 5]); return m; }; this.rolling = [];
+    const tar = K.tar || asphalt(), tarM = (w) => { const m = new THREE.MeshStandardMaterial({ roughness: 1 }); for (const k of ['map', 'normalMap', 'roughnessMap']) { m[k] = tar[k].clone(); m[k].repeat.set(w / 5, SPAN / 5); m[k].needsUpdate = true; } this.rolling.push([m, 5]); return m; }; this.rolling = [];
     const lines = (g, xs, solid) => new Row(g, [[new THREE.BoxGeometry(.14, .012, solid ? 8.1 : 3).translate(0, .012, 0), mat(0xf4f1e4, { roughness: .6 })]], xs.flatMap(x => Array.from({ length: SPAN / 8 }, (_, i) => [x, i * 8]))); this.rows = [];
     { const g = group('road'); plane(12.6, SPAN, tarM(12.6), g, 0, 0); plane(11.5, SPAN, tarM(11.5), g, -14.2, 0); this.rows.push(lines(g, [-1.9, 1.9]), lines(g, [-5.7, 5.7], true), lines(g, [-12.3, -16.1]), lines(g, [-9, -19.6], true)); }
     const gr = grass(), field = group('field'), soil = new THREE.MeshStandardMaterial({ roughness: 1 }); for (const k of ['map', 'normalMap', 'roughnessMap']) { soil[k] = gr[k]; gr[k].repeat.set(60, 40); } this.rolling.push([soil, 6]); plane(360, SPAN * 1.5, soil, field, 0, -.03);
     this.rows.push(new Row(field, bush(), Array.from({ length: 60 }, (_, i) => [-7.4 + R(i) * .5, i * 4, .8 + R(i, 1) * .5, R(i, 2) * 6])), new Row(field, palm(), Array.from({ length: 22 }, (_, i) => [(i % 2 ? 1 : -1) * (13 + R(i) * 16) - (i % 2 ? 0 : 12), i * SPAN / 22 + R(i, 1) * 6, .85 + R(i, 2) * .4, R(i, 3) * 6])), new Row(field, tree(), Array.from({ length: 46 }, (_, i) => [(i % 2 ? 1 : -1) * (12 + R(i, 4) * 34) - (i % 2 ? 0 : 12), i * SPAN / 46 + R(i, 5) * 5, .8 + R(i, 6) * .9, R(i, 7) * 6])), new Row(field, pole(), Array.from({ length: 8 }, (_, i) => [9.4, i * 30])), new Row(field, [[new THREE.BoxGeometry(.18, .9, .12).translate(0, .45, 0), mat(0xffffff, { roughness: .6 })], [new THREE.BoxGeometry(.19, .2, .13).translate(0, .8, 0), mat(0xe2231a, { roughness: .6 })]], Array.from({ length: 24 }, (_, i) => [7.2, i * 10]))); this.ridge = new THREE.Group(); field.add(this.ridge); hills(this.ridge, 0x5f8a55);
-    { const g = group('traffic'); this.truck = makeTruck(g); this.truck2 = makeTruck(g); this.taxi = makeTruck(g); } { const g = group('gantry'); this.gantry = sign(g, 9.6, 3.3, [['NH 48', .2, .24, '#ffe14a'], ['VAPI · SURAT', .5, .24], ['गुजरात  GUJARAT', .8, .24]], { legs: 'gate', y: 6.9 }); this.gantry.rotation.y = PI; }
+    { const g = group('traffic'); [this.truck, this.truck2, this.taxi] = [0, 1, 2].map(i => makeTruck(g, K.trucks?.[i])); } { const g = group('gantry'); this.gantry = sign(g, 9.6, 3.3, K.gantry || [['NH 48', .2, .24, '#ffe14a'], ['VAPI · SURAT', .5, .24], ['GUJARAT', .8, .24]], { legs: 'gate', y: 6.9 }); this.gantry.rotation.y = PI; }
     // ---------- the sea bridge ----------
     { const g = group('mumbai'); plane(13.6, SPAN, tarM(13.6), g, 0, 0); const deck = mesh(new THREE.BoxGeometry(14.4, .8, SPAN), mat(0xcfcabd), g, 0, -.42, 0); deck.castShadow = false; this.rows.push(lines(g, [-1.9, 1.9]), lines(g, [-5.8, 5.8], true)); this.bridge = bridge(g); const w = water(); this.sea = new THREE.MeshPhysicalMaterial({ color: 0x1d6f86, roughness: .16, normalMap: w.normalMap, envMapIntensity: 1.1 }); w.normalMap.repeat.set(46, 40); this.sea.normalScale.set(.55, .55); plane(380, SPAN * 1.6, this.sea, g, 0, -7.5); }
     // ---------- stops ----------
-    { const g = group('pump'); pump(g); } { const g = group('stall'); const q = this.stall = stall(g); q.position.set(.35, 0, -1.7); const mud = mesh(new THREE.CircleGeometry(7, 40), new THREE.MeshStandardMaterial({ color: 0xb58a5a, roughness: 1, normalMap: gr.normalMap }), g, 0, .0, -1); mud.rotation.x = -PI / 2; mud.castShadow = false; }
-    { const g = group('night'); this.border = sign(g, 3.0, 1.9, [['गुजरात', .24, .26, '#ffe14a'], ['GUJARAT', .52, .22], ['↑ VAPI', .8, .2]], { x: 4.3, y: 2.9, z: 1.6 }); this.border.rotation.y = PI - .35; this.border.face.material.emissiveIntensity = .35; this.flies = cloud(g, 26, softMap, true); }
-    { const g = group('map'); this.map = makeMap(g, makeCar(g)); }
+    { const g = group('pump'); pump(g, K.pump); } { const g = group('stall'); const q = this.stall = stall(g, K.stall); q.position.set(.35, 0, -1.7); const mud = mesh(new THREE.CircleGeometry(7, 40), new THREE.MeshStandardMaterial({ color: 0xb58a5a, roughness: 1, normalMap: gr.normalMap }), g, 0, .0, -1); mud.rotation.x = -PI / 2; mud.castShadow = false; }
+    { const g = group('night'); this.border = sign(g, 3.0, 1.9, K.border || [['WELCOME TO', .22, .16], ['GUJARAT', .5, .27, '#ffe14a'], ['VAPI', .8, .2]], { x: 4.3, y: 2.9, z: 1.6 }); this.border.rotation.y = PI - .35; this.border.face.material.emissiveIntensity = .35; this.flies = cloud(g, 26, softMap, true); }
+    { const g = group('map'); this.map = makeMap(g, makeCar(g, K.car), K.map); }
     const v = this.people.vendor = makePerson(VENDOR); s.add(v.root); for (const n of ['kabir', 'papa', 'mummy', 'vendor']) dress(this.people[n]); const c = this.props.chikoo = new THREE.Group(); chikoo(c, 0, .1, .02, .088); s.add(c); c.visible = false; s.fog = new THREE.Fog(0xffffff, 40, 150);
     Object.assign(this.key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: .5, far: 40 }); this.key.shadow.camera.updateProjectionMatrix(); this.key.shadow.radius = 3; this.key.shadow.bias = -.0008; this.key.shadow.normalBias = .035; this.rim.castShadow = false;
   }
+
+  kit() { return {}; } // another trip (kidtrip.js) names its own car, signs, stall and map here
+  extra() {} // and moves its own things before the picture is taken
 
   plan() {
     const st = this.story, lines = st.lines; this.S = {}; this.hero = 'kabir'; this.fixA = this.fixB = st.end; this.marks = {}; this.curve = [[0, .3], [st.end + 9, .3]]; const shots = [];
@@ -79,7 +82,7 @@ export class Trip extends Daily {
       stall: () => go({ p: [-.05, 1.5, 4.3], look: [.08, 1.75, -.6], fov: 52 }, { p: [-.05, 1.5, 3.7], look: [.08, 1.72, -.6] }), fruit: () => go({ p: [-.75, 1.75, -.35], look: [-.2, 1.2, -1.55], fov: 48 }, { p: [.15, 1.7, -.45], look: [.3, 1.2, -1.55] }),
       stallmom: () => go({ p: [-.2, 1.52, 2.25], look: [-.05, 1.36, -.4], fov: 52 }, { p: [-.2, 1.5, 1.95], look: [-.08, 1.38, -.4] }), stallpapa: () => go({ p: [.2, 1.55, 1.9], look: [.5, 1.4, -.5], fov: 50 }, { p: [.25, 1.55, 1.55], look: [.5, 1.43, -.5] }),
       boot: () => go({ p: [4.3, 1.5, -2.9], look: [-.2, 1.42, -2.55], fov: 50 }, { p: [3.8, 1.48, -2.9], look: [-.2, 1.42, -2.55] }), gate: () => go({ p: [1.0, 1.3, -6.3], look: [0, 1.42, -2], fov: 48 }, { p: [.4, 1.2, -5.1], look: [0, 1.36, -2] }),
-      inside: () => go({ p: [0, 1.12, -.95], look: [0, 1.42, -2.7], fov: 78 }, { p: [0, 1.16, -1.08], look: [0, 1.44, -2.7] }), eyes: () => go({ p: [.5, 1.62, -5.2], look: [0, 1.4, -2], fov: 42 }, { p: [.2, 1.5, -4.4], look: [0, 1.36, -2] }), bye: () => go({ p: [.08, 1.4, -5.75], look: [.12, 1.32, -3.6], fov: 50 }, { p: [.1, 1.38, -5.45], look: [.14, 1.32, -3.6] }), map: () => null,
+      inside: () => go({ p: [0, 1.12, -.95], look: [0, 1.42, -2.7], fov: 78 }, { p: [0, 1.16, -1.08], look: [0, 1.44, -2.7] }), eyes: () => go({ p: [.5, 1.62, -5.2], look: [0, 1.4, -2], fov: 42 }, { p: [.2, 1.5, -4.4], look: [0, 1.36, -2] }), bye: () => go({ p: [.05, 1.42, -6.3], look: [.05, 1.36, -3.6], fov: 50 }, { p: [.05, 1.4, -6.05], look: [.05, 1.36, -3.6] }), map: () => null,
     }[v])(); let route = 0;
     if (v === 'map') { route = clamp((t - l.t0 - .25) / (l.t1 - l.t0 - .7)); route = lerp(route, ease(route), .5); const p = this.map.curve.getPoint(max(.001, route)), a = ease(clamp(lt / (s.to - s.from)) * 1.08), z = lerp(5.4, 22.5, a); cam = { p: [lerp(p.x + .9, .55, a), z * .95, lerp(p.z, 1.1, a) + z * lerp(.6, .22, a)], look: [lerp(p.x + .9, .55, a), 0, lerp(p.z - .3, 1.1, a)], fov: 58 }; }
     const c = { p: [TX + cam.p[0], cam.p[1], cam.p[2]], look: [TX + cam.look[0], cam.look[1], cam.look[2]], fov: cam.fov };
@@ -98,7 +101,7 @@ export class Trip extends Daily {
     } else if (at === 'night') {
       const shake = sin(t * 33) * .006; if (v === 'boot') { put('papa', -.3, -2.75, .75, [.3, 1.35, -1.9]); put('kabir', .2, -3.3, 1.05, [.9, 1.3, -2.1]); put('mummy', -1.1, -3.95, 1.0, [.5, 1.4, -2]); people.papa.pose = { r: [-.2, 1.1, .42], rAim: [0, .2, 1], l: [.3, .95, .25], lean: .1, sway: shake }; }
       if (v === 'inside') { const u = ease((lt - .25) / .4); for (const [w, x, z] of [['papa', 0, -2.72], ['kabir', -.6, -2.62], ['mummy', .62, -2.86]]) { put(w, x, z, -x * .35, [-x * .1, 1.1, -1.0], { face: l.who === w ? l.face : 'shocked' }); const p = people[w]; p.y = w === 'kabir' ? .12 : 0; p.pose = { ...(w === 'papa' ? this.pose('explain', t, k, lt) : this.pose('fear', t, 0, 1)), lean: .24 - .12 * u, lift: u * .03 + (w === 'papa' ? k * .03 : 0), sway: shake }; } }
-      if (v === 'bye') { put('kabir', .5, -3.75, PI + .2, [0, 1.4, -5.6]); }
+      if (v === 'bye') { put('kabir', .37, -3.8, PI + .12, [0, 1.4, -5.6]); }
     }
     const open = v === 'eyes' || v === 'bye' ? 1.25 + sin(t * 2) * .02 : v === 'gate' ? ease((t - (l.t1 + .62)) / .3) * .18 : 0;
     // ---------- light, air and what is there ----------
@@ -121,12 +124,12 @@ export class Trip extends Daily {
       this.truck.position.set(3.8, 0, wrap(26 - (o.drive - 9) * (t - s.from) - (o.view === 'chase' ? 0 : 38), 400)); this.truck2.position.set(-14.2, 0, wrap(90 - 34 * t, 260)); this.truck2.rotation.y = PI; this.taxi.position.set(-17.6, 0, wrap(-20 - 38 * t, 300)); this.taxi.rotation.y = PI; if (o.view === 'chase') this.gantry.position.z = 44 - o.drive * .62 * o.lt; }
     else this.map.set(t, o.route);
     this.stall.board.visible = o.view === 'stall'; const hidden = at === 'map' || o.view === 'inside', C = this.car.g; C.visible = !hidden; if (at === 'pump') { C.position.set(1.25, 0, -2.4); C.rotation.y = -.5; } else if (at === 'stall') { C.position.set(-3.6, 0, -5.4); C.rotation.y = .75; } else { C.position.set(0, o.bump + this.knock(t) * .025 * (at === 'night' ? 1 : 0), 0); C.rotation.y = 0; }
-    this.car.set({ t, d: at === 'mumbai' || at === 'road' || at === 'dusk' ? o.d : 0, open: o.open, look: o.look, on: o.on, brake: o.brake, rattle: at === 'night' ? this.knock(t) * 2 : 0 });
+    this.car.set({ t, d: at === 'mumbai' || at === 'road' || at === 'dusk' ? o.d : 0, open: o.open, look: o.look, on: o.on, brake: o.brake, rattle: at === 'night' ? this.knock(t) * 2 : 0 }); this.car.eyes.forEach((e, i) => { e.position.x = (i ? .13 : -.13) - (o.view === 'bye' ? .5 : 0); });
     this.flies((i, n) => ({ x: (R(i) - .5) * 9 + sin(t * .5 + i) * .5, y: .4 + R(i, 1) * 2.4 + sin(t * .8 + i * 2) * .25, z: -6 + R(i, 2) * 7, s: .07, o: max(0, sin(t * 1.4 + i * 2.7)) * .9, c: 0xc8ff7a }));
     for (const [n, p] of Object.entries(this.people)) { const q = o.people[n]; if (!q) { p.hide(); continue; } const [m, round] = this.talk(n, t); p.set({ ...q, time: t, talk: m, round, dark: at === 'night' ? .06 : 0 }); }
-    this.scene.updateMatrixWorld(true); this.carry(o.hold); const c = o.cam, shake = this.knock(t) * (at === 'dusk' ? .03 : at === 'night' ? .015 : 0), wob = o.view === 'map' ? .004 : .016; this.cam.fov = c.fov; this.cam.near = .1; this.cam.far = 420;
+    this.extra(o, t, s); this.scene.updateMatrixWorld(true); this.carry(o.hold); const c = o.cam, shake = this.knock(t) * (at === 'dusk' ? .03 : at === 'night' ? .015 : 0), wob = o.view === 'map' ? .004 : .016; this.cam.fov = c.fov; this.cam.near = .1; this.cam.far = 420;
     this.cam.position.set(c.p[0] + (sin(t * 1.1) + .4 * sin(t * 2.7)) * wob, c.p[1] + (sin(t * 1.5 + 1) + .4 * sin(t * 3.1)) * wob * .8 + o.bump * .6 + shake * sin(t * 60), c.p[2]); this.cam.lookAt(c.look[0], c.look[1], c.look[2]); this.cam.rotateZ(sin(t * .8) * wob * .4); this.cam.setViewOffset(W, H, 0, -70, W, H); this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld(true);
-    this.grade.render(this.scene, this.cam, { sharp: o.sharp, time: t, ...o.lens }); const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(this.r.domElement, 0, 0); if (o.view === 'inside') this.lid(g, o.lt); this.words(g, t, o, line);
+    this.grade.render(this.scene, this.cam, { sharp: o.sharp, time: t, ...o.lens }, o.before); const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(this.r.domElement, 0, 0); if (o.view === 'inside') this.lid(g, o.lt); this.words(g, t, o, line);
   }
 
   lid(g, lt) { // looking out of the boot while its door swings up

@@ -27,13 +27,18 @@ CALM_PAUSE = .55  # the same in a quiet, sad or loving line
 FASTEST = 1.3  # how much a slow line may be sped up (the pitch stays)
 
 
-def groups(cast: list[str]) -> list[list[str]]:
+def groups(cast: list[str], sex: dict | None = None) -> list[list[str]]:
     """Pairs for the recording: a man with a woman where possible, so the two voices can never be mixed up unnoticed."""
-    men = [name for name in cast if PEOPLE[name][1] == "m"]
-    women = [name for name in cast if PEOPLE[name][1] == "f"]
+    men = [name for name in cast if _sex(name, sex) == "m"]
+    women = [name for name in cast if _sex(name, sex) == "f"]
     pairs = [[men.pop(0), women.pop(0)] for _ in range(min(len(men), len(women)))]
     rest = men + women
     return pairs + [rest[start:start + 2] for start in range(0, len(rest), 2)]
+
+
+def _sex(name: str, sex: dict | None) -> str:
+    """A story with animals says itself who has a deep and who has a high voice."""
+    return (sex or {}).get(name) or PEOPLE[name][1]
 
 
 def decode(data: bytes) -> np.ndarray:
@@ -74,7 +79,7 @@ def record(lines: list[dict], voices: dict) -> np.ndarray:
 _model = None
 
 
-def listen(sound: np.ndarray) -> list[list]:
+def listen(sound: np.ndarray, language: str = "hi") -> list[list]:
     """[[start, end, word], ...] in seconds, or [] if the listening program is not there or fails."""
     global _model
     try:
@@ -83,7 +88,7 @@ def listen(sound: np.ndarray) -> list[list]:
 
             _model = WhisperModel("medium", device="cpu", compute_type="int8")
         at = np.interp(np.arange(0, len(sound), RATE / 16000), np.arange(len(sound)), sound).astype(np.float32)
-        segments, _ = _model.transcribe(at, language="hi", word_timestamps=True, condition_on_previous_text=False)
+        segments, _ = _model.transcribe(at, language=language, word_timestamps=True, condition_on_previous_text=False)
         return [[round(word.start, 2), round(word.end, 2), word.word.strip()] for part in segments
                 for word in part.words or []]
     except Exception as error:  # noqa: BLE001  the silences alone can still cut the recording
@@ -91,16 +96,23 @@ def listen(sound: np.ndarray) -> list[list]:
         return []
 
 
-def sounds(text: str) -> str:
+def sounds(text: str, english: bool = False) -> str:
     """Only what can be heard: no signs, spaces or spelling variants."""
+    if english:
+        return re.sub(r"[^a-z0-9]", "", text.lower())
     text = text.replace("़", "").replace("ँ", "ं").replace("ी", "ि").replace("ू", "ु")
     return re.sub(r"[^ऀ-ॣ]", "", text)
+
+
+def in_english(lines: list[str]) -> bool:
+    return not any(sounds(line) for line in lines)
 
 
 def assign(words: list[list], lines: list[str]) -> list[tuple[int, int, float]]:
     """Splits the heard words, in order, over the written lines: (first word, last word + 1, how alike) per line.
     A pause before a line's first word counts too, because the voices leave one between lines."""
-    heard, want = [sounds(word[2]) for word in words], [sounds(line) for line in lines]
+    english = in_english(lines)
+    heard, want = [sounds(word[2], english) for word in words], [sounds(line, english) for line in lines]
     total = len(words)
     if total < len(lines):
         return []
@@ -171,8 +183,9 @@ def cut(sound: np.ndarray, lines: list[str], words: list[list]) -> tuple[list[tu
     ends = [*(gap[0] for gap in chosen), last]
     cuts = [(round(max(0, start - .05), 2), round(min(length, end + .09), 2)) for start, end in zip(starts, ends)]
     # a line nobody could say that fast or that slowly was cut in the wrong place
+    english = in_english(lines)
     for (start, end), line in zip(cuts, lines):
-        letters = len(sounds(line))
+        letters = len(sounds(line, english))
         if not letters / 34 <= end - start <= letters / 3.2 + 2.5:
             return cuts, average, 0.0
     return cuts, average, worst
@@ -228,24 +241,24 @@ def pitch(sound: np.ndarray) -> float:
     return float(np.median(found)) if len(found) >= 5 else 0.0
 
 
-def mixed_up(sound: np.ndarray, cuts: list, lines: list[dict]) -> bool:
+def mixed_up(sound: np.ndarray, cuts: list, lines: list[dict], sex: dict | None = None) -> bool:
     """True if a man speaks with the woman's voice and the other way round (Gemini sometimes swaps them)."""
     high = {"m": [], "f": []}
     for (start, end), line in zip(cuts, lines):
         height = pitch(sound[int(start * RATE):int(end * RATE)])
         if height:
-            high[PEOPLE[line["who"]][1]].append(height)
+            high[_sex(line["who"], sex)].append(height)
     return bool(high["m"] and high["f"]) and float(np.median(high["f"])) < .92 * float(np.median(high["m"]))
 
 
-def _good_take(lines: list[dict], voices: dict) -> tuple | None:
+def _good_take(lines: list[dict], voices: dict, sex: dict | None = None, language: str = "hi") -> tuple | None:
     """(sound, words, cuts) of a recording that matches the script, after at most two tries."""
     texts, options = [line["voice"] for line in lines], []
     for attempt in (1, 2):
         sound = record(lines, voices)
-        words = listen(sound)
+        words = listen(sound, language)
         cuts, average, worst = cut(sound, texts, words)
-        swapped = bool(cuts) and mixed_up(sound, cuts, lines)
+        swapped = bool(cuts) and mixed_up(sound, cuts, lines, sex)
         names = ", ".join(dict.fromkeys(line["who"] for line in lines))
         print(f"Voices {names}: take {attempt}, {len(sound) / RATE:.1f}s, match {average:.2f}, worst line {worst:.2f}"
               + (", voices swapped" if swapped else ""))
@@ -263,11 +276,11 @@ def perform(story: dict, folder: Path) -> dict:
     """Records everything and gives each line its "cut": [recording number, start, end]."""
     folder.mkdir(parents=True, exist_ok=True)
     lines = [dict(line) for line in story["lines"]]
-    waiting, number = groups(story["cast"]), 0
+    waiting, number = groups(story["cast"], story.get("sex")), 0
     while waiting:
         people = waiting.pop(0)
         mine = [line for line in lines if line["who"] in people]
-        take = _good_take(mine, story["voices"])
+        take = _good_take(mine, story["voices"], story.get("sex"), story.get("language", "hi"))
         if take is None:
             if len(people) == 1:
                 raise RuntimeError(f"The voice of {people[0]} could not be recorded cleanly")

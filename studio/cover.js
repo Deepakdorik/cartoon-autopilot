@@ -108,8 +108,14 @@ function trip(show, side) { // the loaded car on the road, on the free side of t
   const own = show.compose, s = show.shots.find(q => q.view === 'low' || q.view === 'link'), x = 200; show.compose = (...a) => { const o = own.apply(show, a); delete o.people.kabir; return { ...o, sharp: 6.4, cam: { p: [x + side * 2.2, .8, 6.2], look: [x + side * .85, 1.45, 0], fov: 62 } }; };
   let picture; try { picture = snap(show, middle(s)); } finally { delete show.compose; } return { picture, who: 'kabir' };
 }
+function kidtrip(show, story, c, g) { // two eyes in the dark trunk, and the hamster who has just seen them
+  const s = show.shots.find(q => q.view === 'eyes'), own = show.compose; show.compose = (...a) => { const o = own.apply(show, a); return { ...o, cam: { p: [200 + .5, 1.5, -4.6], look: [200 + .36, 1.3, -2], fov: 50 } }; }; let picture; try { picture = snap(show, s.from + 1.0); } finally { delete show.compose; } backdrop(g, picture);
+  const b = show.beasts.hamster, k = 1.45 * .5, cam = new THREE.PerspectiveCamera(26, W / H, .05, 60), y = 1.02 * k; b.set({ at: [0, 0], scale: 1.45, turn: .28, time: 1.3, face: 'shocked', f: { look: [.7, .3], eye: 1.25 }, open: 1.15, l: [.2, .8, .36], r: [-.2, .8, .36], head: [-.1, .12, -.08], ears: 1, noSpot: true });
+  show.lights({ hemi: [0xffffff, 0xd0a890, 1.0], key: [0xfff0d8, 1.7, [1.6, 3.4, 4], [0, .6, 0]], rim: [0x8fe4ff, 2.4, [2.6, 2.2, -2], [0, .7, 0]] }); cam.position.set(0, y + .1, 3.35); cam.lookAt(0, y, 0); cam.setViewOffset(W, H, 215, -430, W, H); cam.updateProjectionMatrix(); show.scene.updateMatrixWorld(true); sticker(g, cutout(show, [b.root], cam)); hook(g, story.cover || story.hook, -.035); return c;
+}
 export function cover(show, story) {
   const c = sheet(), g = c.getContext('2d'); if (story.show === 'kids') { backdrop(g, kids(show), 0); return c; }
+  if (story.show === 'kidtrip') return kidtrip(show, story, c, g);
   const number = story.episode ?? [...story.title].reduce((n, q) => n + q.codePointAt(0), 0), side = number % 2 ? 1 : -1; if (story.show === 'heart') return heart(show, story, c, g); const love = story.show === 'love', o = story.show === 'trip' ? trip(show, side) : story.show === 'lux' ? lux(show, side) : story.show && !love ? science(show, story, number, side) : society(show, side); // the face changes sides from video to video
   backdrop(g, o.picture);
   if (story.show === 'inside') lens(g, story.inside.emoji || '🔎', W / 2 - side * 300, 1440, 185);
