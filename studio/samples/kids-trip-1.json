@@ -1,0 +1,30 @@
+{
+  "kind": "trip", "show": "kidtrip", "language": "en", "seconds": [28, 100], "day": 1, "tail": 1.2,
+  "title": "Who Is Stealing the Cookies? 🍪 Road Trip Day 1",
+  "hook": ["WHO IS STEALING", "THE COOKIES?"], "ask": ["WHO IS IN", "THE TRUNK?"], "cover": ["WHO IS IN", "THE TRUNK?"],
+  "hero": "hamster", "smart": "hamster", "cast": ["hamster", "bear", "elephant"],
+  "sex": {"hamster": "f", "bear": "m", "elephant": "f"},
+  "voices": {"hamster": "Leda", "bear": "Algenib", "elephant": "Sulafat"},
+  "topic": "Day 1 of a funny animal road trip to the sea: hamster, bear and elephant start with ten cookies, and somebody in the trunk eats them one by one.",
+  "description": "Ten cookies, one little car and a big trip to the sea! But who keeps stealing the cookies? Watch the back seat very closely...\nDay 1 of a funny animal road trip for kids. Tomorrow we find out who is in the trunk!",
+  "made": "Our own story, characters and pictures. The voices are made with AI.",
+  "tags": ["funny animal cartoon", "cartoon for kids", "animal road trip", "hamster bear elephant", "counting cookies", "guess who", "kids story", "3d animation for kids"],
+  "hashtags": ["#kids", "#cartoon", "#animals"],
+  "pillar": "kids", "format": "trip", "situation": "kids-trip-1",
+  "money": [[0, 10], [2, 9], [4, 7, 0.75], [5, 5, 0.8], [9, 4], [11, 1, 0.7]],
+  "lines": [
+    {"id":1,"beat":"hook","who":"hamster","speed":1.1,"voice":"Ten cookies! One little car! And a big trip to the sea!","text":"Ten cookies! One little car! And a big trip to the sea!","style":"a tiny, very excited cartoon hamster, shouting with joy, American English","face":"happy","act":"cheer","to":"viewer","others":"happy","show":"mumbai","place":"THE BRIDGE","cam":["cab","link"],"gap":0.1},
+    {"id":2,"beat":"stop","who":"elephant","voice":"Only ten cookies? That's just one bite for me!","text":"Only ten cookies? That's just ONE bite for me!","style":"a big, warm, funny elephant, surprised and then giggling, American English","face":"shocked","act":"explain","to":"hamster","others":"happy","show":"mumbai","place":"THE BRIDGE","cam":["mom"],"gap":0.12},
+    {"id":3,"beat":"talk","who":"hamster","speed":1.1,"voice":"Over the bridge, past the berry farm, all the way to the big blue sea!","text":"Over the bridge, past the berry farm, all the way to the big blue sea!","style":"a tiny excited hamster telling a big plan, bouncy, American English","face":"happy","act":"point","to":"viewer","others":"happy","show":"map","place":"THE BRIDGE","cam":["map"],"gap":0.15},
+    {"id":4,"beat":"talk","who":"bear","voice":"Hold on, everybody! Puddles! Wheeee!","text":"Hold on, everybody! Puddles! Wheeee!","style":"a big jolly bear, playful, shouting whee with joy, American English","face":"happy","act":"cheer","to":"viewer","others":"happy","show":"road","place":"PUDDLE ROAD","cam":["chase","low"],"gap":0.25},
+    {"id":5,"beat":"talk","who":"hamster","speed":1.1,"voice":"First stop, the berry farm! Look how big they are!","text":"First stop, the berry farm! Look how BIG they are!","style":"a tiny amazed hamster, wow, American English","face":"love","act":"show","to":"viewer","others":"happy","show":"stall","place":"BERRY FARM","cam":["stall","fruit"],"gap":0.3},
+    {"id":6,"beat":"talk","who":"elephant","voice":"Wait! Only five cookies left! Who ate them?","text":"Wait! Only five cookies left! Who ate them?","style":"a big elephant, shocked, then suspicious, American English","face":"shocked","act":"explain","to":"bear","others":"blank","show":"stall","place":"BERRY FARM","cam":["stallmom"],"gap":0.2},
+    {"id":7,"beat":"talk","who":"bear","voice":"Not me! I only ate berries!","text":"Not me! I only ate berries!","style":"a big bear with a full mouth, innocent and funny, American English","face":"sad","act":"stop","to":"elephant","others":"angry","show":"stall","place":"BERRY FARM","cam":["stallpapa"],"gap":0.12},
+    {"id":8,"beat":"worse","who":"hamster","speed":1.1,"voice":"Shh! Did you hear that? Something is in the trunk!","text":"Shh! Did you hear that? Something is in the trunk!","style":"a tiny hamster, loud funny whisper, curious and a little nervous, American English","face":"shocked","act":"whisper","to":"viewer","others":"shocked","show":"dusk","place":"SLEEPY WOODS","cam":["cab"],"gap":1.1,"lead":1.0},
+    {"id":9,"beat":"talk","who":"elephant","voice":"In my trunk?","text":"In MY trunk?","style":"a big elephant, confused, very surprised, funny, American English","face":"shocked","act":"sniff","to":"viewer","others":"shocked","show":"dusk","place":"SLEEPY WOODS","cam":["mom"],"gap":0.25,"hold_after":0.5},
+    {"id":10,"beat":"talk","who":"hamster","speed":1.1,"voice":"No! In the car's trunk!","text":"No! In the CAR'S trunk!","style":"a tiny hamster, laughing and shouting, American English","face":"happy","act":"stop","to":"elephant","others":"shocked","show":"dusk","place":"SLEEPY WOODS","cam":["cab"],"gap":0.75},
+    {"id":11,"beat":"climax","who":"hamster","speed":1.1,"voice":"Hello? Who is in there?","text":"Hello? Who is in there?","style":"a tiny hamster, slow curious whisper, American English","face":"shocked","act":"whisper","to":"danger","others":"shocked","show":"night","place":"SLEEPY WOODS","cam":["boot","gate"],"gap":0.8,"lead":0.7},
+    {"id":12,"beat":"twist","who":"bear","voice":"Oh my! It's you?","text":"Oh my! It's YOU?","style":"a big bear, completely amazed and happy to see a friend, American English","face":"shocked","act":"stop","to":"danger","others":"shocked","show":"night","place":"SLEEPY WOODS","cam":["inside"],"gap":1.0},
+    {"id":13,"beat":"end","who":"hamster","speed":1.1,"voice":"Who took our cookies? Can you guess? Tomorrow, we find out!","text":"Who took our cookies? Can you guess? Tomorrow, we find out!","style":"a tiny cheeky hamster telling a secret to a child, giggling, American English","face":"smug","act":"point","to":"viewer","others":"shocked","show":"night","place":"SLEEPY WOODS","cam":["eyes","bye"],"gap":0.3}
+  ]
+}
