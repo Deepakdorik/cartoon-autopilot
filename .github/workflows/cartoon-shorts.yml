@@ -28,6 +28,10 @@ on:
         description: "Kind of story (empty = the next one in the rotation)"
         type: string
         default: ""
+      join:
+        description: "Only join the parts of this earlier run again (its number)"
+        type: string
+        default: ""
 
 concurrency:
   group: cartoon-shorts-${{ github.ref_name }}
@@ -35,6 +39,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: read  # the parts of an earlier run
 
 env:
   LIVE: ${{ github.ref_name == 'main' && inputs.trial != true }}
@@ -42,6 +47,7 @@ env:
 
 jobs:
   write:
+    if: ${{ !inputs.join }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90  # the free AI is sometimes busy for a long time (26 Dec 2026)
     outputs:
@@ -163,6 +169,7 @@ jobs:
 
   post:
     needs: [write, draw]
+    if: ${{ !cancelled() && (needs.draw.result == 'success' || inputs.join) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -182,11 +189,15 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
+          run-id: ${{ inputs.join || github.run_id }}
+          github-token: ${{ github.token }}
           name: story
           path: work
 
       - uses: actions/download-artifact@v4
         with:
+          run-id: ${{ inputs.join || github.run_id }}
+          github-token: ${{ github.token }}
           pattern: part-*
           path: parts
           merge-multiple: true
@@ -220,6 +231,11 @@ jobs:
           mkdir -p preview
           video=$(ls output/cartoon-*.mp4 | head -n 1)
           cp "$video" preview/trial.mp4
+          for quality in 21 22 23 24 25; do  # GitHub takes files up to 100 MB
+            [ "$(stat -c %s preview/trial.mp4)" -lt 97000000 ] && break
+            ffmpeg -y -loglevel error -i "$video" -c:v libx264 -preset medium -crf $quality -maxrate 12M -bufsize 24M -pix_fmt yuv420p -c:a copy -movflags +faststart preview/trial.mp4
+          done
+          ls -l preview
           cp "${video%.mp4}.json" preview/trial.json
           cp "${video%.mp4}-thumb.jpg" preview/trial-thumb.jpg
           ffmpeg -y -loglevel error -i "$video" -vf "fps=1,scale=480:-1,tile=4x7" -q:v 3 preview/trial-sheet-%d.jpg
