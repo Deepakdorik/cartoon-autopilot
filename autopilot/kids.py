@@ -58,7 +58,9 @@ TITLES = (
     ("toss", "3, 2, 1... Throw {S}! {s}🚀"), ("fountain", "{S} Rides a Giant Fountain! {s}⛲"),
     ("giant", "The Biggest {F} in the World! {f}😱"), ("rain", "It Is Raining {P}! {f}🌧️"),
     ("orchard", "A Whole Tree Full of {P}! {f}🌳"))
-SERIES = " | Funny Animal Cartoon"
+# 31 Dec 2026: three of four views came from YouTube search, and nobody searches "Funny Animal Cartoon", which hundreds of
+# channels put on everything. The two animals and "for kids" are what parents type
+SERIES = (" | {B} and {S} Cartoon", " | {B} Cartoon for Kids", " | {B} Cartoon", "")  # the longest that fits
 WHAT = {"tree": "it flies into the top of a tree", "pond": "it lands in the middle of the pond", "burrow": "it falls down a deep hole"}
 GIFT = {"giant": "the biggest {f} in the world", "rain": "a cloud that rains {p}", "orchard": "a whole tree full of {p}"}
 HASHTAGS = ("#Shorts", "#MunchyMeadow", "#FunnyAnimals", "#CartoonForKids", "#KidsCartoon")
@@ -196,7 +198,8 @@ def build_body(story: dict, publish_at: datetime | None = None) -> dict:
     names = f"{story['big']} and {story['small']}"
     hashtags = list(dict.fromkeys([*HASHTAGS[:2], *story.get("viral_hashtags", [])[:4], *HASHTAGS[2:],
                                    f"#{story['big'].title()}", f"#{story['small'].title()}"]))[:10]
-    title = story["title"] + (SERIES if len(story["title"]) + len(SERIES) <= 70 else "")
+    endings = [text.format(B=story["big"].title(), S=story["small"].title()) for text in SERIES]
+    title = story["title"] + next(text for text in endings if not text or len(story["title"]) + len(text) <= 60)
     body = {
         "snippet": {
             "title": f"{title} #Shorts"[:100],

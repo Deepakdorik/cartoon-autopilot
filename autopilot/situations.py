@@ -275,6 +275,44 @@ COMEDY = {
         "tags": ("report card comedy", "result comedy hindi", "papa comedy cartoon"),
         "hashtags": ("#ExamResult", "#IndianParents"), "place": "the hall, around the table",
     },
+    # 31 Dec 2026: what every Indian family argues about at home, with a side to take. Shorts of this kind got 100,000 views
+    # and more in a week on channels with under 1,000 subscribers, while a trouble that happens to somebody stayed at 1,000
+    "mehmaan": {
+        "trouble": "guests are about to arrive and one big special samosa stands on the table that nobody at home may touch, "
+                   "because the good things are always kept for guests",
+        "wrong": "reaches for the samosa before the guests come, and argues that family should come first",
+        "fix": "the plate is suddenly empty although the guests have not come yet (who ate everything is the twist)",
+        "seeds": ("the good plates and the good biscuits also come out only for guests", "somebody pretends to be a guest at the "
+                  "own front door to get a samosa", "the guests call: they have already eaten", "the one who made the rule has "
+                  "crumbs on the face"),
+        "options": (("PEHLE MEHMAAN", "पहले मेहमान", "Pehle mehmaan"), ("PEHLE GHARWALE", "पहले घरवाले", "pehle gharwale")),
+        "tags": ("mehmaan comedy", "ghar mein mehmaan aaye", "mummy papa comedy", "family comedy hindi"),
+        "hashtags": ("#DesiFamily", "#IndianMom"), "place": "the hall, around the table",
+    },
+    "shagun": {
+        "trouble": "a visiting relative gave the youngest one money as shagun, it lies in the open purse on the table, and the "
+                   "elders say the famous words that they will only keep it safe",
+        "wrong": "tries to hide the money before the elders can keep it safe",
+        "fix": "somebody asks to see all the shagun money that was kept safe in the last ten years",
+        "seeds": ("everybody in the family has a different use for the money already", "a written account of every note since "
+                  "childhood is brought out", "the elder's own mother kept the elder's money safe too, and never gave it back",
+                  "the money really was saved, for something lovely"),
+        "options": (("KHUD RAKHO", "खुद रखोगे", "Khud rakhoge"), ("MUMMY KO DO", "मम्मी को दोगे", "mummy ko doge")),
+        "tags": ("shagun ke paise", "mummy paise rakh leti hai", "mummy papa comedy", "family comedy hindi"),
+        "hashtags": ("#DesiFamily", "#IndianParents"), "place": "the hall, around the table",
+    },
+    "chhutti": {
+        "trouble": "mummy has taken a holiday from all housework for one day, so somebody else made the tea on the table, it tastes "
+                   "terrible, and nobody dares to say it",
+        "wrong": "proudly serves one more cup and waits for praise",
+        "fix": "the one who made the tea finally takes a sip of it",
+        "seeds": ("salt went in instead of sugar", "one day without mummy and nobody finds a single thing in the house",
+                  "everybody praises the tea and pours it into the flower pot", "a list of everything mummy does in a day is longer "
+                  "than the curtain"),
+        "options": (("SACH BOL DO", "सच बोलोगे", "Sach bologe"), ("CHUPCHAAP PI LO", "चुपचाप पी लोगे", "chupchaap pi loge")),
+        "tags": ("mummy ki chhutti", "papa ki chai comedy", "mummy papa comedy", "family comedy hindi"),
+        "hashtags": ("#IndianMom", "#DesiFamily"), "place": "the hall, around the table",
+    },
 }
 # Stories with feeling (28 Dec 2026): one lovable person has a strange little habit and hides why; the family finds out, and
 # the reason is love. "ask" is the question at the end: two rows on screen and the same question for the description.

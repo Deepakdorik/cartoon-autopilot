@@ -104,17 +104,21 @@ class Facts(unittest.TestCase):
 
 
 class Stories(unittest.TestCase):
-    def test_a_danger_a_feeling_and_a_comedy_every_day_and_no_kind_twice_in_a_row(self):
+    def test_two_comedies_a_feeling_and_a_danger_in_turn_and_no_kind_twice_in_a_row(self):
         entries, kinds = [], []
-        for number in range(18):
+        for number in range(24):
             kind = society.pick_kind(entries)
             people = society.pick_people(kind, entries, random.Random(number))
             self.assertEqual((len(people["cast"]), len(set(people["cast"]))), (3, 3))
             self.assertNotEqual(people["hero"], people["smart"])
             entries.append({"situation": kind, "hero": people["hero"], "smart": people["smart"], "topic": "t"})
             kinds.append(kind)
-        self.assertEqual([(kind in LOVE, kind in COMEDY) for kind in kinds], [(False, False), (True, False), (False, True)] * 6)
-        self.assertEqual((len(set(kinds[0::3])), len(set(kinds[1::3])), len(set(kinds[2::3]))), (6, 6, 5))
+        comedy, feeling, danger = (False, True), (True, False), (False, False)
+        self.assertEqual([(kind in LOVE, kind in COMEDY) for kind in kinds], [comedy, feeling, comedy, danger] * 6)
+        self.assertEqual((len(set(kinds[0::2])), len(set(kinds[1::4])), len(set(kinds[3::4]))), (8, 6, 6))
+        # after the last video of the old order the new one starts at once, whatever that video was
+        for last, group in (("tiffin", COMEDY), ("gas", COMEDY), ("samosa", LOVE)):
+            self.assertIn(society.pick_kind([{"situation": "gas"}, {"situation": last}]), group)
 
     def test_a_good_draft_passes_and_mistakes_are_named(self):
         story = society.tidy(draft())
@@ -127,6 +131,7 @@ class Stories(unittest.TestCase):
                               (lambda s: s["lines"][3].update(text="bahut hi alag"), "must match"),
                               (lambda s: s["lines"][3].update(text=s["lines"][3]["text"].replace("Arre", "1906")), "phone"),
                               (lambda s: s.update(title="Shocking gas leak 100% sach"), "clickbait"),
+                              (lambda s: s.update(title="Jab Papa ne kitchen mein switch dabaya 😱"), "must not begin"),
                               (lambda s: s.update(topic="Jethalal has a gas leak"), "somebody else")):
             wrong = society.tidy(draft())
             change(wrong)
