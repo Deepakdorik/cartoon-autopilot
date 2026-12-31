@@ -35,8 +35,7 @@ jobs:
 
       - name: Install tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-liberation
+          bash tools/install.sh ffmpeg fonts-liberation
           pip install -r requirements.txt
 
       - name: Run tests
