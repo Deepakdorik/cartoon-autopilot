@@ -1,0 +1,311 @@
+{
+    "kind":  "trip",
+    "show":  "kiddayquiz",
+    "language":  "en",
+    "seconds":  [
+                    28,
+                    100
+                ],
+    "day":  1,
+    "tail":  1.6,
+    "title":  "Which Animal Sleeps the MOST? It\u0027s NOT the Cat! 😴",
+    "hook":  [
+                 "WHICH ANIMAL",
+                 "SLEEPS THE MOST?"
+             ],
+    "ask":  [
+                "HOW MANY HOURS",
+                "DO YOU SLEEP?"
+            ],
+    "cover":  [
+                  "WHO SLEEPS",
+                  "THE MOST?"
+              ],
+    "hero":  "hamster",
+    "smart":  "hamster",
+    "friend":  "koala",
+    "friends":  5,
+    "game":  "quiz",
+    "crew":  [
+                 "hamster",
+                 "cat",
+                 "lion",
+                 "koala",
+                 "elephant"
+             ],
+    "cast":  [
+                 "hamster",
+                 "cat",
+                 "lion",
+                 "koala",
+                 "elephant"
+             ],
+    "apart":  true,
+    "hours":  {
+                  "cat":  16,
+                  "lion":  20,
+                  "koala":  22,
+                  "elephant":  2
+              },
+    "sex":  {
+                "hamster":  "f",
+                "cat":  "f",
+                "lion":  "m",
+                "koala":  "f",
+                "elephant":  "f"
+            },
+    "voices":  {
+                   "hamster":  "Leda",
+                   "cat":  "Aoede",
+                   "lion":  "Charon",
+                   "koala":  "Vindemiatrix",
+                   "elephant":  "Sulafat"
+               },
+    "from":  {
+                 "land":  "meadow",
+                 "name":  "FLOWER FIELD",
+                 "hide":  "box"
+             },
+    "to":  {
+               "land":  "meadow",
+               "name":  "FLOWER FIELD",
+               "hide":  "box"
+           },
+    "topic":  "An animal quiz: who sleeps the most? Cat 16, lion 20, koala 22 hours, and a wild elephant only 2.",
+    "description":  "Cat, lion or koala: which animal sleeps the most? Guess before the pillows stop! 🐨 And one big animal sleeps only two hours a day...\nA funny animal quiz for kids with real animal facts: a cat can sleep up to 16 hours a day, a lion up to 20, a koala up to 22, and wild elephants about 2.",
+    "not_before":  "2027-01-02",
+    "made":  "Our own quiz, characters and pictures. The voices are made with AI.",
+    "tags":  [
+                 "which animal sleeps the most",
+                 "animal quiz for kids",
+                 "animal facts for kids",
+                 "koala facts for kids",
+                 "lion facts for kids",
+                 "elephant facts for kids",
+                 "guess the animal",
+                 "fun facts for kids",
+                 "learn animals",
+                 "cartoon for kids",
+                 "munchy meadow"
+             ],
+    "hashtags":  [
+                     "#kids",
+                     "#animals",
+                     "#quiz"
+                 ],
+    "pillar":  "kids",
+    "format":  "quiz",
+    "situation":  "kids-quiz-1",
+    "lines":  [
+                  {
+                      "id":  1,
+                      "slot":  "hook",
+                      "beat":  "hook",
+                      "who":  "hamster",
+                      "voice":  "Which animal sleeps the most? It\u0027s not the cat!",
+                      "text":  "Which animal sleeps the MOST? It\u0027s NOT the cat!",
+                      "style":  "a tiny cartoon hamster, a quiz host, very excited, American English",
+                      "face":  "happy",
+                      "act":  "cheer",
+                      "to":  "viewer",
+                      "others":  "happy",
+                      "show":  "land",
+                      "land":  "b",
+                      "place":  "FLOWER FIELD",
+                      "cam":  [
+                                  "line"
+                              ],
+                      "gap":  0.12,
+                      "speed":  1.1
+                  },
+                  {
+                      "id":  2,
+                      "slot":  "cat",
+                      "beat":  "talk",
+                      "who":  "cat",
+                      "voice":  "What? I can sleep sixteen hours a day!",
+                      "text":  "WHAT? I can sleep SIXTEEN hours a day!",
+                      "style":  "a playful little cat, funny and insulted, American English",
+                      "face":  "angry",
+                      "act":  "explain",
+                      "to":  "viewer",
+                      "others":  "happy",
+                      "show":  "land",
+                      "land":  "b",
+                      "place":  "FLOWER FIELD",
+                      "cam":  [
+                                  "cat"
+                              ],
+                      "gap":  0.12,
+                      "cue":  "sixteen"
+                  },
+                  {
+                      "id":  3,
+                      "slot":  "lion",
+                      "beat":  "talk",
+                      "who":  "lion",
+                      "voice":  "Ha! I can sleep twenty hours a day! Good... night...",
+                      "text":  "HA! I can sleep TWENTY hours a day! Good... night...",
+                      "style":  "a big proud lion, loud and showing off, then suddenly falling asleep with a yawn, American English",
+                      "face":  "smug",
+                      "act":  "cheer",
+                      "to":  "viewer",
+                      "others":  "happy",
+                      "show":  "land",
+                      "land":  "b",
+                      "place":  "FLOWER FIELD",
+                      "cam":  [
+                                  "lion"
+                              ],
+                      "gap":  0.2,
+                      "cue":  "twenty"
+                  },
+                  {
+                      "id":  4,
+                      "slot":  "guess",
+                      "beat":  "talk",
+                      "who":  "hamster",
+                      "voice":  "Can anybody beat the lion? Three! Two! One!",
+                      "text":  "Can anybody beat the LION? THREE! TWO! ONE!",
+                      "style":  "a tiny hamster, a quiz host, whispering the question, then counting down slowly and louder, with a pause after every number, American English",
+                      "face":  "shocked",
+                      "act":  "explain",
+                      "to":  "viewer",
+                      "others":  "happy",
+                      "show":  "land",
+                      "land":  "b",
+                      "place":  "FLOWER FIELD",
+                      "cam":  [
+                                  "guess"
+                              ],
+                      "gap":  0.5,
+                      "speed":  1.1,
+                      "count":  true
+                  },
+                  {
+                      "id":  5,
+                      "slot":  "koala",
+                      "beat":  "talk",
+                      "who":  "koala",
+                      "voice":  "Shhh! I can sleep twenty-two hours a day.",
+                      "text":  "Shhh! I can sleep TWENTY-TWO hours a day.",
+                      "style":  "a soft, very sleepy koala girl, slow and cosy, American English",
+                      "face":  "happy",
+                      "act":  "",
+                      "to":  "viewer",
+                      "others":  "happy",
+                      "show":  "land",
+                      "land":  "b",
+                      "place":  "FLOWER FIELD",
+                      "cam":  [
+                                  "koala"
+                              ],
+                      "gap":  0.15,
+                      "cue":  "twenty"
+                  },
+                  {
+                      "id":  6,
+                      "slot":  "win",
+                      "beat":  "talk",
+                      "who":  "hamster",
+                      "voice":  "Twenty-two hours! The koala wins!",
+                      "text":  "TWENTY-TWO hours! The KOALA wins!",
+                      "style":  "a tiny hamster, a quiz host, shouting with joy, American English",
+                      "face":  "happy",
+                      "act":  "cheer",
+                      "to":  "viewer",
+                      "others":  "happy",
+                      "show":  "land",
+                      "land":  "b",
+                      "place":  "FLOWER FIELD",
+                      "cam":  [
+                                  "win"
+                              ],
+                      "gap":  0.15,
+                      "speed":  1.1
+                  },
+                  {
+                      "id":  7,
+                      "slot":  "why",
+                      "beat":  "talk",
+                      "who":  "koala",
+                      "voice":  "Leaves give me very little power. So... I nap!",
+                      "text":  "Leaves give me very little POWER. So... I NAP!",
+                      "style":  "a soft, sleepy koala girl, slow, giggling, American English",
+                      "face":  "happy",
+                      "act":  "eat",
+                      "to":  "viewer",
+                      "others":  "happy",
+                      "show":  "land",
+                      "land":  "b",
+                      "place":  "FLOWER FIELD",
+                      "cam":  [
+                                  "why"
+                              ],
+                      "gap":  0.5
+                  },
+                  {
+                      "id":  8,
+                      "slot":  "least",
+                      "beat":  "talk",
+                      "who":  "hamster",
+                      "voice":  "And who sleeps the least? Look behind me!",
+                      "text":  "And who sleeps the LEAST? Look BEHIND me!",
+                      "style":  "a tiny hamster, whispering a secret, American English",
+                      "face":  "shocked",
+                      "act":  "whisper",
+                      "to":  "viewer",
+                      "others":  "happy",
+                      "show":  "land",
+                      "land":  "b",
+                      "place":  "FLOWER FIELD",
+                      "cam":  [
+                                  "least"
+                              ],
+                      "gap":  0.3,
+                      "speed":  1.1
+                  },
+                  {
+                      "id":  9,
+                      "slot":  "two",
+                      "beat":  "talk",
+                      "who":  "elephant",
+                      "voice":  "Me! Wild elephants sleep only two hours a day! Good morning, everybody!",
+                      "text":  "ME! Wild elephants sleep only TWO hours a day! Good MORNING, everybody!",
+                      "style":  "a big happy elephant, very loud and full of energy, American English",
+                      "face":  "happy",
+                      "act":  "cheer",
+                      "to":  "viewer",
+                      "others":  "happy",
+                      "show":  "land",
+                      "land":  "b",
+                      "place":  "FLOWER FIELD",
+                      "cam":  [
+                                  "two"
+                              ],
+                      "gap":  0.15,
+                      "cue":  "two"
+                  },
+                  {
+                      "id":  10,
+                      "slot":  "bye",
+                      "beat":  "end",
+                      "who":  "hamster",
+                      "voice":  "Shhh! The koala is still asleep! How many hours do you sleep?",
+                      "text":  "Shhh! The koala is STILL asleep! How many hours do YOU sleep?",
+                      "style":  "a tiny hamster, whispering and giggling, then asking a child, American English",
+                      "face":  "happy",
+                      "act":  "whisper",
+                      "to":  "viewer",
+                      "others":  "happy",
+                      "show":  "land",
+                      "land":  "b",
+                      "place":  "FLOWER FIELD",
+                      "cam":  [
+                                  "bye"
+                              ],
+                      "gap":  0.4,
+                      "speed":  1.1
+                  }
+              ]
+}

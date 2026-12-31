@@ -29,6 +29,12 @@ def free_time(moment: datetime) -> datetime:
     raise RuntimeError("No free time found")
 
 
+def earliest(story: dict) -> datetime:
+    """Now, or the start of the day the owner chose ("not_before": "2027-01-02" in its saved words)."""
+    day = story.get("not_before")
+    return max(history.now(), datetime.fromisoformat(day).replace(tzinfo=kids.VIEWERS)) if day else history.now()
+
+
 def build_body(story: dict, publish_at: datetime, viral=()) -> dict:
     hashtags = list(dict.fromkeys([*story["hashtags"][:3], *viral[:3], *story["hashtags"][3:]]))[:8]
     return {
@@ -46,7 +52,7 @@ def post(folder: Path, name: str, only_check: bool = False) -> None:
     if name in done:
         print(f"Not uploaded: already posted as {done[name]['video_id']}")
         return
-    video, cover, publish_at = folder / f"{name}.mp4", folder / f"{name}.jpg", free_time(history.now())
+    video, cover, publish_at = folder / f"{name}.mp4", folder / f"{name}.jpg", free_time(earliest(story))
     seconds = film.check(video, story["seconds"])
     faults = qc.opening(video)
     if faults or not film.good_cover(cover):
