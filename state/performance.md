@@ -1,26 +1,27 @@
 # 7-day performance
 
-Updated 31 Dec 2026, 08:24 PM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
+Updated 01 Jan 2027, 12:30 AM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
 
-**Last 7 days:** 15 Shorts, 13,282 views, 123 likes, 1 comments.
+**Last 7 days:** 14 Shorts, 11,149 views, 107 likes, 1 comments.
 
-**Best so far:** [Papa roz kiske liye extra tiffin chhupate hain? 🍱](https://www.youtube.com/shorts/drupAzTN-lY) with 1,498 views.
+**Best so far:** [Papa roz kiske liye extra tiffin chhupate hain? 🍱](https://www.youtube.com/shorts/drupAzTN-lY) with 1,638 views.
 
 | Uploaded | Title | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 | Day 6 | Day 7 | Likes | Comments |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-31 noon | [Kabir Ka Red Report Card Pakda Gaya! 😱](https://www.youtube.com/shorts/_4lU2csQC38) | 1,085 |  |  |  |  |  |  | 10 | 0 |
-| 2026-12-30 noon | [Darwaze par OTP scam se Papa bache ya fase? 😱](https://www.youtube.com/shorts/A5Ns-R_ohuI) | 1,163 | 1,309 |  |  |  |  |  | 12 | 0 |
-| 2026-12-30 evening | [Papa Roz Do Cup Chai Kyun Banate Hain? ☕](https://www.youtube.com/shorts/qjUnVcrkOr4) |  | 1,152 |  |  |  |  |  | 9 | 0 |
-| 2026-12-29 noon | [Papa roz kiske liye extra tiffin chhupate hain? 🍱](https://www.youtube.com/shorts/drupAzTN-lY) | 1,182 | 1,259 | 1,498 |  |  |  |  | 19 | 0 |
-| 2026-12-29 evening | [Jab Mummy ka favourite gamla toot gaya 😱](https://www.youtube.com/shorts/Oedj3nWgfqc) |  | 4 | 11 |  |  |  |  | 1 | 0 |
-| 2026-12-28 noon | [Table par achanak koodne laga mysterious dibba 😱](https://www.youtube.com/shorts/N9e9jHhTifw) |  | 1,172 | 1,180 | 1,191 |  |  |  | 9 | 0 |
-| 2026-12-28 afternoon | [Maa ne bete ke liye kheer banayi... par gas ki badbu nahi aayi 😢](https://www.youtube.com/shorts/qMORXDhHn3w) |  | 1,238 | 1,242 | 1,256 |  |  |  | 23 | 1 |
-| 2026-12-27 noon | [Jab table par mil gaya anjaan wallet 😱](https://www.youtube.com/shorts/GYZMOZyFAG4) | 1,058 | 1,064 | 1,072 | 1,072 | 1,072 |  |  | 6 | 0 |
-| 2026-12-27 evening | [Jab kitchen mein tel ki aag lagi 😱](https://www.youtube.com/shorts/BuKdTKCBNUk) |  | 0 | 3 | 3 | 3 |  |  | 0 | 0 |
-| 2026-12-27 afternoon | [Jab Dhamaka Heights ki lift beech mein atak gayi 😱](https://www.youtube.com/shorts/7Hw2qnO2cKk) | 7 | 962 | 1,253 | 1,275 | 1,286 |  |  | 9 | 0 |
-| 2026-12-26 noon | [Aakhri samose par hua ghar mein ghamaasan 🥟](https://www.youtube.com/shorts/nl7UkxQK9wU) | 1,086 | 1,094 | 1,103 | 1,114 | 1,114 | 1,114 |  | 8 | 0 |
-| 2026-12-26 evening | [Papa ne aakhri khidki bhi band kar di! 🥶](https://www.youtube.com/shorts/xotNkZs4vEs) |  | 2 | 2 | 2 | 2 | 2 |  | 0 | 0 |
-| 2026-12-26 afternoon | [Jab Dadi ne saanp ko raber ka pipe samjha 😱](https://www.youtube.com/shorts/AIu3-PBpQ3w) | 0 | 2 | 2 | 2 | 2 | 2 |  | 0 | 0 |
+| 2026-12-31 noon | [Kabir Ka Red Report Card Pakda Gaya! 😱](https://www.youtube.com/shorts/_4lU2csQC38) | 1,085 | 1,090 |  |  |  |  |  | 10 | 0 |
+| 2026-12-31 evening | [Bhukamp Mein Dadi Ne TV Kyun Pakda? 😱](https://www.youtube.com/shorts/kdnoigIoZvw) |  | 1 |  |  |  |  |  | 1 | 0 |
+| 2026-12-30 noon | [Darwaze par OTP scam se Papa bache ya fase? 😱](https://www.youtube.com/shorts/A5Ns-R_ohuI) | 1,163 | 1,309 | 1,318 |  |  |  |  | 12 | 0 |
+| 2026-12-30 evening | [Papa Roz Do Cup Chai Kyun Banate Hain? ☕](https://www.youtube.com/shorts/qjUnVcrkOr4) |  | 1,152 | 1,151 |  |  |  |  | 9 | 0 |
+| 2026-12-29 noon | [Papa roz kiske liye extra tiffin chhupate hain? 🍱](https://www.youtube.com/shorts/drupAzTN-lY) | 1,182 | 1,259 | 1,498 | 1,638 |  |  |  | 19 | 0 |
+| 2026-12-29 evening | [Jab Mummy ka favourite gamla toot gaya 😱](https://www.youtube.com/shorts/Oedj3nWgfqc) |  | 4 | 11 | 11 |  |  |  | 1 | 0 |
+| 2026-12-28 noon | [Table par achanak koodne laga mysterious dibba 😱](https://www.youtube.com/shorts/N9e9jHhTifw) |  | 1,172 | 1,180 | 1,191 | 1,201 |  |  | 9 | 0 |
+| 2026-12-28 afternoon | [Maa ne bete ke liye kheer banayi... par gas ki badbu nahi aayi 😢](https://www.youtube.com/shorts/qMORXDhHn3w) |  | 1,238 | 1,242 | 1,256 | 1,260 |  |  | 23 | 1 |
+| 2026-12-27 noon | [Jab table par mil gaya anjaan wallet 😱](https://www.youtube.com/shorts/GYZMOZyFAG4) | 1,058 | 1,064 | 1,072 | 1,072 | 1,072 | 1,072 |  | 6 | 0 |
+| 2026-12-27 evening | [Jab kitchen mein tel ki aag lagi 😱](https://www.youtube.com/shorts/BuKdTKCBNUk) |  | 0 | 3 | 3 | 3 | 3 |  | 0 | 0 |
+| 2026-12-27 afternoon | [Jab Dhamaka Heights ki lift beech mein atak gayi 😱](https://www.youtube.com/shorts/7Hw2qnO2cKk) | 7 | 962 | 1,253 | 1,275 | 1,286 | 1,286 |  | 9 | 0 |
+| 2026-12-26 noon | [Aakhri samose par hua ghar mein ghamaasan 🥟](https://www.youtube.com/shorts/nl7UkxQK9wU) | 1,086 | 1,094 | 1,103 | 1,114 | 1,114 | 1,114 | 1,114 | 8 | 0 |
+| 2026-12-26 evening | [Papa ne aakhri khidki bhi band kar di! 🥶](https://www.youtube.com/shorts/xotNkZs4vEs) |  | 2 | 2 | 2 | 2 | 2 | 2 | 0 | 0 |
+| 2026-12-26 afternoon | [Jab Dadi ne saanp ko raber ka pipe samjha 😱](https://www.youtube.com/shorts/AIu3-PBpQ3w) | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 0 | 0 |
 | 2026-12-25 noon | [Jab kitchen mein gas cylinder leak hua 😱](https://www.youtube.com/shorts/lEWtdH8l6DQ) | 1,099 | 1,132 | 1,166 | 1,171 | 1,200 | 1,200 | 1,202 | 9 | 0 |
 | 2026-12-25 evening | [Kabir jab nakli police ke jal mein phasa 😱](https://www.youtube.com/shorts/_FJvaPYhAFw) |  | 1,082 | 1,081 | 1,082 | 1,097 | 1,098 | 1,099 | 8 | 0 |
 | 2026-12-24 noon | [Voice typing ne Kabir ki watt laga di 😂](https://www.youtube.com/shorts/DZyZJhqaqYM) | 809 | 1,005 | 1,077 | 1,081 | 1,082 | 1,083 | 1,083 | 7 | 0 |

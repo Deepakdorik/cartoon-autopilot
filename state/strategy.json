@@ -1,22 +1,22 @@
 {
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "diagnosis": [
-    "Society and comedy pillars drive the highest engagement (averaging 792 and 824 views respectively), with emotional_story (995 avg views) and society_comedy (844 avg views) consistently outperforming other styles.",
-    "Top videos hook immediately on relatable Indian family dilemmas, secret kindness, or sudden domestic chaos (such as TV casting blunders, hidden tiffins, and stuck elevators).",
-    "Horror and horror_comedy themes fail to resonate with our audience, averaging only 14-17 views across 11 uploads with near-zero engagement.",
-    "Titles using the 'Jab [embarrassing mishap] 😱' pattern or posing an intriguing question about family habits consistently attract the most clicks."
+    "Heartfelt domestic mysteries lead by a wide margin: society_love (1,394 average views) and emotional_story (998 average views) top the metrics, especially involving touching parental habits like Papa's hidden tiffin or two cups of chai.",
+    "The society pillar remains the most consistent performer (883 average views across 14 uploads), with relatable residential hazards (lift stuck, OTP scam alert) and neighborly dynamics easily passing the 1,000 view mark.",
+    "Titles framed as intrigued personal questions ('Papa roz kiske liye...' or 'Papa Roz Do Cup Chai Kyun...') and high-stakes family mishaps ('Jab TV par saare photos chal gaye') draw the highest viewership.",
+    "Horror formats collapse completely: horror (15 average views) and horror_comedy (14 average views), along with bhoot_comedy and horror_twist styles, drastically underperform relatable domestic storytelling by nearly 60x."
   ],
-  "plan": "Prioritize relatable domestic comedy and everyday neighborhood situations using emotional_story and society_comedy formats. Hook viewers within the first 2 seconds right at the moment of sudden domestic discovery or comical panic, skipping setup. Conclude on a warm emotional resolution or an awkward, funny twist without preaching. Continue using high-curiosity title hooks structured around 'Jab [mishap] 😱' or intriguing family actions. Test next: A society_love story where a grumpy building security guard secretly waters a resident's dying balcony plant every night, discovered only via doorbell camera.",
+  "plan": "Lean heavily into society and family narratives using society_love and emotional_story formats. Hook viewers within the first 2 seconds directly at the peak of an intriguing household action—such as catching someone sneaking out or finding a hidden item—without any slow exposition. Conclude on a warm, emotionally uplifting reveal or an awkward, affectionate twist that stays free of lecturing. Continue crafting title hooks around curious everyday habits ('Kiske liye...' / 'Kyun...') and domestic panic moments ('Jab [gharelu mishap] 😱'). Test next: A society_love short where a retired building uncle quietly sweeps the wet lobby stairs at 5 AM so the neighborhood milkman won't slip, discovered only when a college student returns early.",
   "favour_pillars": [
-    "comedy",
-    "society"
+    "society",
+    "family"
   ],
   "avoid_pillars": [
     "horror"
   ],
   "favour_formats": [
-    "emotional_story",
-    "society_comedy"
+    "society_love",
+    "emotional_story"
   ],
   "avoid_formats": [
     "horror_twist",
@@ -27,17 +27,17 @@
     {
       "title": "Papa roz kiske liye extra tiffin chhupate hain? 🍱",
       "topic": "Papa secretly packs an extra tiffin every day to feed the night guard's studying son, only for Mummy to reveal she already knew and packed extra sweets.",
-      "views": 1292
+      "views": 1638
+    },
+    {
+      "title": "Darwaze par OTP scam se Papa bache ya fase? 😱",
+      "topic": "Papa is about to read an OTP to cancel a fake parcel, but Dadi stops him just in time and exposes the scam.",
+      "views": 1318
     },
     {
       "title": "Jab Dhamaka Heights ki lift beech mein atak gayi 😱",
       "topic": "Papa tries to force open a stuck lift door and shakes it, but Kabir presses the alarm button and keeps everyone calm until help arrives.",
-      "views": 1282
-    },
-    {
-      "title": "Maa ne bete ke liye kheer banayi... par gas ki badbu nahi aayi 😢",
-      "topic": "An old mother with a cold cooks kheer for her son's birthday and cannot smell the leaking gas; he comes home early with a shawl and stops her hand at the light switch, and they laugh over the burnt kheer.",
-      "views": 1250
+      "views": 1286
     }
   ]
 }
