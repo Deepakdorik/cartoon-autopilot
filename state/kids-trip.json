@@ -1,5 +1,10 @@
 {
-  "on": false,
-  "next": null,
+  "on": true,
+  "from": "2027-01-02",
+  "next": {
+    "day": 3,
+    "land": "snow",
+    "hide": "egg"
+  },
   "days": []
 }
