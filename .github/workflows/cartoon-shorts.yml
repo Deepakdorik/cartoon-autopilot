@@ -228,4 +228,4 @@ jobs:
           git rm -rf --cached . > /dev/null
           git add -f preview
           git commit -m "Trial video"
-          git push -f origin HEAD:preview-trip
+          git push -f origin HEAD:preview-frames
