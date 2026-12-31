@@ -145,5 +145,24 @@
     ],
     "views": 0,
     "days": 0
+  },
+  {
+    "date": "2027-01-01",
+    "video_id": "v0JZcQYDyZs",
+    "title": "Oh No, the Strawberry Fell in the Pond! 🍓💦",
+    "title_kind": "pond",
+    "big": "koala",
+    "small": "monkey",
+    "food": "strawberry",
+    "place": "meadow",
+    "scenes": [
+      "stare",
+      "pond",
+      "lean",
+      "drink",
+      "boat",
+      "please",
+      "rain"
+    ]
   }
 ]
