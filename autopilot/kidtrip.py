@@ -39,21 +39,33 @@ def load(path: Path = STATE) -> dict:
     if not path.is_file():
         return {"on": False, "next": None, "days": []}
     state = json.loads(path.read_text(encoding="utf-8"))
-    return {"on": state.get("on") is True, "next": state.get("next"), "days": state.get("days", [])}
+    return {"on": state.get("on") is True, "from": state.get("from"), "next": state.get("next"), "days": state.get("days", [])}
 
 
 def save(state: dict, path: Path = STATE) -> None:
     path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def next_slot(state: dict, moment: datetime) -> tuple[str, datetime] | None:
-    """(New York day, when it goes public), or None: switched off, no yesterday to answer, or today and tomorrow are done."""
+def booked(path: Path = STATE.with_name("kids-approved.json")) -> set[datetime]:
+    """When the videos the owner approved by hand go public."""
+    if not path.is_file():
+        return set()
+    return {datetime.fromisoformat(video["public"]) for video in json.loads(path.read_text(encoding="utf-8")).values()}
+
+
+def next_slot(state: dict, moment: datetime, taken=()) -> tuple[str, datetime] | None:
+    """(New York day, when it goes public), or None: switched off, no yesterday to answer, today and tomorrow are done,
+    or both lie before "from", the first day of the automatic trip. Never at the same hour as a video in `taken`."""
     if not state["on"] or not state["next"]:
         return None
     local, done = moment.astimezone(kids.VIEWERS), {day["date"] for day in state["days"]}
     for offset in (0, 1):
         day = (local + timedelta(days=offset)).replace(minute=0, second=0, microsecond=0)
         opens = day.replace(hour=(kids.WEEKEND if day.weekday() >= 5 else kids.WEEKDAY)[0] + AFTER)
+        while opens in taken:
+            opens += timedelta(hours=AFTER)
+        if day.date().isoformat() < (state.get("from") or ""):
+            continue
         if opens - local >= timedelta(minutes=30) and day.date().isoformat() not in done:
             return day.date().isoformat(), opens
     return None
@@ -281,7 +293,7 @@ def write(work: Path, trial: bool) -> None:
     from .run import USER_AGENT
 
     state, moment = load(), history.now()
-    slot = next_slot(state, moment)
+    slot = next_slot(state, moment, booked())
     if not trial and not slot:
         raise RuntimeError("There is no trip day to make now")
     session, tags = requests.Session(), []
@@ -306,7 +318,7 @@ def post(work: Path, parts: Path, upload: bool) -> None:
     thumb = video.with_name(video.stem + "-thumb.jpg")
     story = film.finish(work, parts, video, thumb)
     state = load()
-    slot = next_slot(state, history.now())
+    slot = next_slot(state, history.now(), booked())
     qc.words(kids_approved.build_body(story, slot[1] if slot else history.now(), story.get("viral_hashtags", []))["snippet"])
     if not upload:
         return
@@ -337,7 +349,7 @@ def main(argv=None) -> int:
     parser.add_argument("--upload", action="store_true")
     args = parser.parse_args(argv)
     if args.step == "slot":
-        slot = next_slot(load(), history.now())
+        slot = next_slot(load(), history.now(), booked())
         print(slot[0] if slot else "")
     elif args.step == "write":
         write(args.work, args.trial)

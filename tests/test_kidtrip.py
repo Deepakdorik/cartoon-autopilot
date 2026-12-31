@@ -49,6 +49,19 @@ class Switch(unittest.TestCase):
         self.assertEqual(kidtrip.next_slot(state(), MORNING.replace(hour=16, minute=45))[0], "2027-01-06")
         self.assertEqual(kidtrip.next_slot(state(), datetime(2027, 1, 9, 6, 0, tzinfo=kids.VIEWERS))[1].hour, 11)
 
+    def test_it_waits_for_its_first_day_and_keeps_clear_of_other_videos(self):
+        trip, quiz = state(**{"from": "2027-01-02"}), datetime(2027, 1, 2, 11, tzinfo=kids.VIEWERS)
+        for day in (datetime(2026, 12, 31, 8, 30, tzinfo=kids.VIEWERS), datetime(2026, 12, 31, 23, 50, tzinfo=kids.VIEWERS)):
+            self.assertIsNone(kidtrip.next_slot(trip, day, {quiz}))
+        day, opens = kidtrip.next_slot(trip, datetime(2027, 1, 1, 3, 47, tzinfo=kids.VIEWERS), {quiz})
+        self.assertEqual((day, opens.hour), ("2027-01-02", 13))  # the quiz has 11 AM
+        self.assertEqual(kidtrip.next_slot(trip, datetime(2027, 1, 1, 3, 47, tzinfo=kids.VIEWERS))[1].hour, 11)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "kids-approved.json"
+            self.assertEqual(kidtrip.booked(path), set())
+            path.write_text('{"quiz": {"public": "2027-01-02T11:00:00-05:00"}}', encoding="utf-8")
+            self.assertEqual(kidtrip.booked(path), {quiz})
+
     def test_upload_is_refused_when_off(self):
         story = kidtrip.create(None, state(), "x")
         with mock.patch("autopilot.film.finish", return_value=story), mock.patch("autopilot.youtube.upload") as upload, \
