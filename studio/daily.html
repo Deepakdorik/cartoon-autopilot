@@ -7,12 +7,13 @@
 // ?dry             no recording yet: silent stand-ins of a realistic length
 // ?job=frames&part=2&of=12   draw this share of the pictures and send them to the local server
 // ?job=sound       make the sound file
-import { layout, W, H, FPS } from './show.js';
+import { layout, widescreen, W as TALL_W, H as TALL_H, FPS } from './show.js';
 import { Daily } from './daily.js';
 import { Science } from './science.js';
 import { Inside } from './inside.js';
 import { Munchy } from './munchy.js';
 import { Heart } from './heart.js';
+import { Episode } from './episode.js';
 import { Lux } from './lux.js';
 import { Love } from './love.js';
 import { Trip } from './trip.js';
@@ -22,6 +23,7 @@ import { KidDay3 } from './kidtrip-day3.js'; import { KidQuiz } from './kidquiz.
 import { loadVoices, heard } from './sound.js';
 import { tune, dryVoices, wav } from './tune.js';
 import { letters } from './letters.js';
+let W = TALL_W, H = TALL_H; // a long episode is made for the wide screen
 const ask = new URLSearchParams(location.search), send = (path, body) => fetch(path, { method: 'POST', body }).then(r => { if (!r.ok) throw new Error(`${path}: ${r.status}`); });
 const note = s => send('/note', s + ' (' + Math.round(performance.now() / 1000) + 's)').catch(() => {}); // for the log of a slow computer
 const fail = e => { window.state = 'failed ' + (e.stack || e); document.title = 'failed'; if (ask.has('job')) send('/failed', String(e.stack || e)).catch(() => {}); };
@@ -30,22 +32,23 @@ addEventListener('error', e => fail(e.error || e.message)); addEventListener('un
 window.open_ = async (name, dry) => {
   const story = await (await fetch(name)).json(); if (ask.has('kind')) { story.kind = ask.get('kind'); const out = { scam: 'fraud', otp: 'courier', door: 'chor', lift: 'guard' }[story.kind]; if (out) story.lines.filter(l => ['kabir'].includes(l.who) || l.id === 5).forEach(l => { l.who = out; l.act = 'explain'; l.face = 'smug'; }); } await letters();
   if (story.show === 'kids') { window.story = story; window.show = new Munchy(story); story.end = show.end; document.title = 'ready ' + story.end.toFixed(1) + 's'; return story.end; } // no words, so no voices
+  if (story.show === 'episode') { widescreen(); W = TALL_W; H = TALL_H; }
   if (dry) dryVoices(story); else await loadVoices(story);
   story.lines.forEach((l, i) => { l.gap ??= i === 0 ? .12 : { worse: .3, climax: .35, twist: .3, recap: .35, end: .3 }[l.beat] ?? .1; }); layout(story, heard);
   const loud = (l, x) => l.curve[Math.min(l.curve.length - 1, Math.max(0, Math.round(x * 100)))] || 0;
-  window.story = story; window.show = new ({ science: Science, inside: Inside, lux: Lux, heart: Heart, love: Love, trip: Trip, kidtrip: KidTrip, kidday: KidDay, kidday3: KidDay3, kiddayquiz: KidQuiz }[story.show] || Daily)(story, loud); document.title = 'ready ' + story.end.toFixed(1) + 's'; return story.end;
+  window.story = story; window.show = new ({ science: Science, inside: Inside, lux: Lux, episode: Episode, heart: Heart, love: Love, trip: Trip, kidtrip: KidTrip, kidday: KidDay, kidday3: KidDay3, kiddayquiz: KidQuiz }[story.show] || Daily)(story, loud); document.title = 'ready ' + story.end.toFixed(1) + 's'; return story.end;
 };
 const view = document.createElement('canvas'), g = view.getContext('2d'); document.body.appendChild(view);
 window.one = (t, h = 900) => { view.height = h; view.width = Math.round(h * W / H); show.draw(t); g.drawImage(show.canvas, 0, 0, view.width, view.height); return t; };
 window.sheet = (times, cols = 6, w = 200) => { const h = Math.round(w * H / W); view.width = cols * w; view.height = Math.ceil(times.length / cols) * h; times.forEach((t, i) => { show.draw(t); const x = (i % cols) * w, y = Math.floor(i / cols) * h; g.drawImage(show.canvas, x, y, w, h); g.fillStyle = '#000b'; g.fillRect(x, y, 40, 16); g.fillStyle = '#ff0'; g.font = '12px sans-serif'; g.fillText(t.toFixed(2), x + 4, y + 12); }); return times.length; };
-window.face_ = async (h = 900) => { const c = (await import('./cover.js')).cover(show, story); view.height = h; view.width = Math.round(h * W / H); g.drawImage(c, 0, 0, view.width, view.height); return c; };
+window.face_ = async (h = 900) => { const c = show.cover ? show.cover() : (await import('./cover.js')).cover(show, story); view.height = h; view.width = Math.round(h * W / H); g.drawImage(c, 0, 0, view.width, view.height); return c; };
 window.act = story => { window.show?.r.dispose(); window.show?.r.forceContextLoss(); window.show = new Munchy(story); return show.end; };
 window.mid = () => show.shots.map(s => Math.min(s.from + .7, (s.from + s.to) / 2 + .2)); window.shots = () => show.shots.map(s => [+s.from.toFixed(2), s.view, s.line.who, s.line.beat].join(' '));
 
 await open_(ask.get('story') || 'daily.json', ask.has('dry')); if (ask.has('job')) await note('page ready');
-if (ask.get('job') === 'sound') { await send('/save?name=sound.wav', wav(story.show === 'kids' ? await (await import('./munchy-sound.js')).mix(show) : story.show === 'heart' ? await (await import('./heart-sound.js')).score(story, show) : story.show === 'love' ? await (await import('./love-sound.js')).serenade(story, show) : story.show === 'trip' ? await (await import('./trip-sound.js')).ride(story, show) : story.show === 'kidtrip' ? await (await import('./kidtrip-sound.js')).jingle(story, show) : story.show === 'kiddayquiz' ? await (await import('./kidquiz-sound.js')).quiz(story, show) : story.show?.startsWith('kidday') ? await (await import('./kidday-sound.js')).jingle(story, show) : await tune(story, show))); await send('/done', JSON.stringify({ seconds: story.end })); document.title = 'done'; }
+if (ask.get('job') === 'sound') { await send('/save?name=sound.wav', wav(story.show === 'kids' ? await (await import('./munchy-sound.js')).mix(show) : story.show === 'episode' ? await (await import('./episode-sound.js')).score(story, show) : story.show === 'heart' ? await (await import('./heart-sound.js')).score(story, show) : story.show === 'love' ? await (await import('./love-sound.js')).serenade(story, show) : story.show === 'trip' ? await (await import('./trip-sound.js')).ride(story, show) : story.show === 'kidtrip' ? await (await import('./kidtrip-sound.js')).jingle(story, show) : story.show === 'kiddayquiz' ? await (await import('./kidquiz-sound.js')).quiz(story, show) : story.show?.startsWith('kidday') ? await (await import('./kidday-sound.js')).jingle(story, show) : await tune(story, show))); await send('/done', JSON.stringify({ seconds: story.end })); document.title = 'done'; }
 else if (ask.get('job') === 'cover') { // the thumbnail: YouTube takes at most 2 MB
-  const c = (await import('./cover.js')).cover(show, story); await note('cover drawn'); let file, q = .95; do { file = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); q -= .05; } while (file.size > 1.9e6 && q > .4);
+  const c = show.cover ? show.cover() : (await import('./cover.js')).cover(show, story); await note('cover drawn'); let file, q = .95; do { file = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); q -= .05; } while (file.size > 1.9e6 && q > .4);
   await send('/save?name=cover.jpg', file); await send('/done', JSON.stringify({ bytes: file.size })); document.title = 'done';
 } else if (ask.get('job') === 'frames') {
   const part = +ask.get('part'), of = +ask.get('of'), all = Math.round(story.end * FPS), from = Math.floor(all * part / of), to = Math.floor(all * (part + 1) / of);

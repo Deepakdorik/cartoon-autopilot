@@ -60,7 +60,7 @@ const HAIR = {
   thief(h) { const k = mat(0x2a2f3d, { roughness: .95 }); mesh(scalp(1.32, 1.09, -.16), k, h, 0, .02, 0); const rim = mesh(new THREE.TorusGeometry(R * 1.0, .038, 12, 40), mat(0x3d4558, { roughness: .95 }), h, 0, .155, .02); rim.rotation.x = Math.PI / 2 - .16; mesh(ball(.05), mat(0x3d4558), h, 0, .385, 0); const band = mesh(shapeHead(new THREE.SphereGeometry(R, 40, 14, 0, Math.PI * 2, Math.PI / 2 - .42, .5), 1.022), mat(0x1c2030, { roughness: .9 }), h); band.castShadow = false; const beard = mesh(shapeHead(new THREE.SphereGeometry(R, 40, 14, 0, Math.PI, Math.PI / 2 + .42, .75), 1.006), new THREE.MeshStandardMaterial({ color: 0x3a2a22, transparent: true, opacity: .38, roughness: .9 }), h); beard.castShadow = false; },
 };
 
-const FACES = { //  brow height, brow tilt (+angry), upper lid, lower lid, smile, width, resting open, pupil
+export const FACES = { //  brow height, brow tilt (+angry), upper lid, lower lid, smile, width, resting open, pupil
   neutral: [0, 0, .12, .02, .1, 1, 0, 1], happy: [.02, -.08, .1, .22, 1, 1.15, .12, 1.05], smug: [.01, .12, .42, .12, .8, 1, 0, 1],
   angry: [-.035, .5, .22, .1, -.6, 1.05, .15, .9], shocked: [.075, -.12, -.12, -.05, -.2, .8, .5, .62], scared: [.055, -.45, -.06, 0, -.7, 1.1, .22, .6],
   worried: [.03, -.38, .08, .05, -.45, .9, .03, .9], firm: [-.018, .3, .16, .08, -.12, .95, 0, 1], laugh: [.065, -.12, .2, .62, 1, 1.25, .62, 1.05], sly: [-.01, .28, .48, .16, .7, 1.1, .05, 1],

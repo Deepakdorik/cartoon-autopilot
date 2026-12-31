@@ -38,6 +38,20 @@ def groups(cast: list[str], sex: dict | None = None, apart: bool = False) -> lis
     return pairs + [rest[start:start + size] for start in range(0, len(rest), size)]
 
 
+def takes(story: dict, lines: list[dict]) -> list[tuple[list[str], list[dict]]]:
+    """(who, their lines) per recording. A long story names its own "takes" ({"who": [...], "from": 1, "to": 27}),
+    because one recording must not get too long."""
+    named = story.get("takes")
+    if not named:
+        return [(people, [line for line in lines if line["who"] in people])
+                for people in groups(story["cast"], story.get("sex"), bool(story.get("apart")))]
+    result = [(take["who"], [line for line in lines if line["who"] in take["who"]
+                             and take["from"] <= line["id"] <= take["to"]]) for take in named]
+    if sorted(line["id"] for _, mine in result for line in mine) != sorted(line["id"] for line in lines):
+        raise ValueError("Every line must be in exactly one recording")
+    return result
+
+
 def _sex(name: str, sex: dict | None) -> str:
     """A story with animals says itself who has a deep and who has a high voice."""
     return (sex or {}).get(name) or PEOPLE[name][1]
@@ -278,15 +292,14 @@ def perform(story: dict, folder: Path) -> dict:
     """Records everything and gives each line its "cut": [recording number, start, end]."""
     folder.mkdir(parents=True, exist_ok=True)
     lines = [dict(line) for line in story["lines"]]
-    waiting, number = groups(story["cast"], story.get("sex"), bool(story.get("apart"))), 0
+    waiting, number = takes(story, lines), 0
     while waiting:
-        people = waiting.pop(0)
-        mine = [line for line in lines if line["who"] in people]
+        people, mine = waiting.pop(0)
         take = _good_take(mine, story["voices"], story.get("sex"), story.get("language", "hi"))
         if take is None:
             if len(people) == 1:
                 raise RuntimeError(f"The voice of {people[0]} could not be recorded cleanly")
-            waiting = [[name] for name in people] + waiting  # one at a time cannot be mixed up
+            waiting = [([name], [line for line in mine if line["who"] == name]) for name in people] + waiting  # one at a time cannot be mixed up
             continue
         sound, words, cuts = take
         number += 1

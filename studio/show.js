@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { makePerson, CAST, clamp, lerp, ease, pop } from './people.js';
 import { makePlaces, makeProps } from './places.js';
 
-export const W = 1080, H = 1920, FPS = 30;
+export let W = 1080, H = 1920; export const FPS = 30;
+export const widescreen = () => { W = 1920; H = 1080; }; // before the show is made: a long episode for the wide screen
 const { sin, cos, PI, abs, max, min, floor } = Math;
 const V = a => new THREE.Vector3(...a);
 const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));

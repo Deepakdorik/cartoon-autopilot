@@ -24,13 +24,13 @@ export function cutout(show, keep, cam) { // only these figures, on nothing: dra
   g.putImageData(a, 0, 0); return c;
 }
 
-function sticker(g, c, edge = 13) { // a white edge and a soft shadow lift the figure off the picture
+export function sticker(g, c, edge = 13) { // a white edge and a soft shadow lift the figure off the picture
   const w = sheet(), q = w.getContext('2d'); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fff'; q.fillRect(0, 0, W, H);
   const rim = sheet(), r = rim.getContext('2d'); for (let i = 0; i < 40; i++) r.drawImage(w, cos(i / 40 * 2 * PI) * edge, sin(i / 40 * 2 * PI) * edge);
   g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 46; g.shadowOffsetY = 12; g.drawImage(rim, 0, 0); g.restore(); g.drawImage(c, 0, 0);
 }
 
-function person(show, name, { x, y, size, ...how }) { // x, y: where the middle of the head goes; size: how wide the head is, in pixels
+export function person(show, name, { x, y, size, ...how }) { // x, y: where the middle of the head goes; size: how wide the head is, in pixels
   const p = show.people[name], k = p.spec.size || 1, head = 1.3 * k, d = 3.2, cam = new THREE.PerspectiveCamera(2 * Math.atan(H * .68 * k / size / 2 / d) * 180 / PI, W / H, .05, 60);
   p.set({ at: [0, 0], time: 1.3, talk: 1, round: .35, dark: 0, ...how });
   show.lights({ hemi: [0xffffff, 0xd0a890, 2.3], key: [0xfff4e2, 3.3, [1.6, 3.4, 4], [0, 1.1, 0]], rim: [0xa8d4ff, 2.6, [-2.6, 2.6, -2], [0, 1.2, 0]] });
@@ -38,7 +38,7 @@ function person(show, name, { x, y, size, ...how }) { // x, y: where the middle 
   return cutout(show, [p.root], cam);
 }
 
-function backdrop(g, c, dark = .5) {
+export function backdrop(g, c, dark = .5) {
   g.save(); g.filter = `saturate(1.28) contrast(1.07) brightness(1.06)`; g.drawImage(c, 0, 0); g.restore(); if (!dark) return;
   const v = g.createLinearGradient(0, 0, 0, 720); v.addColorStop(0, `rgba(8,8,30,${dark + .22})`); v.addColorStop(.55, `rgba(8,8,30,${dark * .7})`); v.addColorStop(1, 'rgba(8,8,30,0)'); g.fillStyle = v; g.fillRect(0, 0, W, 720);
   const r = g.createRadialGradient(W / 2, H * .5, H * .32, W / 2, H * .5, H * .66); r.addColorStop(0, 'rgba(0,0,10,0)'); r.addColorStop(1, 'rgba(0,0,14,.5)'); g.fillStyle = r; g.fillRect(0, 0, W, H);
