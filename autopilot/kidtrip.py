@@ -129,6 +129,9 @@ def faults(text: str, row: dict, day: dict) -> list[str]:
         found.append(f"the word {row['cue']} is missing")
     if row["slot"] == "hook" and (day["friend"] in said or BOOK["friends"][day["friend"]]["name"].lower() in said):
         found.append("tells who it is too early")
+    where = {"hook": day["old"]["hide"], "spot": day["hide"], "bye": day["hide"]}.get(row["slot"])
+    if "under" in said and where in ("box", "egg", "hole"):
+        found.append("somebody hides in it, not under it")
     if sum(word.isupper() and len(word) > 1 for word in re.findall(r"[A-Za-z]+", text)) > 4:
         found.append("too much shouting")
     others = [place["name"].lower() for land, place in BOOK["places"].items() if land not in (day["land"], day["old"]["land"])]

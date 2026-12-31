@@ -48,6 +48,10 @@ stand on each other, a red balloon in a tree, a ball on the head of the elephant
 laugh, an elephant that sneezes so hard that animals fly through the air, heaps of snow, sand or leaves with eyes, a car whose
 wheels spin or that shoots off, animals that dance with closed eyes, big coloured numbers, and a road that mirrors everything. Do
 report anything that is not suitable for small children as broken.""")
+KINDS["kiddayquiz"] = ("animated 3D animal quiz Short in simple English for small children", """ Also on purpose here: animals that stand
+on high towers of coloured pillows (one pillow for each hour of sleep), numbers over their heads, big letters Z over sleeping
+animals with closed eyes, a koala with a golden crown and a green branch, a hamster in front of the others, and an elephant that
+cheers. Do report anything that is not suitable for small children as broken.""")
 
 
 def _ffmpeg(*arguments: str) -> str:

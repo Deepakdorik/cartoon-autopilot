@@ -121,7 +121,7 @@ class Writer(unittest.TestCase):
 
     def test_bad_lines_are_refused(self):
         for text in ("The egg has a monster!", "The egg is moving! It is a frog!", "The egg moves 3 times!", "The thing is MOVING!",
-                     "The egg is in Candy Land!", "Peppa Pig is in the egg!", "The egg", "The " + "very " * 12 + "big egg!"):
+                     "The egg is in Candy Land!", "Peppa Pig is in the egg!", "Who is under the egg?", "The egg", "The " + "very " * 12 + "big egg!"):
             self.assertTrue(kidtrip.faults(text, self.rows["hook"], self.day), text)
         self.assertEqual(kidtrip.faults("Whoa! That egg is DANCING! Who is it?", self.rows["hook"], self.day), [])
 

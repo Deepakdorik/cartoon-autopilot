@@ -18,7 +18,7 @@ import { Love } from './love.js';
 import { Trip } from './trip.js';
 import { KidTrip } from './kidtrip.js';
 import { KidDay } from './kidday.js';
-import { KidDay3 } from './kidtrip-day3.js';
+import { KidDay3 } from './kidtrip-day3.js'; import { KidQuiz } from './kidquiz.js';
 import { loadVoices, heard } from './sound.js';
 import { tune, dryVoices, wav } from './tune.js';
 import { letters } from './letters.js';
@@ -33,7 +33,7 @@ window.open_ = async (name, dry) => {
   if (dry) dryVoices(story); else await loadVoices(story);
   story.lines.forEach((l, i) => { l.gap ??= i === 0 ? .12 : { worse: .3, climax: .35, twist: .3, recap: .35, end: .3 }[l.beat] ?? .1; }); layout(story, heard);
   const loud = (l, x) => l.curve[Math.min(l.curve.length - 1, Math.max(0, Math.round(x * 100)))] || 0;
-  window.story = story; window.show = new ({ science: Science, inside: Inside, lux: Lux, heart: Heart, love: Love, trip: Trip, kidtrip: KidTrip, kidday: KidDay, kidday3: KidDay3 }[story.show] || Daily)(story, loud); document.title = 'ready ' + story.end.toFixed(1) + 's'; return story.end;
+  window.story = story; window.show = new ({ science: Science, inside: Inside, lux: Lux, heart: Heart, love: Love, trip: Trip, kidtrip: KidTrip, kidday: KidDay, kidday3: KidDay3, kiddayquiz: KidQuiz }[story.show] || Daily)(story, loud); document.title = 'ready ' + story.end.toFixed(1) + 's'; return story.end;
 };
 const view = document.createElement('canvas'), g = view.getContext('2d'); document.body.appendChild(view);
 window.one = (t, h = 900) => { view.height = h; view.width = Math.round(h * W / H); show.draw(t); g.drawImage(show.canvas, 0, 0, view.width, view.height); return t; };
@@ -43,7 +43,7 @@ window.act = story => { window.show?.r.dispose(); window.show?.r.forceContextLos
 window.mid = () => show.shots.map(s => Math.min(s.from + .7, (s.from + s.to) / 2 + .2)); window.shots = () => show.shots.map(s => [+s.from.toFixed(2), s.view, s.line.who, s.line.beat].join(' '));
 
 await open_(ask.get('story') || 'daily.json', ask.has('dry')); if (ask.has('job')) await note('page ready');
-if (ask.get('job') === 'sound') { await send('/save?name=sound.wav', wav(story.show === 'kids' ? await (await import('./munchy-sound.js')).mix(show) : story.show === 'heart' ? await (await import('./heart-sound.js')).score(story, show) : story.show === 'love' ? await (await import('./love-sound.js')).serenade(story, show) : story.show === 'trip' ? await (await import('./trip-sound.js')).ride(story, show) : story.show === 'kidtrip' ? await (await import('./kidtrip-sound.js')).jingle(story, show) : story.show?.startsWith('kidday') ? await (await import('./kidday-sound.js')).jingle(story, show) : await tune(story, show))); await send('/done', JSON.stringify({ seconds: story.end })); document.title = 'done'; }
+if (ask.get('job') === 'sound') { await send('/save?name=sound.wav', wav(story.show === 'kids' ? await (await import('./munchy-sound.js')).mix(show) : story.show === 'heart' ? await (await import('./heart-sound.js')).score(story, show) : story.show === 'love' ? await (await import('./love-sound.js')).serenade(story, show) : story.show === 'trip' ? await (await import('./trip-sound.js')).ride(story, show) : story.show === 'kidtrip' ? await (await import('./kidtrip-sound.js')).jingle(story, show) : story.show === 'kiddayquiz' ? await (await import('./kidquiz-sound.js')).quiz(story, show) : story.show?.startsWith('kidday') ? await (await import('./kidday-sound.js')).jingle(story, show) : await tune(story, show))); await send('/done', JSON.stringify({ seconds: story.end })); document.title = 'done'; }
 else if (ask.get('job') === 'cover') { // the thumbnail: YouTube takes at most 2 MB
   const c = (await import('./cover.js')).cover(show, story); await note('cover drawn'); let file, q = .95; do { file = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); q -= .05; } while (file.size > 1.9e6 && q > .4);
   await send('/save?name=cover.jpg', file); await send('/done', JSON.stringify({ bytes: file.size })); document.title = 'done';
