@@ -98,11 +98,11 @@ VERDICT_SCHEMA = {
 
 # ---------- what today's story is about ----------
 def pick_kind(entries: list[dict]) -> str:
-    """A danger, then a story with feeling, then a comedy: one of each a day (28 Dec 2026: stories with feeling and comedies
-    got clearly more views than the dangers). Inside each group the kind that was used longest ago."""
+    """Comedy, a story with feeling, comedy, a danger (31 Dec 2026: the Hindi cartoons that take off are about what every
+    family argues about; dangers never did). Inside each group the kind that was used longest ago."""
     past = [entry for entry in entries if entry.get("situation") in ALL]
-    last = past[-1]["situation"] if past else ""
-    group = LOVE if last in DANGERS else COMEDY if last in LOVE else ORDER
+    last, before = ([""] * 2 + [entry["situation"] for entry in past])[:-3:-1]
+    group = COMEDY if last not in COMEDY else ORDER if before in LOVE else LOVE
     return history.next_choice(past, "situation", list(group))
 
 
@@ -223,9 +223,10 @@ def _rules(kind: str, people: dict) -> str:
 - hold: a thing in the speaker's hand if the line is about it, else "none". Use it 1 to 3 times.
 - sticker: words for the thumbnail, not for the video. ONE or TWO loud Hinglish words in Roman capitals (at most 13
   letters) for 3 to 5 of the lines, the way people shout ("RUKO!", "BHAAGO!", "HAWA BAND!"), never stiff English labels; else "".
-- title: 25 to 58 characters in Roman Hinglish plus ONE fitting emoji at the end, like the first line of a story people
-  must finish: who is in what trouble. Learn from the trending titles, never copy one. No hashtags, no question if
-  you can say the crazy thing instead, no ALL CAPS words, no "shocking", "100%" or promises.
+- title: 25 to 58 characters in Roman Hinglish plus ONE fitting emoji at the end. Name the person and ask what everybody
+  wants to know, or let people take a side: "Papa ne ... kyun ...?", "... kiski galti, Mummy ya Papa?". It must sound like
+  something from the viewer's own home. Never begin with "Jab": that only reports what happened. Learn from the trending
+  titles, never copy one. No hashtags, no ALL CAPS words, no "shocking", "100%" or promises.
 {WRITING}"""
 
 
@@ -385,6 +386,8 @@ def problems(story: dict, people: dict, kind: str = "") -> list[str]:
         issues.append(f"title must be 25 to 58 characters, got {len(title)}")
     if quality.CLICKBAIT.search(title) or "#" in title:
         issues.append("title reads as clickbait or has a hashtag")
+    if re.match(r"jab\b", title, re.IGNORECASE):  # half of our titles did, and every one stopped at about 1,000 views
+        issues.append('title must not begin with "Jab": name the person and ask what everybody wants to know')
     if not 3 <= len(story["hook_top"]) <= 22 or not 3 <= len(story["hook_big"]) <= 18:
         issues.append("hook rows are too long or empty: hook_top at most 18 letters, hook_big at most 14")
     everything = " ".join([story["topic"], title, story["hook_top"], story["hook_big"], story["description"],
