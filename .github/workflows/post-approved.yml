@@ -42,8 +42,7 @@ jobs:
 
       - name: Install tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg
+          bash tools/install.sh ffmpeg
           pip install -r requirements.txt
 
       - name: Check and upload
