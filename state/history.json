@@ -2459,5 +2459,21 @@
       "comments": 0,
       "checked": "2026-12-31T20:24+05:30"
     }
+  },
+  {
+    "date": "2026-12-31",
+    "slot": "evening",
+    "public": "2026-12-31T20:44+05:30",
+    "topic": "During an earthquake in the hall, Dadi tries to save her new TV and run for the lift, but Kabir pulls everyone under a sturdy wooden table until the tremors stop.",
+    "format": "society_danger",
+    "pillar": "society",
+    "sequel_of": "",
+    "title": "Bhukamp Mein Dadi Ne TV Kyun Pakda? 😱",
+    "video_id": "kdnoigIoZvw",
+    "sources": [],
+    "news_url": "",
+    "situation": "quake",
+    "hero": "dadi",
+    "smart": "kabir"
   }
 ]
