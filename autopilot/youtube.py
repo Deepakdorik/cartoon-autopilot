@@ -65,13 +65,14 @@ def hashtags(short: dict) -> list[str]:
     found, seen = [], set()
     series = config.PILLARS.get(short.get("pillar", ""), {}).get("hashtags", ())
     title = short.get("title", "")
+    base = [tag for tag in config.BASE_HASHTAGS if not (short.get("long") and tag == "#Shorts")]  # a wide video is no Short
     question = [tag for pattern, tags in (
         (r"\b(kyun|kyon|why)\b", ("#Why", "#Kyun")), (r"\b(kaise|how)\b", ("#How", "#Kaise")),
         (r"\b(kahan|kaha|where)\b", ("#Where",)), (r"\b(possible|sambhav)\b", ("#Possible",)),
         (r"\b(rupees?|rs\.?|paisa|paise|salary|money)\b", ("#Rupees", "#Paisa")),
     ) if re.search(pattern, title, re.IGNORECASE) for tag in tags]  # only tags that match the video
     for raw in [*short.get("hashtags", [])[:4], *short.get("viral_hashtags", [])[:4], *question, *series,
-                *config.BASE_HASHTAGS]:
+                *base]:
         # The writer sometimes returns several hashtags in one item ("#DesiComedy #GharKiKahani funny comedy"):
         # gluing them made one long useless tag, so every word is its own hashtag
         for part in re.split(r"[\s#,]+", raw):

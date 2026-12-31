@@ -22,6 +22,7 @@ import sys
 import tempfile
 import threading
 import time
+from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -368,7 +369,35 @@ def approved(folder: Path, name: str) -> None:
     check(video, story.get("seconds", config.SOCIETY_SECONDS), size)
     if not good_cover(thumb, size):
         raise RuntimeError("The thumbnail is missing or broken")
-    send(story, video, thumb, history.now())
+    if story.get("long"):
+        send_long(name, story, video, thumb)
+    else:
+        send(story, video, thumb, history.now())
+
+
+def send_long(name: str, story: dict, video: Path, thumb: Path) -> None:
+    """Uploads a long episode for the public time in its saved story. It has its own record (state/long.json), so the
+    day's two Shorts go on as always, and the same episode is never posted twice."""
+    from . import qc
+    from . import youtube as youtube_api
+
+    record = config.HISTORY_FILE.with_name("long.json")
+    done = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {}
+    if name in done:
+        print(f"Already uploaded: https://www.youtube.com/watch?v={done[name]['video_id']}")
+        return
+    publish_at = datetime.fromisoformat(story["public"])
+    if publish_at - history.now() < timedelta(minutes=20):
+        raise RuntimeError(f"Its public time is over or too close: {story['public']}")
+    youtube = youtube_api.service()
+    youtube_api.check_channel(youtube)
+    body = youtube_api.build_body(story, publish_at)
+    qc.words(body["snippet"])
+    video_id = youtube_api.upload(youtube, story, video, body=body)
+    done[name] = {"video_id": video_id, "public": story["public"], "title": story["title"]}
+    record.write_text(json.dumps(done, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Uploaded: https://www.youtube.com/watch?v={video_id} (private until {publish_at:%d %b %I:%M %p} India time)")
+    youtube_api.set_thumbnail(youtube, video_id, thumb)
 
 
 def send(story: dict, video: Path, thumb: Path, moment) -> None:
