@@ -18,7 +18,7 @@
       "giant"
     ],
     "views": 10,
-    "days": 6
+    "days": 7
   },
   {
     "date": "2026-12-26",
@@ -39,7 +39,7 @@
       "rain"
     ],
     "views": 11,
-    "days": 5
+    "days": 6
   },
   {
     "date": "2026-12-27",
@@ -59,8 +59,8 @@
       "half",
       "orchard"
     ],
-    "views": 6,
-    "days": 4
+    "views": 7,
+    "days": 5
   },
   {
     "date": "2026-12-28",
@@ -81,7 +81,7 @@
       "giant"
     ],
     "views": 5,
-    "days": 3
+    "days": 4
   },
   {
     "date": "2026-12-29",
@@ -102,7 +102,7 @@
       "rain"
     ],
     "views": 10,
-    "days": 2
+    "days": 3
   },
   {
     "date": "2026-12-30",
@@ -122,8 +122,8 @@
       "please",
       "orchard"
     ],
-    "views": 1,
-    "days": 1
+    "views": 3,
+    "days": 2
   },
   {
     "date": "2026-12-31",
@@ -143,8 +143,8 @@
       "half",
       "giant"
     ],
-    "views": 0,
-    "days": 0
+    "views": 5,
+    "days": 1
   },
   {
     "date": "2027-01-01",
@@ -163,6 +163,8 @@
       "boat",
       "please",
       "rain"
-    ]
+    ],
+    "views": 0,
+    "days": 0
   }
 ]
