@@ -2671,5 +2671,21 @@
       "comments": 0,
       "checked": "2027-01-02T00:31+05:30"
     }
+  },
+  {
+    "date": "2027-01-02",
+    "slot": "noon",
+    "public": "2027-01-02T12:00+05:30",
+    "topic": "Papa tries to stash Pooja's shagun money under the excuse of keeping it safe in his locker, but Diya demands a ten-year audit revealing Dadi did the exact same thing to Papa.",
+    "format": "society_comedy",
+    "pillar": "society",
+    "sequel_of": "",
+    "title": "Shagun Ka Paisa Safe Ya Seedha Gayab? 💸",
+    "video_id": "BcQxDA1Ss2Y",
+    "sources": [],
+    "news_url": "",
+    "situation": "shagun",
+    "hero": "papa",
+    "smart": "diya"
   }
 ]
