@@ -2582,5 +2582,21 @@
       "comments": 0,
       "checked": "2027-01-01T20:52+05:30"
     }
+  },
+  {
+    "date": "2027-01-01",
+    "slot": "evening",
+    "public": "2027-01-01T21:03+05:30",
+    "topic": "Pooja tries to throw away Mummy's red-threaded broken glasses only to discover Mummy sacrificed her new pair for Pooja's college fee, but the family already got her a surprise pair.",
+    "format": "society_love",
+    "pillar": "society",
+    "sequel_of": "",
+    "title": "Mummy Yeh Laal Dhaage Ka Chashma Kyun Pehanti Hain? 👓",
+    "video_id": "AmjWOQ9L_kA",
+    "sources": [],
+    "news_url": "",
+    "situation": "chashma",
+    "hero": "pooja",
+    "smart": "mummy"
   }
 ]
