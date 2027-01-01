@@ -1,12 +1,12 @@
 {
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "diagnosis": [
-    "Heartfelt domestic mysteries lead by a wide margin: society_love (1,394 average views) and emotional_story (998 average views) top the metrics, especially involving touching parental habits like Papa's hidden tiffin or two cups of chai.",
-    "The society pillar remains the most consistent performer (883 average views across 14 uploads), with relatable residential hazards (lift stuck, OTP scam alert) and neighborly dynamics easily passing the 1,000 view mark.",
-    "Titles framed as intrigued personal questions ('Papa roz kiske liye...' or 'Papa Roz Do Cup Chai Kyun...') and high-stakes family mishaps ('Jab TV par saare photos chal gaye') draw the highest viewership.",
-    "Horror formats collapse completely: horror (15 average views) and horror_comedy (14 average views), along with bhoot_comedy and horror_twist styles, drastically underperform relatable domestic storytelling by nearly 60x."
+    "Warm, relatable domestic stories under 'society' (avg 847 views across 16 videos) and 'family' (avg 712 views) consistently drive the highest engagement, led by heartfelt curiosity hooks like 'Papa roz kiske liye extra tiffin chhupate hain?' (1653 views).",
+    "Formats emphasizing emotional connections ('society_love' averaging 1410 views, 'emotional_story' averaging 998 views) significantly outperform dry situational setups and instructional content.",
+    "Horror and horror_comedy themes fail to gain traction on this channel, averaging only 15 and 14 views respectively across 11 uploads, showing a clear audience preference against spooky concepts.",
+    "Top-performing titles pose specific, intriguing household mysteries ('Kiske liye...', 'Jab TV par saare photos...') rather than generic horror tropes or standard workplace gags."
   ],
-  "plan": "Lean heavily into society and family narratives using society_love and emotional_story formats. Hook viewers within the first 2 seconds directly at the peak of an intriguing household action—such as catching someone sneaking out or finding a hidden item—without any slow exposition. Conclude on a warm, emotionally uplifting reveal or an awkward, affectionate twist that stays free of lecturing. Continue crafting title hooks around curious everyday habits ('Kiske liye...' / 'Kyun...') and domestic panic moments ('Jab [gharelu mishap] 😱'). Test next: A society_love short where a retired building uncle quietly sweeps the wet lobby stairs at 5 AM so the neighborhood milkman won't slip, discovered only when a college student returns early.",
+  "plan": "Double down on society and family stories utilizing society_love and emotional_story formats. Hook viewers in the first 2 seconds right in the middle of a curious household action, such as catching a relative red-handed with an unusual object. Build tension around relatable domestic stakes and resolve with a heartwarming or humorous twist that delivers natural empathy without lecturing. Maintain curiosity-driven title phrasing focusing on endearing familial habits ('Kiske liye...', 'Papa roz...'). Test next: A society_love story where a hostel warden is seen sternly confiscating an electric kettle at midnight, only to secretly boil haldi-doodh for a sick student whose parents live far away.",
   "favour_pillars": [
     "society",
     "family"
@@ -27,17 +27,17 @@
     {
       "title": "Papa roz kiske liye extra tiffin chhupate hain? 🍱",
       "topic": "Papa secretly packs an extra tiffin every day to feed the night guard's studying son, only for Mummy to reveal she already knew and packed extra sweets.",
-      "views": 1638
+      "views": 1653
     },
     {
       "title": "Darwaze par OTP scam se Papa bache ya fase? 😱",
       "topic": "Papa is about to read an OTP to cancel a fake parcel, but Dadi stops him just in time and exposes the scam.",
-      "views": 1318
+      "views": 1350
     },
     {
       "title": "Jab Dhamaka Heights ki lift beech mein atak gayi 😱",
       "topic": "Papa tries to force open a stuck lift door and shakes it, but Kabir presses the alarm button and keeps everyone calm until help arrives.",
-      "views": 1286
+      "views": 1288
     }
   ]
 }

@@ -1,17 +1,17 @@
-# Daily review: 2027-01-01
+# Daily review: 2027-01-02
 
 Made automatically from YouTube view counts, every day. The plan below steers the next Shorts.
 
 ## Why some Shorts did better
 
-- Heartfelt domestic mysteries lead by a wide margin: society_love (1,394 average views) and emotional_story (998 average views) top the metrics, especially involving touching parental habits like Papa's hidden tiffin or two cups of chai.
-- The society pillar remains the most consistent performer (883 average views across 14 uploads), with relatable residential hazards (lift stuck, OTP scam alert) and neighborly dynamics easily passing the 1,000 view mark.
-- Titles framed as intrigued personal questions ('Papa roz kiske liye...' or 'Papa Roz Do Cup Chai Kyun...') and high-stakes family mishaps ('Jab TV par saare photos chal gaye') draw the highest viewership.
-- Horror formats collapse completely: horror (15 average views) and horror_comedy (14 average views), along with bhoot_comedy and horror_twist styles, drastically underperform relatable domestic storytelling by nearly 60x.
+- Warm, relatable domestic stories under 'society' (avg 847 views across 16 videos) and 'family' (avg 712 views) consistently drive the highest engagement, led by heartfelt curiosity hooks like 'Papa roz kiske liye extra tiffin chhupate hain?' (1653 views).
+- Formats emphasizing emotional connections ('society_love' averaging 1410 views, 'emotional_story' averaging 998 views) significantly outperform dry situational setups and instructional content.
+- Horror and horror_comedy themes fail to gain traction on this channel, averaging only 15 and 14 views respectively across 11 uploads, showing a clear audience preference against spooky concepts.
+- Top-performing titles pose specific, intriguing household mysteries ('Kiske liye...', 'Jab TV par saare photos...') rather than generic horror tropes or standard workplace gags.
 
 ## Plan for the next uploads
 
-Lean heavily into society and family narratives using society_love and emotional_story formats. Hook viewers within the first 2 seconds directly at the peak of an intriguing household action—such as catching someone sneaking out or finding a hidden item—without any slow exposition. Conclude on a warm, emotionally uplifting reveal or an awkward, affectionate twist that stays free of lecturing. Continue crafting title hooks around curious everyday habits ('Kiske liye...' / 'Kyun...') and domestic panic moments ('Jab [gharelu mishap] 😱'). Test next: A society_love short where a retired building uncle quietly sweeps the wet lobby stairs at 5 AM so the neighborhood milkman won't slip, discovered only when a college student returns early.
+Double down on society and family stories utilizing society_love and emotional_story formats. Hook viewers in the first 2 seconds right in the middle of a curious household action, such as catching a relative red-handed with an unusual object. Build tension around relatable domestic stakes and resolve with a heartwarming or humorous twist that delivers natural empathy without lecturing. Maintain curiosity-driven title phrasing focusing on endearing familial habits ('Kiske liye...', 'Papa roz...'). Test next: A society_love story where a hostel warden is seen sternly confiscating an electric kettle at midnight, only to secretly boil haldi-doodh for a sick student whose parents live far away.
 
 Shown more often: society, family, society_love, emotional_story. Shown less often: horror, horror_twist, bhoot_comedy.
 
@@ -19,7 +19,7 @@ Shown more often: society, family, society_love, emotional_story. Shown less oft
 
 | Series or style | Shorts | Average views |
 |---|---|---|
-| society | 14 | 883 |
+| society | 16 | 847 |
 | horror | 7 | 15 |
 | horror_comedy | 4 | 14 |
 | self_growth | 1 | 150 |
@@ -39,31 +39,32 @@ Shown more often: society, family, society_love, emotional_story. Shown less oft
 | first_person_horror | 2 | 11 |
 | horror_twist | 5 | 17 |
 | bhoot_comedy | 4 | 14 |
-| society_danger | 7 | 702 |
-| society_comedy | 4 | 850 |
-| society_love | 2 | 1394 |
-| quick_gag | 2 | 678 |
+| society_danger | 8 | 620 |
+| society_comedy | 5 | 903 |
+| society_love | 2 | 1410 |
+| quick_gag | 2 | 679 |
 
 ## Every Short, best first
 
 | Date | Views | Likes | Comments | Series | Style | Title |
 |---|---|---|---|---|---|---|
-| 2026-12-29 | 1638 | 19 | 0 | society | society_love | Papa roz kiske liye extra tiffin chhupate hain? 🍱 |
+| 2026-12-29 | 1653 | 19 | 0 | society | society_love | Papa roz kiske liye extra tiffin chhupate hain? 🍱 |
 | 2026-12-11 | 1486 | 5 | 0 | family | emotional_story | Jab TV par saare photos chal gaye 😱 / Desi Comedy |
-| 2026-12-30 | 1318 | 12 | 0 | society | society_danger | Darwaze par OTP scam se Papa bache ya fase? 😱 |
-| 2026-12-27 | 1286 | 9 | 0 | society | society_danger | Jab Dhamaka Heights ki lift beech mein atak gayi 😱 |
+| 2026-12-30 | 1350 | 12 | 0 | society | society_danger | Darwaze par OTP scam se Papa bache ya fase? 😱 |
+| 2026-12-27 | 1288 | 9 | 0 | society | society_danger | Jab Dhamaka Heights ki lift beech mein atak gayi 😱 |
 | 2026-12-28 | 1260 | 23 | 1 | society | emotional_story | Maa ne bete ke liye kheer banayi... par gas ki badbu nahi aayi 😢 |
+| 2026-12-28 | 1215 | 9 | 0 | society | society_comedy | Table par achanak koodne laga mysterious dibba 😱 |
 | 2026-12-10 | 1212 | 6 | 0 | ai_tech | comedy_skit | Jab AI se leave letter likhwaya 😱 |
-| 2026-12-25 | 1203 | 9 | 0 | society | society_danger | Jab kitchen mein gas cylinder leak hua 😱 |
-| 2026-12-28 | 1201 | 9 | 0 | society | society_comedy | Table par achanak koodne laga mysterious dibba 😱 |
+| 2026-12-25 | 1207 | 9 | 0 | society | society_danger | Jab kitchen mein gas cylinder leak hua 😱 |
 | 2026-12-03 | 1196 | 9 | 0 | career | twist_story | Jab interview mein script hi bhool gaya 😱 |
+| 2026-12-30 | 1168 | 9 | 0 | society | society_love | Papa Roz Do Cup Chai Kyun Banate Hain? ☕ |
 | 2026-11-26 | 1160 | 4 | 0 | old comedy | dadi_wins | Bunty ka smart home disaster 😂 |
-| 2026-12-30 | 1151 | 9 | 0 | society | society_love | Papa Roz Do Cup Chai Kyun Banate Hain? ☕ |
 | 2026-12-26 | 1114 | 8 | 0 | society | society_comedy | Aakhri samose par hua ghar mein ghamaasan 🥟 |
+| 2026-12-31 | 1101 | 11 | 0 | society | society_comedy | Kabir Ka Red Report Card Pakda Gaya! 😱 |
 | 2026-12-25 | 1099 | 8 | 0 | society | society_danger | Kabir jab nakli police ke jal mein phasa 😱 |
 | 2026-12-22 | 1094 | 3 | 0 | comedy | emotional_story | Gusse wale boss ko galti se bhej diya funny auto-reply 😱 |
-| 2026-11-25 | 1084 | 0 | 0 | old comedy | plan_backfires | Bunty Ka Bluetooth Automation Trick |
-| 2026-12-24 | 1083 | 7 | 0 | family | quick_gag | Voice typing ne Kabir ki watt laga di 😂 |
+| 2026-11-25 | 1085 | 0 | 0 | old comedy | plan_backfires | Bunty Ka Bluetooth Automation Trick |
+| 2026-12-24 | 1084 | 7 | 0 | family | quick_gag | Voice typing ne Kabir ki watt laga di 😂 |
 | 2026-12-27 | 1072 | 6 | 0 | society | society_comedy | Jab table par mil gaya anjaan wallet 😱 |
 | 2026-12-24 | 1007 | 8 | 0 | comedy | twist_story | Zoya ki voice typing ne lagwa di class 🙈 |
 | 2026-12-24 | 995 | 5 | 0 | comedy | inner_voice | Zoya ne bhej di fake bukhar wali photo 🙈 |
@@ -82,11 +83,12 @@ Shown more often: society, family, society_love, emotional_story. Shown less oft
 | 2026-12-19 | 29 | 2 | 0 | horror | horror_twist | Jab aadhi raat ko TV band karne gayi 😱 |
 | 2026-12-19 | 19 | 0 | 0 | horror_comedy | bhoot_comedy | Jab raat 3 baje kitchen mein bhoot dikha 😱 |
 | 2026-12-14 | 15 | 0 | 0 | horror | first_person_horror | Raat 3 baje behen ki awaaz... 😨 / Hindi Horror Story |
+| 2026-12-29 | 13 | 1 | 0 | society | society_comedy | Jab Mummy ka favourite gamla toot gaya 😱 |
 | 2026-12-08 | 11 | 1 | 0 | money | inner_voice | Jab discount dekh kar bank khali hua 😱 |
-| 2026-12-29 | 11 | 1 | 0 | society | society_comedy | Jab Mummy ka favourite gamla toot gaya 😱 |
 | 2026-12-19 | 9 | 0 | 0 | horror | horror_twist | Jab raat 2 baje chhat par kapde lene gayi 😱 |
 | 2026-11-27 | 8 | 0 | 0 | old comedy | relatable_desi | Jab Bunty ne lagaya AC ka desi hack 😂 |
 | 2026-12-16 | 7 | 0 | 0 | horror | first_person_horror | Raat 2 baje basement lift mein mere aage kaun tha? 😱 |
+| 2026-12-31 | 7 | 2 | 0 | society | society_danger | Bhukamp Mein Dadi Ne TV Kyun Pakda? 😱 |
 | 2026-12-12 | 6 | 0 | 0 | kismat | twist_story | Jab Aarav ne resume mein jhoot bol diya 😱 |
 | 2026-12-20 | 6 | 0 | 0 | horror | horror_twist | Jab raat 2 baje bhai ne gate khulwaya 😱 |
 | 2026-11-28 | 5 | 0 | 0 | ai_tech | mistake_fix | AI Se Sahi Answer Kaise Laye? 🤖 |
