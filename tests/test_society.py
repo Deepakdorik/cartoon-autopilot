@@ -7,6 +7,7 @@ import threading
 import unittest
 import urllib.error
 import urllib.request
+from datetime import datetime
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
@@ -384,6 +385,28 @@ class Film(unittest.TestCase):
         self.assertIn("Comment mein likho", snippet["description"])
         for field in ("topic", "format", "sources", "situation"):  # what the history writes down
             self.assertIn(field, story)
+
+    def test_a_long_episode_has_its_own_time_and_record(self):
+        now = datetime.fromisoformat("2026-12-31T20:00+05:30")
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(film, "check"), \
+                mock.patch.object(film, "good_cover", return_value=True), mock.patch.object(film, "send") as send, \
+                mock.patch.object(film.config, "HISTORY_FILE", Path(folder) / "history.json"), \
+                mock.patch.object(film.history, "now", return_value=now), mock.patch.object(youtube, "service"), \
+                mock.patch.object(youtube, "check_channel"), mock.patch.object(youtube, "set_thumbnail") as thumb, \
+                mock.patch.object(youtube, "upload", return_value="abc") as upload:
+            (Path(folder) / "trial.json").write_text('{"title": "old"}', encoding="utf-8")
+            film.approved(Path(folder), "gullak-raaz")
+            film.approved(Path(folder), "gullak-raaz")  # started twice by mistake
+            record = json.loads((Path(folder) / "long.json").read_text(encoding="utf-8"))
+        send.assert_not_called()  # it takes no place of a daily Short
+        upload.assert_called_once()
+        thumb.assert_called_once()
+        self.assertEqual(record["gullak-raaz"]["video_id"], "abc")
+        body = upload.call_args.kwargs["body"]
+        self.assertEqual((body["status"]["privacyStatus"], body["status"]["publishAt"]), ("private", "2027-01-01T10:30:00Z"))
+        self.assertNotIn("#shorts", (body["snippet"]["title"] + body["snippet"]["description"]).lower())
+        self.assertTrue(20 <= len(body["snippet"]["title"]) <= 70, len(body["snippet"]["title"]))
+        self.assertLessEqual(sum(len(tag) + 1 for tag in body["snippet"]["tags"]), 500)
 
     def test_a_missing_part_stops_the_video(self):
         with tempfile.TemporaryDirectory() as folder:

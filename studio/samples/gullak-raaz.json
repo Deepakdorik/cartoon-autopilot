@@ -1,6 +1,6 @@
 {
   "kind": "gullak", "show": "episode", "long": true, "size": [1920, 1080], "seconds": [200, 340], "thumb": 1.4, "tail": 3.4,
-  "title": "Kabir ki gullak har raat bhaari kyun ho jaati hai? 😳",
+  "title": "चोर आया... और गुल्लक में पैसे डाल गया! 😳 | Hindi Cartoon Story", "public": "2027-01-01T16:00+05:30",
   "hook": ["GULLAK", "KA RAAZ"], "cover": ["RAAT KO KAUN", "AATA HAI?"],
   "hero": "kabir", "smart": "dadi", "cast": ["kabir", "mummy", "papa", "dadi", "guard"],
   "voices": {"kabir": "Puck", "papa": "Algenib", "mummy": "Gacrux", "dadi": "Vindemiatrix", "guard": "Charon"},
@@ -11,9 +11,9 @@
     {"who": ["guard"], "from": 1, "to": 99}
   ],
   "topic": "Kabir's clay money box gets heavier every night. He sets a trap and catches Papa, Mummy and Dadi, who each put coins in secretly because Kabir gave up his school trip; but Kabir was saving for Papa's new glasses.",
-  "description": "Kabir ki gullak har raat apne aap bhaari ho jaati hai. Chor paise le jaate hain... yeh kaun hai jo paise de kar jaata hai?\nDhamaka Heights ki poori kahani dekho: ek jasoos, teen shak, aur ek aisa sach jo dil chhoo le.\n\nAapki gullak mein chupke se paise kaun daalta hai, Mummy ya Papa? Comment mein batao!",
-  "tags": ["hindi cartoon", "hindi kahani cartoon", "gullak ki kahani", "family comedy cartoon", "emotional cartoon hindi", "papa ka pyaar", "dadi pota comedy", "3d hindi cartoon", "moral story hindi", "cartoon kahani new"],
-  "hashtags": ["#HindiCartoon", "#HindiKahani", "#FamilyComedy"],
+  "description": "चोर पैसे ले जाते हैं... लेकिन यह चोर हर रात कबीर की गुल्लक में पैसे डाल जाता है! 😳\n\nआधी रात को धमाका हाइट्स में कौन आता है? जासूस कबीर को तीन लोगों पर शक है: मम्मी, पापा और दादी। रात के बारह बजे लाइट जलती है... और जो सच सामने आता है, वो पूरे परिवार की आँखें नम कर देता है। ❤️\n\n👉 आपकी गुल्लक में चुपके से पैसे कौन डालता था, मम्मी या पापा? Comment में बताओ!\n\nKabir ki gullak har raat bhaari ho jaati hai. Ek jasoos, teen shak aur ek chhupa hua sach: yeh middle class family ki funny aur emotional Hindi cartoon story hai. Poori kahani end tak dekho, kyunki aakhri raaz Kabir ka hai!",
+  "tags": ["hindi cartoon story", "gullak ki kahani", "गुल्लक की कहानी", "hindi animated story", "family cartoon hindi", "emotional cartoon story", "papa ka pyaar", "middle class family cartoon", "dadi pota cartoon", "3d animation hindi", "हिंदी कहानी"],
+  "hashtags": ["#HindiCartoonStory", "#FamilyStory", "#EmotionalStory", "#HindiKahani"],
   "pillar": "society", "format": "society_episode", "situation": "gullak-raaz", "sources": [],
   "lines": [
     {"id":1,"scene":"night1","beat":"hook","who":"kabir","voice":"मेरी गुल्लक हर रात भारी क्यों हो जाती है?","text":"Meri gullak har raat bhaari kyun ho jaati hai?","style":"loud amazed whisper at night, eyes wide","face":"shocked","act":"say","others":"worried","gap":0.35},

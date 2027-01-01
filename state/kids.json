@@ -18,7 +18,7 @@
       "giant"
     ],
     "views": 10,
-    "days": 5
+    "days": 6
   },
   {
     "date": "2026-12-26",
@@ -39,7 +39,7 @@
       "rain"
     ],
     "views": 11,
-    "days": 4
+    "days": 5
   },
   {
     "date": "2026-12-27",
@@ -60,7 +60,7 @@
       "orchard"
     ],
     "views": 6,
-    "days": 3
+    "days": 4
   },
   {
     "date": "2026-12-28",
@@ -80,8 +80,8 @@
       "please",
       "giant"
     ],
-    "views": 3,
-    "days": 2
+    "views": 5,
+    "days": 3
   },
   {
     "date": "2026-12-29",
@@ -101,8 +101,8 @@
       "half",
       "rain"
     ],
-    "views": 5,
-    "days": 1
+    "views": 10,
+    "days": 2
   },
   {
     "date": "2026-12-30",
@@ -123,7 +123,7 @@
       "orchard"
     ],
     "views": 1,
-    "days": 0
+    "days": 1
   },
   {
     "date": "2026-12-31",
@@ -142,6 +142,27 @@
       "seesaw",
       "half",
       "giant"
+    ],
+    "views": 0,
+    "days": 0
+  },
+  {
+    "date": "2027-01-01",
+    "video_id": "v0JZcQYDyZs",
+    "title": "Oh No, the Strawberry Fell in the Pond! 🍓💦",
+    "title_kind": "pond",
+    "big": "koala",
+    "small": "monkey",
+    "food": "strawberry",
+    "place": "meadow",
+    "scenes": [
+      "stare",
+      "pond",
+      "lean",
+      "drink",
+      "boat",
+      "please",
+      "rain"
     ]
   }
 ]
