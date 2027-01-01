@@ -61,6 +61,10 @@ the dark over a clay money pot, broken glasses with a red thread, a cork board o
 coins on the floor, a magnifying glass that makes an eye huge, a grandmother with a broom, pictures with a pale golden edge
 (memories), tears, a hug seen from behind the boy, and a red SUBSCRIBE button at the end.""")
 
+KINDS["teaser"] = ("animated 3D Hindi teaser Short that makes people curious about a longer family cartoon", KINDS["episode"][1] + """
+Also on purpose: a zoom blur between two moments, a wall clock at midnight, a red stamp with the word SHAK, a question that is
+not answered, and a red box at the end that says where the whole story is.""")
+
 
 def _ffmpeg(*arguments: str) -> str:
     done = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *arguments], capture_output=True, text=True, check=False)

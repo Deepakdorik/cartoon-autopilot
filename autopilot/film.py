@@ -286,7 +286,20 @@ def check(video: Path, limits=config.SOCIETY_SECONDS, size=SHORT) -> float:
 def sample(name: str) -> dict:
     if not re.fullmatch(r"[\w-]+", name):
         raise ValueError(f"Not a sample name: {name}")
-    return json.loads((STUDIO / "samples" / f"{name}.json").read_text(encoding="utf-8"))
+    story = json.loads((STUDIO / "samples" / f"{name}.json").read_text(encoding="utf-8"))
+    if "teaser_of" in story:  # a Short made of the best moments of a long episode: the same people and lines
+        whole = {key: value for key, value in sample(story["teaser_of"]).items() if key not in ("long", "size", "public")}
+        story = {**whole, **story}
+    return story
+
+
+def recorded(story: dict, earlier: Path, work: Path) -> dict:
+    """The story with the finished recordings of an earlier run, so that nothing has to be spoken again."""
+    lines = json.loads((earlier / "daily.json").read_text(encoding="utf-8"))["lines"]
+    if [(line["id"], line["voice"]) for line in lines] != [(line["id"], line["voice"]) for line in story["lines"]]:
+        raise ValueError("The earlier recordings belong to another story")
+    shutil.copytree(earlier / "voice", work / "voice", dirs_exist_ok=True)
+    return {**story, "lines": lines}
 
 
 def save(work: Path, story: dict) -> None:
@@ -294,7 +307,7 @@ def save(work: Path, story: dict) -> None:
     print("\n".join(f"  {line['who']}: {line['text']}" for line in story["lines"]))
 
 
-def write(work: Path, kind: str = "", dry_run: bool = False) -> None:
+def write(work: Path, kind: str = "", dry_run: bool = False, earlier: Path | None = None) -> None:
     import requests
 
     from . import dub, society, strategy
@@ -304,7 +317,9 @@ def write(work: Path, kind: str = "", dry_run: bool = False) -> None:
     if kind.startswith("sample:"):  # a story saved in studio/samples, only to look at
         if not dry_run:
             raise ValueError("A saved sample can only be made as a trial")
-        save(work, dub.perform(sample(kind.removeprefix("sample:")), work / "voice"))
+        story = sample(kind.removeprefix("sample:"))
+        work.mkdir(parents=True, exist_ok=True)
+        save(work, recorded(story, earlier, work) if earlier else dub.perform(story, work / "voice"))
         return
     if kind == "kidtrip":  # a test day of the children's road trip, only to look at
         from . import kidtrip
@@ -369,14 +384,14 @@ def approved(folder: Path, name: str) -> None:
     check(video, story.get("seconds", config.SOCIETY_SECONDS), size)
     if not good_cover(thumb, size):
         raise RuntimeError("The thumbnail is missing or broken")
-    if story.get("long"):
+    if story.get("public"):  # extra videos have their own time: long episodes and their teasers
         send_long(name, story, video, thumb)
     else:
         send(story, video, thumb, history.now())
 
 
 def send_long(name: str, story: dict, video: Path, thumb: Path) -> None:
-    """Uploads a long episode for the public time in its saved story. It has its own record (state/long.json), so the
+    """Uploads a long episode (or its teaser) for the public time in its saved story. It has its own record (state/long.json), so the
     day's two Shorts go on as always, and the same episode is never posted twice."""
     from . import qc
     from . import youtube as youtube_api
@@ -427,6 +442,7 @@ def main(argv=None) -> int:
     one.add_argument("work", type=Path)
     one.add_argument("--kind", default="")
     one.add_argument("--trial", action="store_true")
+    one.add_argument("--voices", type=Path, help="folder of an earlier run whose recordings are used again")
     two = steps.add_parser("draw")
     two.add_argument("work", type=Path)
     two.add_argument("part", type=int)
@@ -451,7 +467,7 @@ def main(argv=None) -> int:
     if args.step == "approved":
         approved(args.folder, args.name)
     elif args.step == "write":
-        write(args.work, args.kind, args.trial)
+        write(args.work, args.kind, args.trial, args.voices)
     elif args.step == "draw":
         draw(args.work, args.part, args.of, args.out)
     elif args.step == "sound":
