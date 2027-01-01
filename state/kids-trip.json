@@ -2,9 +2,35 @@
   "on": true,
   "from": "2027-01-02",
   "next": {
-    "day": 3,
-    "land": "snow",
-    "hide": "egg"
+    "day": 4,
+    "land": "woods",
+    "hide": "pile"
   },
-  "days": []
+  "days": [
+    {
+      "day": 4,
+      "date": "2027-01-02",
+      "video_id": "mQpACz0dchs",
+      "title": "Where Is Ball Number 5? 🔴 Road Trip Day 4",
+      "friend": "koala",
+      "game": "hunt",
+      "land": "woods",
+      "hide": "pile",
+      "said": [
+        "Look! The egg is WIGGLING! Is somebody hiding inside?",
+        "Peekaboo! It is me, Snoozy the KOALA!",
+        "Welcome, Snoozy! Were you TAKING a cozy little nap?",
+        "Yes! Your car looks super comfy, can I JOIN your trip?",
+        "Hop inside! Next stop is Firefly Woods, AWAY we go!",
+        "Yay! Firefly Woods is so bright and SHINY!",
+        "Oh dear! My five shiny balls are MISSING, will you help find them?",
+        "Count with me! One! Two! Three! FOUR!",
+        "I see four, but where did number five HIDE?",
+        "Silly elephant, number five is on your HEAD!",
+        "Hooray! All five are back, thank you EVERYBODY!",
+        "Wait, look over there! What is under that GREEN bump?",
+        "Somebody is under that moss pile! Can you guess who? Tomorrow we will FIND out!"
+      ]
+    }
+  ]
 }
