@@ -1976,7 +1976,7 @@
       "views": 1114,
       "likes": 8,
       "comments": 0,
-      "checked": "2027-01-01T00:30+05:30"
+      "checked": "2027-01-01T20:52+05:30"
     }
   },
   {
@@ -2035,7 +2035,7 @@
       "views": 2,
       "likes": 0,
       "comments": 0,
-      "checked": "2027-01-01T00:30+05:30"
+      "checked": "2027-01-01T20:52+05:30"
     }
   },
   {
@@ -2089,7 +2089,7 @@
       "views": 2,
       "likes": 0,
       "comments": 0,
-      "checked": "2027-01-01T00:30+05:30"
+      "checked": "2027-01-01T20:52+05:30"
     }
   },
   {
@@ -2143,7 +2143,7 @@
       "views": 1072,
       "likes": 6,
       "comments": 0,
-      "checked": "2027-01-01T00:30+05:30"
+      "checked": "2027-01-01T20:52+05:30"
     }
   },
   {
@@ -2188,16 +2188,16 @@
         "comments": 0
       },
       "6": {
-        "views": 1286,
+        "views": 1288,
         "likes": 9,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1286,
+      "views": 1288,
       "likes": 9,
       "comments": 0,
-      "checked": "2027-01-01T00:30+05:30"
+      "checked": "2027-01-01T20:52+05:30"
     }
   },
   {
@@ -2246,7 +2246,7 @@
       "views": 3,
       "likes": 0,
       "comments": 0,
-      "checked": "2027-01-01T00:30+05:30"
+      "checked": "2027-01-01T20:52+05:30"
     }
   },
   {
@@ -2281,16 +2281,16 @@
         "comments": 0
       },
       "5": {
-        "views": 1201,
+        "views": 1215,
         "likes": 9,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1201,
+      "views": 1215,
       "likes": 9,
       "comments": 0,
-      "checked": "2027-01-01T00:30+05:30"
+      "checked": "2027-01-01T20:52+05:30"
     }
   },
   {
@@ -2332,7 +2332,7 @@
       "views": 1260,
       "likes": 23,
       "comments": 1,
-      "checked": "2027-01-01T00:30+05:30"
+      "checked": "2027-01-01T20:52+05:30"
     }
   },
   {
@@ -2367,16 +2367,16 @@
         "comments": 0
       },
       "4": {
-        "views": 1638,
+        "views": 1651,
         "likes": 19,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1638,
+      "views": 1651,
       "likes": 19,
       "comments": 0,
-      "checked": "2027-01-01T00:30+05:30"
+      "checked": "2027-01-01T20:52+05:30"
     }
   },
   {
@@ -2406,16 +2406,16 @@
         "comments": 0
       },
       "4": {
-        "views": 11,
+        "views": 13,
         "likes": 1,
         "comments": 0
       }
     },
     "stats": {
-      "views": 11,
+      "views": 13,
       "likes": 1,
       "comments": 0,
-      "checked": "2027-01-01T00:30+05:30"
+      "checked": "2027-01-01T20:52+05:30"
     }
   },
   {
@@ -2445,16 +2445,16 @@
         "comments": 0
       },
       "3": {
-        "views": 1318,
+        "views": 1344,
         "likes": 12,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1318,
+      "views": 1344,
       "likes": 12,
       "comments": 0,
-      "checked": "2027-01-01T00:30+05:30"
+      "checked": "2027-01-01T20:52+05:30"
     }
   },
   {
@@ -2479,16 +2479,16 @@
         "comments": 0
       },
       "3": {
-        "views": 1151,
+        "views": 1164,
         "likes": 9,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1151,
+      "views": 1164,
       "likes": 9,
       "comments": 0,
-      "checked": "2027-01-01T00:30+05:30"
+      "checked": "2027-01-01T20:52+05:30"
     }
   },
   {
@@ -2513,16 +2513,16 @@
         "comments": 0
       },
       "2": {
-        "views": 1090,
-        "likes": 10,
+        "views": 1097,
+        "likes": 11,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1090,
-      "likes": 10,
+      "views": 1097,
+      "likes": 11,
       "comments": 0,
-      "checked": "2027-01-01T00:30+05:30"
+      "checked": "2027-01-01T20:52+05:30"
     }
   },
   {
@@ -2542,16 +2542,16 @@
     "smart": "kabir",
     "daily": {
       "2": {
-        "views": 1,
-        "likes": 1,
+        "views": 2,
+        "likes": 2,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1,
-      "likes": 1,
+      "views": 2,
+      "likes": 2,
       "comments": 0,
-      "checked": "2027-01-01T00:30+05:30"
+      "checked": "2027-01-01T20:52+05:30"
     }
   },
   {
@@ -2568,6 +2568,19 @@
     "news_url": "",
     "situation": "mehmaan",
     "hero": "kabir",
-    "smart": "pooja"
+    "smart": "pooja",
+    "daily": {
+      "1": {
+        "views": 1,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 1,
+      "likes": 0,
+      "comments": 0,
+      "checked": "2027-01-01T20:52+05:30"
+    }
   }
 ]
