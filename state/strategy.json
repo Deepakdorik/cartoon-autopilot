@@ -1,12 +1,13 @@
 {
-  "updated": "2027-01-02",
+  "updated": "2027-01-03",
   "diagnosis": [
-    "Warm, relatable domestic stories under 'society' (avg 847 views across 16 videos) and 'family' (avg 712 views) consistently drive the highest engagement, led by heartfelt curiosity hooks like 'Papa roz kiske liye extra tiffin chhupate hain?' (1653 views).",
-    "Formats emphasizing emotional connections ('society_love' averaging 1410 views, 'emotional_story' averaging 998 views) significantly outperform dry situational setups and instructional content.",
-    "Horror and horror_comedy themes fail to gain traction on this channel, averaging only 15 and 14 views respectively across 11 uploads, showing a clear audience preference against spooky concepts.",
-    "Top-performing titles pose specific, intriguing household mysteries ('Kiske liye...', 'Jab TV par saare photos...') rather than generic horror tropes or standard workplace gags."
+    "society_love is our strongest format by far, averaging 1,836 views across 3 videos, with the latest Short hitting 2,677 views in just 1.2 days.",
+    "Top videos revolve around relatable, endearing family mysteries involving quiet parental habits (Mummy's red thread glasses, Papa hiding a tiffin, TV photos).",
+    "Curiosity-led questions in titles featuring parental roles ('Mummy Yeh... Kyun Pehanti Hain?', 'Papa roz kiske liye...?') drive the highest view counts.",
+    "Horror and horror_comedy remain dead weight, averaging merely 14 to 17 views with formats like horror_twist and bhoot_comedy consistently failing to gain traction.",
+    "Repetitive danger scenarios (fire, snake, earthquake) without emotional family hooks show sharp drop-offs into single-digit views."
   ],
-  "plan": "Double down on society and family stories utilizing society_love and emotional_story formats. Hook viewers in the first 2 seconds right in the middle of a curious household action, such as catching a relative red-handed with an unusual object. Build tension around relatable domestic stakes and resolve with a heartwarming or humorous twist that delivers natural empathy without lecturing. Maintain curiosity-driven title phrasing focusing on endearing familial habits ('Kiske liye...', 'Papa roz...'). Test next: A society_love story where a hostel warden is seen sternly confiscating an electric kettle at midnight, only to secretly boil haldi-doodh for a sick student whose parents live far away.",
+  "plan": "Lean heavily into society and family pillars using society_love and emotional_story formats. Open in the first 2 seconds directly on an unusual domestic routine or a curious item being concealed. Build tension around relatable curiosity rather than panic, and land the punchline with an unpretentious, heartwarming realization of everyday care without lecturing. Title with natural question-based hooks focused on quirky habits ('Mummy roz...', 'Bhaiya ne chhupkar... kyun?'). Test next: A society_love story where an elder brother acts unusually grumpy about his younger sister taking his jacket, only for the ending to reveal he secretly stuffed warm hand-warmers and her forgotten bus pass into the pockets.",
   "favour_pillars": [
     "society",
     "family"
@@ -25,19 +26,19 @@
   "sequel": null,
   "winners": [
     {
+      "title": "Mummy Yeh Laal Dhaage Ka Chashma Kyun Pehanti Hain? 👓",
+      "topic": "Pooja tries to throw away Mummy's red-threaded broken glasses only to discover Mummy sacrificed her new pair for Pooja's college fee, but the family already got her a surprise pair.",
+      "views": 2677
+    },
+    {
       "title": "Papa roz kiske liye extra tiffin chhupate hain? 🍱",
       "topic": "Papa secretly packs an extra tiffin every day to feed the night guard's studying son, only for Mummy to reveal she already knew and packed extra sweets.",
-      "views": 1653
+      "views": 1655
     },
     {
       "title": "Darwaze par OTP scam se Papa bache ya fase? 😱",
       "topic": "Papa is about to read an OTP to cancel a fake parcel, but Dadi stops him just in time and exposes the scam.",
-      "views": 1350
-    },
-    {
-      "title": "Jab Dhamaka Heights ki lift beech mein atak gayi 😱",
-      "topic": "Papa tries to force open a stuck lift door and shakes it, but Kabir presses the alarm button and keeps everyone calm until help arrives.",
-      "views": 1288
+      "views": 1404
     }
   ]
 }

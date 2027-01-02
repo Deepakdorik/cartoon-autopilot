@@ -1,24 +1,25 @@
 # 7-day performance
 
-Updated 02 Jan 2027, 07:31 PM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
+Updated 03 Jan 2027, 12:03 AM India time. Views at the end of each day since upload (Day 1 is the upload day). Updated automatically with every run.
 
-**Last 7 days:** 14 Shorts, 13,646 views, 130 likes, 1 comments.
+**Last 7 days:** 12 Shorts, 13,370 views, 120 likes, 1 comments.
 
-**Best so far:** [Mummy Yeh Laal Dhaage Ka Chashma Kyun Pehanti Hain? 👓](https://www.youtube.com/shorts/AmjWOQ9L_kA) with 2,446 views.
+**Best so far:** [Mummy Yeh Laal Dhaage Ka Chashma Kyun Pehanti Hain? 👓](https://www.youtube.com/shorts/AmjWOQ9L_kA) with 2,677 views.
 
 | Uploaded | Title | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 | Day 6 | Day 7 | Likes | Comments |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2027-01-02 noon | [Shagun Ka Paisa Safe Ya Seedha Gayab? 💸](https://www.youtube.com/shorts/BcQxDA1Ss2Y) | 1,023 |  |  |  |  |  |  | 12 | 0 |
-| 2027-01-01 noon | [Kabir ne mehmaan ka samosa pehle kyun maanga? 🥟](https://www.youtube.com/shorts/nLka5Fk5l6U) | 1 | 4 |  |  |  |  |  | 1 | 0 |
-| 2027-01-01 evening | [Mummy Yeh Laal Dhaage Ka Chashma Kyun Pehanti Hain? 👓](https://www.youtube.com/shorts/AmjWOQ9L_kA) |  | 2,446 |  |  |  |  |  | 16 | 0 |
-| 2026-12-31 noon | [Kabir Ka Red Report Card Pakda Gaya! 😱](https://www.youtube.com/shorts/_4lU2csQC38) | 1,085 | 1,097 | 1,106 |  |  |  |  | 11 | 0 |
-| 2026-12-31 evening | [Bhukamp Mein Dadi Ne TV Kyun Pakda? 😱](https://www.youtube.com/shorts/kdnoigIoZvw) |  | 2 | 13 |  |  |  |  | 2 | 0 |
-| 2026-12-30 noon | [Darwaze par OTP scam se Papa bache ya fase? 😱](https://www.youtube.com/shorts/A5Ns-R_ohuI) | 1,163 | 1,309 | 1,344 | 1,373 |  |  |  | 12 | 0 |
-| 2026-12-30 evening | [Papa Roz Do Cup Chai Kyun Banate Hain? ☕](https://www.youtube.com/shorts/qjUnVcrkOr4) |  | 1,152 | 1,164 | 1,174 |  |  |  | 9 | 0 |
-| 2026-12-29 noon | [Papa roz kiske liye extra tiffin chhupate hain? 🍱](https://www.youtube.com/shorts/drupAzTN-lY) | 1,182 | 1,259 | 1,498 | 1,651 | 1,655 |  |  | 19 | 0 |
-| 2026-12-29 evening | [Jab Mummy ka favourite gamla toot gaya 😱](https://www.youtube.com/shorts/Oedj3nWgfqc) |  | 4 | 11 | 13 | 13 |  |  | 1 | 0 |
-| 2026-12-28 noon | [Table par achanak koodne laga mysterious dibba 😱](https://www.youtube.com/shorts/N9e9jHhTifw) |  | 1,172 | 1,180 | 1,191 | 1,215 | 1,215 |  | 9 | 0 |
-| 2026-12-28 afternoon | [Maa ne bete ke liye kheer banayi... par gas ki badbu nahi aayi 😢](https://www.youtube.com/shorts/qMORXDhHn3w) |  | 1,238 | 1,242 | 1,256 | 1,260 | 1,260 |  | 23 | 1 |
+| 2027-01-02 noon | [Shagun Ka Paisa Safe Ya Seedha Gayab? 💸](https://www.youtube.com/shorts/BcQxDA1Ss2Y) | 1,023 | 1,029 |  |  |  |  |  | 12 | 0 |
+| 2027-01-02 evening | [Aunty cooker ka dhakkan kyun tod rahi hain? 😱](https://www.youtube.com/shorts/MtJaPYBgnjE) |  | 1,812 |  |  |  |  |  | 5 | 0 |
+| 2027-01-01 noon | [Kabir ne mehmaan ka samosa pehle kyun maanga? 🥟](https://www.youtube.com/shorts/nLka5Fk5l6U) | 1 | 4 | 4 |  |  |  |  | 1 | 0 |
+| 2027-01-01 evening | [Mummy Yeh Laal Dhaage Ka Chashma Kyun Pehanti Hain? 👓](https://www.youtube.com/shorts/AmjWOQ9L_kA) |  | 2,446 | 2,677 |  |  |  |  | 16 | 0 |
+| 2026-12-31 noon | [Kabir Ka Red Report Card Pakda Gaya! 😱](https://www.youtube.com/shorts/_4lU2csQC38) | 1,085 | 1,097 | 1,106 | 1,111 |  |  |  | 11 | 0 |
+| 2026-12-31 evening | [Bhukamp Mein Dadi Ne TV Kyun Pakda? 😱](https://www.youtube.com/shorts/kdnoigIoZvw) |  | 2 | 13 | 18 |  |  |  | 2 | 0 |
+| 2026-12-30 noon | [Darwaze par OTP scam se Papa bache ya fase? 😱](https://www.youtube.com/shorts/A5Ns-R_ohuI) | 1,163 | 1,309 | 1,344 | 1,373 | 1,399 |  |  | 12 | 0 |
+| 2026-12-30 evening | [Papa Roz Do Cup Chai Kyun Banate Hain? ☕](https://www.youtube.com/shorts/qjUnVcrkOr4) |  | 1,152 | 1,164 | 1,174 | 1,176 |  |  | 9 | 0 |
+| 2026-12-29 noon | [Papa roz kiske liye extra tiffin chhupate hain? 🍱](https://www.youtube.com/shorts/drupAzTN-lY) | 1,182 | 1,259 | 1,498 | 1,651 | 1,655 | 1,655 |  | 19 | 0 |
+| 2026-12-29 evening | [Jab Mummy ka favourite gamla toot gaya 😱](https://www.youtube.com/shorts/Oedj3nWgfqc) |  | 4 | 11 | 13 | 13 | 14 |  | 1 | 0 |
+| 2026-12-28 noon | [Table par achanak koodne laga mysterious dibba 😱](https://www.youtube.com/shorts/N9e9jHhTifw) |  | 1,172 | 1,180 | 1,191 | 1,215 | 1,215 | 1,215 | 9 | 0 |
+| 2026-12-28 afternoon | [Maa ne bete ke liye kheer banayi... par gas ki badbu nahi aayi 😢](https://www.youtube.com/shorts/qMORXDhHn3w) |  | 1,238 | 1,242 | 1,256 | 1,260 | 1,260 | 1,260 | 23 | 1 |
 | 2026-12-27 noon | [Jab table par mil gaya anjaan wallet 😱](https://www.youtube.com/shorts/GYZMOZyFAG4) | 1,058 | 1,064 | 1,072 | 1,072 | 1,072 | 1,072 | 1,072 | 6 | 0 |
 | 2026-12-27 evening | [Jab kitchen mein tel ki aag lagi 😱](https://www.youtube.com/shorts/BuKdTKCBNUk) |  | 0 | 3 | 3 | 3 | 3 | 3 | 0 | 0 |
 | 2026-12-27 afternoon | [Jab Dhamaka Heights ki lift beech mein atak gayi 😱](https://www.youtube.com/shorts/7Hw2qnO2cKk) | 7 | 962 | 1,253 | 1,275 | 1,286 | 1,288 | 1,289 | 9 | 0 |
