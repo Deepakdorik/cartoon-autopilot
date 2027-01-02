@@ -2700,5 +2700,21 @@
       "comments": 0,
       "checked": "2027-01-02T19:31+05:30"
     }
+  },
+  {
+    "date": "2027-01-02",
+    "slot": "evening",
+    "public": "2027-01-02T19:38+05:30",
+    "topic": "Aunty panics over a rattling pressure cooker and tries to pry open the lid with a belan, but Dadi turns off the gas and makes everyone step back, revealing she made hot halwa.",
+    "format": "society_danger",
+    "pillar": "society",
+    "sequel_of": "",
+    "title": "Aunty cooker ka dhakkan kyun tod rahi hain? 😱",
+    "video_id": "MtJaPYBgnjE",
+    "sources": [],
+    "news_url": "",
+    "situation": "cooker",
+    "hero": "aunty",
+    "smart": "dadi"
   }
 ]
