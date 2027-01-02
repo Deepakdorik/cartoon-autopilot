@@ -2,9 +2,9 @@
   "on": true,
   "from": "2027-01-02",
   "next": {
-    "day": 4,
-    "land": "woods",
-    "hide": "pile"
+    "day": 5,
+    "land": "pumpkin",
+    "hide": "hole"
   },
   "days": [
     {
@@ -30,6 +30,31 @@
         "Hooray! All five are back, thank you EVERYBODY!",
         "Wait, look over there! What is under that GREEN bump?",
         "Somebody is under that moss pile! Can you guess who? Tomorrow we will FIND out!"
+      ]
+    },
+    {
+      "day": 5,
+      "date": "2027-01-03",
+      "video_id": "SwSOB2ZyLuU",
+      "title": "Hop, Clap, Spin... FREEZE! 🎵 Road Trip Day 5",
+      "friend": "pig",
+      "game": "dance",
+      "land": "pumpkin",
+      "hide": "hole",
+      "said": [
+        "Look! That moss pile is moving! Is somebody HIDING inside?",
+        "Surprise! I am Muddy the pig, your NEW friend!",
+        "Hello Muddy! What were you DOING under all that moss?",
+        "I was taking a cozy nap! Can I join your trip PLEASE?",
+        "Yes! Climb inside, off to Pumpkin Park we GO!",
+        "Yay! We are at Pumpkin Park and it looks so PRETTY!",
+        "Let's dance! Hop! Clap! Hop! Clap! SPIN!",
+        "You too! Hop! Hop! Clap! Clap! SPIN!",
+        "Three... two... one... FREEZE!",
+        "Whoa! My big feet cannot stand STILL! Whoa... ouch!",
+        "Ha ha! You fell over! Let us do it AGAIN!",
+        "Wait... what is that mysterious HOLE in the ground?",
+        "Somebody is inside that hole! Can you guess who? Tomorrow we will SEE!"
       ]
     }
   ]
