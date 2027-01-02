@@ -2784,5 +2784,21 @@
       "comments": 0,
       "checked": "2027-01-03T00:03+05:30"
     }
+  },
+  {
+    "date": "2027-01-03",
+    "slot": "noon",
+    "public": "2027-01-03T12:00+05:30",
+    "topic": "When Mummy takes a day off from chores, Dadi forces her over-spiced kitchen experiment on Kabir until taking a sip herself reveals she used salt instead of sugar.",
+    "format": "society_comedy",
+    "pillar": "society",
+    "sequel_of": "",
+    "title": "Mummy Gayi Bahar, Dadi Ne Banayi Zeher Chai! ☕",
+    "video_id": "4M4FOV2Hzhk",
+    "sources": [],
+    "news_url": "",
+    "situation": "chhutti",
+    "hero": "dadi",
+    "smart": "zoya"
   }
 ]
