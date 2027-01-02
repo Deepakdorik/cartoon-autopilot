@@ -2148,7 +2148,7 @@
       "views": 1072,
       "likes": 6,
       "comments": 0,
-      "checked": "2027-01-02T00:31+05:30"
+      "checked": "2027-01-02T19:31+05:30"
     }
   },
   {
@@ -2198,16 +2198,16 @@
         "comments": 0
       },
       "7": {
-        "views": 1288,
+        "views": 1289,
         "likes": 9,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1288,
+      "views": 1289,
       "likes": 9,
       "comments": 0,
-      "checked": "2027-01-02T00:31+05:30"
+      "checked": "2027-01-02T19:31+05:30"
     }
   },
   {
@@ -2261,7 +2261,7 @@
       "views": 3,
       "likes": 0,
       "comments": 0,
-      "checked": "2027-01-02T00:31+05:30"
+      "checked": "2027-01-02T19:31+05:30"
     }
   },
   {
@@ -2310,7 +2310,7 @@
       "views": 1215,
       "likes": 9,
       "comments": 0,
-      "checked": "2027-01-02T00:31+05:30"
+      "checked": "2027-01-02T19:31+05:30"
     }
   },
   {
@@ -2357,7 +2357,7 @@
       "views": 1260,
       "likes": 23,
       "comments": 1,
-      "checked": "2027-01-02T00:31+05:30"
+      "checked": "2027-01-02T19:31+05:30"
     }
   },
   {
@@ -2397,16 +2397,16 @@
         "comments": 0
       },
       "5": {
-        "views": 1653,
+        "views": 1655,
         "likes": 19,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1653,
+      "views": 1655,
       "likes": 19,
       "comments": 0,
-      "checked": "2027-01-02T00:31+05:30"
+      "checked": "2027-01-02T19:31+05:30"
     }
   },
   {
@@ -2450,7 +2450,7 @@
       "views": 13,
       "likes": 1,
       "comments": 0,
-      "checked": "2027-01-02T00:31+05:30"
+      "checked": "2027-01-02T19:31+05:30"
     }
   },
   {
@@ -2485,16 +2485,16 @@
         "comments": 0
       },
       "4": {
-        "views": 1352,
+        "views": 1373,
         "likes": 12,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1350,
+      "views": 1373,
       "likes": 12,
       "comments": 0,
-      "checked": "2027-01-02T00:31+05:30"
+      "checked": "2027-01-02T19:31+05:30"
     }
   },
   {
@@ -2524,16 +2524,16 @@
         "comments": 0
       },
       "4": {
-        "views": 1168,
+        "views": 1174,
         "likes": 9,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1168,
+      "views": 1174,
       "likes": 9,
       "comments": 0,
-      "checked": "2027-01-02T00:31+05:30"
+      "checked": "2027-01-02T19:31+05:30"
     }
   },
   {
@@ -2563,16 +2563,16 @@
         "comments": 0
       },
       "3": {
-        "views": 1101,
+        "views": 1106,
         "likes": 11,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1101,
+      "views": 1106,
       "likes": 11,
       "comments": 0,
-      "checked": "2027-01-02T00:31+05:30"
+      "checked": "2027-01-02T19:31+05:30"
     }
   },
   {
@@ -2597,16 +2597,16 @@
         "comments": 0
       },
       "3": {
-        "views": 6,
+        "views": 13,
         "likes": 2,
         "comments": 0
       }
     },
     "stats": {
-      "views": 7,
+      "views": 13,
       "likes": 2,
       "comments": 0,
-      "checked": "2027-01-02T00:31+05:30"
+      "checked": "2027-01-02T19:31+05:30"
     }
   },
   {
@@ -2631,16 +2631,16 @@
         "comments": 0
       },
       "2": {
-        "views": 1,
-        "likes": 0,
+        "views": 4,
+        "likes": 1,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1,
-      "likes": 0,
+      "views": 4,
+      "likes": 1,
       "comments": 0,
-      "checked": "2027-01-02T00:31+05:30"
+      "checked": "2027-01-02T19:31+05:30"
     }
   },
   {
@@ -2660,16 +2660,16 @@
     "smart": "mummy",
     "daily": {
       "2": {
-        "views": 1328,
-        "likes": 11,
+        "views": 2446,
+        "likes": 16,
         "comments": 0
       }
     },
     "stats": {
-      "views": 1328,
-      "likes": 11,
+      "views": 2446,
+      "likes": 16,
       "comments": 0,
-      "checked": "2027-01-02T00:31+05:30"
+      "checked": "2027-01-02T19:31+05:30"
     }
   },
   {
@@ -2686,6 +2686,19 @@
     "news_url": "",
     "situation": "shagun",
     "hero": "papa",
-    "smart": "diya"
+    "smart": "diya",
+    "daily": {
+      "1": {
+        "views": 1023,
+        "likes": 12,
+        "comments": 0
+      }
+    },
+    "stats": {
+      "views": 1023,
+      "likes": 12,
+      "comments": 0,
+      "checked": "2027-01-02T19:31+05:30"
+    }
   }
 ]
