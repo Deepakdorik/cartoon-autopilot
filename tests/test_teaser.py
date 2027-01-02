@@ -1,5 +1,6 @@
 """The teaser of a long episode: same lines, same recordings, but a Short of its own."""
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -34,6 +35,12 @@ class Teaser(unittest.TestCase):
             (earlier / "daily.json").write_text(json.dumps({"lines": lines[1:]}), encoding="utf-8")
             with self.assertRaises(ValueError):
                 film.write(work, "sample:gullak-teaser", True, earlier)
+
+    def test_every_file_the_studio_loads_is_there(self):  # a missing one stops the page without a word (1 Jan 2027)
+        missing = {f"{page.name}: {name}" for page in film.STUDIO.glob("*.*") if page.suffix in (".js", ".html")
+                   for name in re.findall(r"(?:from |import\()'\./([\w-]+\.js)'", page.read_text(encoding="utf-8"))
+                   if not (film.STUDIO / name).is_file()}
+        self.assertEqual(missing, set())
 
 
 if __name__ == "__main__":
